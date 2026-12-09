@@ -34,7 +34,7 @@ Każdy etap to osobny `/goal`. Po każdym: review Pawła i Claude (`docs/review.
 dopiero potem następny. Pole „Stan”: `do zrobienia` / `w toku` / `do review` / `zamknięty`.
 
 ### Etap 1: Szkielet strony
-Stan: do review
+Stan: zamknięty (review 2026-12-09)
 - [x] Projekt Astro + TS strict + React + MDX + Tailwind + KaTeX + Vitest, skrypt `npm run check`.
 - [x] Struktura folderów jak w `docs/architecture.md`.
 - [x] `src/styles/tokens.css` i fonty lokalne wg `docs/ui-design.md`.
@@ -46,7 +46,7 @@ Stan: do review
 - [x] `npm run check` przechodzi.
 
 ### Etap 2: Silnik ćwiczeń + kolejność działań
-Stan: do review
+Stan: zamknięty (review 2026-12-09, poprawki przeniesione na początek Etapu 3)
 - [x] Generator liczb losowych z ziarnem (`src/lib/random.ts`), te same ziarno = to samo zadanie.
 - [x] Typy odpowiedzi i zamiana na LaTeX (`src/lib/answers.ts`), formatowanie liczb po polsku.
 - [x] Interfejs generatora i rejestr (`src/generators/index.ts`) wg `docs/architecture.md`.
