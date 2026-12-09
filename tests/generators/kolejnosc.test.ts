@@ -54,6 +54,15 @@ describe('generatory kolejności działań', () => {
       expect(generateTask(type, seed)).toEqual(task);
       expect(task.promptLatex).not.toContain('·');
       expect(task.methods.flatMap((method) => method.steps).every((step) => !step.latex?.includes('·'))).toBe(true);
+      const multiplyThenDivide = task.promptLatex.match(/^(\d+) \\cdot\s+(\d+) : (\d+)$/);
+      if (type === 'kolejnosc-2' && multiplyThenDivide) {
+        expect(Number(multiplyThenDivide[1])).toBeGreaterThanOrEqual(2);
+        expect(Number(multiplyThenDivide[1])).toBeLessThanOrEqual(20);
+        expect(Number(multiplyThenDivide[2])).toBeGreaterThanOrEqual(2);
+        expect(Number(multiplyThenDivide[2])).toBeLessThanOrEqual(20);
+        expect(Number(multiplyThenDivide[3])).toBeGreaterThanOrEqual(2);
+        expect(Number(multiplyThenDivide[3])).toBeLessThanOrEqual(20);
+      }
       expect(evaluate(task.promptLatex), `${seed}: ${task.promptLatex}`).toBe(task.answer.kind === 'integer' ? task.answer.value : NaN);
       for (const step of task.methods.flatMap((method) => method.steps)) {
         expect(step.latex, `${seed}: ${step.label}`).toBeDefined();

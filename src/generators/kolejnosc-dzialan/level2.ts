@@ -16,8 +16,12 @@ function buildLevel2(seed: number, random: ReturnType<typeof createRandom>, atte
     steps = [`${quotient} · ${multiplier}`, `${value}`];
     labels = ['Podziel od lewej, bo mnożenie i dzielenie są równorzędne.', 'Pomnóż, bo zostało już tylko mnożenie.'];
   } else if (form === 1) {
-    const divisor = random.int(2, 20), quotient = random.int(2, 5), multiplier = random.int(2, 20);
-    const first = quotient * divisor;
+    const first = random.int(2, 20), divisor = random.int(2, 20), multiplier = random.int(2, 20);
+    if (first % divisor !== 0) {
+      if (attempts >= 99) return fallback(seed);
+      return buildLevel2(seed, random, attempts + 1);
+    }
+    const quotient = first / divisor;
     expression = `${first} · ${multiplier} : ${divisor}`;
     value = quotient * multiplier;
     steps = [`${first * multiplier} : ${divisor}`, `${value}`];
