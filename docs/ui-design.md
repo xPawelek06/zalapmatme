@@ -16,6 +16,15 @@ za najważniejszą treścią rozprasza, patrz „Skupienie”.)
 - Bez fontu Inter i bez `system-ui` jako jedynego fontu.
 - Bez nowych kolorów poza tokenami. Akcent tylko na główną akcję i aktywny element.
 
+## Wzory wyglądu (`docs/mockups/`, zatwierdzone przez Pawła 2026-12-09)
+- `glowna.html`: strona główna. `temat.html`: strona tematu (wyjaśnienie, słowniczek,
+  „Wytłumacz na obrazku”, wzory, ćwiczenia z rozwiązaniem, kolory znaczące).
+- Odtwórz ich układ, proporcje, teksty i zachowanie (odsłanianie, zakładki) w Astro/React.
+  To statyczne podglądy: fonty i KaTeX są w nich z CDN tylko na potrzeby podglądu,
+  w projekcie wszystko lokalnie (`AGENTS.md`). Nie kopiuj ich kodu 1:1, tylko wygląd.
+- Gdy podgląd kłóci się z tym dokumentem albo z `docs/content.md`, wygrywa dokument
+  (zapisz rozbieżność w raporcie etapu).
+
 ## Skupienie (zasady z badań, 2026-12-09)
 - **Zero ozdobników** niezwiązanych z nauką: maskotek, ozdobnych obrazków, animacji,
   wzorów w tle. Metaanalizy „seductive details” (Sundararajan, Adesope 2020; 2026):

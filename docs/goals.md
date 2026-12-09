@@ -6,12 +6,12 @@ Postęp: `/status`.
 
 ## Etap 1
 ```
-/goal Zrealizuj Etap 1 z docs/plan.md (szkielet strony). Najpierw przeczytaj AGENTS.md i wszystkie pliki w docs/. Trzymaj się ich dokładnie; czego brakuje, zapisz w docs/pytania.md zamiast zgadywać. Commit po każdej funkcji. Gotowe, gdy wszystkie kryteria Etapu 1 są odhaczone, npm run check przechodzi, a raport jest w docs/raporty/etap-1.md. Nie zaczynaj Etapu 2.
+/goal Zrealizuj Etap 1 z docs/plan.md (szkielet strony). Najpierw przeczytaj AGENTS.md i wszystkie pliki w docs/, a wygląd strony głównej, nagłówka i stopki odtwórz według docs/mockups/glowna.html. Trzymaj się ich dokładnie; czego brakuje, zapisz w docs/pytania.md zamiast zgadywać. Commit po każdej funkcji. Gotowe, gdy wszystkie kryteria Etapu 1 są odhaczone, npm run check przechodzi, a raport jest w docs/raporty/etap-1.md. Nie zaczynaj Etapu 2.
 ```
 
 ## Etap 2
 ```
-/goal Zrealizuj Etap 2 z docs/plan.md (silnik ćwiczeń + kolejność działań). Przeczytaj AGENTS.md, docs/architecture.md, docs/content.md (temat Kolejność działań) i docs/ui-design.md (widok tematu, Ćwiczenia). Gotowe, gdy kryteria Etapu 2 są odhaczone, testy 1000 ziaren na poziom z niezależnym ewaluatorem przechodzą, npm run check przechodzi, raport w docs/raporty/etap-2.md. Nie zaczynaj Etapu 3.
+/goal Zrealizuj Etap 2 z docs/plan.md (silnik ćwiczeń + kolejność działań). Przeczytaj AGENTS.md, docs/architecture.md, docs/content.md (temat Kolejność działań) i docs/ui-design.md (widok tematu, Ćwiczenia). Wygląd i zachowanie ćwiczeń odtwórz według docs/mockups/temat.html. Gotowe, gdy kryteria Etapu 2 są odhaczone, testy 1000 ziaren na poziom z niezależnym ewaluatorem przechodzą, npm run check przechodzi, raport w docs/raporty/etap-2.md. Nie zaczynaj Etapu 3.
 ```
 
 ## Etap 3
@@ -31,7 +31,7 @@ Postęp: `/status`.
 
 ## Etap 6
 ```
-/goal Zrealizuj Etap 6 z docs/plan.md (wyjaśnienia jako szkice). Przeczytaj AGENTS.md i docs/content.md (sekcja Wyjaśnienia). Każde wyjaśnienie z reviewed: false, tylko punkty, przykłady i pułapki z docs/content.md, bez nowych treści matematycznych. Gotowe, gdy kryteria Etapu 6 są odhaczone, npm run check przechodzi, raport w docs/raporty/etap-6.md. Nie zaczynaj Etapu 7.
+/goal Zrealizuj Etap 6 z docs/plan.md (wyjaśnienia jako szkice). Przeczytaj AGENTS.md i docs/content.md (sekcja Wyjaśnienia). Każde wyjaśnienie i wzór z reviewed: false, tylko punkty, definicje, wzory, przykłady i pułapki z docs/content.md, bez nowych treści matematycznych. Wygląd według docs/mockups/temat.html. Gotowe, gdy kryteria Etapu 6 są odhaczone, npm run check przechodzi, raport w docs/raporty/etap-6.md. Nie zaczynaj Etapu 7.
 ```
 
 ## Etap 7

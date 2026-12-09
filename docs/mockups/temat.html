@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Podgląd UI 3: Pierwiastki</title>
+<!-- Tylko w podglądzie: fonty i KaTeX z CDN. Na prawdziwej stronie lokalnie. -->
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<style>
+:root{--color-paper:#FAF7F0;--color-surface:#FFFFFF;--color-grid:#E6E0D2;--color-ink:#1F2430;
+  --color-ink-muted:#5B6170;--color-accent:#C2410C;--color-accent-ink:#FFFFFF;--color-accent-soft:#FDEBDD;
+  --radius-s:6px;--radius-m:12px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--color-paper);color:var(--color-ink);font-family:"Atkinson Hyperlegible",sans-serif;font-size:18px;line-height:1.6}
+h1,h2,h3,.brand{font-family:"Bricolage Grotesque",sans-serif;line-height:1.15;margin:0}
+a{color:var(--color-ink);text-underline-offset:3px} a:hover{color:var(--color-accent)}
+:focus-visible{outline:2px solid var(--color-accent);outline-offset:2px}
+.wrap{max-width:760px;margin:0 auto;padding:0 20px}
+header.site{border-bottom:1px solid var(--color-grid)}
+header.site .wrap{display:flex;justify-content:space-between;align-items:center;height:64px}
+.brand{font-size:22px;text-decoration:none} .brand span{color:var(--color-accent)}
+nav.top a{font-size:15px;color:var(--color-ink-muted);margin-left:20px}
+.crumbs{font-size:15px;color:var(--color-ink-muted);padding-top:28px} .crumbs a{color:var(--color-ink-muted)}
+h1{font-size:56px;letter-spacing:-.02em;margin:8px 0 12px}
+.anchors{font-size:15px;display:flex;gap:20px;margin-bottom:24px}
+h2{font-size:28px;margin:44px 0 12px}
+h3{font-size:20px;margin:28px 0 8px}
+p{max-width:68ch;margin:0 0 14px}
+details.gloss{border:1px solid var(--color-grid);border-radius:var(--radius-m);background:var(--color-surface);padding:0 20px}
+details.gloss summary{cursor:pointer;font-weight:700;padding:14px 0;list-style:none}
+details.gloss summary::before{content:"▸ ";color:var(--color-accent)}
+details.gloss[open] summary::before{content:"▾ "}
+details.gloss dl{margin:0 0 16px} details.gloss dt{font-weight:700;margin-top:12px}
+details.gloss dd{margin:2px 0 0;color:var(--color-ink)} details.gloss dd small{color:var(--color-ink-muted);display:block;font-size:15px}
+.def{border-left:3px solid var(--color-accent);padding:2px 0 2px 18px;margin:16px 0}
+.def p{margin:6px 0}
+.no{color:var(--color-ink-muted)}
+.btn{font:inherit;font-weight:700;border-radius:var(--radius-s);min-height:48px;padding:0 22px;cursor:pointer}
+.btn-primary{background:var(--color-accent);color:var(--color-accent-ink);border:0} .btn-primary:hover{background:#A8380A}
+.btn-secondary{background:transparent;color:var(--color-ink);border:1.5px solid var(--color-ink)}
+.btn-small{min-height:44px;font-size:16px;padding:0 16px}
+.picture{margin:16px 0;border:1px dashed var(--color-ink-muted);border-radius:var(--radius-m);padding:20px;display:grid;grid-template-columns:auto 1fr;gap:24px;align-items:center;background:var(--color-surface)}
+.tiles{display:grid;grid-template-columns:repeat(7,22px);gap:3px;position:relative}
+.tiles i{width:22px;height:22px;background:#F3D9C6;border:1px solid #D9A887;border-radius:2px}
+.tiles i.edge{background:var(--color-accent);border-color:var(--color-accent)}
+.tiles-cap{font-size:14px;color:var(--color-ink-muted);margin-top:6px;text-align:center}
+.picture p{margin:0 0 8px}
+ol.how{padding-left:22px} ol.how li{margin:6px 0}
+.example{border:1px solid var(--color-grid);border-radius:var(--radius-m);padding:16px 20px;margin:14px 0;background:var(--color-surface)}
+.example b{font-family:"Bricolage Grotesque"}
+.warn{background:var(--color-accent-soft);border-radius:var(--radius-s);padding:14px 18px;margin:16px 0} .warn b{color:var(--color-accent)}
+.check{background:var(--color-surface);border:1px solid var(--color-grid);border-radius:var(--radius-s);padding:14px 18px;margin:16px 0}
+details.ans summary{cursor:pointer;color:var(--color-accent);font-weight:700;margin-top:6px}
+.levels{display:inline-flex;border:1px solid var(--color-ink);border-radius:var(--radius-s);overflow:hidden;margin:8px 0 16px}
+.levels button{font:inherit;font-size:16px;background:transparent;border:0;padding:10px 18px;cursor:pointer;min-height:48px;color:var(--color-ink);line-height:1.2}
+.levels button+button{border-left:1px solid var(--color-ink)}
+.levels button small{display:block;font-size:13px;color:var(--color-ink-muted)}
+.levels button[aria-pressed=true]{background:var(--color-ink);color:#fff} .levels button[aria-pressed=true] small{color:#C9CCD3}
+.card{margin:20px 0 16px;border:1px solid var(--color-grid);border-radius:var(--radius-m);padding:28px 28px 32px;background-color:var(--color-surface);
+}
+.card .meta{font-size:14px;color:var(--color-ink-muted)}
+.card .task{font-size:30px;margin-top:10px}
+.actions{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.result{margin:20px 0 8px;font-size:22px} .result strong{font-family:"Bricolage Grotesque"}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--color-grid);margin-top:24px;flex-wrap:wrap}
+.tabs button{font:inherit;font-size:16px;background:none;border:0;border-bottom:3px solid transparent;padding:10px 14px;cursor:pointer;color:var(--color-ink-muted)}
+.tabs button[aria-selected=true]{border-color:var(--color-accent);color:var(--color-ink);font-weight:700}
+ol.steps{list-style:none;padding:0;margin:8px 0}
+ol.steps li{padding:16px 0;border-bottom:1px solid var(--color-grid)}
+ol.steps .label{font-family:"Bricolage Grotesque";font-weight:700;font-size:19px;display:block;margin-bottom:4px}
+ol.steps .label span{color:var(--color-accent)}
+ol.steps p{margin:4px 0}
+ol.steps .f{display:block;margin-top:8px;font-size:20px}
+.copy{font-size:15px;color:var(--color-ink-muted);background:none;border:0;text-decoration:underline;cursor:pointer;font-family:inherit;padding:8px 0}
+.note{font-size:14px;color:var(--color-ink-muted);background:#fff;border:1px solid var(--color-grid);padding:10px 14px;border-radius:6px;margin-top:20px}
+footer{border-top:1px solid var(--color-grid);margin-top:64px;padding:24px 0;font-size:15px;color:var(--color-ink-muted)}
+[hidden]{display:none!important}
+:root{--color-mark-1:#1D4ED8;--color-mark-2:#15803D}
+.mark-1{color:var(--color-mark-1);font-weight:700} .mark-2{color:var(--color-mark-2);font-weight:700}
+.formula{border:1px solid var(--color-grid);border-radius:var(--radius-m);background:var(--color-surface);padding:20px 22px;margin:16px 0;scroll-margin-top:16px}
+.formula h3{margin:0 0 4px;font-size:20px}
+.formula .sub{font-size:15px;color:var(--color-ink-muted);margin:0 0 12px}
+.formula .q{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:8px 0;border-bottom:1px dashed var(--color-grid)}
+.formula .q .ans{font-weight:700}
+.linkbtn{font:inherit;font-size:15px;background:none;border:1px solid var(--color-ink-muted);border-radius:var(--radius-s);padding:4px 12px;cursor:pointer;min-height:36px}
+.big{font-size:28px;margin:14px 0 6px}
+.cond{display:inline-block;font-size:15px;border:1px solid var(--color-ink);border-radius:999px;padding:2px 12px;margin-left:6px}
+.formula details{margin-top:10px} .formula details summary{cursor:pointer;font-weight:700;color:var(--color-accent)}
+.chip{display:inline-block;margin-top:10px;font-size:15px;color:var(--color-ink-muted);text-decoration:none;border-bottom:1px dotted var(--color-ink-muted)}
+.chip:hover{color:var(--color-accent)}
+@media (max-width:640px){h1{font-size:40px}.btn-primary{width:100%}.card .task{font-size:26px}.picture{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header class="site"><div class="wrap">
+  <a class="brand" href="#">matma<span>.</span></a>
+  <nav class="top"><a href="#">Tematy</a><a href="#">O stronie</a></nav>
+</div></header>
+
+<main class="wrap">
+  <div class="note">Podgląd 3: sekcja „Wzory” (najpierw odkryj, potem wzór), wzór przy kroku, kolory znaczące w krokach, karta zadania bez kratki. Kliknij przyciski.</div>
+  <div class="crumbs"><a href="#">Tematy</a> / Klasa 7 / Pierwiastki</div>
+  <h1>Pierwiastki</h1>
+  <div class="anchors"><a href="#wyj">Wyjaśnienie</a><a href="#wzory">Wzory</a><a href="#cw">Ćwiczenia</a></div>
+
+  <details class="gloss">
+    <summary>Słowniczek tego tematu</summary>
+    <dl>
+      <dt>Liczba całkowita</dt><dd>Liczba bez części ułamkowej: …, −2, −1, 0, 1, 2, …<small>Nie: 1,5 ani ½.</small></dd>
+      <dt>Liczba kwadratowa</dt><dd>Wynik mnożenia liczby całkowitej przez samą siebie: 1, 4, 9, 16, 25, 36, 49, … Np. 36 = 6 · 6.<small>Nie: 2, bo żadna liczba całkowita razy sama siebie nie daje 2.</small></dd>
+      <dt>Pierwiastek kwadratowy (√)</dt><dd>Liczba nieujemna (0 albo większa od zera), która pomnożona przez samą siebie daje liczbę spod pierwiastka. √49 = 7, bo 7 · 7 = 49.<small>Nie: −7 (jest ujemna) ani 24,5 (to połowa 49).</small></dd>
+      <dt>Liczba pierwsza</dt><dd>Liczba większa od 1, która dzieli się bez reszty tylko przez 1 i przez samą siebie: 2, 3, 5, 7, 11, …<small>Nie: 9, bo dzieli się też przez 3.</small></dd>
+    </dl>
+  </details>
+
+  <h2 id="wyj">Co to jest pierwiastek</h2>
+  <div class="def">
+    <p><b>Pierwiastek kwadratowy</b> z liczby to liczba nieujemna (0 albo większa od zera), która pomnożona przez samą siebie daje tę liczbę.</p>
+    <p>Przykład: <span class="m">\sqrt{49} = 7</span>, bo <span class="m">7 \cdot 7 = 49</span>.</p>
+    <p class="no">To nie jest połowa: połowa 49 to 24,5, a 24,5 · 24,5 = 600,25, nie 49.</p>
+  </div>
+  <button class="btn btn-secondary btn-small" onclick="toggle('pic1',this)">Wytłumacz na obrazku</button>
+  <div class="picture" id="pic1" hidden>
+    <div>
+      <div class="tiles" id="tiles" aria-label="Kwadrat 7 na 7 kafelków"></div>
+      <div class="tiles-cap">49 kafelków</div>
+    </div>
+    <div>
+      <p>Ta podłoga to kwadrat ułożony z 49 kafelków.</p>
+      <p>Policz kafelki wzdłuż jednego boku (pomarańczowe): jest ich 7.</p>
+      <p>Pierwiastek pyta właśnie o to: <b>jaki bok ma kwadrat, który ma 49 kafelków?</b></p>
+      <p>Zapisujemy to tak: <span class="m">\sqrt{49} = 7</span>.</p>
+    </div>
+  </div>
+
+  <h2>Jak policzyć pierwiastek</h2>
+  <ol class="how">
+    <li>Zadaj sobie pytanie: <b>jaka liczba pomnożona przez samą siebie daje liczbę spod pierwiastka?</b></li>
+    <li>Sprawdź odpowiedź mnożeniem.</li>
+  </ol>
+  <div class="example"><b>Przykład 1.</b> <span class="m">\sqrt{144}</span>. Jaka liczba razy sama siebie daje 144? Sprawdzam: 10 · 10 = 100, za mało. 12 · 12 = 144. Czyli <span class="m">\sqrt{144} = 12</span>.</div>
+  <div class="example"><b>Przykład 2.</b> <span class="m">\sqrt{1{,}44}</span>. Jaka liczba razy sama siebie daje 1,44? Z przykładu 1 wiem, że 12 · 12 = 144, więc 1,2 · 1,2 = 1,44. Czyli <span class="m">\sqrt{1{,}44} = 1{,}2</span>.</div>
+  <div class="warn"><b>Uważaj:</b> przy mnożeniu pierwiastek możesz rozdzielić, przy dodawaniu nie. √9 + √16 = 3 + 4 = 7, a √(9 + 16) = √25 = 5. Wyniki są różne.</div>
+  <div class="check"><b>Sprawdź się:</b> ile to <span class="m">\sqrt{81}</span>?
+    <details class="ans"><summary>Pokaż odpowiedź</summary>9, bo 9 · 9 = 81.</details></div>
+
+  <h2 id="wzory">Wzory</h2>
+  <p>Każdy wzór najpierw odkryj sam na liczbach. Dopiero potem zobacz, jak wygląda ogólnie.</p>
+
+  <div class="formula" id="wzor-pierw-kwadrat">
+    <h3>Pierwiastek z kwadratu</h3>
+    <p class="sub">Odkryj sam: policz w głowie albo na kartce, potem sprawdź.</p>
+    <div class="q"><span class="m">\sqrt{3^2} = \sqrt{9} = \;?</span><button class="linkbtn" onclick="rev(this,'3')">Pokaż</button></div>
+    <div class="q"><span class="m">\sqrt{5^2} = \sqrt{25} = \;?</span><button class="linkbtn" onclick="rev(this,'5')">Pokaż</button></div>
+    <div class="q"><span class="m">\sqrt{10^2} = \;?</span><button class="linkbtn" onclick="rev(this,'10')">Pokaż</button></div>
+    <p style="margin-top:14px"><b>Co zauważasz?</b> Porównaj wynik z liczbą, którą podnosiliśmy do kwadratu.</p>
+    <button class="btn btn-secondary btn-small" onclick="toggle2('f1',this,'Pokaż wzór','Schowaj wzór')">Pokaż wzór</button>
+    <div id="f1" hidden>
+      <p style="margin-top:12px">Wychodzi ta sama liczba, którą podnosiliśmy do kwadratu.</p>
+      <div class="big"><span class="m">\sqrt{a^2} = a</span> <span class="cond">dla a ≥ 0</span></div>
+      <p>Słowami: pierwiastek z kwadratu liczby nieujemnej to ta sama liczba.</p>
+      <details><summary>Skąd to się bierze?</summary>
+        <p>√(3²) pyta: jaka liczba nieujemna razy sama siebie daje 3 · 3? Odpowiedź widać od razu: 3.</p>
+        <p>Dlaczego warunek a ≥ 0? Bo (−3)² = 9, a √9 = 3, nie −3. Pierwiastek kwadratowy nigdy nie jest ujemny.</p>
+      </details>
+      <p style="margin-top:10px"><b>Przykład:</b> <span class="m">\sqrt{2 \cdot 2} = \sqrt{2^2} = 2</span></p>
+    </div>
+  </div>
+
+  <div class="formula" id="wzor-pierw-iloczyn">
+    <h3>Pierwiastek z iloczynu</h3>
+    <p class="sub">Odkryj sam: policz oba sposoby i porównaj.</p>
+    <div class="q"><span class="m">\sqrt{4 \cdot 9} = \sqrt{36} = \;?</span><button class="linkbtn" onclick="rev(this,'6')">Pokaż</button></div>
+    <div class="q"><span class="m">\sqrt{4} \cdot \sqrt{9} = 2 \cdot 3 = \;?</span><button class="linkbtn" onclick="rev(this,'6')">Pokaż</button></div>
+    <p style="margin-top:14px"><b>Co zauważasz?</b> Czy oba sposoby dają ten sam wynik?</p>
+    <button class="btn btn-secondary btn-small" onclick="toggle2('f2',this,'Pokaż wzór','Schowaj wzór')">Pokaż wzór</button>
+    <div id="f2" hidden>
+      <p style="margin-top:12px">Tak: pierwiastek z mnożenia możesz policzyć osobno dla każdej liczby.</p>
+      <div class="big"><span class="m">\sqrt{a \cdot b} = \sqrt{a} \cdot \sqrt{b}</span> <span class="cond">dla a ≥ 0, b ≥ 0</span></div>
+      <p>Słowami: pierwiastek z iloczynu to iloczyn pierwiastków. <b>Przy dodawaniu tak nie wolno:</b> √9 + √16 = 7, a √25 = 5.</p>
+      <details><summary>Skąd to się bierze?</summary>
+        <p>(2 · 3) · (2 · 3) = (2 · 2) · (3 · 3) = 4 · 9 = 36.</p>
+        <p>Czyli 2 · 3 to liczba, która razy sama siebie daje 4 · 9. A to jest właśnie √(4 · 9).</p>
+      </details>
+      <p style="margin-top:10px"><b>Przykład:</b> <span class="m">\sqrt{72} = \sqrt{36 \cdot 2} = \sqrt{36} \cdot \sqrt{2} = 6\sqrt{2}</span></p>
+    </div>
+  </div>
+
+  <h2 id="cw">Ćwiczenia</h2>
+  <div class="levels" role="group" aria-label="Poziom">
+    <button aria-pressed="false">Poziom 1<small>łatwy</small></button>
+    <button aria-pressed="false">Poziom 2<small>średni</small></button>
+    <button aria-pressed="true">Poziom 3<small>trudny</small></button>
+  </div>
+  <div class="card">
+    <div class="meta">Zadanie · poziom 3</div><br>
+    <div class="task">Wyłącz czynnik przed pierwiastek: <span class="m">\sqrt{72}</span></div>
+  </div>
+  <div class="actions" id="a1">
+    <button class="btn btn-secondary" onclick="show('r')">Pokaż wynik</button>
+    <button class="btn btn-primary">Losuj inne zadanie</button>
+  </div>
+  <div id="r" hidden aria-live="polite">
+    <p class="result">Wynik: <strong><span class="m">6\sqrt{2}</span></strong></p>
+    <div class="actions">
+      <button class="btn btn-secondary" onclick="show('sol');this.hidden=true">Pokaż rozwiązanie</button>
+      <button class="btn btn-primary">Następne zadanie</button>
+    </div>
+  </div>
+  <div id="sol" hidden aria-live="polite">
+    <div class="tabs" role="tablist">
+      <button role="tab" aria-selected="true" onclick="tab(1,this)">Sposób 1: liczba kwadratowa</button>
+      <button role="tab" aria-selected="false" onclick="tab(2,this)">Sposób 2: czynniki pierwsze</button>
+    </div>
+    <ol class="steps" id="m1">
+      <li><span class="label"><span>Krok 1.</span> Znajdź liczbę kwadratową schowaną w 72</span>
+        <p><b>Liczba kwadratowa</b> to wynik mnożenia liczby całkowitej przez samą siebie: 1, 4, 9, 16, 25, 36, 49… (np. 36 = 6 · 6). Pierwiastek z niej to liczba całkowita: √36 = 6.</p>
+        <p>Szukamy największej liczby kwadratowej, przez którą 72 dzieli się bez reszty. To 36, bo 72 : 36 = 2.</p>
+        <span class="f m">72 = 36 \cdot 2</span></li>
+      <li><span class="label"><span>Krok 2.</span> Rozdziel pierwiastek na dwie części</span>
+        <p>Pierwiastek z mnożenia możesz policzyć osobno dla każdej liczby.</p>
+        <span class="f m">\sqrt{72} = \sqrt{36 \cdot 2} = \sqrt{36} \cdot \sqrt{2}</span>
+        <a class="chip" href="#wzor-pierw-iloczyn">Wzór: √(a · b) = √a · √b</a></li>
+      <li><span class="label"><span>Krok 3.</span> Policz pierwiastek z liczby kwadratowej</span>
+        <p>√36 = 6, bo 6 · 6 = 36. Liczba 2 nie jest kwadratowa, więc √2 zostawiamy tak, jak jest.</p>
+        <span class="f m">\sqrt{36} \cdot \sqrt{2} = 6\sqrt{2}</span></li>
+      <li><span class="label"><span>Krok 4.</span> Sprawdź wynik</span>
+        <p>Cofnij się: 6√2 = √36 · √2 = √72. Zgadza się.</p></li>
+    </ol>
+    <ol class="steps" id="m2" hidden>
+      <li><span class="label"><span>Krok 1.</span> Rozłóż 72 na czynniki pierwsze</span>
+        <p><b>Liczba pierwsza</b> to liczba większa od 1, która dzieli się bez reszty tylko przez 1 i przez samą siebie: 2, 3, 5, 7…</p>
+        <p>Dziel 72 przez najmniejszą liczbę pierwszą, przez którą się da, aż zostanie 1: 72 : 2 = 36, 36 : 2 = 18, 18 : 2 = 9, 9 : 3 = 3, 3 : 3 = 1.</p>
+        <span class="f m">72 = 2 \cdot 2 \cdot 2 \cdot 3 \cdot 3</span></li>
+      <li><span class="label"><span>Krok 2.</span> Połącz takie same czynniki w pary</span>
+        <p>Para dwóch takich samych liczb to kwadrat liczby, a pierwiastek z kwadratu to ta sama liczba: <span class="mark-1">√(2 · 2) = 2</span>, <span class="mark-2">√(3 · 3) = 3</span>. Każda para wychodzi przed pierwiastek jako jedna liczba. Dwójka bez pary zostaje pod pierwiastkiem.</p>
+        <span class="f m">\sqrt{72} = \sqrt{\htmlClass{mark-1}{(2 \cdot 2)} \cdot \htmlClass{mark-2}{(3 \cdot 3)} \cdot 2} = \htmlClass{mark-1}{2} \cdot \htmlClass{mark-2}{3} \cdot \sqrt{2}</span>
+        <a class="chip" href="#wzor-pierw-kwadrat">Wzór: √(a²) = a</a></li>
+      <li><span class="label"><span>Krok 3.</span> Pomnóż liczby przed pierwiastkiem</span>
+        <p>2 · 3 = 6.</p>
+        <span class="f m">2 \cdot 3 \cdot \sqrt{2} = 6\sqrt{2}</span></li>
+      <li><span class="label"><span>Krok 4.</span> Sprawdź wynik</span>
+        <p>Cofnij się: 6√2 = √36 · √2 = √72. Zgadza się.</p></li>
+    </ol>
+    <div class="warn"><b>Uważaj:</b> przy mnożeniu pierwiastek możesz rozdzielić, przy dodawaniu nie. √9 + √16 = 7, a √25 = 5.</div>
+  </div>
+  <button class="copy" onclick="this.textContent='Skopiowano'">Skopiuj link do tego zadania</button>
+</main>
+<footer><div class="wrap">matma · wyjaśnienia i zadania z matematyki</div></footer>
+<script>
+const t=document.getElementById('tiles');
+for(let r=0;r<7;r++)for(let c=0;c<7;c++){const i=document.createElement('i');if(r===6)i.className='edge';t.appendChild(i)}
+function rev(b,v){const s=document.createElement('span');s.className='ans';s.textContent=v;b.replaceWith(s)}
+function toggle2(id,b,a1,a2){const el=document.getElementById(id);el.hidden=!el.hidden;b.textContent=el.hidden?a1:a2}
+function toggle(id,b){const el=document.getElementById(id);el.hidden=!el.hidden;b.textContent=el.hidden?'Wytłumacz na obrazku':'Schowaj obrazek'}
+function show(id){document.getElementById(id).hidden=false;document.getElementById('a1').hidden=true}
+function tab(n,b){document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));
+  document.getElementById('m1').hidden=n!==1;document.getElementById('m2').hidden=n!==2}
+window.addEventListener('load',()=>document.querySelectorAll('.m').forEach(el=>{try{katex.render(el.textContent,el,{throwOnError:false,trust:c=>c.command==='\\htmlClass'})}catch(e){}}));
+</script>
+</body>
+</html>
