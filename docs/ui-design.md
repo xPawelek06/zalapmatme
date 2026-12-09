@@ -93,9 +93,9 @@ za najważniejszą treścią rozprasza, patrz „Skupienie”.)
   prowadzący do karty (`#wzor-<id>`).
 - **Ćwiczenia** (wyspa React `Exercise`):
   1. Wybór poziomu: trzy przyciski segmentowe „Poziom 1 / 2 / 3” (podpis: „łatwy / średni / trudny”).
-  2. Główna akcja: „Losuj zadanie” (akcent, pełna szerokość na telefonie, min. 48px wysokości).
-  3. Karta zadania (białe tło, cienka ramka, bez wzoru w tle): polecenie + zapis dużą czcionką.
-  4. Pod kartą: „Pokaż wynik” (przycisk drugorzędny). Po kliknięciu wynik i przycisk „Pokaż rozwiązanie”.
+  2. Zawsze jedna główna akcja w kolorze akcentu, zgodna z następnym krokiem ucznia. Bez zadania: „Losuj zadanie”. Z zadaniem: „Pokaż wynik” pod kartą. Po wyniku: „Pokaż rozwiązanie”. Po odsłonięciu rozwiązania: „Następne zadanie”. Główna akcja ma min. 48px wysokości i pełną szerokość na telefonie.
+  3. Karta zadania (białe tło, cienka ramka, bez wzoru w tle): polecenie + zapis dużą czcionką. W prawym górnym rogu mały tekstowy link „Inne zadanie”.
+  4. Pod kartą: „Pokaż wynik”. Po kliknięciu pokaż wynik, główną akcję „Pokaż rozwiązanie” i drugorzędną „Następne zadanie”.
   5. Rozwiązanie: numerowane kroki: etykieta (pogrubiona, „Krok 1. …”), pod nią zdania i wzór. Przy kilku sposobach zakładki „Sposób 1”, „Sposób 2” z nazwą metody. Pod krokami blok „Uważaj:” (`--color-accent-soft`), jeśli jest `hint`.
   6. Po odsłonięciu wyniku główną akcją staje się „Następne zadanie” (ten sam poziom).
   7. Link „Skopiuj link do tego zadania” (mały, tekstowy) z potwierdzeniem „Skopiowano”.

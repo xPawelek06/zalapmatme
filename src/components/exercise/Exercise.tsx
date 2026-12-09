@@ -69,21 +69,25 @@ export default function Exercise() {
         Poziom {index + 1}<small>{names[index]}</small>
       </button>)}
     </div>
-    {!task && <p className="empty">Wybierz poziom i wylosuj zadanie. Rozwiąż je na kartce, potem sprawdź wynik.</p>}
-    {!revealed && <button className="primary" type="button" onClick={drawNext}>{task ? 'Losuj inne zadanie' : 'Losuj zadanie'}</button>}
+    {!task && <>
+      <p className="empty">Wybierz poziom i wylosuj zadanie. Rozwiąż je na kartce, potem sprawdź wynik.</p>
+      <button className="primary" type="button" onClick={drawNext}>Losuj zadanie</button>
+    </>}
     {task && <>
       <article className="task-card">
-        <p className="meta">Zadanie · poziom {level + 1}</p>
+        <div className="task-header"><p className="meta">Zadanie · poziom {level + 1}</p>
+          <button className="other-task" type="button" onClick={drawNext}>Inne zadanie</button>
+        </div>
         <p>{task.promptText}</p>
         <div className="math" dangerouslySetInnerHTML={{ __html: renderMath(task.promptLatex) }} />
       </article>
-      {!revealed && <button className="secondary" type="button" onClick={() => setRevealed(true)}>Pokaż wynik</button>}
+      {!revealed && <button className="primary" type="button" onClick={() => setRevealed(true)}>Pokaż wynik</button>}
       <div aria-live="polite">
         {revealed && <>
           <p className="result">Wynik: <strong dangerouslySetInnerHTML={{ __html: renderMath(answerToLatex(task.answer)) }} /></p>
           <div className="actions">
-            {!solution && <button className="secondary" type="button" onClick={() => setSolution(true)}>Pokaż rozwiązanie</button>}
-            <button className="primary" type="button" onClick={drawNext}>Następne zadanie</button>
+            {!solution && <button className="primary" type="button" onClick={() => setSolution(true)}>Pokaż rozwiązanie</button>}
+            <button className={solution ? 'primary' : 'secondary'} type="button" onClick={drawNext}>Następne zadanie</button>
           </div>
         </>}
         {solution && method && <section className="solution" aria-live="polite">
@@ -105,6 +109,7 @@ export default function Exercise() {
       .levels button[aria-pressed=true],.tabs button[aria-selected=true]{color:var(--color-accent);font-weight:700} small{display:block;color:var(--color-ink-muted);font-size:15px}
       .primary,.secondary{padding:var(--space-3) var(--space-4);border:1px solid var(--color-grid);border-radius:var(--radius-s)} .primary{background:var(--color-accent);color:var(--color-accent-ink);font-weight:700;min-height:48px}
       .empty,.meta{color:var(--color-ink-muted)} .task-card{background:var(--color-surface);border:1px solid var(--color-grid);border-radius:var(--radius-m);padding:var(--space-5)} .task-card p{margin:0 0 var(--space-2)} .meta{font-size:15px}
+      .task-header{display:flex;align-items:start;justify-content:space-between;gap:var(--space-3)}.other-task{min-height:32px;padding:0;background:transparent;color:var(--color-ink-muted);font-size:15px;text-decoration:underline}
       .math{font-size:30px;overflow-x:auto}.result{font-size:22px}.actions{display:flex;gap:var(--space-3);flex-wrap:wrap}.solution{background:var(--color-surface);border:1px solid var(--color-grid);border-radius:var(--radius-m);padding:var(--space-5)}
       ol{padding-left:var(--space-5)} li{padding:0 0 var(--space-4);border-bottom:1px solid var(--color-grid);margin-bottom:var(--space-4)} li p{margin:var(--space-2) 0}.hint{background:var(--color-accent-soft);padding:var(--space-3);border-radius:var(--radius-s)}
       .tabs{display:flex;gap:var(--space-2);flex-wrap:wrap}.tabs button{padding:var(--space-2);border-bottom:2px solid var(--color-grid)}.copy{justify-self:start;background:transparent;color:var(--color-ink-muted);text-decoration:underline}
