@@ -46,16 +46,16 @@ Stan: do review
 - [x] `npm run check` przechodzi.
 
 ### Etap 2: Silnik ćwiczeń + kolejność działań
-Stan: do zrobienia
-- [ ] Generator liczb losowych z ziarnem (`src/lib/random.ts`), te same ziarno = to samo zadanie.
-- [ ] Typy odpowiedzi i zamiana na LaTeX (`src/lib/answers.ts`), formatowanie liczb po polsku.
-- [ ] Interfejs generatora i rejestr (`src/generators/index.ts`) wg `docs/architecture.md`.
-- [ ] Wyspa React `Exercise` wg `docs/ui-design.md` (poziomy, losuj, wynik, rozwiązanie,
+- [ ] Stan: do review
+- [x] Generator liczb losowych z ziarnem (`src/lib/random.ts`), te same ziarno = to samo zadanie.
+- [x] Typy odpowiedzi i zamiana na LaTeX (`src/lib/answers.ts`), formatowanie liczb po polsku.
+- [x] Interfejs generatora i rejestr (`src/generators/index.ts`) wg `docs/architecture.md`.
+- [x] Wyspa React `Exercise` wg `docs/ui-design.md` (poziomy, losuj, wynik, rozwiązanie,
       sposoby, następne, kopiuj link). Ziarno i typ w adresie (`?z=`).
-- [ ] Generatory „Kolejność działań” poziomy 1–3 wg `docs/content.md`.
-- [ ] Testy: dla każdego poziomu 1000 ziaren, wynik zgodny z niezależnym sprawdzeniem,
+- [x] Generatory „Kolejność działań” poziomy 1–3 wg `docs/content.md`.
+- [x] Testy: dla każdego poziomu 1000 ziaren, wynik zgodny z niezależnym sprawdzeniem,
       zakresy liczb zgodne ze specyfikacją, brak dzielenia z resztą tam, gdzie zakazane.
-- [ ] Ćwiczenia widoczne na stronie tematu.
+- [x] Ćwiczenia widoczne na stronie tematu.
 
 ### Etap 3: Ułamki
 Stan: do zrobienia

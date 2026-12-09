@@ -15,7 +15,7 @@ export const topics: Topic[] = [
     grade: 7,
     section: 'Liczby i działania',
     order: 1,
-    levels: ['kolejnosc-dzialan-1', 'kolejnosc-dzialan-2', 'kolejnosc-dzialan-3'],
+    levels: ['kolejnosc-1', 'kolejnosc-2', 'kolejnosc-3'],
     description: 'nawiasy, potęgi, mnożenie i dzielenie od lewej',
   },
   {

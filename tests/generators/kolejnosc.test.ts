@@ -1,0 +1,68 @@
+import { describe, expect, it } from 'vitest';
+import { generateTask } from '../../src/generators';
+
+function evaluate(expression: string): number {
+  const tokens = expression.match(/\d+|[()+−·:/^]/g) ?? [];
+  let position = 0;
+  function atom(): number {
+    if (tokens[position] === '−') { position++; return -atom(); }
+    if (tokens[position] === '(') {
+      position++;
+      const value = sum();
+      if (tokens[position++] !== ')') throw new Error('Brak nawiasu zamykającego');
+      return value;
+    }
+    const value = Number(tokens[position++]);
+    if (!Number.isFinite(value)) throw new Error('Niepoprawna liczba');
+    return value;
+  }
+  function power(): number {
+    if (tokens[position] === '−') { position++; return -power(); }
+    const value = atom();
+    if (tokens[position] === '^') { position++; return value ** Number(tokens[position++]); }
+    return value;
+  }
+  function product(): number {
+    let value = power();
+    while (tokens[position] === '·' || tokens[position] === ':' || tokens[position] === '/') {
+      const operator = tokens[position++];
+      const right = power();
+      if (operator !== '·' && value % right !== 0) throw new Error(`Dzielenie z resztą w ${expression}`);
+      value = operator === '·' ? value * right : value / right;
+    }
+    return value;
+  }
+  function sum(): number {
+    let value = product();
+    while (tokens[position] === '+' || tokens[position] === '−') {
+      const operator = tokens[position++];
+      const right = product();
+      value = operator === '+' ? value + right : value - right;
+    }
+    return value;
+  }
+  const result = sum();
+  if (position !== tokens.length) throw new Error(`Nieodczytane tokeny w ${expression}`);
+  return result;
+}
+
+describe('generatory kolejności działań', () => {
+  it.each(['kolejnosc-1', 'kolejnosc-2', 'kolejnosc-3'])('sprawdza 1000 ziaren niezależnym ewaluatorem dla %s', (type) => {
+    for (let seed = 1; seed <= 1000; seed++) {
+      const task = generateTask(type, seed);
+      expect(task.type).toBe(type);
+      expect(generateTask(type, seed)).toEqual(task);
+      expect(evaluate(task.promptLatex), `${seed}: ${task.promptLatex}`).toBe(task.answer.kind === 'integer' ? task.answer.value : NaN);
+      const literals = task.promptLatex.match(/\d+/g)?.map(Number) ?? [];
+      expect(Math.max(...literals)).toBeLessThanOrEqual(type === 'kolejnosc-3' ? 10 : 100);
+      const answer = task.answer.kind === 'integer' ? task.answer.value : NaN;
+      if (type === 'kolejnosc-1') expect(answer).toBeGreaterThanOrEqual(0);
+      if (type === 'kolejnosc-2') expect(answer).toBeGreaterThanOrEqual(0);
+      if (type === 'kolejnosc-2') expect(answer).toBeLessThanOrEqual(200);
+      if (type === 'kolejnosc-3') expect(answer).toBeGreaterThanOrEqual(-100);
+      if (type === 'kolejnosc-3') expect(answer).toBeLessThanOrEqual(200);
+      expect(task.methods.length).toBe(1);
+      expect(task.methods[0].steps.length).toBeGreaterThan(0);
+    }
+  });
+});

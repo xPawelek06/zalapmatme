@@ -7,8 +7,8 @@ import rehypeKatex from 'rehype-katex';
 import remarkMath from 'remark-math';
 
 export default defineConfig({
-  site: process.env.SITE_URL,
-  base: '/matma',
+  site: process.env.SITE_URL ?? 'https://xpawelek06.github.io',
+  base: '/zalapmatme',
   integrations: [react(), mdx()],
   markdown: {
     processor: unified({ remarkPlugins: [remarkMath], rehypePlugins: [rehypeKatex] }),
