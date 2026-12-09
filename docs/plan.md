@@ -46,7 +46,7 @@ Stan: do review
 - [x] `npm run check` przechodzi.
 
 ### Etap 2: Silnik ćwiczeń + kolejność działań
-- [ ] Stan: do review
+Stan: do review
 - [x] Generator liczb losowych z ziarnem (`src/lib/random.ts`), te same ziarno = to samo zadanie.
 - [x] Typy odpowiedzi i zamiana na LaTeX (`src/lib/answers.ts`), formatowanie liczb po polsku.
 - [x] Interfejs generatora i rejestr (`src/generators/index.ts`) wg `docs/architecture.md`.

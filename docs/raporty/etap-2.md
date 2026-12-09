@@ -30,3 +30,7 @@
 ## Pytania
 
 - Brak nowych pytań. Odpowiedzi z Etapu 1 zapisane w `docs/pytania.md` zostały wdrożone.
+
+## Dziennik commitów
+
+- `22b15c247d1e5cc7eb64ad13abc5494b900f4212` | Dodaj silnik ćwiczeń kolejności działań | `npm run check` przeszło.
