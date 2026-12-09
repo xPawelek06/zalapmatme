@@ -1,0 +1,48 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { topics } from '../data/topics';
+
+const grades = [...new Set(topics.map((topic) => topic.grade))];
+const sectionsForGrade = (grade: number) => [...new Set(topics.filter((topic) => topic.grade === grade).map((topic) => topic.section))];
+---
+
+<BaseLayout title="Matematyka krok po kroku | matma">
+  <main id="tresc" class="wrap">
+    <section class="intro">
+      <h1>Matematyka krok po kroku</h1>
+      <p>Wyjaśnienia i zadania z matematyki, z rozwiązaniem krok po kroku. Wybierz temat i ćwicz, ile chcesz.</p>
+    </section>
+    <section class="toc" aria-label="Spis tematów">
+      {grades.map((grade) => <section aria-label={`Klasa ${grade}`}>
+        <h2>Klasa {grade}</h2>
+        {sectionsForGrade(grade).map((section) => {
+          const sectionTopics = topics.filter((topic) => topic.grade === grade && topic.section === section).sort((a, b) => a.order - b.order);
+          return <div>
+            <h3>{section}</h3>
+            <ol>
+              {sectionTopics.map((topic) => <li><div>
+                <a href={`${import.meta.env.BASE_URL}/tematy/${topic.slug}/`}>{topic.title}</a>
+                <small>{topic.description}</small>
+              </div></li>)}
+            </ol>
+          </div>;
+        })}
+      </section>)}
+    </section>
+  </main>
+</BaseLayout>
+
+<style>
+  .intro { padding: 56px 0 32px; }
+  .intro h1 { max-width: 12ch; font-size: 56px; letter-spacing: -0.02em; }
+  .intro p { max-width: 46ch; margin: 16px 0 0; color: var(--color-ink-muted); }
+  .toc { padding: 8px 0 64px; }
+  .toc h2 { margin-top: 32px; border-bottom: 2px solid var(--color-ink); padding-bottom: 8px; color: var(--color-ink-muted); font-family: var(--font-body); font-size: 15px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
+  .toc h3 { margin: 24px 0 4px; font-size: 20px; }
+  .toc ol { margin: 0; padding: 0; counter-reset: topics; list-style: none; }
+  .toc li { display: grid; grid-template-columns: 44px 1fr; padding: 14px 0; border-bottom: 1px dashed var(--color-grid); counter-increment: topics; }
+  .toc li::before { padding-top: 2px; color: var(--color-accent); font-family: var(--font-heading); font-weight: 700; content: counter(topics, decimal-leading-zero); }
+  .toc li a { font-size: 20px; font-weight: 700; }
+  .toc li small { display: block; color: var(--color-ink-muted); font-size: 15px; }
+  @media (max-width: 640px) { .intro h1 { font-size: 40px; } }
+</style>
