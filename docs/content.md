@@ -3,6 +3,43 @@
 > To jedyne źródło treści matematycznych. Agent nie dodaje typów zadań, zakresów
 > ani pułapek spoza tego pliku. Brakuje czegoś: `docs/pytania.md`.
 
+## Styl tłumaczenia (najważniejsza sekcja treści)
+Strona ma być nauczycielem „z darem”: takim, po którego wyjaśnieniu każdy od razu
+łapie, o co chodzi. Dotyczy wyjaśnień (MDX), kroków rozwiązań, `hint` i tekstów UI.
+Kroki opisane niżej przy tematach to **logika** (co robimy po kolei). Słowa dobierasz
+według tych zasad:
+
+1. **Najpierw obraz, potem nazwa.** Zaczynasz od sytuacji albo małego przykładu,
+   fachowe słowo pada dopiero potem, raz: „(to się nazywa iloczyn)”. Uczeń musi je
+   znać ze szkoły, ale nie musi przez nie przebrnąć, żeby zrozumieć.
+2. **Najpierw przykład, potem reguła.** Pokaż na małych liczbach, potem powiedz
+   ogólnie: „Widzisz? Wykładniki się dodały. Tak jest zawsze, kiedy…”.
+3. **Jedno zdanie, jedna myśl.** Zdania do ok. 15 słów.
+4. **Słowa z codzienności:** „wynik mnożenia” zamiast „iloczyn”, „dół ułamka”
+   obok „mianownik”, „ładny wynik” zamiast „liczba wymierna”.
+5. **Mów jak do kolegi:** „ty”, „zobacz”, „sprawdź”, „spróbuj”. Zakazane: „zauważmy,
+   że”, „należy”, „wobec tego”, „zatem”, „co należało wykazać”, strona bierna.
+6. **Krok = pytanie, które uczeń sam sobie zadaje,** a potem odpowiedź. Nie opis
+   operacji: „Jaka liczba pomnożona przez siebie daje 36? 6, bo 6·6 = 36.”
+7. **Dlaczego, nie tylko jak:** każda reguła ma krótkie „bo…” na liczbach
+   (rozpisanie, odwrócenie), nie wyprowadzenie z literami.
+8. **Analogie z życia ucznia** (pizza, kieszonkowe, kafelki, jabłka, gra), ale
+   **zawsze prawdziwe matematycznie.** Lepiej bez analogii niż z myląca.
+9. **Prosto, ale prawdziwie.** Nie upraszczaj do fałszu („pierwiastek to połowa”,
+   „minus razy minus, bo tak”) i nie pomijaj wyjątków ważnych w tej klasie.
+10. **Sprawdzenie na końcu,** gdzie się da: „Sprawdź: 6√2 to √36 · √2 = √72. Zgadza się.”
+11. **Test na głos:** czy 12-latek, któremu przeczytasz ten tekst, zrozumie go bez
+    pytania o żadne słowo? Jeśli nie, przepisz.
+
+### Przykłady: przed i po
+| Za „poprawnie” (tak NIE) | Prosto (tak) |
+|---|---|
+| Pierwiastek z iloczynu to iloczyn pierwiastków. | 72 to 36 razy 2. Pierwiastek możesz wziąć z każdej części osobno. Z 36 wychodzi ładne 6, z 2 nie, więc √2 zostaje. |
+| Szukamy największego kwadratu, który dzieli 72. | Szukamy w 72 liczby, z której pierwiastek wychodzi ładnie: 4, 9, 16, 25, 36… Największa, która mieści się w 72 bez reszty, to 36. |
+| Sprowadź ułamki do wspólnego mianownika. | Nie dodasz połówek pizzy do trzecich części, dopóki nie pokroisz obu na takie same kawałki. Kroimy obie na szóste: 1/2 = 3/6, 1/3 = 2/6. |
+| Przy mnożeniu potęg o tych samych podstawach wykładniki dodajemy. | 3² · 3³ to (3·3) · (3·3·3). Policz trójki: jest ich 5. Czyli 3⁵. Wykładniki po prostu się dodały. |
+| Mnożenie i dzielenie są działaniami równorzędnymi. | Mnożenie i dzielenie mają tę samą „rangę”. Kiedy stoją obok siebie, liczysz po kolei od lewej, jak czytasz książkę. |
+
 ## Zasady wspólne dla generatorów
 - Każdy poziom ma kilka **form**. Forma wybierana jednostajnie losowo (z ziarna).
 - Gdy wylosowane liczby łamią warunek (np. wynik ujemny tam, gdzie zakazany), losuj
@@ -10,8 +47,8 @@
   stały przykład podany przy formie (test ma wykazać, że to się nie zdarza w 1000 ziaren).
 - Postać wyniku: liczba całkowita, jeśli się da; ułamek zawsze nieskracalny; ułamek
   niewłaściwy wypisany jako liczba mieszana (np. 7/4 → 1¾ jako `1\frac{3}{4}`).
-- Kroki: każdy krok to jedno zdanie „co robimy i dlaczego” + zapis po kroku.
-  Ostatni krok zawsze kończy się wynikiem. Zdania krótkie, dla 12-latka.
+- Kroki: każdy krok to 1–2 krótkie zdania według „Stylu tłumaczenia” + zapis po kroku.
+  Ostatni krok kończy się wynikiem, a gdy się da, krótkim sprawdzeniem.
 - `hint` = pułapka z listy przy danej formie, pokazywana pod rozwiązaniem jako „Uważaj:”.
 - Drugi sposób (`methods[1]`) tylko tam, gdzie jest opisany niżej, i tylko gdy
   daje inne kroki niż sposób 1.

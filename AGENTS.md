@@ -58,7 +58,10 @@ sekcja „Etapy”.
   komentarz tylko tam, gdzie „dlaczego” nie jest oczywiste.
 
 ## Język
-- Cały interfejs i treści po polsku, prosty język dla 12-latka, zwracamy się na „ty”.
+- Cały interfejs i treści po polsku, zwracamy się na „ty”.
+- **Każdy tekst dla ucznia piszesz według sekcji „Styl tłumaczenia” w `docs/content.md`.**
+  Strona ma tłumaczyć jak najlepszy nauczyciel: prosto, obrazowo, ale prawdziwie.
+  Poprawny, ale „podręcznikowy” tekst to błąd do poprawy, tak samo jak błąd w kodzie.
 - Liczby dziesiętne z przecinkiem (0,25), mnożenie jako `·`, dzielenie jako `:`.
 - W tekstach (UI, treści, dokumentacja) nie używaj myślnika (`-`, `–`, `—`) jako
   łącznika zdania ani wtrącenia: zamiast niego kropka albo przecinek. Minus w

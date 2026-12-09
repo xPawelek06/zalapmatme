@@ -20,4 +20,8 @@ a do uczniów nie trafia nic błędnego. Ok. 30–45 min.
 - Lista poprawek → osobny, wąski `/goal` albo zwykłe polecenie dla Codexa.
 
 ## Wyjaśnienia (etap 6)
-Claude sprawdza matematykę, Paweł czytelność dla ucznia. Dopiero po obu: `reviewed: true` (zmienia Paweł).
+Claude sprawdza matematykę i zgodność ze „Stylem tłumaczenia” (`docs/content.md`), Paweł czytelność dla ucznia.
+Najlepszy test: przeczytać wyjaśnienie na głos uczniowi (np. na korkach) i zanotować każde słowo albo krok, przy którym się zawiesił.
+To samo dotyczy kroków rozwiązań w etapach 2–5: przy review czytaj je jak 12-latek.
+
+Dopiero po obu: `reviewed: true` (zmienia Paweł).
