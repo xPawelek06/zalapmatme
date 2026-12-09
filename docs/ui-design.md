@@ -5,8 +5,9 @@
 od ok. 10 lat (i jego rodzic), często na telefonie. Strona ma być czytelna od
 pierwszego spojrzenia: co to za temat, gdzie wyjaśnienie, gdzie przycisk do zadania.
 
-Charakter dają: ciepłe tło „kartki”, kratka tylko pod zadaniem, wyraźne wzory
-(KaTeX), jeden kolor akcentu jak zakreślacz. Nic więcej.
+Charakter dają: ciepłe tło „kartki”, wyraźne wzory (KaTeX), jeden kolor akcentu
+jak zakreślacz. Nic więcej. (Kratka za zadaniem usunięta 2026-12-09: stały wzór tuż
+za najważniejszą treścią rozprasza, patrz „Skupienie”.)
 
 ## Zakazy (anty „AI slop”)
 - Bez gradientów, cieni „glow”, glassmorphismu, animowanych dekoracji, emoji jako ikon.
@@ -15,18 +16,35 @@ Charakter dają: ciepłe tło „kartki”, kratka tylko pod zadaniem, wyraźne 
 - Bez fontu Inter i bez `system-ui` jako jedynego fontu.
 - Bez nowych kolorów poza tokenami. Akcent tylko na główną akcję i aktywny element.
 
+## Skupienie (zasady z badań, 2026-12-09)
+- **Zero ozdobników** niezwiązanych z nauką: maskotek, ozdobnych obrazków, animacji,
+  wzorów w tle. Metaanalizy „seductive details” (Sundararajan, Adesope 2020; 2026):
+  pogarszają naukę, najbardziej gdy stoją stale obok ważnej treści.
+- **Kolor tylko z znaczeniem** (signaling, metaanaliza Schneider i in. 2018): akcent
+  dla głównej akcji i etykiet kroków; `--color-mark-1/2` do łączenia tego samego
+  elementu w tekście i we wzorze (np. para 2·2 w zdaniu i w zapisie). Najwyżej 2
+  kolory znaczące na krok, zawsze razem z tekstem (pogrubienie), nigdy jako jedyny nośnik.
+- **Akcent tylko na małych powierzchniach** (przycisk, numer kroku, cienka linia).
+  Nigdy jako tło dużych bloków: duże płaszczyzny nasyconego pomarańczu/czerwieni przestymulowują.
+- **Jasne tło, ciemny tekst** (lepsze przy czytaniu, NN/g). Tryb ciemny nie w MVP.
+- **Odsłanianie stopniowe:** słowniczek, obrazek, wzór w karcie, wynik i rozwiązanie
+  domyślnie zwinięte; uczeń widzi tylko to, czego teraz potrzebuje.
+- Jedna kolumna, tekst do 68 znaków, jedna główna akcja na ekran.
+
 ## Tokeny (`src/styles/tokens.css`, jedyne źródło)
 | Token | Wartość | Rola |
 |---|---|---|
 | `--color-paper` | `#FAF7F0` | tło strony |
 | `--color-surface` | `#FFFFFF` | karta zadania, blok rozwiązania |
-| `--color-grid` | `#E6E0D2` | linie kratki (tło karty zadania), obramowania |
+| `--color-grid` | `#E6E0D2` | obramowania, linie między krokami |
 | `--color-ink` | `#1F2430` | tekst główny, wzory |
 | `--color-ink-muted` | `#5B6170` | tekst pomocniczy, numery kroków |
 | `--color-accent` | `#C2410C` | główny przycisk, aktywna zakładka, fokus |
 | `--color-accent-ink` | `#FFFFFF` | tekst na akcencie |
 | `--color-accent-soft` | `#FDEBDD` | tło „Uważaj:”, podświetlenie bieżącego kroku |
 | `--color-draft` | `#FFF3BF` | pasek „SZKIC” (tylko dev) |
+| `--color-mark-1` | `#1D4ED8` | kolor znaczący nr 1: ten sam element w tekście kroku i we wzorze |
+| `--color-mark-2` | `#15803D` | kolor znaczący nr 2 (drugi element w tym samym kroku) |
 
 - Odstępy: skala 4, 8, 12, 16, 24, 32, 48, 64 px (`--space-1` … `--space-8`).
 - Promienie: `--radius-s: 6px` (przyciski, pola), `--radius-m: 12px` (karty). Nie wszystko zaokrąglone tak samo: listy i tekst bez ramek.
@@ -55,10 +73,19 @@ Charakter dają: ciepłe tło „kartki”, kratka tylko pod zadaniem, wyraźne 
   - „Słowniczek” tematu: zwijany blok pod spisem sekcji (`<details>`), pojęcie pogrubione + definicja.
   - Definicja wewnątrz tekstu: pojęcie pogrubione przy pierwszym użyciu, definicja w tym samym zdaniu albo zaraz za nim.
   - „Wytłumacz na obrazku”: przycisk drugorzędny pod sekcją; rozwija blok z obrazkiem (HTML/CSS/SVG) i krótkim tekstem kończącym się zapisem matematycznym.
+- **Wzory** (sekcja między wyjaśnieniem a ćwiczeniami, komponent `FormulaCard`, dane z
+  `src/data/formulas.ts`). Karta w kolejności „najpierw zrozum, potem wzór”:
+  1. „Odkryj sam”: 2–3 krótkie pytania na liczbach, każde z przyciskiem „Pokaż”.
+  2. „Co zauważasz?” + przycisk „Pokaż wzór” (wzór domyślnie zwinięty, uczeń ma najpierw spróbować).
+  3. Wzór: zapis ogólny (duży), to samo słowami, warunek (np. „dla a ≥ 0”) wyraźnie.
+  4. „Skąd to się bierze?” (zwinięte): uzasadnienie na liczbach, krokami.
+  5. „Przykład”: jedno użycie wzoru. Każda karta ma kotwicę `#wzor-<id>`.
+- **Wzór przy kroku:** krok z `formulaId` ma pod zapisem mały odnośnik „Wzór: <zapis>”
+  prowadzący do karty (`#wzor-<id>`).
 - **Ćwiczenia** (wyspa React `Exercise`):
   1. Wybór poziomu: trzy przyciski segmentowe „Poziom 1 / 2 / 3” (podpis: „łatwy / średni / trudny”).
   2. Główna akcja: „Losuj zadanie” (akcent, pełna szerokość na telefonie, min. 48px wysokości).
-  3. Karta zadania (tło w kratkę): polecenie + wzór dużą czcionką.
+  3. Karta zadania (białe tło, cienka ramka, bez wzoru w tle): polecenie + zapis dużą czcionką.
   4. Pod kartą: „Pokaż wynik” (przycisk drugorzędny). Po kliknięciu wynik i przycisk „Pokaż rozwiązanie”.
   5. Rozwiązanie: numerowane kroki: etykieta (pogrubiona, „Krok 1. …”), pod nią zdania i wzór. Przy kilku sposobach zakładki „Sposób 1”, „Sposób 2” z nazwą metody. Pod krokami blok „Uważaj:” (`--color-accent-soft`), jeśli jest `hint`.
   6. Po odsłonięciu wyniku główną akcją staje się „Następne zadanie” (ten sam poziom).

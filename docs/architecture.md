@@ -12,6 +12,7 @@
 | `src/content/topics/<slug>.mdx` | wyjaśnienia tematów (kolekcja treści Astro) |
 | `src/content.config.ts` | schemat kolekcji (frontmatter, w tym `reviewed`) |
 | `src/data/topics.ts` | lista tematów: slug, tytuł, klasa, dział, kolejność, generatory |
+| `src/data/formulas.ts` | wzory (jedno źródło dla kart, kroków i przyszłej ściągi) |
 | `src/generators/<slug>/` | generatory zadań jednego tematu (`level1.ts`, `level2.ts`, `level3.ts`) |
 | `src/generators/index.ts` | rejestr: `typ zadania → generator` |
 | `src/lib/random.ts` | RNG z ziarnem |
@@ -54,6 +55,7 @@ export function answerToLatex(a: Answer): string;
 export interface Step {
   label: string;   // etykieta kroku: PO CO go robimy, np. "Znajdź liczbę kwadratową schowaną w 72"
   text: string;    // 1–3 zdania szczegółów wg „Stylu tłumaczenia” (docs/content.md)
+  formulaId?: string; // wzór użyty w kroku (id z src/data/formulas.ts) → odnośnik do karty
   latex?: string;  // zapis po tym kroku, np. "(18-6):3\\cdot 2 = 12:3\\cdot 2"
 }
 export interface Method {
@@ -71,6 +73,28 @@ export interface Task {
 }
 export type Generator = (seed: number) => Task;
 ```
+
+```ts
+// src/data/formulas.ts
+export interface Formula {
+  id: string;              // np. "pierw-iloczyn" → kotwica #wzor-pierw-iloczyn
+  topic: string;           // slug tematu
+  latex: string;           // zapis ogólny, np. "\\sqrt{a\\cdot b} = \\sqrt{a}\\cdot\\sqrt{b}"
+  words: string;           // to samo słowami
+  condition?: string;      // np. "dla a ≥ 0 i b ≥ 0"
+  discover: { questionLatex: string; answerLatex: string }[]; // 2–3 pytania „Odkryj sam”
+  notice: string;          // co uczeń ma zauważyć (pokazywane po „Pokaż wzór”)
+  why: Step[];             // „Skąd to się bierze?”
+  example: { latex: string; text?: string };
+  reviewed: boolean;       // false = nie pokazuj w buildzie produkcyjnym
+}
+```
+
+## Kolory znaczące w krokach
+- W `Step.text` fragment w kolorze: `<m1>2 · 2</m1>`, `<m2>3 · 3</m2>` (komponent zamienia
+  na `<span class="mark-1">`; żadnego innego HTML w tekście).
+- W LaTeX: `\htmlClass{mark-1}{2 \cdot 2}`; KaTeX z opcją `trust` dopuszczającą
+  wyłącznie `\htmlClass` z klasami `mark-1` i `mark-2`.
 
 ## Zasady
 - Generator jest **czystą funkcją ziarna**: brak `Math.random`, brak dat, brak stanu.

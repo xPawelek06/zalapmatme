@@ -226,6 +226,101 @@ k²·m = liczba w formie 3, k² < n < (k+1)² w poziomie 2).
 
 ---
 
+## Wzory (dane do `src/data/formulas.ts`, etap 6)
+
+> Zasada: **najpierw zrozum, potem wzór.** Uczeń najpierw sam liczy 2–3 przykłady
+> („Odkryj sam”), zauważa regułę, dopiero potem widzi wzór ogólny, uzasadnienie i
+> użycie. Oparte na: zrozumienie przed zapamiętaniem (dłuższa pamięć, łatwiejsze
+> odtworzenie), odkrywanie z naprowadzaniem zamiast „odkryj sam bez pomocy”
+> (metaanaliza Alfieri i in. 2011), rozwiązane przykłady, przypominanie z pamięci (etap 7b).
+> Treści poniżej to szkic sprawdzony matematycznie przez Claude; `reviewed: false`
+> do czasu review Pawła. Styl: jak w „Stylu tłumaczenia”.
+> Format: **id**: wzór | słowami | warunek | Odkryj sam (pytanie → odpowiedź) | Co zauważasz | Skąd to się bierze | Przykład.
+
+### Kolejność działań
+Brak wzorów: reguły kolejności są w wyjaśnieniu.
+
+### Ułamki
+- **ul-wspolny-mianownik**: a/m + b/m = (a + b)/m, a/m − b/m = (a − b)/m | ułamki o tym samym mianowniku dodajesz (odejmujesz), dodając (odejmując) liczniki; mianownik zostaje | m ≠ 0
+  - Odkryj: 1/5 + 2/5 → 3/5; 4/9 − 1/9 → 3/9 = 1/3
+  - Zauważ: zmieniają się tylko liczniki.
+  - Skąd: piąte części są tej samej wielkości. 1 piąta i 2 piąte to razem 3 piąte, tak jak 1 jabłko i 2 jabłka to 3 jabłka. Nazwa części („piąte”) się nie zmienia.
+  - Przykład: 2/7 + 3/7 = 5/7.
+- **ul-rozszerzanie**: a/b = (a·k)/(b·k) | licznik i mianownik możesz pomnożyć (albo podzielić) przez tę samą liczbę, a wartość ułamka się nie zmieni | b ≠ 0, k ≠ 0
+  - Odkryj: 1/2 i 2/4 (pasek podzielony na 2 i na 4 części) → to ta sama ilość; 1/3 i 2/6 → ta sama ilość
+  - Zauważ: licznik i mianownik pomnożone przez tę samą liczbę.
+  - Skąd: każdą część tniesz na k mniejszych. Części jest k razy więcej, ale każda jest k razy mniejsza, więc razem to tyle samo. Skracanie to to samo w drugą stronę.
+  - Przykład: 1/3 = 2/6 = 4/12; 6/8 = 3/4.
+- **ul-mnozenie**: (a/b)·(c/d) = (a·c)/(b·d) | ułamki mnożysz, mnożąc licznik przez licznik i mianownik przez mianownik | b ≠ 0, d ≠ 0
+  - Odkryj: połowa z 1/3 pizzy → 1/6; 1/2 · 1/2 → 1/4
+  - Zauważ: liczniki pomnożone przez siebie, mianowniki przez siebie.
+  - Skąd: 1/2 · 1/3 to połowa z trzeciej części. Gdy każdą trzecią część przetniesz na pół, w całej pizzy jest 2·3 = 6 takich kawałków, a bierzesz jeden: 1/6.
+  - Przykład: 2/3 · 4/5 = 8/15.
+- **ul-dzielenie**: (a/b) : (c/d) = (a/b)·(d/c) | dzielenie przez ułamek to mnożenie przez jego odwrotność | b ≠ 0, c ≠ 0, d ≠ 0
+  - Odkryj: 2 : 1/2 („ile połówek mieści się w 2?”) → 4; 3 : 1/4 → 12
+  - Zauważ: wynik jest taki sam jak 2 · 2 i 3 · 4, czyli mnożenie przez odwrotność.
+  - Skąd: dzielenie pyta, ile razy coś się mieści. W 1 całości mieszczą się 2 połówki, więc w 2 całościach mieszczą się 2 · 2 = 4 połówki.
+  - Przykład: 3/4 : 1/2 = 3/4 · 2/1 = 6/4 = 1½.
+
+### Potęgi
+- **pot-iloczyn**: aᵐ · aⁿ = aᵐ⁺ⁿ | potęgi o tej samej podstawie mnożysz, dodając wykładniki | m, n naturalne
+  - Odkryj: 2² · 2³ = 4 · 8 = ? → 32 = 2⁵; 3¹ · 3² = 3 · 9 = ? → 27 = 3³
+  - Zauważ: 2 + 3 = 5 i 1 + 2 = 3, wykładniki się dodały.
+  - Skąd: 2² · 2³ = (2·2) · (2·2·2). Policz dwójki: jest ich 5, czyli 2⁵.
+  - Przykład: 5⁴ · 5³ = 5⁷.
+- **pot-iloraz**: aᵐ : aⁿ = aᵐ⁻ⁿ | potęgi o tej samej podstawie dzielisz, odejmując wykładniki | a ≠ 0, m > n (w 7. klasie)
+  - Odkryj: 2⁵ : 2² = 32 : 4 = ? → 8 = 2³; 3⁴ : 3¹ = 81 : 3 = ? → 27 = 3³
+  - Zauważ: 5 − 2 = 3 i 4 − 1 = 3, wykładniki się odjęły.
+  - Skąd: 2⁵ : 2² = (2·2·2·2·2) : (2·2). Dzielenie przez 2·2 zabiera dwie dwójki, zostają trzy: 2³.
+  - Przykład: 7⁸ : 7⁵ = 7³.
+- **pot-potega**: (aᵐ)ⁿ = aᵐ·ⁿ | potęgę podnosisz do potęgi, mnożąc wykładniki | m, n naturalne
+  - Odkryj: (2²)³ = 4³ = ? → 64 = 2⁶; (3²)² = 9² = ? → 81 = 3⁴
+  - Zauważ: 2 · 3 = 6 i 2 · 2 = 4, wykładniki się pomnożyły.
+  - Skąd: (2²)³ = 2² · 2² · 2². Z poprzedniego wzoru wykładniki się dodają: 2 + 2 + 2 = 6, czyli 3 razy po 2.
+  - Przykład: (3⁴)² = 3⁸.
+- **pot-ulamek**: (a/b)ⁿ = aⁿ/bⁿ | ułamek podnosisz do potęgi, podnosząc licznik i mianownik | b ≠ 0
+  - Odkryj: (2/3)² = 2/3 · 2/3 = ? → 4/9; (1/2)³ → 1/8
+  - Zauważ: do potęgi poszedł i licznik, i mianownik.
+  - Skąd: potęga to mnożenie, a ułamki mnożysz licznik przez licznik i mianownik przez mianownik (wzór ul-mnozenie).
+  - Przykład: (3/5)² = 9/25.
+
+### Pierwiastki
+- **pierw-kwadrat**: √(a²) = a | pierwiastek z kwadratu liczby nieujemnej to ta sama liczba | a ≥ 0
+  - Odkryj: √(3²) = √9 = ? → 3; √(5²) = √25 = ? → 5; √(10²) → 10
+  - Zauważ: wychodzi liczba, którą podnosiliśmy do kwadratu.
+  - Skąd: √(3²) pyta, jaka liczba nieujemna razy sama siebie daje 3 · 3. Odpowiedź widać od razu: 3. Warunek a ≥ 0 jest potrzebny, bo (−3)² = 9, a √9 = 3, nie −3.
+  - Przykład: √(2 · 2) = √(2²) = 2.
+- **pierw-szescian**: ∛(a³) = a | pierwiastek sześcienny z sześcianu liczby to ta sama liczba | każda liczba a
+  - Odkryj: ∛(2³) = ∛8 = ? → 2; ∛((−2)³) = ∛(−8) = ? → −2
+  - Zauważ: działa też dla liczb ujemnych.
+  - Skąd: ∛ pyta, jaka liczba razy sama siebie trzy razy daje a · a · a. To a. Iloczyn trzech liczb ujemnych jest ujemny, dlatego tu nie trzeba warunku.
+  - Przykład: ∛(−27) = −3.
+- **pierw-iloczyn**: √(a · b) = √a · √b | pierwiastek z iloczynu możesz policzyć osobno dla każdej liczby | a ≥ 0, b ≥ 0; NIE działa dla dodawania
+  - Odkryj: √(4 · 9) = √36 = ? → 6, a √4 · √9 = 2 · 3 = ? → 6; √(4 · 25) i √4 · √25 → 10 i 10
+  - Zauważ: oba sposoby dają ten sam wynik.
+  - Skąd: (2 · 3) · (2 · 3) = (2 · 2) · (3 · 3) = 4 · 9 = 36. Czyli 2 · 3 to liczba, która razy sama siebie daje 4 · 9, a to jest właśnie √(4 · 9).
+  - Przykład: √72 = √(36 · 2) = √36 · √2 = 6√2.
+- **pierw-iloraz**: √(a/b) = √a / √b | pierwiastek z ułamka to pierwiastek z licznika przez pierwiastek z mianownika | a ≥ 0, b > 0
+  - Odkryj: √(9/16) → 3/4, a √9 / √16 = 3/4; √(25/49) → 5/7
+  - Zauważ: liczysz osobno górę i dół.
+  - Skąd: 3/4 · 3/4 = (3 · 3)/(4 · 4) = 9/16, więc √(9/16) = 3/4.
+  - Przykład: √(1/4) = 1/2.
+- **pierw-do-kwadratu**: (√a)² = a | pierwiastek podniesiony do kwadratu daje liczbę spod pierwiastka | a ≥ 0
+  - Odkryj: (√9)² = 3² = ? → 9; (√16)² → 16; (√2)² = ? → 2
+  - Zauważ: kwadrat „odwraca” pierwiastek.
+  - Skąd: √2 to z definicji liczba nieujemna, która razy sama siebie daje 2. Czyli √2 · √2 = 2.
+  - Przykład: √7 · √7 = 7.
+
+### Gdzie wzory pojawiają się w krokach (`formulaId`, kolory znaczące)
+- `pierwiastki-3`, forma 1 i sposób 1 formy 3: krok rozdzielania pierwiastka → `pierw-iloczyn`.
+- `pierwiastki-3`, forma 2: → `pierw-iloraz` (w postaci √a : √b = √(a : b)).
+- `pierwiastki-3`, forma 3, sposób 2, krok „pary”: → `pierw-kwadrat`; pary w kolorach:
+  pierwsza para `mark-1`, druga `mark-2`, w tekście i w zapisie (np. `\htmlClass{mark-1}{(2 \cdot 2)}`).
+- `pierwiastki-1`, forma ułamkowa: → `pierw-iloraz`; forma ∛: → `pierw-szescian`.
+- `potegi-2`: → `pot-iloczyn` / `pot-iloraz`; `potegi-3`: → `pot-potega` (+ iloczyn/iloraz); `potegi-1` forma `(p/q)²`: → `pot-ulamek`.
+- `ulamki-1`: → `ul-wspolny-mianownik`; `ulamki-2`: krok rozszerzania → `ul-rozszerzanie`, krok dodawania → `ul-wspolny-mianownik`;
+  `ulamki-3`: → `ul-mnozenie` / `ul-dzielenie`.
+
 ## Wyjaśnienia (MDX, etap 6)
 Plik `src/content/topics/<slug>.mdx`, frontmatter: `title`, `reviewed: false`.
 Sekcje w tej kolejności, razem do ok. 600 słów:

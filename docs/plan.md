@@ -76,6 +76,10 @@ Stan: do zrobienia
 Stan: do zrobienia
 - [ ] Plik MDX dla każdego z 4 tematów wg punktów z `docs/content.md` (słowniczek, bloki „Wytłumacz na obrazku”), `reviewed: false`.
 - [ ] Komponenty `Glossary` i `OnPicture` wg `docs/ui-design.md`.
+- [ ] `src/data/formulas.ts` ze wzorami z `docs/content.md` (sekcja „Wzory”), `reviewed: false`,
+      komponent `FormulaCard` (kolejność „najpierw zrozum”), sekcja „Wzory” na stronie tematu.
+- [ ] Odnośniki „Wzór: …” przy krokach generatorów (`formulaId`) i kolory znaczące
+      (`mark-1`, `mark-2`) w krokach opisanych w `docs/content.md`.
 - [ ] Mechanizm: w buildzie produkcyjnym wyjaśnienie z `reviewed: false` się nie
       pokazuje (zamiast niego krótka informacja „Wyjaśnienie w przygotowaniu”),
       w `npm run dev` pokazuje się z wyraźnym paskiem „SZKIC, niesprawdzone”.
@@ -90,6 +94,7 @@ Stan: do zrobienia
 
 ## Po MVP (kolejne cele, każdy osobno speców przed startem)
 7a. „Dokończ rozwiązanie”: przykłady z wygaszanymi krokami od końca (backward fading), uczeń dopisuje brakujące kroki.
+7b. Strona „Wszystkie wzory” (do druku) z trybem „Zakryj i sprawdź się” (przypominanie z pamięci), później powtórki rozłożone w czasie.
 8. Kolejne tematy SP (procenty, liczby ujemne, ułamki dziesiętne, wyrażenia algebraiczne, Pitagoras), potem E8.
 9. Cele z paskiem postępu (np. „Egzamin ósmoklasisty”), wymagania CKE wpisane ręcznie,
    postęp w `localStorage` (bez kont).
