@@ -7,7 +7,7 @@ import rehypeKatex from 'rehype-katex';
 import remarkMath from 'remark-math';
 
 export default defineConfig({
-  site: 'https://example.github.io',
+  site: process.env.SITE_URL,
   base: '/matma',
   integrations: [react(), mdx()],
   markdown: {

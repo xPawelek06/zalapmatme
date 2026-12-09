@@ -31,6 +31,9 @@ Wersje zainstalowane dla Etapu 1:
 | @fontsource/atkinson-hyperlegible | 5.3.1 |
 | @fontsource/bricolage-grotesque | 5.3.1 |
 
+Po ustaleniu adresu GitHub Pages ustaw `SITE_URL` podczas builda. Prefiks repozytorium
+`/matma` jest ustawiony w `astro.config.mjs`.
+
 ## Kontrole przed zakończeniem etapu
 1. `npm run check` bez błędów i ostrzeżeń TypeScript.
 2. Testy generatorów: 1000 ziaren na poziom, niezależne sprawdzenie wyniku, zakresy.
