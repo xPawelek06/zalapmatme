@@ -11,7 +11,7 @@ Postęp: `/status`.
 
 ## Etap 2
 ```
-/goal Zrealizuj Etap 2 z docs/plan.md (silnik ćwiczeń + kolejność działań). Przeczytaj AGENTS.md, docs/architecture.md, docs/content.md (temat Kolejność działań) i docs/ui-design.md (widok tematu, Ćwiczenia). Wygląd i zachowanie ćwiczeń odtwórz według docs/mockups/temat.html. Gotowe, gdy kryteria Etapu 2 są odhaczone, testy 1000 ziaren na poziom z niezależnym ewaluatorem przechodzą, npm run check przechodzi, raport w docs/raporty/etap-2.md. Nie zaczynaj Etapu 3.
+/goal Zrealizuj Etap 2 z docs/plan.md (silnik ćwiczeń + kolejność działań). Przeczytaj AGENTS.md, docs/architecture.md, docs/content.md (temat Kolejność działań) i docs/ui-design.md (widok tematu, Ćwiczenia). Wygląd i zachowanie ćwiczeń odtwórz według docs/mockups/temat.html. Pracujesz bez nadzoru: obowiązuje sekcja „Praca bez nadzoru” z AGENTS.md (gałąź etap-2, dziennik po każdym commicie, nie pytasz). Najpierw popraw id poziomów w src/data/topics.ts na nazwy z docs/content.md (kolejnosc-1, kolejnosc-2, kolejnosc-3). Gotowe, gdy kryteria Etapu 2 są odhaczone, testy 1000 ziaren na poziom z niezależnym ewaluatorem przechodzą, npm run check przechodzi, raport w docs/raporty/etap-2.md. Nie zaczynaj Etapu 3.
 ```
 
 ## Etap 3

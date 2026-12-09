@@ -57,6 +57,24 @@ sekcja „Etapy”.
 - Kod czytelny dla juniora: krótkie funkcje, nazwy opisowe po angielsku,
   komentarz tylko tam, gdzie „dlaczego” nie jest oczywiste.
 
+## Praca bez nadzoru (Full Access)
+Gdy pracujesz z pełnym dostępem, właściciela nie ma przy komputerze. Nie pytasz go o nic.
+- **Nie czekasz na odpowiedź.** Decyzję, której dokumentacja nie rozstrzyga, podejmujesz
+  najprostszą zgodną z `docs/`, zapisujesz ją w `docs/pytania.md` (co i dlaczego) i robisz dalej.
+- **Gałąź etapu:** pracujesz na gałęzi `etap-N` (utwórz ją z `main` na starcie etapu).
+  Nie łączysz z `main`, nie usuwasz gałęzi, nie przepisujesz historii
+  (`reset --hard`, `rebase`, `push --force`, `commit --amend` na cudzych commitach).
+- **Tylko folder projektu:** nie czytasz, nie zmieniasz i nie usuwasz niczego poza
+  `E:\HomeProjects\matma`. Bez instalacji globalnych (`npm -g`, winget, choco, pip)
+  i bez zmian w ustawieniach systemu, gita albo edytora.
+- **Sieć:** tylko `npm install` pakietów ze stosu wyżej i czytanie dokumentacji narzędzi.
+  Nie pushujesz, nie wysyłasz niczego do zewnętrznych usług.
+- **Dziennik na bieżąco:** po każdym commicie dopisujesz do `docs/raporty/etap-N.md`
+  jedną linię: hash, co zrobione, wynik `npm run check`. Gdy praca się urwie (limit,
+  błąd), z dziennika ma być widać, gdzie stanąłeś i co dalej.
+- **Utknąłeś** (ten sam błąd 3 razy z rzędu): zapisz w dzienniku, co próbowałeś,
+  oznacz kryterium jako niespełnione i przejdź do następnego kryterium etapu.
+
 ## Język
 - Cały interfejs i treści po polsku, zwracamy się na „ty”.
 - **Każdy tekst dla ucznia piszesz według sekcji „Styl tłumaczenia” w `docs/content.md`.**
