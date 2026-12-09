@@ -2,12 +2,12 @@ import type { Task } from '../index';
 
 export function task(type: string, seed: number, expression: string, value: number, work: string[], hint?: string): Task {
   return {
-    type, seed, promptText: 'Oblicz.', promptLatex: expression,
+    type, seed, promptText: 'Oblicz.', promptLatex: expression.replaceAll('·', '\\cdot '),
     answer: { kind: 'integer', value },
     methods: [{ name: 'Sposób 1: kolejność działań', steps: work.map((line, index) => ({
       label: ['Wykonaj działanie z pierwszeństwem', 'Oblicz pozostałe działania'][Math.min(index, 1)],
       text: index === work.length - 1 ? 'Oblicz pozostałe działania i sprawdź wynik.' : 'Wykonaj działanie o pierwszeństwie. Zapisz całe wyrażenie po tej zmianie.',
-      latex: line,
+      latex: line.replaceAll('·', '\\cdot '),
     })) }],
     ...(hint ? { hint } : {}),
   };

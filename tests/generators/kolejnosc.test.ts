@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { generateTask } from '../../src/generators';
 
 function evaluate(expression: string): number {
-  const tokens = expression.match(/\d+|[()+−·:/^]/g) ?? [];
+  const tokens = expression.match(/\\cdot|\d+|[()+−·:/^]/g) ?? [];
   let position = 0;
   function atom(): number {
     if (tokens[position] === '−') { position++; return -atom(); }
@@ -24,11 +24,11 @@ function evaluate(expression: string): number {
   }
   function product(): number {
     let value = power();
-    while (tokens[position] === '·' || tokens[position] === ':' || tokens[position] === '/') {
+    while (tokens[position] === '·' || tokens[position] === '\\cdot' || tokens[position] === ':' || tokens[position] === '/') {
       const operator = tokens[position++];
       const right = power();
-      if (operator !== '·' && value % right !== 0) throw new Error(`Dzielenie z resztą w ${expression}`);
-      value = operator === '·' ? value * right : value / right;
+      if (operator !== '·' && operator !== '\\cdot' && value % right !== 0) throw new Error(`Dzielenie z resztą w ${expression}`);
+      value = operator === '·' || operator === '\\cdot' ? value * right : value / right;
     }
     return value;
   }
@@ -52,6 +52,8 @@ describe('generatory kolejności działań', () => {
       const task = generateTask(type, seed);
       expect(task.type).toBe(type);
       expect(generateTask(type, seed)).toEqual(task);
+      expect(task.promptLatex).not.toContain('·');
+      expect(task.methods.flatMap((method) => method.steps).every((step) => !step.latex?.includes('·'))).toBe(true);
       expect(evaluate(task.promptLatex), `${seed}: ${task.promptLatex}`).toBe(task.answer.kind === 'integer' ? task.answer.value : NaN);
       const literals = task.promptLatex.match(/\d+/g)?.map(Number) ?? [];
       expect(Math.max(...literals)).toBeLessThanOrEqual(type === 'kolejnosc-3' ? 10 : 100);
