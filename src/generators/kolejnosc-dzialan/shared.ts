@@ -1,16 +1,20 @@
 import type { Task } from '../index';
 
-export function task(type: string, seed: number, expression: string, value: number, work: string[], hint?: string): Task {
+export function task(type: string, seed: number, expression: string, value: number, work: string[], labels: string[], hint?: string): Task {
   return {
-    type, seed, promptText: 'Oblicz.', promptLatex: expression.replaceAll('·', '\\cdot '),
+    type, seed, promptText: 'Oblicz.', promptLatex: formatMath(expression),
     answer: { kind: 'integer', value },
     methods: [{ name: 'Sposób 1: kolejność działań', steps: work.map((line, index) => ({
-      label: ['Wykonaj działanie z pierwszeństwem', 'Oblicz pozostałe działania'][Math.min(index, 1)],
-      text: index === work.length - 1 ? 'Oblicz pozostałe działania i sprawdź wynik.' : 'Wykonaj działanie o pierwszeństwie. Zapisz całe wyrażenie po tej zmianie.',
-      latex: line.replaceAll('·', '\\cdot '),
+      label: labels[index],
+      text: 'Wykonaj to działanie i zapisz wynik w całym wyrażeniu.',
+      latex: formatMath(line),
     })) }],
     ...(hint ? { hint } : {}),
   };
+}
+
+function formatMath(expression: string): string {
+  return expression.replaceAll('·', '\\cdot ').replaceAll('-', '−');
 }
 
 export function divisionHint(): string {

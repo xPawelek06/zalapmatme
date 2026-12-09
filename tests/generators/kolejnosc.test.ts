@@ -55,6 +55,10 @@ describe('generatory kolejności działań', () => {
       expect(task.promptLatex).not.toContain('·');
       expect(task.methods.flatMap((method) => method.steps).every((step) => !step.latex?.includes('·'))).toBe(true);
       expect(evaluate(task.promptLatex), `${seed}: ${task.promptLatex}`).toBe(task.answer.kind === 'integer' ? task.answer.value : NaN);
+      for (const step of task.methods.flatMap((method) => method.steps)) {
+        expect(step.latex, `${seed}: ${step.label}`).toBeDefined();
+        expect(evaluate(step.latex!), `${seed}: ${step.latex}`).toBe(task.answer.kind === 'integer' ? task.answer.value : NaN);
+      }
       const literals = task.promptLatex.match(/\d+/g)?.map(Number) ?? [];
       expect(Math.max(...literals)).toBeLessThanOrEqual(type === 'kolejnosc-3' ? 10 : 100);
       const answer = task.answer.kind === 'integer' ? task.answer.value : NaN;
