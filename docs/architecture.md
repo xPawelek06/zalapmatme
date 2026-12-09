@@ -7,7 +7,7 @@
 | `src/pages/tematy/[slug].astro` | strona tematu: wyjaśnienie + wyspa ćwiczeń |
 | `src/pages/404.astro` | strona błędu po polsku |
 | `src/layouts/BaseLayout.astro` | `<html lang="pl">`, nagłówek, stopka, link „Przejdź do treści” |
-| `src/components/` | komponenty Astro (statyczne) |
+| `src/components/` | komponenty Astro (statyczne), w tym `OnPicture` (blok „Wytłumacz na obrazku”) i `Glossary` (słowniczek) |
 | `src/components/exercise/` | wyspa React `Exercise` i jej części (jedyny kod React) |
 | `src/content/topics/<slug>.mdx` | wyjaśnienia tematów (kolekcja treści Astro) |
 | `src/content.config.ts` | schemat kolekcji (frontmatter, w tym `reviewed`) |
@@ -52,7 +52,8 @@ export function answerToLatex(a: Answer): string;
 ```ts
 // src/generators/index.ts
 export interface Step {
-  text: string;    // zdanie po polsku, co robimy i DLACZEGO (krótko)
+  label: string;   // etykieta kroku: PO CO go robimy, np. "Znajdź liczbę kwadratową schowaną w 72"
+  text: string;    // 1–3 zdania szczegółów wg „Stylu tłumaczenia” (docs/content.md)
   latex?: string;  // zapis po tym kroku, np. "(18-6):3\\cdot 2 = 12:3\\cdot 2"
 }
 export interface Method {

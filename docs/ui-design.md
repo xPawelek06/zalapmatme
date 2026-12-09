@@ -52,12 +52,15 @@ Charakter dają: ciepłe tło „kartki”, kratka tylko pod zadaniem, wyraźne 
 - Okruszki: „Tematy / Klasa 7 / Pierwiastki”.
 - H1 tematu, pod nim spis sekcji (kotwice): „Wyjaśnienie”, „Ćwiczenia”.
 - Wyjaśnienie (MDX). Wzory KaTeX w tekście i blokowe.
+  - „Słowniczek” tematu: zwijany blok pod spisem sekcji (`<details>`), pojęcie pogrubione + definicja.
+  - Definicja wewnątrz tekstu: pojęcie pogrubione przy pierwszym użyciu, definicja w tym samym zdaniu albo zaraz za nim.
+  - „Wytłumacz na obrazku”: przycisk drugorzędny pod sekcją; rozwija blok z obrazkiem (HTML/CSS/SVG) i krótkim tekstem kończącym się zapisem matematycznym.
 - **Ćwiczenia** (wyspa React `Exercise`):
   1. Wybór poziomu: trzy przyciski segmentowe „Poziom 1 / 2 / 3” (podpis: „łatwy / średni / trudny”).
   2. Główna akcja: „Losuj zadanie” (akcent, pełna szerokość na telefonie, min. 48px wysokości).
   3. Karta zadania (tło w kratkę): polecenie + wzór dużą czcionką.
   4. Pod kartą: „Pokaż wynik” (przycisk drugorzędny). Po kliknięciu wynik i przycisk „Pokaż rozwiązanie”.
-  5. Rozwiązanie: numerowane kroki (zdanie + wzór). Przy kilku sposobach zakładki „Sposób 1”, „Sposób 2” z nazwą metody. Pod krokami blok „Uważaj:” (`--color-accent-soft`), jeśli jest `hint`.
+  5. Rozwiązanie: numerowane kroki: etykieta (pogrubiona, „Krok 1. …”), pod nią zdania i wzór. Przy kilku sposobach zakładki „Sposób 1”, „Sposób 2” z nazwą metody. Pod krokami blok „Uważaj:” (`--color-accent-soft`), jeśli jest `hint`.
   6. Po odsłonięciu wyniku główną akcją staje się „Następne zadanie” (ten sam poziom).
   7. Link „Skopiuj link do tego zadania” (mały, tekstowy) z potwierdzeniem „Skopiowano”.
   - Stan pusty (przed pierwszym losowaniem): „Wybierz poziom i wylosuj zadanie. Rozwiąż je na kartce, potem sprawdź wynik.”

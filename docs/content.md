@@ -4,41 +4,86 @@
 > ani pułapek spoza tego pliku. Brakuje czegoś: `docs/pytania.md`.
 
 ## Styl tłumaczenia (najważniejsza sekcja treści)
-Strona ma być nauczycielem „z darem”: takim, po którego wyjaśnieniu każdy od razu
-łapie, o co chodzi. Dotyczy wyjaśnień (MDX), kroków rozwiązań, `hint` i tekstów UI.
-Kroki opisane niżej przy tematach to **logika** (co robimy po kolei). Słowa dobierasz
-według tych zasad:
+Strona ma tłumaczyć jak nauczyciel „z darem”. Zasady oparte na badaniach (źródła na
+końcu sekcji). Dotyczą wyjaśnień (MDX), kroków rozwiązań, `hint` i tekstów UI.
+Kroki opisane przy tematach to **logika** (co robimy po kolei); słowa dobierasz według zasad niżej.
 
-1. **Najpierw obraz, potem nazwa.** Zaczynasz od sytuacji albo małego przykładu,
-   fachowe słowo pada dopiero potem, raz: „(to się nazywa iloczyn)”. Uczeń musi je
-   znać ze szkoły, ale nie musi przez nie przebrnąć, żeby zrozumieć.
-2. **Najpierw przykład, potem reguła.** Pokaż na małych liczbach, potem powiedz
-   ogólnie: „Widzisz? Wykładniki się dodały. Tak jest zawsze, kiedy…”.
-3. **Jedno zdanie, jedna myśl.** Zdania do ok. 15 słów.
-4. **Słowa z codzienności:** „wynik mnożenia” zamiast „iloczyn”, „dół ułamka”
-   obok „mianownik”, „ładny wynik” zamiast „liczba wymierna”.
-5. **Mów jak do kolegi:** „ty”, „zobacz”, „sprawdź”, „spróbuj”. Zakazane: „zauważmy,
-   że”, „należy”, „wobec tego”, „zatem”, „co należało wykazać”, strona bierna.
-6. **Krok = pytanie, które uczeń sam sobie zadaje,** a potem odpowiedź. Nie opis
-   operacji: „Jaka liczba pomnożona przez siebie daje 36? 6, bo 6·6 = 36.”
-7. **Dlaczego, nie tylko jak:** każda reguła ma krótkie „bo…” na liczbach
-   (rozpisanie, odwrócenie), nie wyprowadzenie z literami.
-8. **Analogie z życia ucznia** (pizza, kieszonkowe, kafelki, jabłka, gra), ale
-   **zawsze prawdziwe matematycznie.** Lepiej bez analogii niż z myląca.
-9. **Prosto, ale prawdziwie.** Nie upraszczaj do fałszu („pierwiastek to połowa”,
-   „minus razy minus, bo tak”) i nie pomijaj wyjątków ważnych w tej klasie.
-10. **Sprawdzenie na końcu,** gdzie się da: „Sprawdź: 6√2 to √36 · √2 = √72. Zgadza się.”
-11. **Test na głos:** czy 12-latek, któremu przeczytasz ten tekst, zrozumie go bez
-    pytania o żadne słowo? Jeśli nie, przepisz.
+### Dwie warstwy
+1. **Wersja główna: poprawna i zrozumiała naraz.** Matematycznie precyzyjna, ale
+   na poziomie czytania ucznia (krótkie zdania, „ty”, każde pojęcie zdefiniowane).
+2. **„Wytłumacz na obrazku”** (rozwijany blok pod daną częścią wyjaśnienia): ten sam
+   pomysł na konkrecie (kafelki, pizza, pasek, kostki) i w mniejszych krokach, z
+   wyraźnym połączeniem obrazka z zapisem matematycznym na końcu. **Nie** używa
+   luźniejszych słów: obowiązują te same definicje.
 
-### Przykłady: przed i po
-| Za „poprawnie” (tak NIE) | Prosto (tak) |
-|---|---|
-| Pierwiastek z iloczynu to iloczyn pierwiastków. | 72 to 36 razy 2. Pierwiastek możesz wziąć z każdej części osobno. Z 36 wychodzi ładne 6, z 2 nie, więc √2 zostaje. |
-| Szukamy największego kwadratu, który dzieli 72. | Szukamy w 72 liczby, z której pierwiastek wychodzi ładnie: 4, 9, 16, 25, 36… Największa, która mieści się w 72 bez reszty, to 36. |
-| Sprowadź ułamki do wspólnego mianownika. | Nie dodasz połówek pizzy do trzecich części, dopóki nie pokroisz obu na takie same kawałki. Kroimy obie na szóste: 1/2 = 3/6, 1/3 = 2/6. |
-| Przy mnożeniu potęg o tych samych podstawach wykładniki dodajemy. | 3² · 3³ to (3·3) · (3·3·3). Policz trójki: jest ich 5. Czyli 3⁵. Wykładniki po prostu się dodały. |
-| Mnożenie i dzielenie są działaniami równorzędnymi. | Mnożenie i dzielenie mają tę samą „rangę”. Kiedy stoją obok siebie, liczysz po kolei od lewej, jak czytasz książkę. |
+### Zasady
+1. **Żadnego słowa bez definicji.** Potoczne skróty („wychodzi ładnie”, „to się
+   skraca”, „przerzuć na drugą stronę”) są zakazane, bo nowicjusz nie wie, co znaczą,
+   a później prowadzą do błędów. Pojęcie pada pierwszy raz zawsze z definicją ze
+   „Słowniczka” danego tematu, potem używasz go konsekwentnie, tym samym słowem.
+2. **Definicja = poprawna + prosta + przykład + nie-przykład.** Np. „Liczba kwadratowa
+   to wynik mnożenia liczby całkowitej przez samą siebie, np. 36 = 6·6. Liczba 2 nie
+   jest kwadratowa, bo żadna liczba całkowita razy sama siebie nie daje 2.”
+3. **Etykieta kroku:** każdy krok rozwiązania zaczyna się krótkim tytułem mówiącym,
+   PO CO go robimy (pole `label`, np. „Znajdź liczbę kwadratową schowaną w 72”),
+   pod nim 1–3 zdania szczegółów i zapis. Te same typy kroków mają te same etykiety
+   we wszystkich zadaniach danego poziomu (uczeń widzi schemat).
+4. **Rozwiązane przykłady:** w wyjaśnieniu kilka różnych przykładów tego samego typu,
+   każdy z pełnymi krokami. Tylko poprawne rozwiązania (błędy pokazuje `hint`).
+5. **Jedno zdanie, jedna myśl,** do ok. 15 słów. „Ty”, tryb rozkazujący („policz”,
+   „sprawdź”). Zakazane: „zauważmy, że”, „należy”, „wobec tego”, „zatem”, strona bierna.
+6. **Dlaczego, nie tylko jak:** reguła ma krótkie „bo…” pokazane na liczbach (rozpisanie
+   mnożenia, sprawdzenie odwrotne), nie wyprowadzenie z literami.
+7. **Tekst przy wzorze:** zdanie i zapis, którego dotyczy, stoją obok siebie w tym samym kroku.
+8. **Prawdziwie:** żadnych reguł, które „wygasają” w starszych klasach („mnożenie zawsze
+   zwiększa”, „pierwiastek to połowa”). Wyjątki ważne w tej klasie mówisz wprost.
+9. **Sprawdzenie na końcu,** gdzie się da: „Sprawdź: 6√2 = √36 · √2 = √72. Zgadza się.”
+10. **Jedno pytanie „sprawdź się” na koniec wyjaśnienia,** nie przy każdym kroku.
+
+### Przykład kroku (wzór dla wszystkich)
+> **Krok 1. Znajdź liczbę kwadratową schowaną w 72**
+> Liczba kwadratowa to wynik mnożenia liczby całkowitej przez samą siebie: 1, 4, 9, 16,
+> 25, 36, 49… (np. 36 = 6·6). Pierwiastek z niej to liczba całkowita: √36 = 6.
+> Szukamy największej liczby kwadratowej, przez którą 72 dzieli się bez reszty. To 36, bo 72 : 36 = 2.
+> `72 = 36 · 2`
+
+Źródła: Karp, Bush, Dougherty, „13 Rules That Expire” (NCTM 2014); IES Mathematics
+Intervention Toolkit (definicja przyjazna uczniowi); metaanaliza worked examples
+(Educational Psychology Review 2023); Margulieux, Catrambone (subgoal labels);
+Fyfe i in. 2014 (concreteness fading); Kalyuga, Chandler, Sweller (split-attention).
+
+## Słowniczki tematów (definicje do użycia dosłownie albo bardzo blisko)
+Format: **pojęcie**: definicja. Przykład. Nie-przykład.
+
+### Kolejność działań
+- **Wyrażenie**: zapis z liczb i znaków działań, który da się policzyć. Np. 5 + 3·4. Nie: „5 + =” (nie da się policzyć).
+- **Kolejność działań**: umowa, w jakiej kolejności liczymy działania, żeby każdy dostał ten sam wynik: nawiasy, potęgi, mnożenie i dzielenie, dodawanie i odejmowanie.
+- **Od lewej do prawej**: gdy obok siebie stoją działania z tej samej grupy (mnożenie i dzielenie albo dodawanie i odejmowanie), liczymy je w kolejności, w jakiej czytamy. Np. 12 : 3 · 2 = 4 · 2 = 8. Nie: 12 : 6 = 2.
+
+### Ułamki
+- **Licznik i mianownik**: w ułamku 3/4 mianownik (4, na dole) mówi, na ile równych części dzielimy całość; licznik (3, na górze) mówi, ile takich części bierzemy.
+- **Ułamek właściwy**: licznik mniejszy od mianownika, np. 3/4 (mniej niż całość). Nie: 5/4.
+- **Ułamek niewłaściwy**: licznik większy od mianownika albo równy, np. 5/4 (więcej niż całość albo dokładnie całość).
+- **Liczba mieszana**: całości i ułamek właściwy razem, np. 1¼ = 1 + 1/4.
+- **Skracanie ułamka**: dzielenie licznika i mianownika przez tę samą liczbę. **Wartość się nie zmienia**, zmienia się tylko zapis: 2/4 = 1/2 (połowa pizzy to wciąż połowa).
+- **Rozszerzanie ułamka**: mnożenie licznika i mianownika przez tę samą liczbę; wartość też się nie zmienia: 1/2 = 3/6.
+- **Wspólny mianownik**: taki sam mianownik dwóch ułamków, otrzymany przez rozszerzanie. Np. 1/2 i 1/3 → 3/6 i 2/6.
+- **NWW (najmniejsza wspólna wielokrotność)**: najmniejsza liczba, która dzieli się bez reszty przez obie liczby. NWW(4, 6) = 12. Nie 24: ona też się dzieli, ale nie jest najmniejsza.
+- **Odwrotność**: ułamek z zamienionym licznikiem i mianownikiem; liczba razy jej odwrotność daje 1. Odwrotność 2/3 to 3/2, bo 2/3 · 3/2 = 1.
+
+### Potęgi
+- **Potęga**: krótszy zapis mnożenia tej samej liczby przez siebie. 3⁴ = 3·3·3·3 = 81. Nie: 3⁴ to nie 3·4.
+- **Podstawa**: liczba, którą mnożymy (w 3⁴ to 3). **Wykładnik**: ile razy ją mnożymy (w 3⁴ to 4).
+- **Liczba kwadratowa**: wynik mnożenia liczby całkowitej przez samą siebie, np. 36 = 6². Nie: 2.
+
+### Pierwiastki
+- **Liczba całkowita**: liczba bez części ułamkowej: …, −2, −1, 0, 1, 2, … Nie: 1,5 ani 1/2.
+- **Liczba kwadratowa**: jak w Potęgach (1, 4, 9, 16, 25, 36, 49, 64, 81, 100, …).
+- **Pierwiastek kwadratowy** z liczby a (zapis √a): liczba nieujemna, która pomnożona przez siebie daje a. √49 = 7, bo 7·7 = 49. Nie: −7 (jest ujemna), ani 24,5 (to połowa 49).
+- **Pierwiastek sześcienny** z a (zapis ∛a): liczba, która pomnożona przez siebie trzy razy daje a. ∛8 = 2, bo 2·2·2 = 8; ∛(−8) = −2.
+- **Liczba pierwsza**: liczba większa od 1, która dzieli się bez reszty tylko przez 1 i przez samą siebie: 2, 3, 5, 7, 11… Nie: 9 (dzieli się przez 3).
+- **Rozkład na czynniki pierwsze**: zapisanie liczby jako mnożenia samych liczb pierwszych. 72 = 2·2·2·3·3.
+- **Wyłączanie czynnika przed pierwiastek**: zapisanie np. √72 jako 6√2. Wartość się nie zmienia, tylko zapis.
 
 ## Zasady wspólne dla generatorów
 - Każdy poziom ma kilka **form**. Forma wybierana jednostajnie losowo (z ziarna).
@@ -190,10 +235,14 @@ Sekcje w tej kolejności, razem do ok. 600 słów:
 4. **Przykłady:** po jednym rozwiązanym przykładzie z każdego poziomu (liczby z przykładów awaryjnych).
 5. **Uważaj na:** wszystkie `hint` z danego tematu.
 6. **Sprawdź się:** jedno pytanie, odpowiedź ukryta w `<details>`, potem zachęta do ćwiczeń poniżej.
+Do każdej z sekcji 2 i 3 dołącz blok „Wytłumacz na obrazku” (komponent `<OnPicture>`),
+opisany w „Dwóch warstwach”. Obrazki z punktów niżej robisz w HTML/CSS albo SVG
+w kodzie (siatka kafelków, pasek podzielony na części), bez plików graficznych z AI.
+Pod spisem sekcji wyjaśnienia pokaż „Słowniczek” tematu (zwijany, pojęcia z definicjami).
 
 Punkty, które muszą paść (oprócz kroków i pułapek wyżej):
-- Kolejność działań: dlaczego jest umowa (żeby każdy dostał ten sam wynik); mnożenie i dzielenie równorzędne.
-- Ułamki: mianownik = na ile części dzielimy całość, licznik = ile części bierzemy; analogia pizzy.
-- Potęgi: potęga = skrócony zapis mnożenia tej samej liczby; skąd się biorą reguły (rozpisanie).
-- Pierwiastki: pierwiastek to „odwrotność” kwadratu (pole kwadratu → długość boku);
+- Kolejność działań: dlaczego jest umowa (żeby każdy dostał ten sam wynik); mnożenie i dzielenie liczymy od lewej; na obrazku zakupy: długopis za 5 zł i 2 zeszyty po 3 zł to 5 + 2·3 = 11 zł; liczone po kolei od lewej wyszłoby (5 + 2)·3 = 21 zł, czyli za dużo.
+- Ułamki: mianownik = na ile części dzielimy całość, licznik = ile części bierzemy; na obrazku pizza albo pasek czekolady; skracanie nie zmienia wartości.
+- Potęgi: potęga = skrócony zapis mnożenia tej samej liczby; skąd się biorą reguły (rozpisanie); na obrazku 3² jako kwadrat 3×3 kafelków, 2³ jako sześcian z kostek.
+- Pierwiastki: pierwiastek kwadratowy pyta „jaki bok ma kwadrat o tym polu?” (na obrazku podłoga 7×7 = 49 kafelków → bok 7 → √49 = 7);
   w 7. klasie pierwiastek kwadratowy z liczby ujemnej nie istnieje, sześcienny istnieje.
