@@ -58,10 +58,10 @@ Stan: zamknięty (review 2026-12-09, poprawki przeniesione na początek Etapu 3)
 - [x] Ćwiczenia widoczne na stronie tematu.
 
 ### Etap 3: Ułamki
-Stan: do zrobienia
-- [ ] Arytmetyka ułamków na liczbach całkowitych (bez floatów) w `src/lib/fraction.ts` + testy.
-- [ ] Generatory „Ułamki” poziomy 1–3 wg `docs/content.md`, z dwoma sposobami tam, gdzie opisano.
-- [ ] Testy jak w etapie 2 + wynik zawsze nieskracalny, mianownik dodatni.
+Stan: do review
+- [x] Arytmetyka ułamków na liczbach całkowitych (bez floatów) w `src/lib/fraction.ts` + testy.
+- [x] Generatory „Ułamki” poziomy 1–3 wg `docs/content.md`, z dwoma sposobami tam, gdzie opisano.
+- [x] Testy jak w etapie 2 + wynik zawsze nieskracalny, mianownik dodatni.
 
 ### Etap 4: Potęgi
 Stan: do zrobienia
