@@ -34,16 +34,16 @@ Każdy etap to osobny `/goal`. Po każdym: review Pawła i Claude (`docs/review.
 dopiero potem następny. Pole „Stan”: `do zrobienia` / `w toku` / `do review` / `zamknięty`.
 
 ### Etap 1: Szkielet strony
-Stan: do zrobienia
-- [ ] Projekt Astro + TS strict + React + MDX + Tailwind + KaTeX + Vitest, skrypt `npm run check`.
-- [ ] Struktura folderów jak w `docs/architecture.md`.
-- [ ] `src/styles/tokens.css` i fonty lokalne wg `docs/ui-design.md`.
-- [ ] Układ (nagłówek, stopka, link „Przejdź do treści”), strona główna z listą
+Stan: do review
+- [x] Projekt Astro + TS strict + React + MDX + Tailwind + KaTeX + Vitest, skrypt `npm run check`.
+- [x] Struktura folderów jak w `docs/architecture.md`.
+- [x] `src/styles/tokens.css` i fonty lokalne wg `docs/ui-design.md`.
+- [x] Układ (nagłówek, stopka, link „Przejdź do treści”), strona główna z listą
       tematów czytaną z `src/data/topics.ts` (4 tematy MVP), strona tematu
       `/tematy/[slug]/` z tytułem i miejscem na wyjaśnienie i ćwiczenia, strona 404.
-- [ ] Ustawienia `site`/`base` pod GitHub Pages w jednym miejscu (`astro.config`),
+- [x] Ustawienia `site`/`base` pod GitHub Pages w jednym miejscu (`astro.config`),
       wszystkie linki działają z prefiksem `base`.
-- [ ] `npm run check` przechodzi.
+- [x] `npm run check` przechodzi.
 
 ### Etap 2: Silnik ćwiczeń + kolejność działań
 Stan: do zrobienia
