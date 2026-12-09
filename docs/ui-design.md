@@ -48,9 +48,9 @@ za najważniejszą treścią rozprasza, patrz „Skupienie”.)
 | `--color-grid` | `#E6E0D2` | obramowania, linie między krokami |
 | `--color-ink` | `#1F2430` | tekst główny, wzory |
 | `--color-ink-muted` | `#5B6170` | tekst pomocniczy, numery kroków |
-| `--color-accent` | `#C2410C` | główny przycisk, aktywna zakładka, fokus |
+| `--color-accent` | `#1D4ED8` | główny przycisk, aktywna zakładka, fokus. test 2026-12-09, do decyzji Pawła |
 | `--color-accent-ink` | `#FFFFFF` | tekst na akcencie |
-| `--color-accent-soft` | `#FDEBDD` | tło „Uważaj:”, podświetlenie bieżącego kroku |
+| `--color-accent-soft` | `#DBEAFE` | tło „Uważaj:”, podświetlenie bieżącego kroku. test 2026-12-09, do decyzji Pawła |
 | `--color-draft` | `#FFF3BF` | pasek „SZKIC” (tylko dev) |
 | `--color-mark-1` | `#1D4ED8` | kolor znaczący nr 1: ten sam element w tekście kroku i we wzorze |
 | `--color-mark-2` | `#15803D` | kolor znaczący nr 2 (drugi element w tym samym kroku) |
