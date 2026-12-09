@@ -2,6 +2,7 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { topics } from '../../data/topics';
 import Exercise from '../../components/exercise/Exercise';
+import { hasGenerators } from '../../generators';
 
 export function getStaticPaths() {
   return topics.map((topic) => ({ params: { slug: topic.slug }, props: { topic } }));
@@ -24,8 +25,8 @@ const { topic } = Astro.props;
     </section>
     <section id="cwiczenia">
       <h2>Ćwiczenia</h2>
-      {topic.slug === 'kolejnosc-dzialan'
-        ? <Exercise client:visible />
+      {hasGenerators(topic.levels)
+        ? <Exercise client:visible levels={topic.levels} />
         : <p>Ćwiczenia pojawią się w kolejnych etapach.</p>}
     </section>
   </main>

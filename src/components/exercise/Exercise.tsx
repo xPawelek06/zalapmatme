@@ -3,22 +3,25 @@ import { useEffect, useState } from 'react';
 import { answerToLatex } from '../../lib/answers';
 import { generateTask, type Task } from '../../generators';
 
-const levels = ['kolejnosc-1', 'kolejnosc-2', 'kolejnosc-3'];
 const names = ['łatwy', 'średni', 'trudny'];
+
+interface Props {
+  levels: [string, string, string];
+}
 
 function renderMath(source: string): string {
   return katex.renderToString(source, { throwOnError: false, output: 'htmlAndMathml' });
 }
 
-function taskFromUrl(): { type: string; seed: number } | null {
+function taskFromUrl(levels: string[]): { type: string; seed: number } | null {
   const value = new URLSearchParams(window.location.search).get('z');
-  const match = value?.match(/^(kolejnosc-[123])\.(\d{1,6})$/);
+  const match = value?.match(/^([a-z0-9-]+)\.(\d{1,6})$/);
   if (!match) return null;
   const seed = Number(match[2]);
-  return seed >= 1 && seed <= 999999 ? { type: match[1], seed } : null;
+  return levels.includes(match[1]) && seed >= 1 && seed <= 999999 ? { type: match[1], seed } : null;
 }
 
-export default function Exercise() {
+export default function Exercise({ levels }: Props) {
   const [level, setLevel] = useState(0);
   const [task, setTask] = useState<Task | null>(null);
   const [revealed, setRevealed] = useState(false);
@@ -27,11 +30,11 @@ export default function Exercise() {
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
-    const shared = taskFromUrl();
+    const shared = taskFromUrl(levels);
     if (!shared) return;
     setLevel(levels.indexOf(shared.type));
     setTask(generateTask(shared.type, shared.seed));
-  }, []);
+  }, [levels]);
 
   function drawNext() {
     const seed = crypto.getRandomValues(new Uint32Array(1))[0] % 999999 + 1;

@@ -27,3 +27,7 @@ export function generateTask(type: string, seed: number): Task {
   if (!generator) throw new Error(`Nieznany typ zadania: ${type}`);
   return generator(seed);
 }
+
+export function hasGenerators(types: string[]): boolean {
+  return types.every((type) => type in generators);
+}
