@@ -18,6 +18,7 @@ describe('topics', () => {
 
   it('shows exercises when all topic types have registered generators', () => {
     expect(hasGenerators(topics[0].levels)).toBe(true);
+    expect(hasGenerators(topics[1].levels)).toBe(true);
     expect(hasGenerators(['missing-1', 'missing-2', 'missing-3'])).toBe(false);
   });
 });
