@@ -1,0 +1,37 @@
+{
+  "name": "matma",
+  "version": "1.0.0",
+  "description": "Strona z wyjaśnieniami i zadaniami z matematyki, z rozwiązaniem krok po kroku. Statyczna strona (Astro), hosting GitHub Pages.",
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "test": "vitest run",
+    "lint": "eslint .",
+    "check": "astro check && npm run lint && npm test && npm run build"
+  },
+  "dependencies": {
+    "@astrojs/markdown-remark": "^7.3.10",
+    "@astrojs/mdx": "^8.1.6",
+    "@astrojs/react": "^7.1.9",
+    "@fontsource/atkinson-hyperlegible": "^5.3.1",
+    "@fontsource/bricolage-grotesque": "^5.3.1",
+    "@tailwindcss/vite": "^4.3.5",
+    "astro": "^7.4.14",
+    "katex": "^0.16.11",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "rehype-katex": "^7.0.1",
+    "remark-math": "^6.0.0",
+    "tailwindcss": "^4.3.5"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "eslint": "^10.16.0",
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.2"
+  }
+}

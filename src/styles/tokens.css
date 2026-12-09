@@ -1,0 +1,36 @@
+@import '@fontsource/atkinson-hyperlegible/400.css';
+@import '@fontsource/atkinson-hyperlegible/latin-ext-400.css';
+@import '@fontsource/atkinson-hyperlegible/700.css';
+@import '@fontsource/atkinson-hyperlegible/latin-ext-700.css';
+@import '@fontsource/bricolage-grotesque/600.css';
+@import '@fontsource/bricolage-grotesque/latin-ext-600.css';
+@import '@fontsource/bricolage-grotesque/700.css';
+@import '@fontsource/bricolage-grotesque/latin-ext-700.css';
+@import 'katex/dist/katex.min.css';
+@import 'tailwindcss';
+
+:root {
+  --color-paper: #FAF7F0;
+  --color-surface: #FFFFFF;
+  --color-grid: #E6E0D2;
+  --color-ink: #1F2430;
+  --color-ink-muted: #5B6170;
+  --color-accent: #C2410C;
+  --color-accent-ink: #FFFFFF;
+  --color-accent-soft: #FDEBDD;
+  --color-draft: #FFF3BF;
+  --color-mark-1: #1D4ED8;
+  --color-mark-2: #15803D;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+  --radius-s: 6px;
+  --radius-m: 12px;
+  --font-heading: 'Bricolage Grotesque', sans-serif;
+  --font-body: 'Atkinson Hyperlegible', sans-serif;
+}

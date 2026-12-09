@@ -15,7 +15,21 @@
 | `npm run check` | `astro check` + lint + testy + build; musi przejść przed każdym commitem |
 
 ## Wersje
-(Agent wpisuje tu wersje Astro, React, Tailwind, KaTeX, Vitest po instalacji.)
+
+Wersje zainstalowane dla Etapu 1:
+
+| Narzędzie | Wersja |
+|---|---|
+| Astro | 7.4.14 |
+| React | 19.3.1 |
+| Tailwind CSS | 4.3.5 |
+| KaTeX | 0.16.11 |
+| Vitest | 5.1.2 |
+| TypeScript | 6.0.3 |
+| MDX | 8.1.6 |
+| @astrojs/react | 7.1.9 |
+| @fontsource/atkinson-hyperlegible | 5.3.1 |
+| @fontsource/bricolage-grotesque | 5.3.1 |
 
 ## Kontrole przed zakończeniem etapu
 1. `npm run check` bez błędów i ostrzeżeń TypeScript.
