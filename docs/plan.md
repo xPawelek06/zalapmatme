@@ -1,0 +1,101 @@
+# Plan projektu (od A do Z)
+
+> Właściciel: Paweł. Spec i review: Claude. Kod: Codex. Ostatnia aktualizacja: 2026-12-09.
+
+## Cel
+Uczeń przy każdym temacie ma jasne wyjaśnienie z przykładami i nieograniczoną liczbę
+zadań z rozwiązaniem krok po kroku. Najpierw dla uczniów Pawła, potem dla wszystkich.
+
+**Cel MVP (ok. tydzień):** uczeń 7. klasy może sam ćwiczyć 4 tematy: kolejność
+działań, ułamki, potęgi, pierwiastki. Strona działa na telefonie i komputerze,
+jest opublikowana na GitHub Pages.
+
+## Jak działa ćwiczenie (rdzeń strony)
+1. Uczeń wybiera temat i poziom (1, 2, 3).
+2. „Losuj zadanie”: zadanie generowane z szablonu, z losowymi liczbami.
+3. Uczeń rozwiązuje na kartce.
+4. „Pokaż wynik”: sam wynik (uczeń porównuje).
+5. „Pokaż rozwiązanie”: kroki; gdy zadanie ma kilka metod, zakładki „Sposób 1”, „Sposób 2”.
+6. „Następne zadanie”. Każde zadanie ma link z ziarnem losowania, więc Paweł może
+   wysłać uczniowi dokładnie to samo zadanie.
+
+Kolejność „najpierw sam, potem wynik, potem kroki” jest celowa: uczeń ma spróbować,
+zanim zobaczy rozwiązanie.
+
+## Czego NIE robimy (ustalone 2026-12-08)
+- Automatycznego pobierania wymagań z CKE (zmieniają się raz w roku, wpisujemy ręcznie).
+- AI do pytań przed etapem 10 (koszt API, ryzyko błędnej matematyki dla dzieci).
+- Treści matematycznych bez sprawdzenia: generatory sprawdzają testy, wyjaśnienia
+  człowiek (flaga `reviewed`).
+- Całej wizji naraz: jeden etap = jeden cel `/goal`.
+
+## Etapy
+Każdy etap to osobny `/goal`. Po każdym: review Pawła i Claude (`docs/review.md`),
+dopiero potem następny. Pole „Stan”: `do zrobienia` / `w toku` / `do review` / `zamknięty`.
+
+### Etap 1: Szkielet strony
+Stan: do zrobienia
+- [ ] Projekt Astro + TS strict + React + MDX + Tailwind + KaTeX + Vitest, skrypt `npm run check`.
+- [ ] Struktura folderów jak w `docs/architecture.md`.
+- [ ] `src/styles/tokens.css` i fonty lokalne wg `docs/ui-design.md`.
+- [ ] Układ (nagłówek, stopka, link „Przejdź do treści”), strona główna z listą
+      tematów czytaną z `src/data/topics.ts` (4 tematy MVP), strona tematu
+      `/tematy/[slug]/` z tytułem i miejscem na wyjaśnienie i ćwiczenia, strona 404.
+- [ ] Ustawienia `site`/`base` pod GitHub Pages w jednym miejscu (`astro.config`),
+      wszystkie linki działają z prefiksem `base`.
+- [ ] `npm run check` przechodzi.
+
+### Etap 2: Silnik ćwiczeń + kolejność działań
+Stan: do zrobienia
+- [ ] Generator liczb losowych z ziarnem (`src/lib/random.ts`), te same ziarno = to samo zadanie.
+- [ ] Typy odpowiedzi i zamiana na LaTeX (`src/lib/answers.ts`), formatowanie liczb po polsku.
+- [ ] Interfejs generatora i rejestr (`src/generators/index.ts`) wg `docs/architecture.md`.
+- [ ] Wyspa React `Exercise` wg `docs/ui-design.md` (poziomy, losuj, wynik, rozwiązanie,
+      sposoby, następne, kopiuj link). Ziarno i typ w adresie (`?z=`).
+- [ ] Generatory „Kolejność działań” poziomy 1–3 wg `docs/content.md`.
+- [ ] Testy: dla każdego poziomu 1000 ziaren, wynik zgodny z niezależnym sprawdzeniem,
+      zakresy liczb zgodne ze specyfikacją, brak dzielenia z resztą tam, gdzie zakazane.
+- [ ] Ćwiczenia widoczne na stronie tematu.
+
+### Etap 3: Ułamki
+Stan: do zrobienia
+- [ ] Arytmetyka ułamków na liczbach całkowitych (bez floatów) w `src/lib/fraction.ts` + testy.
+- [ ] Generatory „Ułamki” poziomy 1–3 wg `docs/content.md`, z dwoma sposobami tam, gdzie opisano.
+- [ ] Testy jak w etapie 2 + wynik zawsze nieskracalny, mianownik dodatni.
+
+### Etap 4: Potęgi
+Stan: do zrobienia
+- [ ] Generatory „Potęgi” poziomy 1–3 wg `docs/content.md` + testy.
+
+### Etap 5: Pierwiastki
+Stan: do zrobienia
+- [ ] Generatory „Pierwiastki” poziomy 1–3 wg `docs/content.md` + testy
+      (sprawdzenie odwrotne: wynik podniesiony do potęgi daje liczbę spod pierwiastka).
+
+### Etap 6: Wyjaśnienia (szkice)
+Stan: do zrobienia
+- [ ] Plik MDX dla każdego z 4 tematów wg punktów z `docs/content.md`, `reviewed: false`.
+- [ ] Mechanizm: w buildzie produkcyjnym wyjaśnienie z `reviewed: false` się nie
+      pokazuje (zamiast niego krótka informacja „Wyjaśnienie w przygotowaniu”),
+      w `npm run dev` pokazuje się z wyraźnym paskiem „SZKIC, niesprawdzone”.
+- [ ] Test sprawdzający ten mechanizm.
+
+### Etap 7: Publikacja
+Stan: do zrobienia
+- [ ] Workflow GitHub Actions wdrażający build na GitHub Pages (oficjalna metoda z dokumentacji Astro).
+- [ ] Przegląd przed publikacją: brak sekretów i danych osobowych, README aktualne,
+      dokumentacja zgodna z kodem, dostępność wg listy z `docs/ui-design.md`.
+- [ ] Raport z listą rzeczy do zrobienia przez Pawła (utworzenie repo na GitHubie, push, włączenie Pages).
+
+## Po MVP (kolejne cele, każdy osobno speców przed startem)
+8. Kolejne tematy SP (procenty, liczby ujemne, ułamki dziesiętne, wyrażenia algebraiczne, Pitagoras), potem E8.
+9. Cele z paskiem postępu (np. „Egzamin ósmoklasisty”), wymagania CKE wpisane ręcznie,
+   postęp w `localStorage` (bez kont).
+10. „Masz pytanie?”: AI wyjaśnia krok rozwiązania (koszt, limity, osobny backend, moderacja).
+11. Liceum i matura, później studia.
+12. Aplikacja mobilna, uczeń wpisuje własne rozwiązanie, AI wskazuje błąd.
+
+## Otwarte (decyduje Paweł przed etapem 7)
+- Nazwa strony i domena (roboczo `matma`).
+- Licencja kodu i treści.
+- Co w stopce o autorze (imię, kontakt do korepetycji czy nic).
