@@ -6,22 +6,22 @@ import { fractionLatex, fractionStep, properFraction, simplifiedSteps, task } fr
 const hint = 'Najpierw sprowadź ułamki do wspólnego mianownika. Na przykład 1/2 + 1/3 = 3/6 + 2/6 = 5/6.';
 
 export function generateLevel2(seed: number) {
-  return buildLevel2(seed, createRandom(seed));
+  const random = createRandom(seed);
+  return buildLevel2(seed, random, random.int(0, 1) === 1);
 }
 
-function buildLevel2(seed: number, random: ReturnType<typeof createRandom>, attempts = 0) {
+function buildLevel2(seed: number, random: ReturnType<typeof createRandom>, subtract: boolean, attempts = 0) {
   const firstDenominator = random.int(2, 12);
   const secondDenominator = random.int(2, 12);
   const firstNumerator = random.int(1, firstDenominator - 1);
   const secondNumerator = random.int(1, secondDenominator - 1);
-  const subtract = random.int(0, 1) === 1;
   const valid = firstDenominator !== secondDenominator
     && gcd(firstNumerator, firstDenominator) === 1
     && gcd(secondNumerator, secondDenominator) === 1
     && (!subtract || firstNumerator * secondDenominator > secondNumerator * firstDenominator);
   if (!valid) {
     if (attempts >= 99) return fallback(seed);
-    return buildLevel2(seed, random, attempts + 1);
+    return buildLevel2(seed, random, subtract, attempts + 1);
   }
 
   const first = properFraction(firstNumerator, firstDenominator);

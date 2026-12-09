@@ -80,7 +80,9 @@ function createTask(
   if (canCancelAcross) {
     methods.push(buildMethod(left, right, effectiveRight, divide, result, true, leftMixed, rightMixed));
   }
-  const hint = divide ? divisionHint : form >= 2 ? mixedHint : undefined;
+  const hint = divide && form === 3
+    ? `${divisionHint} ${mixedHint}`
+    : divide ? divisionHint : form >= 2 ? mixedHint : undefined;
   return task('ulamki-3', seed, prompt, result, methods, hint);
 }
 

@@ -6,18 +6,18 @@ import { fractionLatex, fractionStep, simplifiedSteps, task } from './shared';
 const hint = 'Mianowników nie dodawaj. Mianownik mówi, na ile części dzielisz całość. Te części się nie zmieniają.';
 
 export function generateLevel1(seed: number) {
-  return buildLevel1(seed, createRandom(seed));
+  const random = createRandom(seed);
+  return buildLevel1(seed, random, random.int(0, 1) === 1);
 }
 
-function buildLevel1(seed: number, random: ReturnType<typeof createRandom>, attempts = 0) {
+function buildLevel1(seed: number, random: ReturnType<typeof createRandom>, subtract: boolean, attempts = 0) {
   const denominator = random.int(2, 12);
   const firstNumerator = random.int(1, denominator - 1);
   const secondNumerator = random.int(1, denominator - 1);
-  const subtract = random.int(0, 1) === 1;
   const numerator = subtract ? firstNumerator - secondNumerator : firstNumerator + secondNumerator;
   if (subtract && numerator <= 0) {
     if (attempts >= 99) return fallback(seed);
-    return buildLevel1(seed, random, attempts + 1);
+    return buildLevel1(seed, random, subtract, attempts + 1);
   }
 
   const left = { numerator: firstNumerator, denominator };
