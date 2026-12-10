@@ -21,7 +21,7 @@ describe('StepVisual', () => {
     expect(markup).toContain('pair-none');
     expect(markup).toContain('NWW(4, 6)');
     expect(markup).toContain('<sup>2</sup>');
-    expect(markup).toContain('−<span>5</span>');
+    expect(markup).toContain('<span class="neg-sign">−</span><span>5</span>');
   });
 
   it('rezerwuje miejsce pod ułamkiem w wyniku ramki, żeby nie ucinało mianownika', () => {

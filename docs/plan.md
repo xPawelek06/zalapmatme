@@ -86,8 +86,10 @@ Review 2026-12-10: Etap 4b odhaczony przez agenta, ale nieodebrany. Ramki pokazu
 - [ ] Odbiór Pawła w przeglądarce
 
 ### Etap 5: Potęgi
-Stan: do zrobienia
-- [ ] Generatory „Potęgi” poziomy 1–3 wg `docs/content.md` + testy.
+Stan: zrobiony przez Claude Code 2026-12-10, czeka na review i odbiór Pawła (raport `docs/raporty/etap-5.md`)
+- [x] Generatory „Potęgi” poziomy 1–3 wg `docs/content.md` + testy (niezależne liczenie na BigInt)
+- [x] Ścieżka tematu (4 stopnie) i 7 przykładów krok po kroku na stronie `/tematy/potegi/`
+- [ ] Review drugiej sesji i odbiór Pawła
 
 ### Etap 6: Pierwiastki
 Stan: do zrobienia

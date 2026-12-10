@@ -22,7 +22,7 @@ const { topic } = Astro.props;
     </nav>
     <section id="wyjasnienie">
       <h2>Wyjaśnienie</h2>
-      {(topic.slug === 'kolejnosc-dzialan' || topic.slug === 'ulamki')
+      {(topic.slug === 'kolejnosc-dzialan' || topic.slug === 'ulamki' || topic.slug === 'potegi')
         ? <TopicPath slug={topic.slug} />
         : <p>Wyjaśnienie tego tematu jest w przygotowaniu.</p>}
     </section>

@@ -1,16 +1,18 @@
 ---
-import { paths } from '../data/paths';
+import { paths, type PathSlug } from '../data/paths';
 import { examples as orderExamples } from '../data/examples/kolejnosc-dzialan';
 import { examples as fractionExamples } from '../data/examples/ulamki';
+import { examples as powerExamples } from '../data/examples/potegi';
 import StepVisual from './exercise/StepVisual';
 import type { MockupStep } from '../data/examples/step-visual';
 import type { VNode } from '../generators/visual';
 
-interface Props { slug: 'kolejnosc-dzialan' | 'ulamki' }
+interface Props { slug: PathSlug }
 const { slug } = Astro.props;
 const isOrder = slug === 'kolejnosc-dzialan';
 const stages = paths[slug];
-const examples = isOrder ? orderExamples : fractionExamples;
+const allExamples: Record<PathSlug, Record<string, readonly MockupStep[]>> = { 'kolejnosc-dzialan': orderExamples, ulamki: fractionExamples, potegi: powerExamples };
+const examples = allExamples[slug];
 const names = Object.keys(examples);
 function historyFor(steps: readonly MockupStep[], currentIndex: number) {
   const history: { line: VNode[]; key: string }[] = [];
@@ -42,19 +44,12 @@ function historyFor(steps: readonly MockupStep[], currentIndex: number) {
       {names.map((name, index) => <button type="button" role="tab" aria-selected={index === 0} data-tab={index}>{name}</button>)}
     </div>
     {names.map((name, exampleIndex) => <section class="example" data-example={exampleIndex} hidden={exampleIndex !== 0}>
-      {isOrder
-        ? orderExamples[name as keyof typeof orderExamples].map((step, index, steps) => <article class="demo-step" data-step={index} data-stage={step.visual.stage} hidden={index !== 0}>
-          {step.visual.stage > 0 && <span class="stage-badge">{step.visual.stage === 99 ? 'Wynik' : `Stopień ${step.visual.stage}`}</span>}
-          {historyFor(steps, index).map((visual) => <div class="demo-history">= <StepVisual visual={visual} compact /></div>)}
-          <StepVisual visual={step.visual} />
-          <p class="demo-say" set:html={step.say} />
-        </article>)
-        : fractionExamples[name as keyof typeof fractionExamples].map((step, index, steps) => <article class="demo-step" data-step={index} data-stage={step.visual.stage} hidden={index !== 0}>
-          {step.visual.stage > 0 && <span class="stage-badge">{step.visual.stage === 99 ? 'Wynik' : `Stopień ${step.visual.stage}`}</span>}
-          {historyFor(steps, index).map((visual) => <div class="demo-history">= <StepVisual visual={visual} compact /></div>)}
-          <StepVisual visual={step.visual} />
-          <p class="demo-say" set:html={step.say} />
-        </article>)}
+      {examples[name]!.map((step, index, steps) => <article class="demo-step" data-step={index} data-stage={step.visual.stage} hidden={index !== 0}>
+        {step.visual.stage > 0 && <span class="stage-badge">{step.visual.stage === 99 ? 'Wynik' : `Stopień ${step.visual.stage}`}</span>}
+        {historyFor(steps, index).map((visual) => <div class="demo-history">= <StepVisual visual={visual} compact /></div>)}
+        <StepVisual visual={step.visual} />
+        <p class="demo-say" set:html={step.say} />
+      </article>)}
       <div class="demo-controls"><button type="button" data-back>Wstecz</button><button type="button" data-next>Dalej</button><span data-count /></div>
     </section>)}
   </div>
