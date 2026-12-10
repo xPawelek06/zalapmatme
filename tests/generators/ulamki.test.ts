@@ -80,6 +80,7 @@ describe('generatory ułamków', () => {
       }
       expect(task.methods.length).toBeGreaterThanOrEqual(1);
       if (task.hint) {
+        expect(task.hint).not.toMatch(/[\\{}^]/);
         const promptNumbers = task.promptLatex.match(/\d+/g) ?? [];
         expect(task.hint).not.toBe('Mianowników nie dodawaj. Mianownik mówi, na ile części dzielisz całość. Te części się nie zmieniają.');
         if (type === 'ulamki-1' && task.promptLatex.includes('\\cdot')) expect(task.hint).toContain('mnożeniu');

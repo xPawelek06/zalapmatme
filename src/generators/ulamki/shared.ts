@@ -142,6 +142,7 @@ export function task(
   methods: Method[],
   hint?: string,
 ): Task {
+  const plainHint = hint?.replace(/\\frac\{(\d+)\}\{(\d+)\}/g, '$1/$2').replace(/\\cdot/g, '·').replace(/\^\{?(\d+)\}?/g, (_, power: string) => power === '2' ? '²' : power === '3' ? '³' : power);
   const finalizedMethods = methods.map((method) => {
     const steps = [...method.steps];
     if (steps.at(-1)?.visual?.stage !== 99) steps.push(resultStep(answer));
@@ -154,7 +155,7 @@ export function task(
     promptLatex,
     answer: answerFor(answer),
     methods: finalizedMethods,
-    ...(hint ? { hint } : {}),
+    ...(plainHint ? { hint: plainHint } : {}),
   };
 }
 
