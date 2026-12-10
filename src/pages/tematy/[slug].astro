@@ -12,7 +12,7 @@ export function getStaticPaths() {
 const { topic } = Astro.props;
 ---
 
-<BaseLayout title={`${topic.title} | matma`}>
+<BaseLayout title={`${topic.title} | Załap Matmę`}>
   <main id="tresc" class="wrap topic">
     <p class="crumbs"><a href={import.meta.env.BASE_URL}>Tematy</a> / Klasa {topic.grade} / {topic.title}</p>
     <h1>{topic.title}</h1>
