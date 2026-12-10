@@ -32,7 +32,8 @@ function buildDivision(seed: number, random: ReturnType<typeof createRandom>, at
   const left = fraction(first.numerator / leftBy, first.denominator / rightBy);
   const right = fraction(reciprocal.numerator / rightBy, reciprocal.denominator / leftBy);
   const product = multiplyFractions(left, right);
-  if ((product.denominator > 36 || product.numerator > 200) && attempts < 100) return buildDivision(seed, random, attempts + 1);
+  const trivial = first.numerator === second.numerator && first.denominator === second.denominator;
+  if ((trivial || product.denominator > 36 || product.numerator > 200) && attempts < 100) return buildDivision(seed, random, attempts + 1);
   const canCancel = leftBy > 1 || rightBy > 1;
   const crossText = `${leftBy > 1 ? `Dzielisz ${first.numerator} i ${reciprocal.denominator} przez ${leftBy}.` : `${first.numerator} i ${reciprocal.denominator} nie mają wspólnego dzielnika.`} ${rightBy > 1 ? `Dzielisz ${reciprocal.numerator} i ${first.denominator} przez ${rightBy}.` : `${reciprocal.numerator} i ${first.denominator} nie mają wspólnego dzielnika.`}${canCancel ? '' : ' Tu nic nie skrócisz.'}`;
   const reverseLine: VNode[] = [{ k: 'box', body: [
@@ -41,7 +42,7 @@ function buildDivision(seed: number, random: ReturnType<typeof createRandom>, at
     { k: 'frac', n: first.numerator, d: first.denominator }, { k: 'op', v: '·' }, { k: 'frac', n: reciprocal.numerator, d: reciprocal.denominator },
   ] }];
   const steps = [
-    fractionStep('Zamień dzielenie na mnożenie przez odwrotność.', `Odwrotność to ten sam ułamek odwrócony do góry nogami. Dzielenie przez ${fractionLatex(second)} zamieniasz na mnożenie przez ${fractionLatex(reciprocal)}.`, `${fractionLatex(first)} \\cdot ${fractionLatex(reciprocal)}`, { line: reverseLine, stage: 3 }),
+    fractionStep('Zamień dzielenie na mnożenie przez odwrotność.', `Odwrotność to ten sam ułamek odwrócony do góry nogami. Dzielenie przez ${second.numerator}/${second.denominator} zamieniasz na mnożenie przez ${reciprocal.denominator === 1 ? reciprocal.numerator : `${reciprocal.numerator}/${reciprocal.denominator}`}.`, `${fractionLatex(first)} \\cdot ${fractionLatex(reciprocal)}`, { line: reverseLine, stage: 3 }),
     fractionStep('Sprawdź, czy da się skrócić na krzyż.', crossText, `${fractionLatex(first)} \\cdot ${fractionLatex(reciprocal)}`),
     fractionStep('Pomnóż liczniki i mianowniki.', `${left.numerator} · ${right.numerator} = ${product.numerator}. ${left.denominator} · ${right.denominator} = ${product.denominator}.`, fractionLatex(product)),
     ...simplifiedSteps(product),

@@ -268,7 +268,7 @@ function reduceExpression(source: string, parallel: boolean): Step[] {
     expression = applyTargets(expression, selected);
   }
   const answer = valueOf(expression);
-  steps.push({ label: `Wynik: ${answer}.`, text: `Wynik: ${answer}.`, latex: String(answer), visual: { line: [{ k: 'int', v: answer }], stage: 99 } });
+  steps.push({ label: 'Wynik', text: `Wynik: ${answer}.`, latex: String(answer), visual: { line: [{ k: 'int', v: answer }], stage: 99 } });
   return steps;
 }
 

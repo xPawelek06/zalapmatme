@@ -10,7 +10,9 @@ export function fractionLatex(value: Fraction): string {
 export function mixedLatex(value: Fraction): string {
   const whole = Math.floor(value.numerator / value.denominator);
   const numerator = value.numerator % value.denominator;
-  return numerator === 0 ? `${whole}` : `${whole}\\frac{${numerator}}{${value.denominator}}`;
+  if (numerator === 0) return `${whole}`;
+  const part = `\\frac{${numerator}}{${value.denominator}}`;
+  return whole === 0 ? part : `${whole}${part}`;
 }
 
 export function answerFor(value: Fraction): Answer {
@@ -31,10 +33,31 @@ export function fractionStep(label: string, text: string, latex: string, overrid
   if (label.includes('Rozszerz') && !override) addMultipliers(visual.line, text);
   if (label.includes('krzyż') && !override) visual.line = [makeCross(text, line)];
   if (label.includes('Skróć') || label.includes('Skróć')) addCuts(visual.line, text);
-  if (label.includes('Dodaj liczniki') || label.includes('Odejmij liczniki') || label.includes('Pomnóż')) {
-    visual.line = [{ k: 'box', body: line, result: line }];
+  if (!override && (label.includes('Dodaj liczniki') || label.includes('Odejmij liczniki') || label.includes('Pomnóż'))) {
+    visual.line = [{ k: 'box', body: operationBody(label, text, line), result: line }];
   }
   return { label, text, latex, visual };
+}
+
+// Ramka działania pokazuje to, co liczysz (np. 3/7 − 1/7), a pod nią wynik (2/7).
+function operationBody(label: string, text: string, result: VNode[]): VNode[] {
+  const target = result[0];
+  if (label.includes('Pomnóż')) {
+    const match = text.match(/(\d+) · (\d+) = \d+\. (\d+) · (\d+) = \d+/);
+    if (match) return [
+      { k: 'frac', n: Number(match[1]), d: Number(match[3]) },
+      { k: 'op', v: '·' },
+      { k: 'frac', n: Number(match[2]), d: Number(match[4]) },
+    ];
+    return result;
+  }
+  const match = text.match(/(\d+) ([+−]) (\d+) = \d+/);
+  if (!match || target?.k !== 'frac') return result;
+  return [
+    { k: 'frac', n: Number(match[1]), d: target.d },
+    { k: 'op', v: match[2] as '+' | '−' },
+    { k: 'frac', n: Number(match[3]), d: target.d },
+  ];
 }
 
 function parseVisual(latex: string): VNode[] {
@@ -128,13 +151,22 @@ export function simplifiedSteps(value: Fraction): Step[] {
   return [...steps, ...mixedNumberSteps(reduced)];
 }
 
+export function wholeWord(whole: number): string {
+  if (whole === 1) return 'cała';
+  const last = whole % 10, lastTwo = whole % 100;
+  return last >= 2 && last <= 4 && (lastTwo < 12 || lastTwo > 14) ? 'całe' : 'całych';
+}
+
 export function mixedNumberSteps(value: Fraction): Step[] {
   if (value.numerator <= value.denominator || value.numerator % value.denominator === 0) return [];
-  return [fractionStep(
-    'Zamień ułamek niewłaściwy, bo wynik jest większy od całości.',
-    `${Math.floor(value.numerator / value.denominator)}·${value.denominator} + ${value.numerator % value.denominator} = ${value.numerator}.`,
-    mixedLatex(value),
-  )];
+  const whole = Math.floor(value.numerator / value.denominator);
+  const remainder = value.numerator % value.denominator;
+  return [{
+    label: 'Wyłącz całości, bo licznik jest większy od mianownika.',
+    text: `W ${value.numerator} mieści się ${value.denominator} ${whole === 1 ? 'jeden raz' : `${whole} razy`}, zostaje ${remainder}. Czyli ${whole} ${wholeWord(whole)} i ${remainder}/${value.denominator}.`,
+    latex: mixedLatex(value),
+    visual: { stage: 6, line: [{ k: 'box', body: [{ k: 'frac', n: value.numerator, d: value.denominator }], result: [{ k: 'mixed', w: whole, n: remainder, d: value.denominator }] }] },
+  }];
 }
 
 export function task(
@@ -162,6 +194,13 @@ export function task(
   };
 }
 
+export function mixedPlain(value: Fraction): string {
+  const whole = Math.floor(value.numerator / value.denominator);
+  const numerator = value.numerator % value.denominator;
+  if (numerator === 0) return `${whole}`;
+  return whole === 0 ? `${numerator}/${value.denominator}` : `${whole} ${numerator}/${value.denominator}`;
+}
+
 function resultStep(value: Fraction): Step {
   const answer = answerFor(value);
   const nodes: VNode[] = answer.kind === 'integer'
@@ -171,11 +210,12 @@ function resultStep(value: Fraction): Step {
       : answer.kind === 'mixed'
         ? [{ k: 'mixed', w: answer.whole, n: answer.num, d: answer.den }]
         : [];
-  const plainAnswer = mixedLatex(value).replace(/\\frac\{(\d+)\}\{(\d+)\}/g, '$1/$2');
+  const reducedValue = fraction(value.numerator, value.denominator);
+  const plainAnswer = mixedPlain(reducedValue);
   return {
-    label: `Wynik: ${plainAnswer}.`,
+    label: 'Wynik',
     text: `Wynik: ${plainAnswer}.`,
-    latex: mixedLatex(value),
+    latex: mixedLatex(reducedValue),
     visual: { line: nodes, stage: 99 },
   };
 }

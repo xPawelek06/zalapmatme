@@ -121,7 +121,7 @@ export default function Exercise({ levels }: Props) {
             {history.map(({ visual, key }) => <div className="step-history" key={key}>= <StepVisual visual={visual} compact /></div>)}
             {method.steps[stepIndex] && <article className="current-step">
               <strong>Krok {stepIndex + 1}. {method.steps[stepIndex].label}</strong>
-              {method.steps[stepIndex].visual && <span className="stage-badge">Stopień {method.steps[stepIndex].visual!.stage}</span>}
+              {method.steps[stepIndex].visual && method.steps[stepIndex].visual!.stage >= 1 && method.steps[stepIndex].visual!.stage <= 6 && <span className="stage-badge">Stopień {method.steps[stepIndex].visual!.stage}</span>}
               <p>{method.steps[stepIndex].text}</p>
               {method.steps[stepIndex].visual && <StepVisual visual={method.steps[stepIndex].visual!} />}
               <p className="step-count">Krok {stepIndex + 1} z {method.steps.length}</p>

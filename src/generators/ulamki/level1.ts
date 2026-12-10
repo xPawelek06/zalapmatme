@@ -32,7 +32,8 @@ function buildMultiplication(seed: number, random: ReturnType<typeof createRando
   const reducedFirst = fraction(first.numerator / firstCross, first.denominator / secondCross);
   const reducedSecond = fraction(second.numerator / secondCross, second.denominator / firstCross);
   const raw = multiplyFractions(first, second);
-  const crossText = `${firstCross > 1 ? `Dzielisz ${first.numerator} i ${second.denominator} przez ${firstCross}.` : `${first.numerator} i ${second.denominator} nie mają wspólnego dzielnika.`} ${secondCross > 1 ? `Dzielisz ${second.numerator} i ${first.denominator} przez ${secondCross}.` : `${second.numerator} i ${first.denominator} nie mają wspólnego dzielnika.`}${hasCross ? '' : ' Tu nic nie skrócisz.'}`;
+  const samePairs = !hasCross && first.numerator === second.numerator && first.denominator === second.denominator;
+  const crossText = samePairs ? `${first.numerator} i ${first.denominator} nie mają wspólnego dzielnika, a na krzyż obie pary są takie same. Tu nic nie skrócisz.` : `${firstCross > 1 ? `Dzielisz ${first.numerator} i ${second.denominator} przez ${firstCross}.` : `${first.numerator} i ${second.denominator} nie mają wspólnego dzielnika.`} ${secondCross > 1 ? `Dzielisz ${second.numerator} i ${first.denominator} przez ${secondCross}.` : `${second.numerator} i ${first.denominator} nie mają wspólnego dzielnika.`}${hasCross ? '' : ' Tu nic nie skrócisz.'}`;
   const crossStep = fractionStep('Sprawdź, czy da się skrócić na krzyż.', crossText, `${fractionLatex(first)} \\cdot ${fractionLatex(second)}`);
   const product = fraction(reducedFirst.numerator * reducedSecond.numerator, reducedFirst.denominator * reducedSecond.denominator);
   const productText = `${reducedFirst.numerator} · ${reducedSecond.numerator} = ${product.numerator}. ${reducedFirst.denominator} · ${reducedSecond.denominator} = ${product.denominator}.`;

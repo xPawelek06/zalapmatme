@@ -1,0 +1,92 @@
+import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { join } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { generateTask, generators } from '../../src/generators';
+import type { VNode } from '../../src/generators/visual';
+
+// Własna arytmetyka ułamków (niezależna od src/lib/fraction).
+type Q = [number, number];
+const g = (a: number, b: number): number => (b === 0 ? Math.abs(a) : g(b, a % b));
+const q = (n: number, d: number): Q => { const k = g(n, d) || 1; return [n / k * Math.sign(d), Math.abs(d) / k]; };
+const ops: Record<string, (a: Q, b: Q) => Q> = {
+  '+': (a, b) => q(a[0] * b[1] + b[0] * a[1], a[1] * b[1]),
+  '−': (a, b) => q(a[0] * b[1] - b[0] * a[1], a[1] * b[1]),
+  '·': (a, b) => q(a[0] * b[0], a[1] * b[1]),
+  ':': (a, b) => q(a[0] * b[1], a[1] * b[0]),
+};
+
+// Wartość prostej linii (liczby, ułamki, mieszane, działania). null, gdy linia ma coś innego.
+function value(nodes: VNode[]): Q | null {
+  const terms: (Q | string)[] = [];
+  for (const node of nodes) {
+    if (node.k === 'int') terms.push(q(node.v, 1));
+    else if (node.k === 'frac') terms.push(q(node.n, node.d));
+    else if (node.k === 'mixed') terms.push(q(node.w * node.d + node.n, node.d));
+    else if (node.k === 'op') terms.push(node.v);
+    else return null;
+  }
+  const first: (Q | string)[] = [terms[0]!];
+  for (let i = 1; i < terms.length; i += 2) {
+    const op = terms[i] as string, right = terms[i + 1] as Q;
+    if (op === '·' || op === ':') first[first.length - 1] = ops[op]!(first.at(-1) as Q, right);
+    else first.push(op, right);
+  }
+  let acc = first[0] as Q;
+  for (let i = 1; i < first.length; i += 2) acc = ops[first[i] as string]!(acc, first[i + 1] as Q);
+  return acc;
+}
+
+function boxes(nodes: VNode[]): Extract<VNode, { k: 'box' }>[] {
+  return nodes.flatMap((node) => node.k === 'box' ? [node, ...boxes(node.body)] : node.k === 'pow' ? boxes(node.base) : []);
+}
+
+const SEEDS = Array.from({ length: 1000 }, (_, i) => i + 1);
+
+describe('Etap 4c: poprawki po review 4b', () => {
+  it('(4) wynik: etykieta „Wynik”, liczba mieszana ze spacją, bez zera przed ułamkiem', () => {
+    for (const type of Object.keys(generators)) for (const seed of SEEDS) {
+      const task = generateTask(type, seed);
+      for (const method of task.methods) {
+        const last = method.steps.at(-1)!;
+        expect(last.label).toBe('Wynik');
+        expect(last.text).not.toMatch(/Wynik: 0\d/);
+        if (task.answer.kind === 'mixed') expect(last.text).toBe(`Wynik: ${task.answer.whole} ${task.answer.num}/${task.answer.den}.`);
+        if (task.answer.kind === 'fraction') expect(last.text).toBe(`Wynik: ${task.answer.num}/${task.answer.den}.`);
+      }
+    }
+  });
+
+  it('(1, 11) w każdej ramce wynik ma tę samą wartość co działanie i różni się od niego zapisem', () => {
+    for (const type of Object.keys(generators)) for (const seed of SEEDS.slice(0, 300)) {
+      for (const method of generateTask(type, seed).methods) for (const step of method.steps) {
+        for (const box of boxes(step.visual.line)) {
+          const body = value(box.body), result = value(box.result);
+          expect(JSON.stringify(box.body), `${type} #${seed} ${step.label}`).not.toBe(JSON.stringify(box.result));
+          if (body && result) expect(result, `${type} #${seed} ${step.label}`).toEqual(body);
+        }
+      }
+    }
+  });
+
+  it('(12) w tekstach kroków i podpowiedziach nie ma LaTeX-a, nie ma dzielenia ułamka przez ten sam ułamek', () => {
+    for (const type of Object.keys(generators)) for (const seed of SEEDS) {
+      const task = generateTask(type, seed);
+      expect(task.hint ?? '').not.toMatch(/[\\{}^]/);
+      for (const method of task.methods) for (const step of method.steps) expect(`${step.label} ${step.text}`).not.toMatch(/[\\{}^]/);
+      const same = task.promptLatex.match(/^\\frac\{(\d+)\}\{(\d+)\} : \\frac\{(\d+)\}\{(\d+)\}$/);
+      if (same) expect(`${same[1]}/${same[2]}`).not.toBe(`${same[3]}/${same[4]}`);
+    }
+  });
+
+  it('(6) w src nie ma zepsutego kodowania ani BOM', () => {
+    const walk = (dir: string): string[] => readdirSync(dir).flatMap((name) => {
+      const path = join(dir, name);
+      return statSync(path).isDirectory() ? walk(path) : [path];
+    });
+    for (const file of walk('src')) {
+      const text = readFileSync(file, 'utf8');
+      expect(text.charCodeAt(0), file).not.toBe(0xfeff);
+      expect(text, file).not.toMatch(/[ĹÄÂ]/);
+    }
+  });
+});

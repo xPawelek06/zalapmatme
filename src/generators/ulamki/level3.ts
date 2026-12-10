@@ -2,7 +2,7 @@ import { addFractions, divideFractions, fraction, gcd, lcm, multiplyFractions, s
 import { createRandom } from '../../lib/random';
 import type { Step, Task } from '../index';
 import type { MultiplesList, StepVisual, VNode } from '../visual';
-import { fractionLatex, mixedLatex, task } from './shared';
+import { fractionLatex, mixedLatex, task, wholeWord } from './shared';
 
 type BinaryOperator = '+' | '−' | '·' | ':';
 type PathPart = 'left' | 'right';
@@ -106,7 +106,7 @@ function buildSteps(initial: Expression): Step[] | null {
     const mixed = { kind: 'mixed', whole, part: fraction(remainder, simplified.denominator) } as const;
     steps.push({
       label: 'Wyłącz całości.',
-      text: `W ${simplified.numerator} mieści się ${simplified.denominator} ${whole === 1 ? 'jeden raz' : `${whole} razy`}, zostaje ${remainder}. Czyli ${whole} cała i ${remainder}/${simplified.denominator}.`,
+      text: `W ${simplified.numerator} mieści się ${simplified.denominator} ${whole === 1 ? 'jeden raz' : `${whole} razy`}, zostaje ${remainder}. Czyli ${whole} ${wholeWord(whole)} i ${remainder}/${simplified.denominator}.`,
       latex: mixedLatex(simplified),
       visual: { stage: 6, line: [{ k: 'box', body: [fractionNode(simplified)], result: [mixedNode(mixed)] }] },
     });
