@@ -101,7 +101,7 @@ export default function Exercise({ levels }: Props) {
             <strong>Krok {index + 1}. {step.label}</strong><p>{step.text}</p>
             {step.latex && <div className="math" dangerouslySetInnerHTML={{ __html: renderMath(step.latex) }} />}
           </li>)}</ol>
-          {task.hint && <p className="hint"><strong>Uważaj:</strong> {task.hint}</p>}
+          {task.hint && <p className="hint"><img src={`${import.meta.env.BASE_URL}logo/lapka.svg`} alt="" /><span><strong>Uważaj:</strong> {task.hint}</span></p>}
         </section>}
       </div>
       <button className="copy" type="button" onClick={copyLink}>{copied ? 'Skopiowano' : 'Skopiuj link do tego zadania'}</button>
@@ -114,7 +114,7 @@ export default function Exercise({ levels }: Props) {
       .empty,.meta{color:var(--color-ink-muted)} .task-card{background:var(--color-surface);border:1px solid var(--color-grid);border-radius:var(--radius-m);padding:var(--space-5)} .task-card p{margin:0 0 var(--space-2)} .meta{font-size:15px}
       .task-header{display:flex;align-items:start;justify-content:space-between;gap:var(--space-3)}.other-task{min-height:32px;padding:0;background:transparent;color:var(--color-ink-muted);font-size:15px;text-decoration:underline}
       .math{font-size:30px;overflow-x:auto;overflow-y:hidden}.math :global(.katex-display){overflow-x:auto;overflow-y:hidden}.result{font-size:22px}.actions{display:flex;gap:var(--space-3);flex-wrap:wrap}.solution{background:var(--color-surface);border:1px solid var(--color-grid);border-radius:var(--radius-m);padding:var(--space-5)}
-      ol{padding-left:var(--space-5)} li{padding:0 0 var(--space-4);border-bottom:1px solid var(--color-grid);margin-bottom:var(--space-4)} li p{margin:var(--space-2) 0}.hint{background:var(--color-accent-soft);padding:var(--space-3);border-radius:var(--radius-s)}
+      ol{padding-left:var(--space-5)} li{padding:0 0 var(--space-4);border-bottom:1px solid var(--color-grid);margin-bottom:var(--space-4)} li p{margin:var(--space-2) 0}.hint{display:flex;align-items:flex-start;gap:var(--space-3);background:var(--color-accent-soft);padding:var(--space-3);border-radius:var(--radius-s)}.hint img{width:40px;height:40px;flex:none}
       .tabs{display:flex;gap:var(--space-2);flex-wrap:wrap}.tabs button{padding:var(--space-2);border-bottom:2px solid var(--color-grid)}.copy{justify-self:start;background:transparent;color:var(--color-ink-muted);text-decoration:underline}
       @media(max-width:640px){.primary{width:100%}.task-card{padding:var(--space-4)}}
     `}</style>
