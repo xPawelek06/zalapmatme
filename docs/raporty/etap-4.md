@@ -14,6 +14,7 @@
 - `cf99b76` Dodaj graf kolejności działań. `npm.cmd run check` przeszło.
 - `907c531` Dodaj galerię podglądu zadań. `npm.cmd run check` przeszło.
 - `6fa1b6f` Popraw przewijanie wzorów w krokach. `npm.cmd run check` przeszło.
+- `3787d39` Odhacz kryteria Etapu 4. `npm.cmd run check` przeszło.
 
 ## Co zrobiono
 
