@@ -19,6 +19,11 @@ za najważniejszą treścią rozprasza, patrz „Skupienie”.)
 ## Wzory wyglądu (`docs/mockups/`, zatwierdzone przez Pawła 2026-12-09)
 - `glowna.html`: strona główna. `temat.html`: strona tematu (wyjaśnienie, słowniczek,
   „Wytłumacz na obrazku”, wzory, ćwiczenia z rozwiązaniem, kolory znaczące).
+- Zatwierdzone 2026-12-10 (wygrywają z `temat.html` tam, gdzie się różnią):
+  `kroki-ulamki.html` (rozwiązanie krok po kroku z obrazkiem na zapisie),
+  `kolejnosc-graf.html` (graf „schody” + przykład krok po kroku),
+  `logo/lapka.svg`, `logo/lapka-ciemne-tlo.svg`, `logo/favicon.svg` (logo, gotowe pliki),
+  `logo/lapka-kolory.html?k=sliwkowy` (jak logo wygląda w nagłówku, na ciemnym tle, przy „Uważaj”).
 - Odtwórz ich układ, proporcje, teksty i zachowanie (odsłanianie, zakładki) w Astro/React.
   To statyczne podglądy: fonty i KaTeX są w nich z CDN tylko na potrzeby podglądu,
   w projekcie wszystko lokalnie (`AGENTS.md`). Nie kopiuj ich kodu 1:1, tylko wygląd.
@@ -27,14 +32,15 @@ za najważniejszą treścią rozprasza, patrz „Skupienie”.)
 
 ## Skupienie (zasady z badań, 2026-12-09)
 - **Zero ozdobników** niezwiązanych z nauką: maskotek, ozdobnych obrazków, animacji,
-  wzorów w tle. Metaanalizy „seductive details” (Sundararajan, Adesope 2020; 2026):
+  wzorów w tle. Jedyny wyjątek (decyzja Pawła 2026-12-10): łapka z logo jako mały znak
+  (40px) przy bloku „Uważaj:”, nigdzie więcej. Metaanalizy „seductive details” (Sundararajan, Adesope 2020; 2026):
   pogarszają naukę, najbardziej gdy stoją stale obok ważnej treści.
 - **Kolor tylko z znaczeniem** (signaling, metaanaliza Schneider i in. 2018): akcent
   dla głównej akcji i etykiet kroków; `--color-mark-1/2` do łączenia tego samego
   elementu w tekście i we wzorze (np. para 2·2 w zdaniu i w zapisie). Najwyżej 2
   kolory znaczące na krok, zawsze razem z tekstem (pogrubienie), nigdy jako jedyny nośnik.
 - **Akcent tylko na małych powierzchniach** (przycisk, numer kroku, cienka linia).
-  Nigdy jako tło dużych bloków: duże płaszczyzny nasyconego pomarańczu/czerwieni przestymulowują.
+  Nigdy jako tło dużych bloków: duże płaszczyzny nasyconego koloru przestymulowują (tło bloków tylko `--color-accent-soft`).
 - **Jasne tło, ciemny tekst** (lepsze przy czytaniu, NN/g). Tryb ciemny nie w MVP.
 - **Odsłanianie stopniowe:** słowniczek, obrazek, wzór w karcie, wynik i rozwiązanie
   domyślnie zwinięte; uczeń widzi tylko to, czego teraz potrzebuje.
@@ -48,12 +54,14 @@ za najważniejszą treścią rozprasza, patrz „Skupienie”.)
 | `--color-grid` | `#E6E0D2` | obramowania, linie między krokami |
 | `--color-ink` | `#1F2430` | tekst główny, wzory |
 | `--color-ink-muted` | `#5B6170` | tekst pomocniczy, numery kroków |
-| `--color-accent` | `#1D4ED8` | główny przycisk, aktywna zakładka, fokus. test 2026-12-09, do decyzji Pawła |
+| `--color-accent` | `#6D28D9` | śliwkowy (decyzja Pawła 2026-12-10, ten sam co logo): główny przycisk, aktywna zakładka, fokus |
 | `--color-accent-ink` | `#FFFFFF` | tekst na akcencie |
-| `--color-accent-soft` | `#DBEAFE` | tło „Uważaj:”, podświetlenie bieżącego kroku. test 2026-12-09, do decyzji Pawła |
+| `--color-accent-soft` | `#EDE9FE` | tło „Uważaj:”, podświetlenie w krokach z obrazkiem |
 | `--color-draft` | `#FFF3BF` | pasek „SZKIC” (tylko dev) |
-| `--color-mark-1` | `#1D4ED8` | kolor znaczący nr 1: ten sam element w tekście kroku i we wzorze |
-| `--color-mark-2` | `#15803D` | kolor znaczący nr 2 (drugi element w tym samym kroku) |
+| `--color-mark-1` | `#6D28D9` | kolor znaczący nr 1: pierwszy ułamek / pierwszy element w tekście kroku i we wzorze |
+| `--color-mark-2` | `#15803D` | kolor znaczący nr 2: drugi ułamek / drugi element w tym samym kroku |
+| `--color-mark-cut` | `#B91C1C` | tylko skracanie: przekreślenie, nowa liczba, linia na krzyż, która skraca |
+| `--color-logo-dark` | `#A58BF5` | łapka na ciemnym tle (tylko logo) |
 
 - Odstępy: skala 4, 8, 12, 16, 24, 32, 48, 64 px (`--space-1` … `--space-8`).
 - Promienie: `--radius-s: 6px` (przyciski, pola), `--radius-m: 12px` (karty). Nie wszystko zaokrąglone tak samo: listy i tekst bez ramek.
@@ -65,10 +73,40 @@ za najważniejszą treścią rozprasza, patrz „Skupienie”.)
   - Interlinia tekstu 1,6; szerokość tekstu max 68 znaków.
 - Ruch: przejścia max 140 ms, tylko opacity/kolor; `prefers-reduced-motion` wyłącza wszystkie.
 
+## Logo i nagłówek (decyzja Pawła 2026-12-10)
+- Logo: łapka (cztery palce to znaki + − × ÷) w kolorze `--color-accent` + napis „Załap Matmę” (Bricolage 700). Pliki gotowe w `docs/mockups/logo/`: `lapka.svg` (jasne tło), `lapka-ciemne-tlo.svg`, `favicon.svg`. Skopiuj do `public/`, favicon podepnij w `<head>`.
+- Nagłówek każdej strony: łapka (wysokość ok. 1,35 × wysokość napisu) + „Załap Matmę” jako link do `/`, po prawej „Tematy”. Zastępuje tekst „matma.”.
+
+## Kroki z obrazkiem (rozwiązanie, od Etapu 4)
+Wzór: `docs/mockups/kroki-ulamki.html` (ułamki) i przykład w `kolejnosc-graf.html` (kolejność działań).
+- **Przeglądarka kroków:** po „Pokaż rozwiązanie” widać krok 1 (nie wszystkie naraz). Pod nim zdania kroku w ramce z lewą linią akcentu, niżej „Wstecz” (drugorzędny) i „Dalej” (główny), po prawej „Krok N z M”. Na ostatnim kroku główną akcją staje się „Następne zadanie”. Mały link „Pokaż wszystkie kroki naraz” rozwija pełną listę (jak w Etapie 3).
+- **Historia:** zapisy z poprzednich kroków stoją nad bieżącym, mniejsze i szare, każdy w nowej linii zaczynającej się od „=”. Bieżący zapis duży.
+- **Obrazek = adnotacje na samym zapisie**, nie osobny rysunek. Każdy krok dokłada tylko to, co w nim robimy:
+  - *mnożnik*: plakietka „·k” przy liczniku i mianowniku ułamka, w kolorze tego ułamka (rozszerzanie);
+  - *podświetlenie*: tło `--color-accent-soft` pod częścią, którą liczymy (np. „21 + 4” w liczniku), z dopiskiem obok („← 28 zostaje”);
+  - *przekreślenie*: liczba przekreślona kreską `--color-mark-cut`, nad nią (licznik) albo pod nią (mianownik) nowa, mniejsza liczba w tym kolorze, obok „obie liczby : g” (skracanie);
+  - *na krzyż*: linie między licznikiem jednego ułamka a mianownikiem drugiego; ciągła `--color-mark-cut`, gdy skraca, przerywana szara, gdy nie;
+  - *lista*: wielokrotności obu mianowników w małych ramkach, NWW wyróżnione akcentem (szukanie NWW);
+  - *rachunek*: mały szary rachunek pod liczbą, np. „2·9 + 1 = 19” (zamiana liczby mieszanej);
+  - *wynik pod spodem*: część w ramce akcentu, pod nią „↓” i wynik (kolejność działań, jak w `kolejnosc-graf.html`).
+- Kolory: pierwszy ułamek `--color-mark-1`, drugi `--color-mark-2`, skracanie `--color-mark-cut`. W zdaniach kroku te same elementy w tych samych kolorach.
+- Zapis w krokach z obrazkiem renderuje własny komponent (ułamek piętrowy HTML/CSS jak w mockupie, bo na KaTeX nie da się nanieść adnotacji). KaTeX zostaje w treści zadania i w liście „Pokaż wszystkie kroki naraz”.
+- Generatory zwracają **dane** obrazka (typ adnotacji + liczby), nigdy gotowy HTML. Jeden komponent na typ adnotacji, działa dla dowolnych liczb.
+- Dostępność: każda adnotacja ma tekstowy odpowiednik w zdaniach kroku (obrazek nigdy nie jest jedynym nośnikiem informacji). „Wstecz”/„Dalej” działają z klawiatury.
+
+## Graf kolejności działań (strona „Kolejność działań”, od Etapu 4)
+Wzór: `docs/mockups/kolejnosc-graf.html`. Stoi w sekcji „Wyjaśnienie” tego tematu zamiast „Wyjaśnienie tego tematu jest w przygotowaniu”.
+- „Schody”: 4 stopnie od góry (najpierw) do dołu (na końcu), każdy niżej i bardziej w prawo: 1 nawiasy, 2 potęgi i pierwiastki, 3 mnożenie i dzielenie (plakietka „od lewej do prawej”), 4 dodawanie i odejmowanie (ta sama plakietka). Oś po lewej „najpierw → na końcu”.
+- Pod schodami przykład `2 + 3 · (5 − 1)² : 8` w przeglądarce kroków; każdy krok podświetla stopień, na którym jesteśmy (aktywny: ramka i tło akcentu, wcześniejsze przygaszone). Teksty kroków i „Po co ta kolejność?” dosłownie z mockupu.
+
+## Galeria podglądu `/podglad/` (od Etapu 4)
+Strona do przeglądu jakości zadań przez Pawła (zastępuje ręczną bazę zadań). Nie ma jej w nawigacji ani w spisie, ma `<meta name="robots" content="noindex">`.
+- Dla każdego typu zadania 30 kolejnych ziaren (1–30): zadanie, wynik, wszystkie kroki naraz (lista, nie przeglądarka) z obrazkami i `hint`, link do zadania. Spis typów u góry z kotwicami.
+
 ## Widoki
 
 ### Strona główna `/`
-- U góry: nazwa strony (tekst, bez logo graficznego) i jedno zdanie: „Wyjaśnienia
+- U góry: logo (łapka `logo/lapka.svg` + „Załap Matmę”, jak w nagłówku) i jedno zdanie: „Wyjaśnienia
   i zadania z matematyki, z rozwiązaniem krok po kroku.”
 - Niżej **spis treści jak w zeszycie**: grupy wg klasy, w środku dział, w nim tematy
   jako zwykła lista linków (tytuł + jedna linijka, czego dotyczy, np. „√, szacowanie,
@@ -96,7 +134,8 @@ za najważniejszą treścią rozprasza, patrz „Skupienie”.)
   2. Zawsze jedna główna akcja w kolorze akcentu, zgodna z następnym krokiem ucznia. Bez zadania: „Losuj zadanie”. Z zadaniem: „Pokaż wynik” pod kartą. Po wyniku: „Pokaż rozwiązanie”. Po odsłonięciu rozwiązania: „Następne zadanie”. Główna akcja ma min. 48px wysokości i pełną szerokość na telefonie.
   3. Karta zadania (białe tło, cienka ramka, bez wzoru w tle): polecenie + zapis dużą czcionką. W prawym górnym rogu mały tekstowy link „Inne zadanie”.
   4. Pod kartą: „Pokaż wynik”. Po kliknięciu pokaż wynik, główną akcję „Pokaż rozwiązanie” i drugorzędną „Następne zadanie”.
-  5. Rozwiązanie: numerowane kroki: etykieta (pogrubiona, „Krok 1. …”), pod nią zdania i wzór. Przy kilku sposobach zakładki „Sposób 1”, „Sposób 2” z nazwą metody. Pod krokami blok „Uważaj:” (`--color-accent-soft`), jeśli jest `hint`.
+  5. Rozwiązanie: **krok po kroku z obrazkiem** (sekcja „Kroki z obrazkiem” niżej, wzór `kroki-ulamki.html`). Przy kilku sposobach zakładki „Sposób 1”, „Sposób 2” z nazwą metody. Pod krokami blok „Uważaj:” (`--color-accent-soft`, łapka 40px po lewej), jeśli jest `hint`.
+  - Wzory w krokach i w zadaniu bez pasków przewijania, gdy się mieszczą (błąd z Etapu 3: pionowy pasek przy każdym wzorze). Poziome przewijanie tylko, gdy wzór jest szerszy niż ekran.
   6. Po odsłonięciu wyniku główną akcją staje się „Następne zadanie” (ten sam poziom).
   7. Link „Skopiuj link do tego zadania” (mały, tekstowy) z potwierdzeniem „Skopiowano”.
   - Stan pusty (przed pierwszym losowaniem): „Wybierz poziom i wylosuj zadanie. Rozwiąż je na kartce, potem sprawdź wynik.”

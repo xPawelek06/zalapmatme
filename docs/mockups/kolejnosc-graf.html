@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kolejność działań: graf (propozycje)</title>
+<style>
+  @font-face { font-family: "Bricolage"; font-weight: 700; src: url(logo/fonts/bricolage-grotesque-latin-700-normal.woff2) format("woff2"); unicode-range: U+0000-00FF, U+2000-206F; }
+  @font-face { font-family: "Bricolage"; font-weight: 700; src: url(logo/fonts/bricolage-grotesque-latin-ext-700-normal.woff2) format("woff2"); unicode-range: U+0100-024F; }
+  @font-face { font-family: "Atkinson"; font-weight: 400; src: url(logo/fonts/atkinson-hyperlegible-latin-400-normal.woff2) format("woff2"); unicode-range: U+0000-00FF, U+2000-206F; }
+  @font-face { font-family: "Atkinson"; font-weight: 400; src: url(logo/fonts/atkinson-hyperlegible-latin-ext-400-normal.woff2) format("woff2"); unicode-range: U+0100-024F; }
+  @font-face { font-family: "Atkinson"; font-weight: 700; src: url(logo/fonts/atkinson-hyperlegible-latin-700-normal.woff2) format("woff2"); unicode-range: U+0000-00FF, U+2000-206F; }
+  @font-face { font-family: "Atkinson"; font-weight: 700; src: url(logo/fonts/atkinson-hyperlegible-latin-ext-700-normal.woff2) format("woff2"); unicode-range: U+0100-024F; }
+
+  :root {
+    --paper: #FAF7F0; --surface: #FFFFFF; --grid: #E6E0D2; --ink: #1F2430; --muted: #5B6170;
+    --accent: #6D28D9; --accent-soft: #EDE9FE; --green: #15803D;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 18px/1.6 "Atkinson", sans-serif; }
+  main { max-width: 860px; margin: 0 auto; padding: 32px 20px 64px; }
+  h1, h2 { font-family: "Bricolage", sans-serif; line-height: 1.15; }
+  h1 { font-size: 40px; margin: 0 0 8px; }
+  h2 { font-size: 26px; margin: 48px 0 8px; }
+  .lead { color: var(--muted); margin: 0 0 8px; }
+  .tag { display: inline-block; font-size: 14px; color: var(--muted); border: 1px solid var(--grid); border-radius: 999px; padding: 2px 10px; margin-bottom: 12px; }
+  .card { background: var(--surface); border: 1px solid var(--grid); border-radius: 12px; padding: 24px; }
+
+  /* ---------- A: schody ---------- */
+  .stairs { display: grid; grid-template-columns: 34px 1fr; gap: 0 12px; }
+  .axis { display: flex; flex-direction: column; align-items: center; color: var(--muted); font-size: 13px; }
+  .axis .line { flex: 1; width: 2px; background: linear-gradient(var(--muted), var(--grid)); margin: 6px 0; position: relative; }
+  .axis .line::after { content: ""; position: absolute; bottom: -2px; left: -5px; border: 6px solid transparent; border-top: 9px solid var(--grid); }
+  .axis span { writing-mode: vertical-rl; transform: rotate(180deg); }
+  .steps-a { display: flex; flex-direction: column; gap: 10px; }
+  .stair { display: grid; grid-template-columns: 44px 96px 1fr; align-items: center; gap: 14px;
+           border: 2px solid var(--grid); border-radius: 12px; padding: 12px 16px; background: var(--surface);
+           transition: border-color .2s, background .2s, transform .2s; }
+  .stair:nth-child(2) { margin-left: 6%; } .stair:nth-child(3) { margin-left: 12%; } .stair:nth-child(4) { margin-left: 18%; }
+  .num { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; background: var(--paper); border: 2px solid var(--grid); }
+  .sym { font-size: 28px; font-weight: 700; letter-spacing: 4px; text-align: center; }
+  .name { font-weight: 700; }
+  .note { display: block; font-weight: 400; font-size: 15px; color: var(--muted); }
+  .lr { display: inline-block; font-size: 13px; font-weight: 700; color: var(--accent); background: var(--accent-soft); border-radius: 6px; padding: 0 8px; margin-top: 2px; }
+  .active { border-color: var(--accent); background: var(--accent-soft); }
+  .active .num { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .done { opacity: .55; }
+
+  /* ---------- B: ścieżka ---------- */
+  .path { display: grid; grid-template-columns: 1fr auto 1fr auto 1fr auto 1fr; align-items: stretch; gap: 6px; }
+  .node { border: 2px solid var(--grid); border-radius: 12px; padding: 14px 10px; text-align: center; background: var(--surface); transition: border-color .2s, background .2s; }
+  .node .sym { font-size: 30px; }
+  .node .name { font-size: 15px; display: block; }
+  .node .num { margin: 0 auto 6px; }
+  .arrow { align-self: center; color: var(--muted); font-size: 26px; }
+  @media (max-width: 640px) {
+    .path { grid-template-columns: 1fr; }
+    .arrow { transform: rotate(90deg); justify-self: center; }
+    .stair { grid-template-columns: 36px 70px 1fr; }
+    .stair:nth-child(n) { margin-left: 0; }
+  }
+
+  /* ---------- przykład ---------- */
+  .example { margin-top: 20px; }
+  .lines { font-size: 30px; font-weight: 700; min-height: 120px; }
+  .ln { display: flex; align-items: baseline; gap: 12px; padding: 6px 0; }
+  .ln.old { color: var(--muted); font-size: 22px; font-weight: 400; }
+  .eq { width: 22px; color: var(--muted); }
+  .hl { position: relative; background: var(--accent-soft); border: 2px solid var(--accent); border-radius: 8px; padding: 0 6px; }
+  .hl .res { position: absolute; left: 50%; top: 100%; transform: translateX(-50%); margin-top: 6px; white-space: nowrap;
+             font-size: 17px; color: var(--accent); }
+  .hl .res::before { content: "↓"; display: block; text-align: center; line-height: 1; }
+  .ln.cur { padding-bottom: 54px; }
+  .say { border-left: 4px solid var(--accent); padding: 8px 14px; background: var(--paper); border-radius: 0 8px 8px 0; min-height: 60px; }
+  .say b { color: var(--accent); }
+  .ctrl { display: flex; gap: 10px; align-items: center; margin-top: 16px; }
+  button { font: 700 16px "Atkinson", sans-serif; border-radius: 8px; padding: 10px 18px; cursor: pointer; border: 2px solid var(--accent); }
+  .primary { background: var(--accent); color: #fff; }
+  .secondary { background: var(--surface); color: var(--accent); }
+  button:disabled { opacity: .4; cursor: default; }
+  .count { color: var(--muted); font-size: 15px; margin-left: auto; }
+  .why { margin-top: 16px; font-size: 16px; color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+  <span class="tag">Propozycja do strony tematu, 2026-12-10</span>
+  <h1>Kolejność działań</h1>
+  <p class="lead">Graf (schody) i pod nim przykład krok po kroku: klikaj „Dalej”, a na schodach podświetla się stopień, na którym jesteś.</p>
+
+  <h2>Schody</h2>
+  <p class="lead">Schodzisz z góry na dół. Nie wejdziesz niżej, dopóki na wyższym stopniu coś zostało.</p>
+  <div class="card stairs">
+    <div class="axis"><b>najpierw</b><div class="line"></div><span>na końcu</span></div>
+    <div class="steps-a">
+      <div class="stair" data-level="1"><span class="num">1</span><span class="sym">( )</span><span class="name">Nawiasy<span class="note">najpierw to, co w środku</span></span></div>
+      <div class="stair" data-level="2"><span class="num">2</span><span class="sym">x² √</span><span class="name">Potęgi i pierwiastki</span></div>
+      <div class="stair" data-level="3"><span class="num">3</span><span class="sym">· :</span><span class="name">Mnożenie i dzielenie<span class="note">równorzędne</span><span class="lr">od lewej do prawej</span></span></div>
+      <div class="stair" data-level="4"><span class="num">4</span><span class="sym">+ −</span><span class="name">Dodawanie i odejmowanie<span class="note">równorzędne</span><span class="lr">od lewej do prawej</span></span></div>
+    </div>
+  </div>
+
+  <h2>Przykład krok po kroku</h2>
+  <div class="card example">
+    <div class="lines" id="lines"></div>
+    <div class="say" id="say"></div>
+    <div class="ctrl">
+      <button class="secondary" id="back">Wstecz</button>
+      <button class="primary" id="next">Dalej</button>
+      <span class="count" id="count"></span>
+    </div>
+    <p class="why"><b>Po co ta kolejność?</b> To umowa, żeby każdy z tego samego zapisu dostał ten sam wynik. Długopis za 2 zł i 3 zeszyty po 6 zł to 2 + 3 · 6 = 20 zł. Gdyby liczyć po kolei od lewej, wyszłoby (2 + 3) · 6 = 30 zł, czyli za dużo.</p>
+  </div>
+</main>
+
+<script>
+  // Każdy krok: poziom w grafie, wyrażenie [przed, podświetlone, po], wynik podświetlenia, opis.
+  const steps = [
+    { level: 0, expr: ["2 + 3 · (5 − 1)² : 8"], say: "Mamy tu wszystkie 4 stopnie. Idziemy po kolei od stopnia 1 i za każdym razem liczymy <b>jedno</b> działanie." },
+    { level: 1, expr: ["2 + 3 · ", "(5 − 1)", "² : 8"], res: "4", say: "<b>Stopień 1, nawias.</b> Najpierw to, co w nawiasie: 5 − 1 = 4." },
+    { level: 2, expr: ["2 + 3 · ", "4²", " : 8"], res: "16", say: "<b>Stopień 2, potęga.</b> 4² = 4 · 4 = 16. Nawiasów już nie ma, więc teraz potęga." },
+    { level: 3, expr: ["2 + ", "3 · 16", " : 8"], res: "48", say: "<b>Stopień 3, mnożenie i dzielenie.</b> Są równorzędne, więc liczymy <b>od lewej</b>. Pierwsze od lewej jest mnożenie: 3 · 16 = 48." },
+    { level: 3, expr: ["2 + ", "48 : 8", ""], res: "6", say: "<b>Dalej stopień 3.</b> Zostało dzielenie: 48 : 8 = 6. Dodawanie musi poczekać, bo jest niżej." },
+    { level: 4, expr: ["", "2 + 6", ""], res: "8", say: "<b>Stopień 4, dodawanie.</b> 2 + 6 = 8." },
+    { level: 5, expr: ["8"], say: "<b>Wynik: 8.</b> Sprawdź się: ile wyjdzie, jeśli policzysz od lewej bez kolejności? (2 + 3) · 4² : 8 = 10. Inny wynik, dlatego kolejność jest ważna." }
+  ];
+  let i = 0;
+  const $ = (id) => document.getElementById(id);
+  function render() {
+    const s = steps[i];
+    // historia: wszystkie wcześniejsze wyrażenia
+    let html = "";
+    for (let k = 0; k < i; k++) {
+      html += `<div class="ln old"><span class="eq">${k ? "=" : ""}</span><span>${steps[k].expr.join("")}</span></div>`;
+    }
+    const e = s.expr;
+    const body = e.length === 3
+      ? `${e[0]}<span class="hl">${e[1]}<span class="res">${s.res}</span></span>${e[2]}`
+      : e[0];
+    html += `<div class="ln ${e.length === 3 ? "cur" : ""}"><span class="eq">${i ? "=" : ""}</span><span>${body}</span></div>`;
+    $("lines").innerHTML = html;
+    $("say").innerHTML = s.say;
+    $("count").textContent = `Krok ${i} z ${steps.length - 1}`;
+    $("back").disabled = i === 0;
+    $("next").disabled = i === steps.length - 1;
+    document.querySelectorAll("[data-level]").forEach((el) => {
+      const lv = +el.dataset.level;
+      el.classList.toggle("active", lv === s.level);
+      el.classList.toggle("done", s.level > 0 && lv < s.level);
+    });
+  }
+  $("next").onclick = () => { if (i < steps.length - 1) { i++; render(); } };
+  $("back").onclick = () => { if (i > 0) { i--; render(); } };
+  render();
+</script>
+</body>
+</html>

@@ -58,21 +58,30 @@ Stan: zamknięty (review 2026-12-09, poprawki przeniesione na początek Etapu 3)
 - [x] Ćwiczenia widoczne na stronie tematu.
 
 ### Etap 3: Ułamki
-Stan: do review
+Stan: zamknięty (review 2026-12-10, poprawki w Etapie 4)
 - [x] Arytmetyka ułamków na liczbach całkowitych (bez floatów) w `src/lib/fraction.ts` + testy.
 - [x] Generatory „Ułamki” poziomy 1–3 wg `docs/content.md`, z dwoma sposobami tam, gdzie opisano.
 - [x] Testy jak w etapie 2 + wynik zawsze nieskracalny, mianownik dodatni.
 
-### Etap 4: Potęgi
+### Etap 4: Kroki z obrazkiem, logo, graf, galeria (dodany 2026-12-10)
+Stan: do zrobienia
+- [ ] Poprawki po review Etapu 3 (lista w `docs/goals.md`, cel Etapu 4), każda osobnym commitem.
+- [ ] Kolor śliwkowy i logo łapka wg `docs/ui-design.md` („Tokeny”, „Logo i nagłówek”), favicon.
+- [ ] Przeglądarka kroków z obrazkiem wg `docs/ui-design.md` („Kroki z obrazkiem”) dla kolejności działań i ułamków (wszystkie poziomy i sposoby); dane adnotacji z generatorów + testy (każdy krok ma dane obrazka, liczby w adnotacjach zgadzają się z zapisem).
+- [ ] Graf „schody” z przykładem na stronie kolejności działań wg `docs/ui-design.md`.
+- [ ] Galeria `/podglad/` wg `docs/ui-design.md`.
+- [ ] W raporcie lista „Do sprawdzenia w przeglądarce” (adres strony + co kliknąć), bo review wizualne robi Paweł.
+
+### Etap 5: Potęgi
 Stan: do zrobienia
 - [ ] Generatory „Potęgi” poziomy 1–3 wg `docs/content.md` + testy.
 
-### Etap 5: Pierwiastki
+### Etap 6: Pierwiastki
 Stan: do zrobienia
 - [ ] Generatory „Pierwiastki” poziomy 1–3 wg `docs/content.md` + testy
       (sprawdzenie odwrotne: wynik podniesiony do potęgi daje liczbę spod pierwiastka).
 
-### Etap 6: Wyjaśnienia (szkice)
+### Etap 7: Wyjaśnienia (szkice)
 Stan: do zrobienia
 - [ ] Plik MDX dla każdego z 4 tematów wg punktów z `docs/content.md` (słowniczek, bloki „Wytłumacz na obrazku”), `reviewed: false`.
 - [ ] Komponenty `Glossary` i `OnPicture` wg `docs/ui-design.md`.
@@ -85,7 +94,7 @@ Stan: do zrobienia
       w `npm run dev` pokazuje się z wyraźnym paskiem „SZKIC, niesprawdzone”.
 - [ ] Test sprawdzający ten mechanizm.
 
-### Etap 7: Publikacja
+### Etap 8: Publikacja
 Stan: do zrobienia
 - [ ] Workflow GitHub Actions wdrażający build na GitHub Pages (oficjalna metoda z dokumentacji Astro).
 - [ ] Przegląd przed publikacją: brak sekretów i danych osobowych, README aktualne,
@@ -102,7 +111,8 @@ Stan: do zrobienia
 11. Liceum i matura, później studia.
 12. Aplikacja mobilna, uczeń wpisuje własne rozwiązanie, AI wskazuje błąd.
 
-## Otwarte (decyduje Paweł przed etapem 7)
-- Nazwa strony i domena (roboczo `matma`).
+## Otwarte (decyduje Paweł przed etapem 8)
+- Domena (nazwa ustalona 2026-12-09: Załap Matmę, repo `zalapmatme`).
 - Licencja kodu i treści.
 - Co w stopce o autorze (imię, kontakt do korepetycji czy nic).
+- „Zgłoś błąd” przy zadaniu (link do zadania w zgłoszeniu): dokąd trafia zgłoszenie (mail, formularz). Pomysł z 2026-12-10.

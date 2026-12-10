@@ -95,6 +95,12 @@ Format: **pojęcie**: definicja. Przykład. Nie-przykład.
 - Kroki: każdy krok to 1–2 krótkie zdania według „Stylu tłumaczenia” + zapis po kroku.
   Ostatni krok kończy się wynikiem, a gdy się da, krótkim sprawdzeniem.
 - `hint` = pułapka z listy przy danej formie, pokazywana pod rozwiązaniem jako „Uważaj:”.
+  **Zawsze na liczbach z tego zadania** (od 2026-12-10, uwaga Pawła: stały przykład 1/2 + 1/3 przy każdym zadaniu myli). Teksty `hint` przy formach niżej to wzory: liczby w nich zastąp liczbami zadania. Błędny wynik („to nie 4/11”) pokazuj tylko, gdy wychodzi sensowna liczba (dodatni mianownik, nie zero w mianowniku); inaczej samo zdanie z liczbami zadania. `hint` tylko przy formach, w których ta pułapka może wystąpić.
+- **Krok pokazuje liczby, nie samą regułę** (od 2026-12-10): każdy rachunek z kroku stoi w zdaniach na liczbach zadania („28 : 4 = 7, więc pierwszy ułamek mnożysz przez 7”, „2·9 + 1 = 19”, „dzielisz licznik i mianownik przez 6”). Zakazane: „pomnóż przez tę samą liczbę”, „podziel przez wspólny dzielnik” bez podania liczby.
+- **Jeden krok na jedną czynność, nie na jedną liczbę:** ta sama czynność na dwóch liczbach (np. zamiana dwóch liczb mieszanych) to jeden krok z dwoma rachunkami.
+- **Pojęcie w kroku = definicja przy pierwszym użyciu w danym zadaniu** (np. NWW, NWD, odwrotność), krótko, ze „Słowniczka”.
+- **Obrazek kroku:** każdy krok ma dane adnotacji według `docs/ui-design.md` („Kroki z obrazkiem”); typy adnotacji przy krokach tematów niżej.
+- **Wynik całkowity:** gdy ułamek po skróceniu ma mianownik 1, ostatni krok to „4/4 = 1” (nie zostawiaj 1/1).
 - Drugi sposób (`methods[1]`) tylko tam, gdzie jest opisany niżej, i tylko gdy
   daje inne kroki niż sposób 1.
 - Kolejność działań (używana w wielu tematach): nawiasy → potęgi i pierwiastki →
@@ -103,6 +109,8 @@ Format: **pojęcie**: definicja. Przykład. Nie-przykład.
 ---
 
 ## Temat: Kolejność działań (`kolejnosc-dzialan`, klasa 7, dział „Liczby i działania”)
+
+**Wszystkie poziomy (od 2026-12-10):** obrazek każdego kroku = *wynik pod spodem* (liczona część w ramce akcentu, pod nią „↓” i wynik), jak w przykładzie z `docs/mockups/kolejnosc-graf.html`. `hint` na liczbach z zadania, np. „Nie licz po kolei od lewej: 6 + 2 · 5 to 6 + 10 = 16, a nie 8 · 5 = 40.”
 
 ### Poziom 1 (`kolejnosc-1`): dwa działania, bez nawiasów
 Formy: `a + b·c`, `a − b·c`, `a + b:c`, `a − b:c`, `b·c + a`, `b:c − a`.
@@ -138,14 +146,19 @@ Formy: `a − b²·c`, `(a − b)² : c`, `−a² + b`, `(−a)² − b·c`.
 Formy: `p/d + q/d`, `p/d − q/d`.
 - d: 2–12; p, q: 1 do d−1. Przy odejmowaniu wynik > 0.
 - Przykład awaryjny: `1/5 + 2/5 = 3/5`.
-- Kroki: 1) mianownik ten sam, więc dodajemy (odejmujemy) tylko liczniki; 2) skracamy, jeśli się da; 3) ułamek niewłaściwy zamieniamy na liczbę mieszaną.
-- `hint`: „Mianowników nie dodajemy: 1/5 + 2/5 = 3/5, a nie 3/10. Mianownik mówi, na ile części dzielimy całość, a to się nie zmienia.”
+- Kroki: 1) mianownik ten sam, więc dodajemy (odejmujemy) tylko liczniki [podświetlenie liczników, „← d zostaje”]; 2) skracamy, jeśli się da [przekreślenie]; 3) ułamek niewłaściwy zamieniamy na liczbę mieszaną albo całkowitą.
+- `hint`: „Mianowników nie dodajemy: 1/5 + 2/5 = 3/5, a nie 3/10. Mianownik mówi, na ile części dzielimy całość, a to się nie zmienia.” (przy odejmowaniu: „Mianowników nie odejmujemy: …”, bez błędnego wyniku z zerem w mianowniku).
 
 ### Poziom 2 (`ulamki-2`): dodawanie i odejmowanie, różne mianowniki
 Formy: `p/d₁ + q/d₂`, `p/d₁ − q/d₂`.
 - d₁ ≠ d₂: 2–12; ułamki właściwe i nieskracalne; przy odejmowaniu wynik > 0.
 - Przykład awaryjny: `1/4 + 1/6 = 5/12`.
-- **Sposób 1 (NWW):** wspólny mianownik = NWW(d₁, d₂); rozszerz oba ułamki; dodaj liczniki; skróć; zamień na mieszaną.
+- **Sposób 1 (NWW):** kroki jak w `docs/mockups/kroki-ulamki.html`:
+  1) „Znajdź wspólny mianownik”: zdanie z definicją NWW, wielokrotności d₁ i d₂ aż do NWW, „NWW(d₁, d₂) = L” [lista];
+  2) „Rozszerz oba ułamki”: „L : d₁ = k₁, więc pierwszy ułamek mnożysz przez k₁ (licznik i mianownik). L : d₂ = k₂, więc drugi przez k₂.” [mnożnik przy każdym ułamku, w jego kolorze];
+  3) dodaj (odejmij) liczniki, mianownik L zostaje [podświetlenie];
+  4) skróć, jeśli się da, z podaniem liczby [przekreślenie]; 5) zamień na mieszaną albo całkowitą.
+  Lista wielokrotności: gdy NWW jest większe niż 10·d, pokaż tylko pierwsze 4 wielokrotności, „…” i NWW.
 - **Sposób 2 (iloczyn mianowników):** tylko gdy NWW(d₁, d₂) ≠ d₁·d₂. Wspólny mianownik = d₁·d₂, rozszerz, dodaj, na końcu skróć (więcej liczenia, ale zawsze działa).
 - `hint`: „Najpierw sprowadź do wspólnego mianownika. 1/2 + 1/3 to nie 2/5: to 3/6 + 2/6 = 5/6.”
 
@@ -153,12 +166,13 @@ Formy: `p/d₁ + q/d₂`, `p/d₁ − q/d₂`.
 Formy: `p/d₁ · q/d₂`, `p/d₁ : q/d₂`, `w₁ p/d₁ · q/d₂` (mieszana razy ułamek), `w₁ p/d₁ : w₂ q/d₂`.
 - Mianowniki 2–10, ułamki właściwe nieskracalne, całości w: 1–3.
 - Przykład awaryjny: `2/3 · 9/10 = 3/5`.
-- Mnożenie, **sposób 1:** pomnóż liczniki przez siebie i mianowniki przez siebie, potem skróć.
-  **Sposób 2 (skracanie na krzyż):** tylko gdy NWD(licznik jednego, mianownik drugiego) > 1;
-  skróć przed mnożeniem, potem pomnóż.
+- Mnożenie, **sposób 1 (zmiana 2026-12-10, decyzja Pawła): najpierw sprawdź na krzyż, potem pomnóż.**
+  Krok „Sprawdź, czy da się skrócić na krzyż” jest **zawsze** [linie na krzyż]: gdy NWD(licznik jednego, mianownik drugiego) > 1, skróć z podaniem liczby [przekreślenie]; gdy obie pary mają NWD = 1, zdanie „19 i 9 nie mają wspólnego dzielnika, 2 i 9 też nie. Tu nic nie skrócisz.” Potem pomnóż liczniki i mianowniki [podświetlenie „n₁ · n₂” nad „d₁ · d₂”], zamień na mieszaną.
+  **Sposób 2 (najpierw pomnóż, potem skróć):** tylko gdy na krzyż dało się coś skrócić (inaczej kroki byłyby takie same).
 - Dzielenie: zamień na mnożenie przez odwrotność drugiego ułamka, dalej jak mnożenie
   (sposób 2 na krzyż według tej samej reguły).
-- Liczby mieszane: zawsze pierwszy krok to zamiana na ułamek niewłaściwy (w·d + p)/d.
+- Liczby mieszane: zawsze pierwszy krok to zamiana na ułamek niewłaściwy (w·d + p)/d, z rachunkiem na liczbach („2 całe to 2·9 = 18 dziewiątych, plus 1, razem 19/9”) [rachunek pod ułamkiem]. Dwie liczby mieszane: jeden krok „Zamień liczby mieszane na ułamki niewłaściwe” z dwoma rachunkami.
+- Dzielenie: krok „Zamień dzielenie na mnożenie przez odwrotność”: definicja odwrotności przy pierwszym użyciu, zapis drugiego ułamka z zamienionymi licznikiem i mianownikiem [podświetlenie drugiego ułamka].
 - `hint`: przy mieszanych „Liczbę mieszaną zamień na ułamek niewłaściwy, zanim pomnożysz:
   1½ · 2 to 3/2 · 2 = 3, a nie 1·2 i ½·2.”; przy dzieleniu „Dzielenie przez ułamek
   to mnożenie przez jego odwrotność: : 2/3 to · 3/2.”

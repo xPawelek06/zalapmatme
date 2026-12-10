@@ -21,20 +21,25 @@ Postęp: `/status`.
 
 ## Etap 4
 ```
-/goal Zrealizuj Etap 4 z docs/plan.md (potęgi). Przeczytaj AGENTS.md i docs/content.md (temat Potęgi). Gotowe, gdy kryteria Etapu 4 są odhaczone, npm run check przechodzi, raport w docs/raporty/etap-4.md. Nie zaczynaj Etapu 5.
+/goal Zrealizuj Etap 4 z docs/plan.md (kroki z obrazkiem, logo, graf, galeria). Przeczytaj AGENTS.md, docs/ui-design.md (Tokeny, Logo i nagłówek, Kroki z obrazkiem, Graf kolejności działań, Galeria podglądu) i docs/content.md (Zasady wspólne dla generatorów, tematy Kolejność działań i Ułamki). Wygląd odtwórz według docs/mockups/kroki-ulamki.html, docs/mockups/kolejnosc-graf.html i docs/mockups/logo/ (otwórz je i przeczytaj ich kod, liczby i teksty w krokach z mockupów są wzorem). Pracujesz bez nadzoru: obowiązuje sekcja „Praca bez nadzoru” z AGENTS.md (gałąź etap-4 z main, dziennik po każdym commicie, nie pytasz). Najpierw poprawki po review Etapu 3, każda osobnym commitem z testem: (1) „Uważaj” zawsze na liczbach z danego zadania, dla wszystkich typów zadań, błędny wynik tylko gdy sensowny; test: hint nie jest stałym tekstem, zawiera liczby zadania; (2) kroki ułamków pokazują liczby: krok NWW z definicją i wielokrotnościami („NWW(4, 7) = 28”), rozszerzanie z mnożnikami („28 : 4 = 7, więc pierwszy ułamek mnożysz przez 7”), skracanie z liczbą („dzielisz przez 6”), zamiana liczby mieszanej z rachunkiem („2·9 + 1 = 19”); test: żaden krok nie zawiera „tę samą liczbę” ani „NWW równemu”, krok rozszerzania zawiera oba mnożniki; (3) mnożenie i dzielenie: sposób 1 zawsze z krokiem „Sprawdź, czy da się skrócić na krzyż” (także gdy nic się nie skraca, wtedy zdanie z liczbami, że tu nic nie skrócisz), sposób 2 „najpierw pomnóż, potem skróć” tylko gdy na krzyż coś się skróciło; (4) dwie liczby mieszane to jeden krok z dwoma rachunkami; (5) wynik całkowity: ostatni krok „4/4 = 1”, nigdy 1/1 w zapisie; (6) wzory bez pionowych pasków przewijania. Potem w tej kolejności, każda rzecz osobnymi commitami: kolor śliwkowy (tokeny) i logo łapka z faviconem; przeglądarka kroków z obrazkiem dla kolejności działań i ułamków (generatory zwracają dane adnotacji, nie HTML; test: każdy krok ma dane obrazka, a liczby w adnotacjach zgadzają się z zapisem kroku); graf „schody” z przykładem na stronie kolejności działań; galeria /podglad/. Generatory tylko według specyfikacji. Gotowe, gdy kryteria Etapu 4 są odhaczone, npm run check przechodzi, a raport w docs/raporty/etap-4.md ma listę „Do sprawdzenia w przeglądarce”. Nie zaczynaj Etapu 5.
 ```
 
 ## Etap 5
 ```
-/goal Zrealizuj Etap 5 z docs/plan.md (pierwiastki). Przeczytaj AGENTS.md i docs/content.md (temat Pierwiastki). Testy ze sprawdzeniem odwrotnym. Gotowe, gdy kryteria Etapu 5 są odhaczone, npm run check przechodzi, raport w docs/raporty/etap-5.md. Nie zaczynaj Etapu 6.
+/goal Zrealizuj Etap 5 z docs/plan.md (potęgi). Przeczytaj AGENTS.md i docs/content.md (temat Potęgi). Gotowe, gdy kryteria Etapu 5 są odhaczone, npm run check przechodzi, raport w docs/raporty/etap-5.md. Nie zaczynaj Etapu 6.
 ```
 
 ## Etap 6
 ```
-/goal Zrealizuj Etap 6 z docs/plan.md (wyjaśnienia jako szkice). Przeczytaj AGENTS.md i docs/content.md (sekcja Wyjaśnienia). Każde wyjaśnienie i wzór z reviewed: false, tylko punkty, definicje, wzory, przykłady i pułapki z docs/content.md, bez nowych treści matematycznych. Wygląd według docs/mockups/temat.html. Gotowe, gdy kryteria Etapu 6 są odhaczone, npm run check przechodzi, raport w docs/raporty/etap-6.md. Nie zaczynaj Etapu 7.
+/goal Zrealizuj Etap 6 z docs/plan.md (pierwiastki). Przeczytaj AGENTS.md i docs/content.md (temat Pierwiastki). Testy ze sprawdzeniem odwrotnym. Gotowe, gdy kryteria Etapu 6 są odhaczone, npm run check przechodzi, raport w docs/raporty/etap-6.md. Nie zaczynaj Etapu 7.
 ```
 
 ## Etap 7
 ```
-/goal Zrealizuj Etap 7 z docs/plan.md (publikacja). Przeczytaj AGENTS.md, docs/ui-design.md (Dostępność) i docs/development.md. Nie pushuj i nie twórz repozytorium zdalnego: przygotuj workflow i listę kroków dla Pawła. Gotowe, gdy kryteria Etapu 7 są odhaczone, npm run check przechodzi, raport w docs/raporty/etap-7.md.
+/goal Zrealizuj Etap 7 z docs/plan.md (wyjaśnienia jako szkice). Przeczytaj AGENTS.md i docs/content.md (sekcja Wyjaśnienia). Każde wyjaśnienie i wzór z reviewed: false, tylko punkty, definicje, wzory, przykłady i pułapki z docs/content.md, bez nowych treści matematycznych. Wygląd według docs/mockups/temat.html. Gotowe, gdy kryteria Etapu 7 są odhaczone, npm run check przechodzi, raport w docs/raporty/etap-7.md. Nie zaczynaj Etapu 8.
+```
+
+## Etap 8
+```
+/goal Zrealizuj Etap 8 z docs/plan.md (publikacja). Przeczytaj AGENTS.md, docs/ui-design.md (Dostępność) i docs/development.md. Nie pushuj i nie twórz repozytorium zdalnego: przygotuj workflow i listę kroków dla Pawła. Gotowe, gdy kryteria Etapu 7 są odhaczone, npm run check przechodzi, raport w docs/raporty/etap-8.md.
 ```

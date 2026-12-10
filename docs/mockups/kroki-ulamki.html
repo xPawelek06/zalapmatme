@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ułamki: kroki z obrazkiem (propozycja)</title>
+<style>
+  @font-face { font-family: "Bricolage"; font-weight: 700; src: url(logo/fonts/bricolage-grotesque-latin-700-normal.woff2) format("woff2"); unicode-range: U+0000-00FF, U+2000-206F; }
+  @font-face { font-family: "Bricolage"; font-weight: 700; src: url(logo/fonts/bricolage-grotesque-latin-ext-700-normal.woff2) format("woff2"); unicode-range: U+0100-024F; }
+  @font-face { font-family: "Atkinson"; font-weight: 400; src: url(logo/fonts/atkinson-hyperlegible-latin-400-normal.woff2) format("woff2"); unicode-range: U+0000-00FF, U+2000-206F; }
+  @font-face { font-family: "Atkinson"; font-weight: 400; src: url(logo/fonts/atkinson-hyperlegible-latin-ext-400-normal.woff2) format("woff2"); unicode-range: U+0100-024F; }
+  @font-face { font-family: "Atkinson"; font-weight: 700; src: url(logo/fonts/atkinson-hyperlegible-latin-700-normal.woff2) format("woff2"); unicode-range: U+0000-00FF, U+2000-206F; }
+  @font-face { font-family: "Atkinson"; font-weight: 700; src: url(logo/fonts/atkinson-hyperlegible-latin-ext-700-normal.woff2) format("woff2"); unicode-range: U+0100-024F; }
+  :root { --paper:#FAF7F0; --surface:#FFFFFF; --grid:#E6E0D2; --ink:#1F2430; --muted:#5B6170;
+          --accent:#6D28D9; --accent-soft:#EDE9FE; --c1:#6D28D9; --c2:#15803D; --red:#B91C1C; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--paper); color:var(--ink); font:18px/1.6 "Atkinson", sans-serif; }
+  main { max-width:860px; margin:0 auto; padding:32px 20px 64px; }
+  h1,h2 { font-family:"Bricolage", sans-serif; line-height:1.15; }
+  h1 { font-size:38px; margin:0 0 8px; } h2 { font-size:24px; margin:40px 0 8px; }
+  .lead { color:var(--muted); margin:0 0 8px; }
+  .card { background:var(--surface); border:1px solid var(--grid); border-radius:12px; padding:24px; }
+  .top { display:flex; justify-content:space-between; align-items:baseline; color:var(--muted); font-size:15px; }
+  .top a { color:var(--muted); cursor:pointer; text-decoration:underline; }
+  .stage { position:relative; padding:8px 0; }
+  .ln { display:flex; align-items:center; flex-wrap:wrap; gap:10px; font-size:30px; padding:10px 0; }
+  .ln.old { font-size:20px; color:var(--muted); padding:2px 0; }
+  .ln.old .fr .n, .ln.old .fr .d { color:var(--muted) !important; }
+  .eq { width:24px; color:var(--muted); }
+  .op { padding:0 4px; }
+  .fr { display:inline-flex; flex-direction:column; align-items:center; vertical-align:middle; line-height:1.15; position:relative; }
+  .fr .n { padding:0 6px 2px; border-bottom:2px solid currentColor; }
+  .fr .d { padding:2px 6px 0; }
+  .whole { margin-right:2px; }
+  .c1 { color:var(--c1); } .c2 { color:var(--c2); }
+  .bd { font-size:.55em; font-weight:700; border-radius:6px; padding:0 5px; margin-left:4px; vertical-align:middle; color:#fff; }
+  .bg1 { background:var(--c1); } .bg2 { background:var(--c2); } .bgr { background:var(--muted); }
+  .hl { background:var(--accent-soft); border-radius:6px; }
+  s.x { text-decoration:none; position:relative; color:var(--muted); }
+  s.x::after { content:""; position:absolute; left:-3px; right:-3px; top:50%; border-top:2.5px solid var(--red); transform:rotate(-30deg); }
+  .new { font-size:.6em; font-weight:700; color:var(--red); vertical-align:super; margin-left:2px; }
+  .newd { vertical-align:sub; }
+  .note { font-size:16px; color:var(--muted); }
+  .mult { display:grid; grid-template-columns:auto 1fr; gap:4px 12px; font-size:18px; align-items:center; }
+  .mult .row { display:flex; gap:6px; flex-wrap:wrap; }
+  .mult span.m { border:1.5px solid var(--grid); border-radius:6px; padding:0 8px; }
+  .mult span.m.hit { border-color:var(--accent); background:var(--accent-soft); font-weight:700; }
+  .calc { font-size:15px; font-weight:700; color:var(--muted); position:absolute; bottom:100%; left:50%; transform:translateX(-50%); white-space:nowrap; }
+  .wrap { display:inline-flex; flex-direction:column; align-items:center; gap:4px; }
+  .calcb { font-size:15px; font-weight:700; color:var(--muted); background:var(--paper); border-radius:6px; padding:0 8px; white-space:nowrap; }
+  svg.overlay { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; overflow:visible; }
+  .say { border-left:4px solid var(--accent); padding:8px 14px; background:var(--paper); border-radius:0 8px 8px 0; min-height:64px; margin-top:8px; }
+  .say b { color:var(--accent); }
+  .ctrl { display:flex; gap:10px; align-items:center; margin-top:16px; }
+  button { font:700 16px "Atkinson", sans-serif; border-radius:8px; padding:10px 18px; cursor:pointer; border:2px solid var(--accent); }
+  .primary { background:var(--accent); color:#fff; } .secondary { background:var(--surface); color:var(--accent); }
+  button:disabled { opacity:.4; cursor:default; }
+  .count { color:var(--muted); font-size:15px; margin-left:auto; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Ułamki: kroki z obrazkiem</h1>
+  <p class="lead">Propozycja 2026-12-10. Każde „Dalej” dokłada na zapisie to, co robimy w tym kroku: strzałki, mnożniki, przekreślenia, linie na krzyż. Liczby są losowe: kliknij „Inne zadanie”, a obrazek dopasuje się sam. Kolory: <b class="c1">pierwszy ułamek</b>, <b class="c2">drugi ułamek</b>, <b style="color:var(--red)">skracanie</b>.</p>
+
+  <h2>Poziom 2: różne mianowniki</h2>
+  <div class="card" id="t1"></div>
+
+  <h2>Poziom 3: mnożenie i liczby mieszane</h2>
+  <div class="card" id="t2"></div>
+</main>
+
+<script>
+const gcd = (a, b) => (b ? gcd(b, a % b) : Math.abs(a));
+const lcm = (a, b) => (a / gcd(a, b)) * b;
+const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const S = { "+": "+", "-": "−", "*": "·" };
+
+// ułamek jako HTML; o: {c: kolor 1/2, mul: mnożnik, id, nStrike, nNew, dStrike, dNew, nHtml, dHtml, hlN}
+function fr(n, d, o = {}) {
+  const col = o.c ? `c${o.c}` : "";
+  const badge = o.mul ? `<span class="bd bg${o.c || "r"}">·${o.mul}</span>` : o.div ? `<span class="bd bgr" style="background:var(--red)">:${o.div}</span>` : "";
+  const nT = o.nHtml ?? (o.nNew !== undefined ? `<s class="x">${n}</s><span class="new">${o.nNew}</span>` : n);
+  const dT = o.dHtml ?? (o.dNew !== undefined ? `<s class="x">${d}</s><span class="new newd">${o.dNew}</span>` : d);
+  return `<span class="fr ${col}"><span class="n ${o.hlN ? "hl" : ""}" ${o.id ? `id="${o.id}n"` : ""}>${nT}${badge}</span><span class="d" ${o.id ? `id="${o.id}d"` : ""}>${dT}${badge}</span></span>`;
+}
+const mixed = (w, n, d, c) => `<span class="${c ? "c" + c : ""}"><span class="whole">${w}</span>${fr(n, d, { c })}</span>`;
+const ln = (inner, cls = "") => `<div class="ln ${cls}"><span class="eq"></span>${inner}</div>`;
+// wynik jako ułamek albo liczba mieszana (tekst do historii)
+const asMixedHtml = (n, d) => (n % d === 0 ? `${n / d}` : n > d ? mixed(Math.floor(n / d), n % d, d) : fr(n, d));
+
+// ---------- przeglądarka kroków ----------
+function viewer(root, makeTask) {
+  let steps, i;
+  function fresh() { steps = makeTask(); i = Math.min(+(location.hash.match(/s=(\d+)/) || [0, 0])[1], steps.length - 1); draw(); }
+  function draw() {
+    const s = steps[i];
+    let hist = "";
+    for (let k = 0; k < i; k++) if (steps[k].keep) hist += `<div class="ln old"><span class="eq">${k ? "=" : ""}</span>${steps[k].keep}</div>`;
+    root.innerHTML = `
+      <div class="top"><span>Zadanie · ${steps.title}</span><a>Inne zadanie</a></div>
+      <div class="stage">${hist}${s.html}</div>
+      <div class="say">${s.say}</div>
+      <div class="ctrl"><button class="secondary">Wstecz</button><button class="primary">Dalej</button><span class="count">Krok ${i} z ${steps.length - 1}</span></div>`;
+    const [back, next] = root.querySelectorAll("button");
+    back.disabled = i === 0; next.disabled = i === steps.length - 1;
+    back.onclick = () => { i--; draw(); };
+    next.onclick = () => { i++; draw(); };
+    root.querySelector(".top a").onclick = fresh;
+    if (s.cross) drawCross(root.querySelector(".stage"), s.cross);
+  }
+  window.addEventListener("resize", () => steps && draw());
+  fresh();
+}
+
+// linie na krzyż między elementami o podanych id
+function drawCross(stage, pairs) {
+  const box = stage.getBoundingClientRect();
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("class", "overlay");
+  for (const [a, b, ok] of pairs) {
+    const A = stage.querySelector("#" + a).getBoundingClientRect(), B = stage.querySelector("#" + b).getBoundingClientRect();
+    const l = document.createElementNS(svg.namespaceURI, "line");
+    l.setAttribute("x1", A.left + A.width / 2 - box.left); l.setAttribute("y1", A.top + A.height / 2 - box.top);
+    l.setAttribute("x2", B.left + B.width / 2 - box.left); l.setAttribute("y2", B.top + B.height / 2 - box.top);
+    l.setAttribute("stroke", ok ? "#B91C1C" : "#5B6170"); l.setAttribute("stroke-width", "2.5");
+    l.setAttribute("stroke-dasharray", ok ? "" : "6 5"); l.setAttribute("opacity", ".55");
+    svg.appendChild(l);
+  }
+  stage.appendChild(svg);
+}
+
+// ---------- poziom 2: a/b ± c/d ----------
+function task1() {
+  let a, b, c, d, op, L;
+  do {
+    b = rnd(2, 12); d = rnd(2, 12); a = rnd(1, b - 1); c = rnd(1, d - 1);
+    op = Math.random() < 0.5 ? "+" : "-"; L = lcm(b, d);
+  } while (b === d || gcd(a, b) > 1 || gcd(c, d) > 1 || L > 60 || (op === "-" && a * d <= c * b));
+  const k1 = L / b, k2 = L / d, A = a * k1, C = c * k2, R = op === "+" ? A + C : A - C, g = gcd(R, L);
+  const o = `<span class="op">${S[op]}</span>`;
+  const mB = [], mD = [];
+  for (let x = b; x <= L; x += b) mB.push(x);
+  for (let x = d; x <= L; x += d) mD.push(x);
+  const row = (arr) => `<span class="row">${arr.map((x) => `<span class="m ${x === L ? "hit" : ""}">${x}</span>`).join("")}</span>`;
+  const steps = [];
+  steps.title = "poziom 2";
+  steps.push({ html: ln(fr(a, b, { c: 1 }) + o + fr(c, d, { c: 2 })), keep: fr(a, b) + o + fr(c, d),
+    say: `Mianowniki są różne (${b} i ${d}), więc kawałki mają różną wielkość i nie da się ich od razu ${op === "+" ? "dodać" : "odjąć"}. Najpierw sprowadzamy oba ułamki do <b>wspólnego mianownika</b>.` });
+  steps.push({ html: `<div class="mult"><span>wielokrotności <b class="c1">${b}</b>:</span>${row(mB)}<span>wielokrotności <b class="c2">${d}</b>:</span>${row(mD)}</div>`,
+    say: `<b>Krok 1. Szukamy NWW(${b}, ${d}).</b> NWW to najmniejsza wspólna wielokrotność: najmniejsza liczba, która dzieli się i przez ${b}, i przez ${d}. Wypisujemy wielokrotności, aż trafimy na wspólną: <b>${L}</b>. To nasz wspólny mianownik.` });
+  steps.push({ html: ln(fr(a, b, { c: 1, mul: k1 }) + o + fr(c, d, { c: 2, mul: k2 }) + `<span class="eq">=</span>` + fr(A, L, { c: 1 }) + o + fr(C, L, { c: 2 })),
+    keep: fr(A, L) + o + fr(C, L),
+    say: `<b>Krok 2. Rozszerzamy.</b> ${L} : ${b} = ${k1}, więc <span class="c1">pierwszy ułamek</span> mnożymy przez ${k1} (licznik i mianownik). ${L} : ${d} = ${k2}, więc <span class="c2">drugi</span> mnożymy przez ${k2}. Wartość się nie zmienia: każdy kawałek kroimy na mniejsze, a bierzemy ich odpowiednio więcej.` });
+  steps.push({ html: ln(fr(R, L, { nHtml: `<span class="hl"><span class="c1">${A}</span> ${S[op]} <span class="c2">${C}</span></span>`, dHtml: `${L}` }) + `<span class="note">← ${L} zostaje</span><span class="eq">=</span>` + fr(R, L)),
+    keep: fr(R, L),
+    say: `<b>Krok 3. ${op === "+" ? "Dodajemy" : "Odejmujemy"} liczniki.</b> Kawałki są już tej samej wielkości (${L}-te części), więc liczymy tylko, ile ich jest: ${A} ${S[op]} ${C} = ${R}. Mianownik ${L} zostaje.` });
+  if (g > 1) steps.push({ html: ln(fr(R, L, { nNew: R / g, dNew: L / g }) + `<span class="note">obie liczby : ${g}</span><span class="eq">=</span>` + fr(R / g, L / g)),
+    keep: fr(R / g, L / g),
+    say: `<b>Krok 4. Skracamy.</b> ${R} i ${L} dzielą się przez ${g}, więc dzielimy licznik i mianownik przez ${g}. Wartość się nie zmienia.` });
+  const n = R / g, dd = L / g;
+  if (n > dd) steps.push({ html: ln(asMixedHtml(n, dd)),
+    say: `<b>Zamieniamy na liczbę mieszaną.</b> W ${n} mieści się ${Math.floor(n / dd)} razy ${dd}, reszta ${n % dd}.` });
+  steps[steps.length - 1].say += ` <b>Wynik: ${n > dd ? `${Math.floor(n / dd)} i ${n % dd}/${dd}` : `${n}/${dd}`}.</b>`;
+  return steps;
+}
+
+// ---------- poziom 3: liczba mieszana · ułamek (czasem dwie mieszane) ----------
+function task2() {
+  let w1, a, b, w2, c, d, N1, N2;
+  do {
+    w1 = rnd(1, 3); b = rnd(2, 9); a = rnd(1, b - 1);
+    d = rnd(2, 9); c = rnd(1, d - 1); w2 = Math.random() < 0.4 ? rnd(1, 3) : 0;
+    N1 = w1 * b + a; N2 = w2 * d + c;
+  } while (gcd(a, b) > 1 || gcd(c, d) > 1);
+  const steps = [];
+  steps.title = "poziom 3";
+  const second = w2 ? mixed(w2, c, d, 2) : fr(c, d, { c: 2 });
+  const o = `<span class="op">·</span>`;
+  steps.push({ html: ln(mixed(w1, a, b, 1) + o + second), keep: mixed(w1, a, b) + o + (w2 ? mixed(w2, c, d) : fr(c, d)),
+    say: "Przy mnożeniu nie trzeba wspólnego mianownika. Ale liczby mieszanej nie pomnożymy wprost: najpierw zamieniamy ją na ułamek niewłaściwy." });
+  const calc1 = `<span class="calcb">${w1}·${b} + ${a} = ${N1}</span>`, calc2 = w2 ? `<span class="calcb">${w2}·${d} + ${c} = ${N2}</span>` : "";
+  steps.push({ html: ln(`<span class="wrap">${fr(N1, b, { c: 1, id: "p" })}${calc1}</span>` + o + `<span class="wrap">${fr(N2, d, { c: 2, id: "q" })}${calc2}</span>`),
+    keep: fr(N1, b) + o + fr(N2, d),
+    say: `<b>Krok 1. Zamieniamy ${w2 ? "obie liczby mieszane" : "liczbę mieszaną"}.</b> ${w1} całe to ${w1}·${b} = ${w1 * b} kawałków, plus ${a}, razem ${N1}.${w2 ? ` Tak samo drugi: ${w2}·${d} + ${c} = ${N2}.` : ""}` });
+  const g1 = gcd(N1, d), g2 = gcd(N2, b);
+  const crossHtml = ln(fr(N1, b, { c: 1, id: "p", nNew: g1 > 1 ? N1 / g1 : undefined, dNew: g2 > 1 ? b / g2 : undefined })
+    + `<span class="op" style="padding:0 22px">·</span>` + fr(N2, d, { c: 2, id: "q", nNew: g2 > 1 ? N2 / g2 : undefined, dNew: g1 > 1 ? d / g1 : undefined }));
+  const n1 = N1 / g1, d2 = d / g1, n2 = N2 / g2, d1 = b / g2;
+  const any = g1 > 1 || g2 > 1;
+  steps.push({ html: crossHtml, cross: [["pn", "qd", g1 > 1], ["qn", "pd", g2 > 1]],
+    keep: any ? fr(n1, d1) + o + fr(n2, d2) : null,
+    say: `<b>Krok 2. Sprawdzamy na krzyż.</b> Licznik jednego ułamka i mianownik drugiego: ${N1} i ${d} ${g1 > 1 ? `dzielą się przez ${g1}, skracamy` : "nie mają wspólnego dzielnika"}; ${N2} i ${b} ${g2 > 1 ? `dzielą się przez ${g2}, skracamy` : "nie mają wspólnego dzielnika"}. ${any ? "Dzięki temu dalej mnożymy mniejsze liczby." : "<b>Tu nic nie skrócisz</b>, mnożymy dalej."}` });
+  const P = n1 * n2, Q = d1 * d2;
+  steps.push({ html: ln(fr(P, Q, { nHtml: `<span class="hl"><span class="c1">${n1}</span> · <span class="c2">${n2}</span></span>`, dHtml: `<span class="hl"><span class="c1">${d1}</span> · <span class="c2">${d2}</span></span>` }) + `<span class="eq">=</span>` + fr(P, Q)),
+    keep: fr(P, Q),
+    say: `<b>Krok 3. Mnożymy.</b> Licznik razy licznik: ${n1} · ${n2} = ${P}. Mianownik razy mianownik: ${d1} · ${d2} = ${Q}.` });
+  if (P > Q) steps.push({ html: ln(asMixedHtml(P, Q)), say: `<b>Krok 4. Zamieniamy na liczbę mieszaną.</b> W ${P} mieści się ${Math.floor(P / Q)} razy ${Q}, reszta ${P % Q}.` });
+  steps[steps.length - 1].say += ` <b>Wynik: ${P % Q === 0 ? P / Q : P > Q ? `${Math.floor(P / Q)} i ${P % Q}/${Q}` : `${P}/${Q}`}.</b>`;
+  return steps;
+}
+
+viewer(document.getElementById("t1"), task1);
+viewer(document.getElementById("t2"), task2);
+</script>
+</body>
+</html>
