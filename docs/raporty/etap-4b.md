@@ -36,4 +36,5 @@ Kontrola wizualna w prawdziwej przeglądarce nie została wykonana. Dostępna ko
 - `43db696` Odnotuj postęp Etapu 4b. `npm run check` przeszło.
 - `ea1613f` Dodaj długie formy ułamków z potęgami. `npm run check` przeszło.
 - `7399b2d` Użyj wspólnego obrazka w ścieżkach tematów. `npm run check` przeszło.
+- `8b0c22c` Uzupełnij raport Etapu 4b. `npm run check` przeszło.
 - Kontrola końcowa: `npm run check` przeszło, 7 plików testowych i 18 testów; Astro check bez błędów, ostrzeżeń i podpowiedzi; statyczny build utworzył 7 stron. W zbudowanym HTML nie ma `matma ·` ani `matma.`; w `src` i `tests` nie ma `StepIllustration`.

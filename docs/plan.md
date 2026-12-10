@@ -78,6 +78,12 @@ Stan: review 2026-12-10, przyjęte częściowo (logo, śliwka, przeglądarka, ga
 - [x] Testy z `docs/content.md` („Test niezależny”, zakazane zdania, limity) na 1000 ziaren każdego typu.
   - [x] Raport z listą „Do sprawdzenia w przeglądarce” i adresami `/podglad/` dla każdego typu.
 
+### Etap 4c: Poprawki po review 4b (dodany 2026-12-10)
+Review 2026-12-10: Etap 4b odhaczony przez agenta, ale nieodebrany. Ramki pokazują tylko licznik wyniku, potęgi i skracanie na krzyż renderują się źle, „Wynik: 11/20” zamiast 1 1/20, zepsute kodowanie podpowiedzi, poziom 3 ułamków powtarza jeden przykład. Lista 13 błędów w goalu Etapu 4c w `docs/goals.md`.
+- [ ] Wszystkie 13 punktów z goalu poprawione, każdy z testem
+- [ ] Zrzuty przed/po każdej poprawki wyglądu w `docs/raporty/zrzuty-4c/`
+- [ ] Odbiór Pawła w przeglądarce
+
 ### Etap 5: Potęgi
 Stan: do zrobienia
 - [ ] Generatory „Potęgi” poziomy 1–3 wg `docs/content.md` + testy.
