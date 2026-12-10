@@ -142,3 +142,46 @@ describe('Etap 4c: ułamki, poziom 3', () => {
     }
   });
 });
+
+describe('Poprawki po review 4c i 5 (docs/raporty/review-4c-5.md)', () => {
+  const all = (type: string) => SEEDS.map((seed) => generateTask(type, seed));
+
+  it('K1, W3, D5: podpowiedź nie podaje dobrego wyniku jako błędnego', () => {
+    for (const type of ['potegi-1', 'potegi-2', 'potegi-3']) for (const task of all(type)) {
+      const hint = task.hint ?? '';
+      expect(hint, hint).not.toMatch(/= (\S+), a nie \1[.,]/);
+      if (task.answer.kind === 'integer') expect(hint, hint).not.toContain(`a nie ${task.promptLatex.replace(/\^\{(\d+)\}/, ' · $1')} = ${task.answer.value}`);
+      const wrongFraction = hint.match(/\((\d+)\/(\d+)\)² = \d+\/\d+, a nie (\d+)\/(\d+)/);
+      if (wrongFraction) expect(`${wrongFraction[3]}/${wrongFraction[4]}`).not.toBe(`${wrongFraction[1]}/${wrongFraction[2]}`);
+    }
+  });
+
+  it('W2: potęgi bez „dwa razy 7”, W4: dwukropek tylko jako dzielenie', () => {
+    for (const type of ['potegi-1', 'potegi-2', 'potegi-3']) for (const task of all(type)) for (const step of task.methods[0]!.steps) {
+      expect(step.text, step.text).not.toMatch(/(?:jeden|dwa|trzy|cztery|pięć|sześć|siedem|osiem|dziewięć|dziesięć) razy \d/);
+      expect(step.text, step.text).not.toMatch(/[⁰¹²³⁴⁵⁶⁷⁸⁹]: \d/);
+    }
+  });
+
+  it('W5, W6: kolejność 3 bez mnożenia i dzielenia przez 1, 0, −1, wyniki pośrednie od −100 do 400', () => {
+    for (const task of all('kolejnosc-3')) for (const step of task.methods[0]!.steps) {
+      expect(step.text, step.text).not.toMatch(/[·:] (?:1|0|\(−1\))(?!\d)|(?<![\d−])(?:1|0) ·/);
+      for (const match of step.text.matchAll(/= ([−-]?\d+)/g)) {
+        const value = Number(match[1]!.replace('−', '-'));
+        expect(value, step.text).toBeGreaterThanOrEqual(-100);
+        expect(value, step.text).toBeLessThanOrEqual(400);
+      }
+    }
+  });
+
+  it('W8: liczba razy słowem, W9: sposób „naraz” porównuje liczbę kroków, D12: skracanie to stopień 6', () => {
+    for (const type of ['ulamki-1', 'ulamki-2', 'ulamki-3']) for (const task of all(type)) for (const method of task.methods) for (const step of method.steps) {
+      expect(step.text, step.text).not.toMatch(/mieści się \d+ \d+ razy/);
+      if (step.label.startsWith('Skróć ułamek')) expect(step.visual.stage).toBe(6);
+    }
+    for (const task of all('kolejnosc-3')) {
+      const fast = task.methods.find((method) => method.name === 'Kilka części naraz');
+      if (fast) expect(fast.steps.at(-1)!.text).toMatch(/w \d+ krokach zamiast \d+\.$/);
+    }
+  });
+});

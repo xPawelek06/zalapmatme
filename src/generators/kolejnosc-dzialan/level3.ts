@@ -24,6 +24,8 @@ export function generateLevel3(seed: number) {
 
 // Mnożenie i dzielenie przez 1 nic nie uczy.
 const TRIVIAL = /(?:·|: )1(?!\d)|(?<!\d)1·/;
+// To samo po policzeniu nawiasów: mnożenie lub dzielenie przez 1, 0 albo −1 w którymś kroku.
+const TRIVIAL_STEP = /[·:] (?:1|0|\(−1\))(?![\d])|(?<![\d−])(?:1|0) ·|(\d+) : \1(?!\d)/;
 
 interface Candidate { expression: string; hint?: string }
 
@@ -58,8 +60,9 @@ function isValid(candidate: Candidate): boolean {
       && literals.every((value) => value >= 1 && value <= 12)
       && answer >= -100 && answer <= 200
       && task.methods[0]!.steps.every((step) => {
-        const values = step.text.match(/(?:= )(-?\d+)/g)?.map((part) => Number(part.slice(2))) ?? [];
-        return values.every((value) => value >= -100 && value <= 400);
+        // Minus w krokach to U+2212 (od 4c), więc liczymy go jak zwykły minus.
+        const values = step.text.match(/= [−-]?\d+/g)?.map((part) => Number(part.slice(2).replace('−', '-'))) ?? [];
+        return values.every((value) => value >= -100 && value <= 400) && !TRIVIAL_STEP.test(step.text);
       });
   } catch {
     return false;

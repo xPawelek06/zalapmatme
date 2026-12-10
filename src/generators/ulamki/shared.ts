@@ -32,6 +32,7 @@ export function fractionStep(label: string, text: string, latex: string, overrid
   if (label.includes('wspólny mianownik')) visual.list = makeList(text);
   if (label.includes('Rozszerz') && !override) addMultipliers(visual.line, text);
   if (label.includes('krzyż') && !override) visual.line = [makeCross(text, line)];
+  if (label.includes('krzyż')) text = text.replace(/Dzielisz (\d+) i (\d+) przez (\d+)\./g, (_, a: string, b: string, by: string) => `Dzielisz ${a} i ${b} przez ${by}, zostaje ${Number(a) / Number(by)} i ${Number(b) / Number(by)}.`);
   if (label.includes('Skróć') || label.includes('Skróć')) addCuts(visual.line, text);
   if (!override && (label.includes('Dodaj liczniki') || label.includes('Odejmij liczniki') || label.includes('Pomnóż'))) {
     visual.line = [{ k: 'box', body: operationBody(label, text, line), result: line }];
@@ -77,7 +78,7 @@ function parseVisual(latex: string): VNode[] {
 }
 
 function getStage(label: string): number {
-  if (label.includes('Skróć ułamek niewłaściwy') || label.includes('wyłącz')) return 6;
+  if (label.startsWith('Skróć ułamek') || label.includes('wyłącz') || label.includes('Wyłącz')) return 6;
   if (label.includes('mieszane') || label.includes('niewłaściwe')) return 1;
   if (label.includes('potęg')) return 2;
   if (label.includes('odwrotn')) return 3;
@@ -151,6 +152,13 @@ export function simplifiedSteps(value: Fraction): Step[] {
   return [...steps, ...mixedNumberSteps(reduced)];
 }
 
+/** „jeden raz”, „dwa razy”, … słowem, żeby „6 2 razy” nie czytało się jak 62. */
+export function timesWord(count: number): string {
+  const words = ['zero razy', 'jeden raz', 'dwa razy', 'trzy razy', 'cztery razy', 'pięć razy', 'sześć razy', 'siedem razy', 'osiem razy', 'dziewięć razy', 'dziesięć razy',
+    'jedenaście razy', 'dwanaście razy', 'trzynaście razy', 'czternaście razy', 'piętnaście razy', 'szesnaście razy', 'siedemnaście razy', 'osiemnaście razy', 'dziewiętnaście razy', 'dwadzieścia razy'];
+  return words[count] ?? `${count} razy`;
+}
+
 export function wholeWord(whole: number): string {
   if (whole === 1) return 'cała';
   const last = whole % 10, lastTwo = whole % 100;
@@ -163,7 +171,7 @@ export function mixedNumberSteps(value: Fraction): Step[] {
   const remainder = value.numerator % value.denominator;
   return [{
     label: 'Wyłącz całości, bo licznik jest większy od mianownika.',
-    text: `W ${value.numerator} mieści się ${value.denominator} ${whole === 1 ? 'jeden raz' : `${whole} razy`}, zostaje ${remainder}. Czyli ${whole} ${wholeWord(whole)} i ${remainder}/${value.denominator}.`,
+    text: `W ${value.numerator} mieści się ${value.denominator} ${timesWord(whole)}, zostaje ${remainder}. Czyli ${whole} ${wholeWord(whole)} i ${remainder}/${value.denominator}.`,
     latex: mixedLatex(value),
     visual: { stage: 6, line: [{ k: 'box', body: [{ k: 'frac', n: value.numerator, d: value.denominator }], result: [{ k: 'mixed', w: whole, n: remainder, d: value.denominator }] }] },
   }];

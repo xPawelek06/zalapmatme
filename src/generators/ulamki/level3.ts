@@ -2,7 +2,7 @@ import { addFractions, divideFractions, fraction, gcd, lcm, multiplyFractions, s
 import { createRandom } from '../../lib/random';
 import type { Step, Task } from '../index';
 import type { MultiplesList, StepVisual, VNode } from '../visual';
-import { fractionLatex, mixedLatex, task, wholeWord } from './shared';
+import { fractionLatex, mixedLatex, task, timesWord, wholeWord } from './shared';
 
 type BinaryOperator = '+' | '−' | '·' | ':';
 type PathPart = 'left' | 'right';
@@ -103,7 +103,7 @@ function buildSteps(initial: Expression): Step[] | null {
     const mixed = { kind: 'mixed', whole, part: fraction(remainder, simplified.denominator) } as const;
     steps.push({
       label: 'Wyłącz całości.',
-      text: `W ${simplified.numerator} mieści się ${simplified.denominator} ${whole === 1 ? 'jeden raz' : `${whole} razy`}, zostaje ${remainder}. Czyli ${whole} ${wholeWord(whole)} i ${remainder}/${simplified.denominator}.`,
+      text: `W ${simplified.numerator} mieści się ${simplified.denominator} ${timesWord(whole)}, zostaje ${remainder}. Czyli ${whole} ${wholeWord(whole)} i ${remainder}/${simplified.denominator}.`,
       latex: mixedLatex(simplified),
       visual: { stage: 6, line: [{ k: 'box', body: [fractionNode(simplified)], result: [mixedNode(mixed)] }] },
     });
@@ -167,7 +167,7 @@ function buildAction(expression: Expression): Action | null {
       : `${right.numerator} i ${left.denominator} nie mają wspólnego dzielnika, więc tej przekątnej nie skracasz.`;
     return {
       label: 'Skróć na krzyż, potem pomnóż.',
-      text: `${sayA} ${sayB} Potem mnożysz: ${reducedLeft.numerator} · ${reducedRight.numerator} = ${reducedLeft.numerator * reducedRight.numerator}, ${reducedLeft.denominator} · ${reducedRight.denominator} = ${reducedLeft.denominator * reducedRight.denominator}.`,
+      text: `${firstDivisor === 1 && secondDivisor === 1 ? `${left.numerator} i ${right.denominator} oraz ${right.numerator} i ${left.denominator} nie mają wspólnego dzielnika. Tu nic nie skrócisz.` : `${sayA} ${sayB}`} Potem mnożysz: ${reducedLeft.numerator} · ${reducedRight.numerator} = ${reducedLeft.numerator * reducedRight.numerator}, ${reducedLeft.denominator} · ${reducedRight.denominator} = ${reducedLeft.denominator * reducedRight.denominator}.`,
       value: result,
       replacement: value(result),
       box: { k: 'box', body: [cross], result: fractionNodes(result) },

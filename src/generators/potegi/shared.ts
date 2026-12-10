@@ -27,6 +27,12 @@ export const sup = (n: number): string => String(n).split('').map((digit) => SUP
 const COUNT_WORDS = ['zero', 'jeden', 'dwa', 'trzy', 'cztery', 'pięć', 'sześć', 'siedem', 'osiem', 'dziewięć', 'dziesięć'];
 export const countWord = (n: number): string => COUNT_WORDS[n] ?? String(n);
 
+/** „2 czynniki”, „5 czynników” (W2 z review: „dwa razy 7” myli się z 7 · 2). */
+export const factors = (n: number): string => `${n} ${n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? 'czynniki' : 'czynników'}`;
+
+/** Zapis rozpisanej potęgi w zdaniu: „7 · 7 · 7”. */
+export const timesText = (a: number, n: number): string => Array.from({ length: n }, () => num(a, true)).join(' · ');
+
 export function step(label: string, text: string, line: VNode[], stage: number): Step {
   const visual: StepVisual = { line, stage };
   return { label, text, visual };

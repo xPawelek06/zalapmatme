@@ -256,7 +256,8 @@ function makeStep(expression: Expression, targets: Target[], stage: number): Ste
   const text = targets.length > 1
     ? `Te części nie zależą od siebie, więc liczysz je naraz: ${targets.map((target) => describe(target, expression).short).join(' oraz ')}.`
     : describe(targets[0]!, expression).text;
-  const label = targets.length > 1 ? `Stopień ${stage}, ${targets.length} ${stage === 1 ? 'nawiasy' : stage === 2 ? 'potęgi' : 'działania'} naraz.` : describe(targets[0]!, expression).label;
+  const howMany = ['', 'jedno', 'dwa', 'trzy', 'cztery'][targets.length] ?? String(targets.length);
+  const label = targets.length > 1 ? `Stopień ${stage}, ${howMany} ${stage === 1 ? 'nawiasy' : stage === 2 ? 'potęgi' : 'działania'} naraz.` : describe(targets[0]!, expression).label;
   const visual: StepVisual = { line: toVisual(expression, targets.length === 1 ? targets[0]! : null), stage };
   if (targets.length > 1) visual.line = toVisualWithTargets(expression, targets);
   return { label, text, latex: toLatex(applyTargets(expression, targets)), visual };
@@ -323,6 +324,9 @@ export function buildOrderedTask(type: string, seed: number, source: string, hin
   if (includeFast) {
     const fastSteps = reduceExpression(source, true);
     if (fastSteps.length < mainSteps.length && fastSteps.some((step) => (step.visual?.line.filter((node) => node.k === 'box').length ?? 0) > 1)) {
+      const last = fastSteps.at(-1)!;
+      const lines = (steps: Step[]) => steps.length - 1;
+      fastSteps[fastSteps.length - 1] = { ...last, text: `${last.text.slice(0, -1)}, ten sam co sposobem po kolei, ale w ${lines(fastSteps)} krokach zamiast ${lines(mainSteps)}.` };
       methods.push({ name: 'Kilka części naraz', steps: fastSteps });
     }
   }

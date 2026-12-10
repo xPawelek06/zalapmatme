@@ -73,7 +73,7 @@ Format: **pojęcie**: definicja. Przykład. Nie-przykład.
 
 ### Potęgi
 - **Potęga**: krótszy zapis mnożenia tej samej liczby przez siebie. 3⁴ = 3·3·3·3 = 81. Nie: 3⁴ to nie 3·4.
-- **Podstawa**: liczba, którą mnożymy (w 3⁴ to 3). **Wykładnik**: ile razy ją mnożymy (w 3⁴ to 4).
+- **Podstawa**: liczba, którą mnożymy (w 3⁴ to 3). **Wykładnik**: ile razy podstawa stoi w mnożeniu jako czynnik (w 3⁴ to 4: 3 · 3 · 3 · 3). Nie pisz „3 razy 4” ani „dwa razy 7”: w mowie to znaczy mnożenie przez wykładnik (review 4c/5, W2).
 - **Liczba kwadratowa**: wynik mnożenia liczby całkowitej przez samą siebie, np. 36 = 6². Nie: 2.
 
 ### Pierwiastki
@@ -86,7 +86,7 @@ Format: **pojęcie**: definicja. Przykład. Nie-przykład.
 - **Wyłączanie czynnika przed pierwiastek**: zapisanie np. √72 jako 6√2. Wartość się nie zmienia, tylko zapis.
 
 ## Zasady wspólne dla generatorów
-- Każdy poziom ma kilka **form**. Forma wybierana jednostajnie losowo (z ziarna).
+- Każdy poziom ma kilka **form**. Forma zależy od ziarna po kolei: `(ziarno − 1) mod liczba form` (od 4c i Etapu 5). W ćwiczeniach ziarno jest losowe, więc uczeń i tak dostaje formy losowo, a galeria pokazuje wszystkie po kolei.
 - Gdy wylosowane liczby łamią warunek (np. wynik ujemny tam, gdzie zakazany), losuj
   dalej z tego samego RNG (deterministycznie). Po 100 nieudanych próbach zwróć
   stały przykład podany przy formie (test ma wykazać, że to się nie zdarza w 1000 ziaren).
@@ -170,8 +170,9 @@ Formy: `p/d₁ + q/d₂`, `p/d₁ − q/d₂` (prostsze formy, zostają), `p/d�
 - `hint`: na formie zadania (różne mianowniki: „5/6 + 3/4 to nie 8/10: najpierw wspólny mianownik.”; mieszana: „Liczbę mieszaną zamień na ułamek niewłaściwy, zanim pomnożysz: 2 1/4 to 9/4.”; dzielenie: „Dzielenie przez 4/15 to mnożenie przez 15/4.”).
 
 ### Poziom 3 (`ulamki-3`): potęgi ułamków i długie wyrażenia (4–5 liczb)
-Formy: `(a/b)² · c/d + w e/f − g/h` (mockup „Długie działanie”), `(a/b)² : c/d − e/f`, `w p/d : q/e + (r/s)²`, `a/b + c/d · e/f − w g/h`.
-- Podstawa potęgi: licznik 1–4, mianownik 2–5, wykładnik 2. Pozostałe jak na poziomie 2, limity wspólne.
+Formy (zmienione w 4c, czekają na akceptację Pawła, pytanie w `docs/pytania.md`): `(a/b)² · c/d + w e/f − g/h` (mockup „Długie działanie”), `(a/b)² : c/d + e/f − g/h`, `w p/d : q/e + (r/s)²`, `w p/d − (a/b)² · c/d + e/f`. Powód: goal 4c wymaga potęgi w każdej formie, a dawna forma 4 jej nie miała; kolejność składników tak, żeby wynik był dodatni.
+- Podstawa potęgi: licznik 1–3, mianownik 2–4 (węższe niż wcześniej 1–4 i 2–5: przy większych liczby wychodzą poza limity w ponad połowie losowań), wykładnik 2. Inne ułamki: mianowniki 2–6.
+- Kroki „skróć na krzyż” i „pomnóż” są na poziomie 3 jednym krokiem („Skróć na krzyż, potem pomnóż”), a „NWW” i „rozszerz” też jednym. Mniej kroków w długim działaniu. Pozostałe jak na poziomie 2, limity wspólne.
 - Awaryjny: `(2/3)² · 9/8 + 1 1/4 − 1/6 = 1 7/12`.
 - Bez sposobu 2. `hint`: na potędze „(2/3)² to 4/9: do potęgi podnosisz licznik i mianownik, nie tylko licznik.”
 
