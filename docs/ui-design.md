@@ -64,6 +64,7 @@ za najważniejszą treścią rozprasza, patrz „Skupienie”.)
 | `--color-draft` | `#FFF3BF` | pasek „SZKIC” (tylko dev) |
 | `--color-mark-1` | `#6D28D9` | kolor znaczący nr 1: pierwszy ułamek / pierwszy element w tekście kroku i we wzorze |
 | `--color-mark-2` | `#15803D` | kolor znaczący nr 2: drugi ułamek / drugi element w tym samym kroku |
+| `--color-mark-pairB` | `#C2410C` | para B przy skracaniu na krzyż |
 | `--color-mark-cut` | `#B91C1C` | zwykłe skracanie ułamka: kreska przez liczbę (nowa liczba w `--color-mark-2`) |
 | `--color-mark-pairB` | `#C2410C` | druga para przy skracaniu na krzyż (pierwsza para: `--color-mark-1`); od 2026-12-10 |
 | `--color-logo-dark` | `#A58BF5` | łapka na ciemnym tle (tylko logo) |
