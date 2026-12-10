@@ -1,4 +1,6 @@
-export const examples = {
+import { orderStep } from './step-visual';
+
+export const mockupExamples = {
   "Prosty": [
     {
       "level": 0,
@@ -273,3 +275,8 @@ export const examples = {
     }
   ]
 } as const;
+
+export const examples = Object.fromEntries(Object.entries(mockupExamples).map(([title, steps]) => [
+  title,
+  steps.map((step) => orderStep(step.level, step.expr, step.say)),
+]));

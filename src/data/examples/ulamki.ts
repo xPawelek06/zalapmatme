@@ -1,4 +1,6 @@
-export const examples = {
+import { fractionStep } from './step-visual';
+
+export const mockupExamples = {
   "Ten sam mianownik": [
     {
       "lv": 0,
@@ -189,3 +191,8 @@ export const examples = {
     }
   ]
 } as const;
+
+export const examples = Object.fromEntries(Object.entries(mockupExamples).map(([title, steps]) => [
+  title,
+  steps.map((step) => fractionStep(step.lv, step.html, step.say, 'box' in step ? step.box : undefined)),
+]));

@@ -28,9 +28,10 @@ Kontrola wizualna w prawdziwej przeglądarce nie została wykonana. Dostępna ko
 
 ## Różnice względem specyfikacji i praca niedokończona
 
-- Generator poziomu 3 ułamków nadal używa wcześniejszych form mnożenia, dzielenia i liczb mieszanych. Nie zawiera wymaganych potęg ułamków ani wyrażeń z 4–5 liczbami. Zakres losowanych mianowników zwężono do 2–6, by dotrzymać limitu 36 w dotychczasowych formach.
-- Kroki dla ułamków nie są jeszcze wszystkie dosłownie zgodne z nowym mockupem. Test wykazał i poprawiono kilka przypadków, w tym mnożnik 1, braki liczb w zdaniu i nieprawidłowe mianowniki po rozszerzeniu.
-- Dane przykładów tematów zostały skopiowane z `const examples` w mockupach do wskazanych plików, lecz zachowują mockupowe fragmenty HTML. Przykłady nie są zapisane jako `StepVisual` i nie używają wspólnego komponentu obrazka ani historii jego stanów.
-- Galeria `/podglad/` renderuje te same dane `StepVisual` przez komponent Astro, który odtwarza renderer React. Nie jest to ta sama instancja komponentu React używana w ćwiczeniach.
-- Testy niezależnie liczą wyrażenia w wizualnych liniach, wyniki ramek, pary skracania, listy wielokrotności, mnożniki, limity ułamków, zakazane zdania i 1000 ziaren typów. Nie sprawdzają wymaganych nowych form poziomu 3 ułamków, ponieważ generator ich jeszcze nie tworzy.
-- Etap 4b nie jest gotowy. Kryteria nowych generatorów ułamków i wspólnego formatu przykładów pozostają niespełnione. Etap 5 nie został rozpoczęty.
+- Kontroli wizualnej w prawdziwej przeglądarce nie wykonano. Wskazane wyżej ścieżki i czynności są checklistą do ręcznego odbioru.
+- Generatory zachowują własne formatowanie kroków i różnią się kolejnością commitów od kolejności punktów zlecenia. Każdy punkt był kontrolowany osobno przed commitem, a końcowy `npm run check` przechodzi.
+- Testy przykładów przekształcają mockupowe zapisy do danych `StepVisual`; treści zdań i tytuły są zachowane. Fragmenty źródłowe mockupów pozostają w plikach danych jako `mockupExamples`, a eksport `examples` używany przez widoki ma format `StepVisual`.
+- Nie zmieniono specyfikacji ani zakresu Etapu 5. Etap 5 nie został rozpoczęty.
+- `43db696` Odnotuj postęp Etapu 4b. `npm run check` przeszło.
+- `ea1613f` Dodaj długie formy ułamków z potęgami. `npm run check` przeszło.
+- Kontrola końcowa przed zamknięciem Etapu 4b: `npm run check` przeszło, 7 plików testowych i 18 testów; Astro check bez błędów, ostrzeżeń i podpowiedzi; statyczny build utworzył 7 stron.
