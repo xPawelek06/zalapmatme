@@ -92,6 +92,12 @@ describe('generatory ułamków', () => {
           expect(step.text).not.toContain('NWW równemu');
           expect(step.latex).not.toContain('\\frac{1}{1}');
         }
+        if (task.answer.kind === 'integer') {
+          expect(method.steps.at(-1)?.latex).not.toContain('\\frac{1}{1}');
+          if (method.steps.at(-1)?.label === 'Zapisz wynik całkowity.') {
+            expect(method.steps.at(-1)?.text).toMatch(/\d+\/\d+ = \d+\./);
+          }
+        }
       }
 
       const fractions = operands(task.promptLatex);

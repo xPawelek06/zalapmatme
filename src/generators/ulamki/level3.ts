@@ -145,6 +145,15 @@ function buildMethod(
     fractionLatex(rawResult),
   ));
   steps.push(...(crossCancel ? mixedNumberSteps(result) : simplifiedSteps(rawResult)));
+  if (crossCancel && result.denominator === 1) {
+    const fullNumerator = left.numerator * effectiveRight.numerator;
+    const fullDenominator = left.denominator * effectiveRight.denominator;
+    steps.push(fractionStep(
+      'Zapisz wynik całkowity.',
+      `${fullNumerator}/${fullDenominator} = ${result.numerator}.`,
+      `${result.numerator}`,
+    ));
+  }
   return {
     name: `${methodName}${divide ? ' i użyj odwrotności' : ''}`,
     steps,
