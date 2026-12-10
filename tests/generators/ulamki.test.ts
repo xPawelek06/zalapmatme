@@ -141,9 +141,15 @@ describe('generatory ułamków', () => {
           : fractions[1];
         const canCancelAcross = commonDivisor(fractions[0].numerator, effectiveSecond.denominator) > 1
           || commonDivisor(effectiveSecond.numerator, fractions[0].denominator) > 1;
-        expect(task.methods[0].steps.some((step) => step.label === 'Sprawdź, czy da się skrócić na krzyż.')).toBe(true);
+        const crossCheck = task.methods[0].steps.find((step) => step.label === 'Sprawdź, czy da się skrócić na krzyż.');
+        expect(crossCheck).toBeDefined();
+        expect(crossCheck?.text).toContain(String(fractions[0].numerator));
+        expect(task.methods[0].name).toContain('Sposób 1');
         expect(task.methods.length === 2).toBe(canCancelAcross);
-        if (task.methods.length === 2) expect(task.methods[1].name).toContain('najpierw pomnóż, potem skróć');
+        if (task.methods.length === 2) {
+          expect(task.methods[1].name).toContain('najpierw pomnóż, potem skróć');
+          expect(task.methods[1].steps.some((step) => step.label === 'Sprawdź, czy da się skrócić na krzyż.')).toBe(false);
+        }
         if (isMixed) expect(task.methods[0].steps.filter((step) => step.label === 'Zamień liczby mieszane na ułamki niewłaściwe.')).toHaveLength(1);
         expect(task.methods).toHaveLength(canCancelAcross ? 2 : 1);
         seenForms.add(`${isMixed ? 'mixed' : 'proper'}-${isDivision ? 'division' : 'multiplication'}`);

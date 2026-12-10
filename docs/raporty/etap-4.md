@@ -3,6 +3,7 @@
 ## Dziennik commitów
 
 - `5de757c` Popraw podpowiedzi dla wylosowanych liczb. `npm.cmd run check` przeszło.
+- `14641bb` Pokaż rachunki w krokach ułamków. `npm.cmd run check` przeszło.
 
 ## Do sprawdzenia w przeglądarce
 
