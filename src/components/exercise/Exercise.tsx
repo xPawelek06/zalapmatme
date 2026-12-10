@@ -27,6 +27,8 @@ export default function Exercise({ levels }: Props) {
   const [revealed, setRevealed] = useState(false);
   const [solution, setSolution] = useState(false);
   const [methodIndex, setMethodIndex] = useState(0);
+  const [stepIndex, setStepIndex] = useState(0);
+  const [showAllSteps, setShowAllSteps] = useState(false);
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
@@ -46,6 +48,8 @@ export default function Exercise({ levels }: Props) {
     setRevealed(false);
     setSolution(false);
     setMethodIndex(0);
+    setStepIndex(0);
+    setShowAllSteps(false);
     setCopied(false);
   }
 
@@ -88,19 +92,35 @@ export default function Exercise({ levels }: Props) {
       <div aria-live="polite">
         {revealed && <>
           <p className="result">Wynik: <strong dangerouslySetInnerHTML={{ __html: renderMath(answerToLatex(task.answer)) }} /></p>
-          <div className="actions">
+      <div className="actions">
             {!solution && <button className="primary" type="button" onClick={() => setSolution(true)}>Pokaż rozwiązanie</button>}
-            <button className={solution ? 'primary' : 'secondary'} type="button" onClick={drawNext}>Następne zadanie</button>
+            {!solution && <button className="secondary" type="button" onClick={drawNext}>Następne zadanie</button>}
           </div>
         </>}
         {solution && method && <section className="solution" aria-live="polite">
           {task.methods.length > 1 && <div className="tabs" role="tablist" aria-label="Sposób rozwiązania">
             {task.methods.map((item, index) => <button role="tab" aria-selected={methodIndex === index} key={item.name} onClick={() => setMethodIndex(index)}>{item.name}</button>)}
           </div>}
-          <ol>{method.steps.map((step, index) => <li key={`${step.label}-${index}`}>
+          {!showAllSteps && <div className="step-viewer" aria-live="polite">
+            {method.steps.slice(0, stepIndex).map((step, index) => <p className="step-history" key={`${step.label}-${index}`}>= <span dangerouslySetInnerHTML={{ __html: renderMath(step.latex ?? '') }} /></p>)}
+            {method.steps[stepIndex] && <article className="current-step">
+              <strong>Krok {stepIndex + 1}. {method.steps[stepIndex].label}</strong>
+              <p>{method.steps[stepIndex].text}</p>
+              <div className="step-illustration" aria-label={`Zapis kroku ${stepIndex + 1}`} dangerouslySetInnerHTML={{ __html: renderMath(method.steps[stepIndex].illustration.latex) }} />
+              <p className="step-count">Krok {stepIndex + 1} z {method.steps.length}</p>
+            </article>}
+            <div className="step-controls">
+              <button className="secondary" type="button" disabled={stepIndex === 0} onClick={() => setStepIndex((index) => index - 1)}>Wstecz</button>
+              {stepIndex < method.steps.length - 1
+                ? <button className="primary" type="button" onClick={() => setStepIndex((index) => index + 1)}>Dalej</button>
+                : <button className="primary" type="button" onClick={drawNext}>Następne zadanie</button>}
+            </div>
+          </div>}
+          <button className="show-all" type="button" onClick={() => setShowAllSteps((shown) => !shown)}>{showAllSteps ? 'Pokaż kroki po kolei' : 'Pokaż wszystkie kroki naraz'}</button>
+          {showAllSteps && <ol>{method.steps.map((step, index) => <li key={`${step.label}-${index}`}>
             <strong>Krok {index + 1}. {step.label}</strong><p>{step.text}</p>
             {step.latex && <div className="math" dangerouslySetInnerHTML={{ __html: renderMath(step.latex) }} />}
-          </li>)}</ol>
+          </li>)}</ol>}
           {task.hint && <p className="hint"><img src={`${import.meta.env.BASE_URL}logo/lapka.svg`} alt="" /><span><strong>Uważaj:</strong> {task.hint}</span></p>}
         </section>}
       </div>
@@ -114,6 +134,7 @@ export default function Exercise({ levels }: Props) {
       .empty,.meta{color:var(--color-ink-muted)} .task-card{background:var(--color-surface);border:1px solid var(--color-grid);border-radius:var(--radius-m);padding:var(--space-5)} .task-card p{margin:0 0 var(--space-2)} .meta{font-size:15px}
       .task-header{display:flex;align-items:start;justify-content:space-between;gap:var(--space-3)}.other-task{min-height:32px;padding:0;background:transparent;color:var(--color-ink-muted);font-size:15px;text-decoration:underline}
       .math{font-size:30px;overflow-x:auto;overflow-y:hidden}.math :global(.katex-display){overflow-x:auto;overflow-y:hidden}.result{font-size:22px}.actions{display:flex;gap:var(--space-3);flex-wrap:wrap}.solution{background:var(--color-surface);border:1px solid var(--color-grid);border-radius:var(--radius-m);padding:var(--space-5)}
+      .step-history{margin:0;color:var(--color-ink-muted);font-size:20px}.current-step{border-left:4px solid var(--color-accent);padding:var(--space-3) var(--space-4);background:var(--color-paper)}.current-step p{margin:var(--space-2) 0}.step-illustration{font-size:30px;overflow-x:auto;overflow-y:hidden}.step-count{text-align:right;color:var(--color-ink-muted);font-size:15px}.step-controls{display:flex;justify-content:space-between;gap:var(--space-3);margin-top:var(--space-3)}.show-all{justify-self:start;padding:0;background:transparent;text-decoration:underline;color:var(--color-ink-muted)}
       ol{padding-left:var(--space-5)} li{padding:0 0 var(--space-4);border-bottom:1px solid var(--color-grid);margin-bottom:var(--space-4)} li p{margin:var(--space-2) 0}.hint{display:flex;align-items:flex-start;gap:var(--space-3);background:var(--color-accent-soft);padding:var(--space-3);border-radius:var(--radius-s)}.hint img{width:40px;height:40px;flex:none}
       .tabs{display:flex;gap:var(--space-2);flex-wrap:wrap}.tabs button{padding:var(--space-2);border-bottom:2px solid var(--color-grid)}.copy{justify-self:start;background:transparent;color:var(--color-ink-muted);text-decoration:underline}
       @media(max-width:640px){.primary{width:100%}.task-card{padding:var(--space-4)}}

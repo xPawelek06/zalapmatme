@@ -8,9 +8,14 @@ export function task(type: string, seed: number, expression: string, value: numb
       label: labels[index],
       text: 'Wykonaj to działanie i zapisz wynik w całym wyrażeniu.',
       latex: formatMath(line),
+      illustration: expressionIllustration(formatMath(line)),
     })) }],
     ...(hint ? { hint } : {}),
   };
+}
+
+function expressionIllustration(latex: string) {
+  return { kind: 'expression' as const, latex, numbers: latex.match(/\d+/g)?.map(Number) ?? [] };
 }
 
 function formatMath(expression: string): string {
