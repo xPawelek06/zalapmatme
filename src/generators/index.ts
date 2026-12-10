@@ -7,7 +7,7 @@ import { generateLevel3 as generateFractionsLevel3 } from './ulamki/level3';
 import type { Answer } from '../lib/answers';
 import type { StepVisual } from './visual';
 
-export interface Step { label: string; text: string; formulaId?: string; latex?: string; visual?: StepVisual }
+export interface Step { label: string; text: string; formulaId?: string; latex?: string; visual: StepVisual }
 export interface Method { name: string; steps: Step[] }
 export interface Task {
   type: string;
