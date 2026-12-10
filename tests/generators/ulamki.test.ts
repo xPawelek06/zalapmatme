@@ -118,6 +118,11 @@ describe('generatory ułamków', () => {
       for (const method of task.methods) {
         const nww = method.steps.map((step) => step.visual?.list).find(Boolean);
         for (const step of method.steps) {
+          expect(step.text).toMatch(/\d/);
+          for (const forbidden of ['Wykonaj to działanie', 'Pomnóż liczniki przez siebie', 'Wykonaj działanie na licznikach', 'przez mianownik drugiego', 'tę samą liczbę', 'NWW równemu']) {
+            expect(step.text.toLocaleLowerCase('pl')).not.toContain(forbidden.toLocaleLowerCase('pl'));
+          }
+          expect(step.text.toLocaleLowerCase('pl')).not.toMatch(/mnożysz przez 1(?!\d)/);
           expect(step.latex).toBeDefined();
           expect(evaluate(step.latex!)).toEqual(expected);
           expect(step.text).not.toContain('tę samą liczbę');
@@ -133,8 +138,15 @@ describe('generatory ułamków', () => {
               expect(node.n, `${type} ${seed} ${task.promptLatex} ${method.name}: numerator ${node.n}`).toBeLessThanOrEqual(200);
             }
             if (node.k === 'frac' && node.mul) {
-              expect(nww).toBeDefined();
-              expect(node.mul).toBe(nww!.lcm / node.d);
+              if (nww) expect(node.mul).toBe(nww.lcm / node.d);
+              else {
+                const sourceFractions = operands(task.promptLatex);
+                const expectedMultiplier = method.name.includes('iloczyn mianowników')
+                  ? sourceFractions.find((value) => value.denominator !== node.d)?.denominator
+                  : undefined;
+                expect(expectedMultiplier).toBeDefined();
+                expect(node.mul).toBe(expectedMultiplier);
+              }
               expect(node.mul).toBeGreaterThan(1);
             }
             if (node.k === 'cross') {
@@ -212,8 +224,10 @@ describe('generatory ułamków', () => {
           const nwwStep = task.methods[0].steps.find((step) => step.label === 'Znajdź wspólny mianownik.');
           const expansion = task.methods[0].steps.find((step) => step.label === 'Rozszerz oba ułamki.');
           expect(nwwStep?.text).toContain(`NWW(${a}, ${b}) = ${common}`);
-          expect(expansion?.text).toContain(`${common} : ${a} = ${common / a}`);
-          expect(expansion?.text).toContain(`${common} : ${b} = ${common / b}`);
+          if (common / a > 1) expect(expansion?.text).toContain(`${common} : ${a} = ${common / a}`);
+          else expect(expansion?.text).toContain(`Pierwszy ułamek ma już mianownik ${common}, zostaje bez zmian.`);
+          if (common / b > 1) expect(expansion?.text).toContain(`${common} : ${b} = ${common / b}`);
+          else expect(expansion?.text).toContain(`Drugi ułamek ma już mianownik ${common}, zostaje bez zmian.`);
           expect(task.methods).toHaveLength(common !== a * b ? 2 : 1);
           seenForms.add(task.promptLatex.includes('+') ? 'plus' : 'minus');
         } else if (isDivision) seenForms.add('division');

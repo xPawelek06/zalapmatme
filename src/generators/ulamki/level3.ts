@@ -112,7 +112,7 @@ function buildMethod(
   if (divide) {
     steps.push(fractionStep(
       'Odwróć drugi ułamek, bo dzielenie zamieniamy na mnożenie przez odwrotność.',
-      'Zamień miejscami licznik i mianownik drugiego ułamka.',
+      `Drugi ułamek ${originalRight.numerator}/${originalRight.denominator} odwracasz: ${effectiveRight.numerator}/${effectiveRight.denominator}.`,
       `${fractionLatex(left)} \\cdot ${fractionLatex(effectiveRight)}`,
     ));
   }
@@ -143,7 +143,7 @@ function buildMethod(
   };
   steps.push(fractionStep(
     'Pomnóż liczniki i mianowniki, bo tak mnożymy ułamki.',
-    'Pomnóż liczniki przez siebie i mianowniki przez siebie.',
+    `${productLeft.numerator} · ${productRight.numerator} = ${rawResult.numerator}. ${productLeft.denominator} · ${productRight.denominator} = ${rawResult.denominator}.`,
     fractionLatex(rawResult),
   ));
   steps.push(...(crossCancel ? mixedNumberSteps(result) : simplifiedSteps(rawResult)));

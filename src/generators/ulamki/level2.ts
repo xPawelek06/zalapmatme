@@ -166,7 +166,7 @@ function buildLevel2(seed: number, random: ReturnType<typeof createRandom>, subt
       ),
       fractionStep(
         'Rozszerz oba ułamki.',
-        `${commonDenominator} : ${firstDenominator} = ${firstMultiplicator}, więc pierwszy ułamek mnożysz przez ${firstMultiplicator}. ${commonDenominator} : ${secondDenominator} = ${secondMultiplicator}, więc drugi ułamek mnożysz przez ${secondMultiplicator}.`,
+        `${firstMultiplicator > 1 ? `${commonDenominator} : ${firstDenominator} = ${firstMultiplicator}, więc pierwszy ułamek mnożysz przez ${firstMultiplicator}.` : `Pierwszy ułamek ma już mianownik ${commonDenominator}, zostaje bez zmian.`} ${secondMultiplicator > 1 ? `${commonDenominator} : ${secondDenominator} = ${secondMultiplicator}, więc drugi ułamek mnożysz przez ${secondMultiplicator}.` : `Drugi ułamek ma już mianownik ${commonDenominator}, zostaje bez zmian.`}`,
         `\\frac{${firstExpanded}}{${commonDenominator}} ${operation} \\frac{${secondExpanded}}{${commonDenominator}}`,
         { stage: 5, line: [
           { k: 'frac', n: firstNumerator, d: firstDenominator, ...(firstMultiplicator > 1 ? { mul: firstMultiplicator } : {}) },
@@ -194,12 +194,12 @@ function buildLevel2(seed: number, random: ReturnType<typeof createRandom>, subt
       steps: [
         fractionStep(
           'Rozszerz oba ułamki, bo potrzebujesz wspólnego mianownika.',
-          'Pomnóż licznik i mianownik każdego ułamka przez mianownik drugiego ułamka.',
+          `${firstDenominator} · ${secondDenominator} = ${productDenominator}, więc wspólny mianownik to ${productDenominator}. Pierwszy ułamek mnożysz przez ${secondDenominator}, drugi przez ${firstDenominator}.`,
           `\\frac{${productFirst}}{${productDenominator}} ${operation} \\frac{${productSecond}}{${productDenominator}}`,
         ),
         fractionStep(
           `${operationName} liczniki, bo mianowniki są już takie same.`,
-          'Mianownik zostaw bez zmian. Wykonaj działanie na licznikach.',
+          `${productFirst} ${operation} ${productSecond} = ${productNumerator}. Mianownik ${productDenominator} zostaje.`,
           `\\frac{${productNumerator}}{${productDenominator}}`,
         ),
         ...simplifiedSteps(productResult),
