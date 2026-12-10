@@ -64,13 +64,13 @@ Stan: zamknięty (review 2026-12-10, poprawki w Etapie 4)
 - [x] Testy jak w etapie 2 + wynik zawsze nieskracalny, mianownik dodatni.
 
 ### Etap 4: Kroki z obrazkiem, logo, graf, galeria (dodany 2026-12-10)
-Stan: do zrobienia
-- [ ] Poprawki po review Etapu 3 (lista w `docs/goals.md`, cel Etapu 4), każda osobnym commitem.
-- [ ] Kolor śliwkowy i logo łapka wg `docs/ui-design.md` („Tokeny”, „Logo i nagłówek”), favicon.
-- [ ] Przeglądarka kroków z obrazkiem wg `docs/ui-design.md` („Kroki z obrazkiem”) dla kolejności działań i ułamków (wszystkie poziomy i sposoby); dane adnotacji z generatorów + testy (każdy krok ma dane obrazka, liczby w adnotacjach zgadzają się z zapisem).
-- [ ] Graf „schody” z przykładem na stronie kolejności działań wg `docs/ui-design.md`.
-- [ ] Galeria `/podglad/` wg `docs/ui-design.md`.
-- [ ] W raporcie lista „Do sprawdzenia w przeglądarce” (adres strony + co kliknąć), bo review wizualne robi Paweł.
+Stan: do review
+- [x] Poprawki po review Etapu 3 (lista w `docs/goals.md`, cel Etapu 4), każda osobnym commitem.
+- [x] Kolor śliwkowy i logo łapka wg `docs/ui-design.md` („Tokeny”, „Logo i nagłówek”), favicon.
+- [x] Przeglądarka kroków z obrazkiem wg `docs/ui-design.md` („Kroki z obrazkiem”) dla kolejności działań i ułamków (wszystkie poziomy i sposoby); dane adnotacji z generatorów + testy (każdy krok ma dane obrazka, liczby w adnotacjach zgadzają się z zapisem).
+- [x] Graf „schody” z przykładem na stronie kolejności działań wg `docs/ui-design.md`.
+- [x] Galeria `/podglad/` wg `docs/ui-design.md`.
+- [x] W raporcie lista „Do sprawdzenia w przeglądarce” (adres strony + co kliknąć), bo review wizualne robi Paweł.
 
 ### Etap 5: Potęgi
 Stan: do zrobienia
