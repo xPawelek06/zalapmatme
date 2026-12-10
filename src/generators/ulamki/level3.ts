@@ -16,47 +16,44 @@ interface Candidate { form: number; expression: Expression; prompt: string; powe
 
 export function generateLevel3(seed: number): Task {
   const random = createRandom(seed);
-  const candidate = drawCandidate(random);
-  const steps = buildSteps(candidate.expression);
-  if (!steps) return buildFallback(seed);
-  const answer = evaluate(candidate.expression);
-  if (answer.numerator <= 0 || answer.numerator > 200 || answer.denominator > 36) return buildFallback(seed);
-  const hint = `(${candidate.powerBase.numerator}/${candidate.powerBase.denominator})² to ${candidate.powerBase.numerator ** 2}/${candidate.powerBase.denominator ** 2}: do potęgi podnosisz licznik i mianownik, nie tylko licznik.`;
-  return task('ulamki-3', seed, candidate.prompt, answer, [{ name: 'Sposób 1: po kolei według ścieżki', steps }], hint);
+  for (let attempt = 0; attempt < 500; attempt++) {
+    const candidate = drawCandidate(random, (seed - 1) % 4);
+    let steps: Step[] | null = null;
+    try { steps = buildSteps(candidate.expression); } catch { continue; }
+    if (!steps) continue;
+    const answer = evaluate(candidate.expression);
+    if (answer.numerator <= 0 || answer.numerator > 200 || answer.denominator > 36) continue;
+    const base = candidate.powerBase;
+    const hint = `(${base.numerator}/${base.denominator})² to ${base.numerator ** 2}/${base.denominator ** 2}: do potęgi podnosisz licznik i mianownik, nie tylko licznik.`;
+    return task('ulamki-3', seed, candidate.prompt, answer, [{ name: 'Sposób 1: po kolei według ścieżki', steps }], hint);
+  }
+  return buildFallback(seed);
 }
 
-function drawCandidate(random: ReturnType<typeof createRandom>): Candidate {
-  const form = random.int(0, 3);
-  const variant = random.int(0, 1);
-  const powerBase = variant === 0 ? fraction(2, 3) : fraction(1, 2);
-  const p = (n: number, d: number) => value(fraction(n, d));
-  const m = (whole: number, n: number, d: number) => ({ kind: 'mixed' as const, whole, part: fraction(n, d) });
+// Każda forma ma potęgę i 4–5 liczb. Forma zależy od ziarna, liczby są losowane.
+function drawCandidate(random: ReturnType<typeof createRandom>, form: number): Candidate {
+  const proper = (maxDenominator: number): Fraction => {
+    for (;;) {
+      const d = random.int(2, maxDenominator), n = random.int(1, d - 1);
+      if (gcd(n, d) === 1) return fraction(n, d);
+    }
+  };
+  const p = (f: Fraction) => value(f);
+  const powerBase = proper(4);
   const pow = { kind: 'power' as const, base: powerBase };
-  if (form === 0) {
-    const second = variant === 0 ? fraction(9, 8) : fraction(3, 4);
-    const mixed = variant === 0 ? m(1, 1, 4) : m(1, 1, 2);
-    const last = variant === 0 ? fraction(1, 6) : fraction(1, 4);
-    const expression = binary('−', binary('+', binary('·', pow, p(second.numerator, second.denominator)), mixed), p(last.numerator, last.denominator));
-    return { form, expression, prompt: `(${fractionLatex(powerBase)})^{2} \\cdot ${fractionLatex(second)} + ${mixedLatex(toImproperFraction(mixed.whole, mixed.part.numerator, mixed.part.denominator))} − ${fractionLatex(last)}`, powerBase };
-  }
-  if (form === 1) {
-    const divisor = variant === 0 ? fraction(1, 2) : fraction(1, 3);
-    const last = variant === 0 ? fraction(1, 6) : fraction(1, 8);
-    const expression = binary('−', binary(':', pow, p(divisor.numerator, divisor.denominator)), p(last.numerator, last.denominator));
-    return { form, expression, prompt: `(${fractionLatex(powerBase)})^{2} : ${fractionLatex(divisor)} − ${fractionLatex(last)}`, powerBase };
-  }
-  if (form === 2) {
-    const mixed = variant === 0 ? m(1, 1, 4) : m(1, 1, 2);
-    const divisor = variant === 0 ? fraction(5, 8) : fraction(3, 4);
-    const expression = binary('+', binary(':', mixed, p(divisor.numerator, divisor.denominator)), pow);
-    return { form, expression, prompt: `${mixedLatex(toImproperFraction(mixed.whole, mixed.part.numerator, mixed.part.denominator))} : ${fractionLatex(divisor)} + (${fractionLatex(powerBase)})^{2}`, powerBase };
-  }
-  const first = variant === 0 ? fraction(3, 4) : fraction(5, 6);
-  const left = variant === 0 ? fraction(2, 3) : fraction(1, 2);
-  const right = variant === 0 ? fraction(3, 4) : fraction(2, 3);
-  const mixed = variant === 0 ? m(1, 1, 6) : m(1, 1, 8);
-  const expression = binary('−', binary('+', p(first.numerator, first.denominator), binary('·', p(left.numerator, left.denominator), p(right.numerator, right.denominator))), mixed);
-  return { form, expression, prompt: `${fractionLatex(first)} + ${fractionLatex(left)} \\cdot ${fractionLatex(right)} − ${mixedLatex(toImproperFraction(mixed.whole, mixed.part.numerator, mixed.part.denominator))}`, powerBase };
+  const powLatex = `(${fractionLatex(powerBase)})^{2}`;
+  const part = proper(6);
+  const mixed = { kind: 'mixed' as const, whole: random.int(1, 2), part };
+  const mixedTex = mixedLatex(toImproperFraction(mixed.whole, part.numerator, part.denominator));
+  const q = proper(6), r = proper(6), s = proper(6);
+  if (form === 0) return { form, powerBase, prompt: `${powLatex} \\cdot ${fractionLatex(q)} + ${mixedTex} − ${fractionLatex(r)}`,
+    expression: binary('−', binary('+', binary('·', pow, p(q)), mixed), p(r)) };
+  if (form === 1) return { form, powerBase, prompt: `${powLatex} : ${fractionLatex(q)} + ${fractionLatex(r)} − ${fractionLatex(s)}`,
+    expression: binary('−', binary('+', binary(':', pow, p(q)), p(r)), p(s)) };
+  if (form === 2) return { form, powerBase, prompt: `${mixedTex} : ${fractionLatex(q)} + ${powLatex}`,
+    expression: binary('+', binary(':', mixed, p(q)), pow) };
+  return { form, powerBase, prompt: `${mixedTex} − ${powLatex} \\cdot ${fractionLatex(q)} + ${fractionLatex(r)}`,
+    expression: binary('+', binary('−', mixed, binary('·', pow, p(q))), p(r)) };
 }
 
 function buildFallback(seed: number): Task {
@@ -66,7 +63,7 @@ function buildFallback(seed: number): Task {
   const expression = binary('−', binary('+', binary('·', { kind: 'power', base }, value(other)), mixed), last);
   const steps = buildSteps(expression);
   if (!steps) throw new Error('Awaryjne zadanie ułamków musi spełniać limity.');
-  return task('ulamki-3', seed, `(2/3)^{2} \\cdot 9/8 + 1\\frac{1}{4} − 1/6`, fraction(19, 12), [{ name: 'Sposób 1: po kolei według ścieżki', steps }], '(2/3)² to 4/9: do potęgi podnosisz licznik i mianownik, nie tylko licznik.');
+  return task('ulamki-3', seed, `(\\frac{2}{3})^{2} \\cdot \\frac{9}{8} + 1\\frac{1}{4} − \\frac{1}{6}`, fraction(19, 12), [{ name: 'Sposób 1: po kolei według ścieżki', steps }], '(2/3)² to 4/9: do potęgi podnosisz licznik i mianownik, nie tylko licznik.');
 }
 
 function value(value: Fraction): Expression { return { kind: 'value', value }; }
@@ -122,7 +119,7 @@ function buildAction(expression: Expression): Action | null {
     const total = expression.whole * expression.part.denominator;
     return {
       label: 'Zamień liczbę mieszaną na ułamek niewłaściwy.',
-      text: `${expression.whole} całe to ${total} ${expression.part.denominator === 4 ? 'czwarte' : `części o mianowniku ${expression.part.denominator}`} (${expression.whole} · ${expression.part.denominator} = ${total}), plus ${expression.part.numerator} ${expression.part.denominator === 4 ? 'czwarta' : 'części'}: ${total} + ${expression.part.numerator} = ${converted.numerator}. Czyli ${converted.numerator}/${converted.denominator}.`,
+      text: `${expression.whole} ${wholeWord(expression.whole)} to ${total}/${expression.part.denominator}, bo ${expression.whole} · ${expression.part.denominator} = ${total}. Dodajesz ${expression.part.numerator}/${expression.part.denominator}: ${total} + ${expression.part.numerator} = ${converted.numerator}. Czyli ${converted.numerator}/${converted.denominator}.`,
       value: converted,
       replacement: value(converted),
       box: { k: 'box', body: [mixedNode(expression)], result: [fractionNode(converted)] },
@@ -169,11 +166,11 @@ function buildAction(expression: Expression): Action | null {
       ? `${right.numerator} i ${left.denominator} dzielisz przez ${secondDivisor}: zostaje ${right.numerator / secondDivisor} i ${left.denominator / secondDivisor}.`
       : `${right.numerator} i ${left.denominator} nie mają wspólnego dzielnika, więc tej przekątnej nie skracasz.`;
     return {
-      label: 'Skróć na krzyż przed mnożeniem.',
-      text: `${sayA} ${sayB}`,
+      label: 'Skróć na krzyż, potem pomnóż.',
+      text: `${sayA} ${sayB} Potem mnożysz: ${reducedLeft.numerator} · ${reducedRight.numerator} = ${reducedLeft.numerator * reducedRight.numerator}, ${reducedLeft.denominator} · ${reducedRight.denominator} = ${reducedLeft.denominator * reducedRight.denominator}.`,
       value: result,
       replacement: value(result),
-      box: { k: 'box', body: [cross], result: [...fractionNodes(reducedLeft), { k: 'op', v: '·' }, ...fractionNodes(reducedRight)] },
+      box: { k: 'box', body: [cross], result: fractionNodes(result) },
     };
   }
   if (expression.op === '+' || expression.op === '−') {
@@ -200,6 +197,18 @@ function buildAdditionPreparation(expression: Extract<Expression, { kind: 'binar
   const list: MultiplesList = { d1: left.denominator, m1: multiples(left.denominator, common), d2: right.denominator, m2: multiples(right.denominator, common), lcm: common };
   const productValue = expression.op === '+' ? addFractions(left, right) : subtractFractions(left, right);
   const body = [...fractionNodes(left), { k: 'op' as const, v: expression.op }, ...fractionNodes(right)];
+  if (left.denominator === 1 || right.denominator === 1) {
+    // Całość zapisujesz od razu jako ułamek o mianowniku drugiego ułamka, bez listy wielokrotności 1.
+    const whole = left.denominator === 1 ? left : right;
+    const asFraction = left.denominator === 1 ? first : second;
+    return {
+      label: 'Zapisz całość jako ułamek o tym samym mianowniku.',
+      text: `${whole.numerator} = ${whole.numerator * common}/${common}, bo ${whole.numerator} · ${common} = ${asFraction.numerator}.`,
+      value: productValue,
+      replacement: binary(expression.op, value(first), value(second)),
+      box: { k: 'box', body, result: [{ k: 'frac', n: first.numerator, d: common }, { k: 'op', v: expression.op }, { k: 'frac', n: second.numerator, d: common }] },
+    };
+  }
   return {
     label: 'Znajdź wspólny mianownik.',
     text: `NWW to najmniejsza liczba, która dzieli się przez oba mianowniki. Wypisz wielokrotności i znajdź pierwszą wspólną: ${common}. ${firstMul > 1 ? `${common} : ${left.denominator} = ${firstMul}, więc pierwszy ułamek mnożysz przez ${firstMul}.` : `Pierwszy ułamek ma już mianownik ${common}, zostaje bez zmian.`} ${secondMul > 1 ? `${common} : ${right.denominator} = ${secondMul}, więc drugi ułamek mnożysz przez ${secondMul}.` : `Drugi ułamek ma już mianownik ${common}, zostaje bez zmian.`}`,

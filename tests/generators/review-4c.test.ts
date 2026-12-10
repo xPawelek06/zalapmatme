@@ -115,3 +115,30 @@ describe('Etap 4c: kolejność działań, poziom 3', () => {
     }
   });
 });
+
+describe('Etap 4c: ułamki, poziom 3', () => {
+  it('(9) każde ziarno ma potęgę, co najmniej 300 różnych zadań na 1000 ziaren, podpowiedź o potędze z zadania', () => {
+    const prompts = new Set<string>();
+    for (let seed = 1; seed <= 1000; seed++) {
+      const task = generateTask('ulamki-3', seed);
+      prompts.add(task.promptLatex);
+      const power = task.promptLatex.match(/\(\\frac\{(\d+)\}\{(\d+)\}\)\^\{2\}/);
+      expect(power, task.promptLatex).not.toBeNull();
+      expect(task.hint).toContain(`(${power![1]}/${power![2]})²`);
+      expect((task.promptLatex.match(/\\frac/g) ?? []).length).toBeGreaterThanOrEqual(3);
+    }
+    expect(prompts.size).toBeGreaterThanOrEqual(300);
+  });
+
+  it('(10) po skróceniu na krzyż wynik mnożenia jest w ramce, bez listy wielokrotności liczby 1', () => {
+    for (let seed = 1; seed <= 1000; seed++) for (const step of generateTask('ulamki-3', seed).methods[0]!.steps) {
+      if (step.visual.list) expect(step.visual.list.d1 * step.visual.list.d2).not.toBe(step.visual.list.lcm === 1 ? 1 : 0);
+      if (step.visual.list) { expect(step.visual.list.d1).toBeGreaterThan(1); expect(step.visual.list.d2).toBeGreaterThan(1); }
+      if (step.label.includes('krzyż')) {
+        const box = step.visual.line.flatMap((node) => node.k === 'box' ? [node] : [])[0]!;
+        expect(box.result.some((node) => node.k === 'op'), `#${seed}`).toBe(false);
+        expect(step.text).toContain('Potem mnożysz');
+      }
+    }
+  });
+});

@@ -80,8 +80,9 @@ Stan: review 2026-12-10, przyjęte częściowo (logo, śliwka, przeglądarka, ga
 
 ### Etap 4c: Poprawki po review 4b (dodany 2026-12-10)
 Review 2026-12-10: Etap 4b odhaczony przez agenta, ale nieodebrany. Ramki pokazują tylko licznik wyniku, potęgi i skracanie na krzyż renderują się źle, „Wynik: 11/20” zamiast 1 1/20, zepsute kodowanie podpowiedzi, poziom 3 ułamków powtarza jeden przykład. Lista 13 błędów w goalu Etapu 4c w `docs/goals.md`.
-- [ ] Wszystkie 13 punktów z goalu poprawione, każdy z testem
-- [ ] Zrzuty przed/po każdej poprawki wyglądu w `docs/raporty/zrzuty-4c/`
+- [x] Wszystkie 13 punktów z goalu poprawione, każdy z testem (zrobił Claude Code, raport `docs/raporty/etap-4c.md`)
+- [x] Zrzuty przed/po każdej poprawki wyglądu w `docs/raporty/zrzuty-4c/`
+- [ ] Niezależny review drugiej sesji (`docs/raporty/review-4c.md`)
 - [ ] Odbiór Pawła w przeglądarce
 
 ### Etap 5: Potęgi
