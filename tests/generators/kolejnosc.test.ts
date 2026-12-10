@@ -70,8 +70,6 @@ describe('generatory kolejności działań', () => {
       expect(evaluate(task.promptLatex), `${seed}: ${task.promptLatex}`).toBe(task.answer.kind === 'integer' ? task.answer.value : NaN);
       for (const step of task.methods.flatMap((method) => method.steps)) {
         expect(step.latex, `${seed}: ${step.label}`).toBeDefined();
-        expect(step.illustration.latex).toBe(step.latex);
-        expect(step.illustration.numbers).toEqual(step.latex!.match(/\d+/g)?.map(Number) ?? []);
         expect(evaluate(step.latex!), `${seed}: ${step.latex}`).toBe(task.answer.kind === 'integer' ? task.answer.value : NaN);
       }
       const literals = task.promptLatex.match(/\d+/g)?.map(Number) ?? [];

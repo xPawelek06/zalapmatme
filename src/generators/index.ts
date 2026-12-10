@@ -5,9 +5,9 @@ import { generateLevel1 as generateFractionsLevel1 } from './ulamki/level1';
 import { generateLevel2 as generateFractionsLevel2 } from './ulamki/level2';
 import { generateLevel3 as generateFractionsLevel3 } from './ulamki/level3';
 import type { Answer } from '../lib/answers';
+import type { StepVisual } from './visual';
 
-export interface StepIllustration { kind: 'expression'; latex: string; numbers: number[] }
-export interface Step { label: string; text: string; formulaId?: string; latex?: string; illustration: StepIllustration }
+export interface Step { label: string; text: string; formulaId?: string; latex?: string; visual?: StepVisual }
 export interface Method { name: string; steps: Step[] }
 export interface Task {
   type: string;

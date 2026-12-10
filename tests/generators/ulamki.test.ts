@@ -87,8 +87,6 @@ describe('generatory ułamków', () => {
       for (const method of task.methods) {
         for (const step of method.steps) {
           expect(step.latex).toBeDefined();
-          expect(step.illustration.latex).toBe(step.latex);
-          expect(step.illustration.numbers).toEqual(step.latex!.match(/\d+/g)?.map(Number) ?? []);
           expect(evaluate(step.latex!)).toEqual(expected);
           expect(step.text).not.toContain('tę samą liczbę');
           expect(step.text).not.toContain('NWW równemu');

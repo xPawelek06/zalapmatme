@@ -34,7 +34,7 @@ const math = (latex: string) => katex.renderToString(latex, { throwOnError: fals
           <h4>{method.name}</h4>
           <ol>{method.steps.map((step) => <li>
             <strong>{step.label}</strong><p>{step.text}</p>
-            <div class="math" set:html={math(step.illustration.latex)} />
+            {step.latex && <div class="math" set:html={math(step.latex)} />}
           </li>)}</ol>
         </section>)}
         {task.hint && <p class="hint"><strong>Uważaj:</strong> {task.hint}</p>}

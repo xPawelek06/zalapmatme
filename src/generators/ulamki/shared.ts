@@ -23,11 +23,7 @@ export function answerFor(value: Fraction): Answer {
 }
 
 export function fractionStep(label: string, text: string, latex: string): Step {
-  return { label, text, latex, illustration: expressionIllustration(latex) };
-}
-
-function expressionIllustration(latex: string) {
-  return { kind: 'expression' as const, latex, numbers: latex.match(/\d+/g)?.map(Number) ?? [] };
+  return { label, text, latex };
 }
 
 export function simplifiedSteps(value: Fraction): Step[] {

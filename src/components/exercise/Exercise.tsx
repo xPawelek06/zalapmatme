@@ -106,7 +106,7 @@ export default function Exercise({ levels }: Props) {
             {method.steps[stepIndex] && <article className="current-step">
               <strong>Krok {stepIndex + 1}. {method.steps[stepIndex].label}</strong>
               <p>{method.steps[stepIndex].text}</p>
-              <div className="step-illustration" aria-label={`Zapis kroku ${stepIndex + 1}`} dangerouslySetInnerHTML={{ __html: renderMath(method.steps[stepIndex].illustration.latex) }} />
+              {method.steps[stepIndex].latex && <div className="step-illustration" aria-label={`Zapis kroku ${stepIndex + 1}`} dangerouslySetInnerHTML={{ __html: renderMath(method.steps[stepIndex].latex!) }} />}
               <p className="step-count">Krok {stepIndex + 1} z {method.steps.length}</p>
             </article>}
             <div className="step-controls">
