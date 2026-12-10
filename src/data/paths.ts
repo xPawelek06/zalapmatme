@@ -14,7 +14,7 @@ export const paths: Record<'kolejnosc-dzialan' | 'ulamki', PathStage[]> = {
     { level: 4, symbol: '+ −', title: 'Dodawanie i odejmowanie', description: 'Działania równorzędne.', leftToRight: true },
   ],
   ulamki: [
-    { level: 1, symbol: 'w', title: 'Liczby mieszane', description: 'Zamień na ułamki niewłaściwe.' },
+    { level: 1, symbol: '1½', title: 'Liczby mieszane', description: 'Zamień na ułamki niewłaściwe.' },
     { level: 2, symbol: 'x²', title: 'Potęgi', description: 'Podnieś licznik i mianownik.' },
     { level: 3, symbol: ':', title: 'Dzielenie', description: 'Pomnóż przez odwrotność.' },
     { level: 4, symbol: '·', title: 'Mnożenie', description: 'Najpierw skróć na krzyż.' },

@@ -20,21 +20,31 @@ function renderFraction(numerator: number, denominator: number, node?: Extract<V
   </span>;
 }
 
-function renderCross(node: Extract<VNode, { k: 'cross' }>): ReactNode {
-  const leftN = node.a?.top ?? node.left.n;
-  const rightD = node.a?.bottom ?? node.right.d;
-  const rightN = node.b?.top ?? node.right.n;
-  const leftD = node.b?.bottom ?? node.left.d;
+function crossCell(value: number, to: number | undefined, mark: 'pairA' | 'pairB', position: 'top' | 'bottom'): ReactNode {
+  if (to === undefined) return value;
+  return <span className={`cross-cut ${position}`} data-mark={mark}><span>{value}</span><b>{to}</b></span>;
+}
 
+function renderCross(node: Extract<VNode, { k: 'cross' }>): ReactNode {
   return <span className="cross-visual">
-    <span className="cross-frac" data-color="pairA">{renderFraction(node.left.n, node.left.d, { k: 'frac', n: node.left.n, d: node.left.d, cutN: node.a ? { to: leftN, mark: 'pairA' } : undefined, cutD: node.b ? { to: leftD, mark: 'pairB' } : undefined })}</span>
+    <span className="cross-top cross-c1">{crossCell(node.left.n, node.a?.top, 'pairA', 'top')}</span>
+    <span className="cross-bottom cross-c1">{crossCell(node.left.d, node.b?.bottom, 'pairB', 'bottom')}</span>
     <span className="cross-dot">·</span>
-    <span className="cross-frac" data-color="pairB">{renderFraction(node.right.n, node.right.d, { k: 'frac', n: node.right.n, d: node.right.d, cutN: node.b ? { to: rightN, mark: 'pairB' } : undefined, cutD: node.a ? { to: rightD, mark: 'pairA' } : undefined })}</span>
-    <svg viewBox="0 0 160 100" aria-hidden="true" preserveAspectRatio="none">
-      <line className={node.a ? 'pair-a' : 'pair-none'} x1="48" y1="20" x2="112" y2="80" />
-      <line className={node.b ? 'pair-b' : 'pair-none'} x1="112" y1="20" x2="48" y2="80" />
+    <span className="cross-top cross-c3">{crossCell(node.right.n, node.b?.top, 'pairB', 'top')}</span>
+    <span className="cross-bottom cross-c3">{crossCell(node.right.d, node.a?.bottom, 'pairA', 'bottom')}</span>
+    <svg viewBox="0 0 192 88" aria-hidden="true" preserveAspectRatio="none">
+      <line className={node.a ? 'pair-a' : 'pair-none'} x1="62" y1="20" x2="130" y2="68" />
+      <line className={node.b ? 'pair-b' : 'pair-none'} x1="130" y1="20" x2="62" y2="68" />
     </svg>
   </span>;
+}
+
+function isTall(nodes: VNode[]): boolean {
+  return nodes.some((node) => node.k === 'frac' || node.k === 'mixed' || node.k === 'cross' || (node.k === 'pow' && isTall(node.base)) || (node.k === 'box' && isTall(node.result)));
+}
+
+function needsParens(base: VNode[]): boolean {
+  return base.some((part) => part.k === 'frac' || part.k === 'neg' || part.k === 'op') && !base.some((part) => part.k === 'paren');
 }
 
 function renderNode(node: VNode, key: number): ReactNode {
@@ -44,9 +54,13 @@ function renderNode(node: VNode, key: number): ReactNode {
     case 'mixed': return <span className="mixed-number" key={key}><span>{node.w}</span>{renderFraction(node.n, node.d)}</span>;
     case 'op': return <span className="visual-op" key={key}>{node.v}</span>;
     case 'paren': return <span key={key}>{node.v}</span>;
-    case 'pow': return <span className="visual-power" key={key}>{node.base.some((part) => part.k === 'frac' || part.k === 'neg' || part.k === 'op') && <span>(</span>}{renderNodes(node.base)}{node.base.some((part) => part.k === 'frac' || part.k === 'neg' || part.k === 'op') && <span>)</span>}<sup>{node.exp}</sup></span>;
+    case 'pow': {
+      const parens = needsParens(node.base);
+      const tall = isTall(node.base);
+      return <span className={`visual-power${tall ? ' tall' : ''}`} key={key}>{parens && <span className="power-paren">(</span>}{renderNodes(node.base)}{parens && <span className="power-paren">)</span>}<sup>{node.exp}</sup></span>;
+    }
     case 'neg': return <span key={key}>−{renderNodes(node.body)}</span>;
-    case 'box': return <span className="result-box" key={key}><span className="box-body">{renderNodes(node.body)}</span><span className="box-result"><span>↓</span>{renderNodes(node.result)}</span></span>;
+    case 'box': return <span className={`result-box${isTall(node.result) ? ' tall-result' : ''}`} key={key}><span className="box-body">{renderNodes(node.body)}</span><span className="box-result"><span>↓</span><span className="box-result-line">{renderNodes(node.result)}</span></span></span>;
     case 'cross': return <span key={key}>{renderCross(node)}</span>;
   }
 }
@@ -67,7 +81,7 @@ export default function StepVisual({ visual, compact = false }: Props) {
       .step-visual{margin:8px 0;overflow-x:auto;overflow-y:hidden}.visual-line{display:flex;align-items:center;gap:8px;min-height:60px;width:max-content;min-width:100%;font-size:30px}.compact .visual-line{font-size:22px;min-height:42px}
       .visual-frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.15;position:relative;margin:0 3px}.fraction-top,.fraction-bottom{position:relative;padding:1px 5px;min-width:24px;text-align:center}.fraction-top{border-bottom:2px solid currentColor}.multiplier{position:absolute;left:100%;top:0;color:var(--color-accent);font-size:.52em;font-style:normal;font-weight:700;white-space:nowrap}.fraction-bottom .multiplier{top:auto;bottom:0}
       .cut-number{position:relative;display:inline-block;padding-right:4px}.cut-number>span{position:relative;color:var(--color-ink)}.cut-number>span:after{position:absolute;content:"";left:-3px;right:-3px;top:50%;border-top:3px solid var(--cut-color);transform:rotate(-30deg)}.cut-number b{position:absolute;left:100%;top:-.65em;color:var(--new-color);font-size:.62em}.cut-number.bottom b{top:.65em}.cut-number[data-mark="cut"]{--cut-color:var(--color-mark-cut);--new-color:var(--color-mark-2)}.cut-number[data-mark="pairA"]{--cut-color:var(--color-mark-1);--new-color:var(--color-mark-1)}.cut-number[data-mark="pairB"]{--cut-color:var(--color-mark-pairB);--new-color:var(--color-mark-pairB)}
-      .mixed-number{display:inline-flex;align-items:center;gap:2px}.visual-op{padding:0 3px}.visual-power{display:inline-flex;align-items:flex-start}.visual-power sup{font-size:.6em}.result-box{display:inline-flex;align-items:center;padding:2px 6px;border:2px solid var(--color-accent);border-radius:var(--radius-s);background:var(--color-accent-soft)}.box-result{position:absolute;top:100%;left:50%;display:grid;justify-items:center;color:var(--color-accent);font-size:.58em;transform:translateX(-50%);white-space:nowrap}.result-box{position:relative;margin-bottom:1.6em}.box-body{white-space:pre}.cross-visual{position:relative;display:inline-flex;align-items:center;gap:8px;padding:4px 10px}.cross-dot{z-index:1;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--color-surface)}.cross-visual svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}.cross-visual line{stroke-width:3}.cross-visual .pair-a{stroke:var(--color-mark-1)}.cross-visual .pair-b{stroke:var(--color-mark-pairB)}.cross-visual .pair-none{stroke:#9CA3AF;stroke-dasharray:5 5}.cross-frac[data-color="pairA"]{color:var(--color-mark-1)}.cross-frac[data-color="pairB"]{color:var(--color-mark-pairB)}
+      .mixed-number{display:inline-flex;align-items:center;gap:2px}.visual-op{padding:0 3px}.visual-power{display:inline-flex;align-items:center}.visual-power{line-height:1.1}.visual-power sup{align-self:flex-start;vertical-align:baseline;position:relative;top:.1em;font-size:.6em;line-height:1;margin-left:1px}.visual-power.tall .power-paren{font-size:2em;font-weight:300;line-height:1}.result-box{display:inline-flex;align-items:center;padding:2px 6px;border:2px solid var(--color-accent);border-radius:var(--radius-s);background:var(--color-accent-soft)}.box-result{position:absolute;top:100%;left:50%;display:flex;flex-direction:column;align-items:center;margin-top:2px;color:var(--color-accent);font-size:.62em;line-height:1.1;transform:translateX(-50%);white-space:nowrap}.box-result>.box-result-line{display:flex;align-items:center;gap:4px}.result-box{position:relative;margin-bottom:1.9em}.result-box.tall-result{margin-bottom:3.1em}.result-box .visual-power sup{margin-top:4px}.result-box .cross-visual{margin:16px 6px}.result-box .cross-dot{background:var(--color-accent-soft)}.result-box:first-child .box-result{left:0;transform:none;align-items:flex-start}.box-body{white-space:pre}.cross-visual{position:relative;display:inline-grid;grid-template-columns:64px 64px 64px;grid-template-rows:44px 44px;align-items:center;justify-items:center;margin:6px}.cross-top{grid-row:1;align-self:end;width:80%;text-align:center;border-bottom:2px solid currentColor}.cross-bottom{grid-row:2;align-self:start;width:80%;text-align:center}.cross-c1{grid-column:1}.cross-c3{grid-column:3}.cross-dot{grid-column:2;grid-row:1 / 3;z-index:1;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--color-surface)}.cross-visual svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}.cross-visual line{stroke-width:2.5;stroke-linecap:round}.cross-visual .pair-a{stroke:var(--color-mark-1)}.cross-visual .pair-b{stroke:var(--color-mark-pairB)}.cross-visual .pair-none{stroke:#9CA3AF;stroke-dasharray:5 5}.cross-cut{position:relative;display:inline-block;margin-right:10px}.cross-cut>span{position:relative}.cross-cut>span:after{position:absolute;content:"";left:-5px;right:-5px;top:50%;border-top:3px solid var(--pair-color);transform:rotate(-35deg)}.cross-cut b{position:absolute;top:-14px;right:-15px;color:var(--pair-color);font-size:.6em}.cross-cut.bottom b{top:auto;bottom:-16px}.cross-cut[data-mark="pairA"]{--pair-color:var(--color-mark-1)}.cross-cut[data-mark="pairB"]{--pair-color:var(--color-mark-pairB)}
       .multiples-list{width:max-content;max-width:100%;margin-bottom:8px;padding:8px 12px;border:1px dashed var(--color-grid);border-radius:var(--radius-s);font-size:16px}.lcm{border-bottom:2px solid var(--color-accent);font-weight:700}
     `}</style>
   </figure>;
