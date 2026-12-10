@@ -3,7 +3,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import { topics } from '../../data/topics';
 import Exercise from '../../components/exercise/Exercise';
 import { hasGenerators } from '../../generators';
-import OrderGraph from '../../components/OrderGraph.astro';
+import TopicPath from '../../components/TopicPath.astro';
 
 export function getStaticPaths() {
   return topics.map((topic) => ({ params: { slug: topic.slug }, props: { topic } }));
@@ -22,8 +22,8 @@ const { topic } = Astro.props;
     </nav>
     <section id="wyjasnienie">
       <h2>Wyjaśnienie</h2>
-      {topic.slug === 'kolejnosc-dzialan'
-        ? <OrderGraph />
+      {(topic.slug === 'kolejnosc-dzialan' || topic.slug === 'ulamki')
+        ? <TopicPath slug={topic.slug} />
         : <p>Wyjaśnienie tego tematu jest w przygotowaniu.</p>}
     </section>
     <section id="cwiczenia">

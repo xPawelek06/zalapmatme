@@ -1,0 +1,82 @@
+---
+import { paths } from '../data/paths';
+import { examples as orderExamples } from '../data/examples/kolejnosc-dzialan';
+import { examples as fractionExamples } from '../data/examples/ulamki';
+
+interface Props { slug: 'kolejnosc-dzialan' | 'ulamki' }
+const { slug } = Astro.props;
+const isOrder = slug === 'kolejnosc-dzialan';
+const stages = paths[slug];
+const examples = isOrder ? orderExamples : fractionExamples;
+const names = Object.keys(examples);
+function safeText(value: string) { return value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;'); }
+function orderExpression(parts: readonly (string | { h: string; r: string })[]) {
+  return parts.map((part) => typeof part === 'string'
+    ? safeText(part)
+    : `<mark>${safeText(part.h)}<small>↓ ${safeText(part.r)}</small></mark>`).join('');
+}
+---
+<section class="topic-path" aria-label="Ścieżka tematu">
+  <div class="path-row">
+    {stages.map((stage, index) => <>
+      <article class="path-card" data-stage={stage.level}>
+        <span class="path-number">{stage.level}</span><span class="path-symbol">{stage.symbol}</span>
+        <strong>{stage.title}</strong><span>{stage.description}</span>
+        {stage.leftToRight && <small class="direction">Od lewej</small>}
+      </article>
+      {index < stages.length - 1 && <span class="path-arrow" aria-hidden="true">→</span>}
+    </>)}
+  </div>
+  <h2>Przykład krok po kroku</h2>
+  <div class="example-browser" data-topic-path>
+    <div class="example-tabs" role="tablist" aria-label="Przykłady">
+      {names.map((name, index) => <button type="button" role="tab" aria-selected={index === 0} data-tab={index}>{name}</button>)}
+    </div>
+    {names.map((name, exampleIndex) => <section class="example" data-example={exampleIndex} hidden={exampleIndex !== 0}>
+      {isOrder
+        ? orderExamples[name as keyof typeof orderExamples].map((step, index) => <article class="demo-step" data-step={index} hidden={index !== 0}>
+          <div class="demo-equation" set:html={orderExpression(step.expr)} />
+          <p class="demo-say" set:html={step.say} />
+        </article>)
+        : fractionExamples[name as keyof typeof fractionExamples].map((step, index) => <article class="demo-step" data-step={index} hidden={index !== 0}>
+          {'box' in step && step.box && <div class="demo-box" set:html={step.box} />}
+          <div class="demo-equation" set:html={step.html} />
+          <p class="demo-say" set:html={step.say} />
+        </article>)}
+      <div class="demo-controls"><button type="button" data-back>Wstecz</button><button type="button" data-next>Dalej</button><span data-count /></div>
+    </section>)}
+  </div>
+</section>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-topic-path]').forEach((root) => {
+    const tabs = [...root.querySelectorAll<HTMLButtonElement>('[data-tab]')];
+    const examples = [...root.querySelectorAll<HTMLElement>('[data-example]')];
+    let active = 0;
+    function render() {
+      examples.forEach((example, exampleIndex) => {
+        example.hidden = exampleIndex !== active;
+        const steps = [...example.querySelectorAll<HTMLElement>('[data-step]')];
+        let current = Number(example.dataset.current ?? '0');
+        current = Math.min(current, steps.length - 1);
+        steps.forEach((step, index) => { step.hidden = index !== current; });
+        const back = example.querySelector<HTMLButtonElement>('[data-back]')!;
+        const next = example.querySelector<HTMLButtonElement>('[data-next]')!;
+        back.disabled = current === 0;
+        next.disabled = current === steps.length - 1;
+        example.querySelector<HTMLElement>('[data-count]')!.textContent = `Krok ${current} z ${steps.length - 1}`;
+        back.onclick = () => { example.dataset.current = String(current - 1); render(); };
+        next.onclick = () => { example.dataset.current = String(current + 1); render(); };
+      });
+      tabs.forEach((tab, index) => tab.setAttribute('aria-selected', String(index === active)));
+    }
+    tabs.forEach((tab, index) => tab.addEventListener('click', () => { active = index; examples[active]!.dataset.current = '0'; render(); }));
+    render();
+  });
+</script>
+
+<style>
+  .topic-path{margin-block:var(--space-6)}.path-row{display:flex;align-items:stretch;gap:8px}.path-card{flex:1;min-width:0;display:grid;grid-template-columns:34px 1fr;align-content:start;align-items:center;gap:6px 10px;padding:12px;border:1px solid var(--color-grid);border-radius:var(--radius-m);background:var(--color-surface)}.path-number{grid-row:span 2;display:grid;place-items:center;width:32px;height:32px;border:2px solid var(--color-accent);border-radius:50%;font-weight:700;color:var(--color-accent)}.path-symbol{font-size:20px;font-weight:700}.path-card strong,.path-card>span:last-of-type{grid-column:1/-1}.path-card>span:last-of-type{font-size:14px;color:var(--color-ink-muted)}.direction{grid-column:1/-1;padding:0 6px;border-radius:var(--radius-s);background:var(--color-accent-soft);color:var(--color-accent)}.path-arrow{align-self:center;color:var(--color-accent);font-size:20px}.example-browser{padding:var(--space-4);border:1px solid var(--color-grid);border-radius:var(--radius-m);background:var(--color-surface)}.example-tabs{display:flex;gap:var(--space-2);overflow-x:auto}.example-tabs button{padding:var(--space-2) var(--space-3);border:0;border-bottom:2px solid var(--color-grid);background:transparent;font:inherit;white-space:nowrap;cursor:pointer}.example-tabs button[aria-selected="true"]{border-color:var(--color-accent);color:var(--color-accent);font-weight:700}.demo-step{padding-top:var(--space-4)}.demo-equation{min-height:84px;overflow-x:auto;font-size:26px;font-weight:700}.demo-equation .fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.2}.demo-equation .fr>span:first-child{border-bottom:2px solid currentColor}.demo-equation .mix{display:inline-flex;align-items:center}.demo-equation mark,.demo-equation .hl{position:relative;display:inline-block;padding:3px 6px 32px;border:2px solid var(--color-accent);border-radius:var(--radius-s);background:var(--color-accent-soft);white-space:nowrap}.demo-equation .res{position:absolute;top:100%;left:50%;color:var(--color-accent);transform:translateX(-50%);white-space:nowrap}.demo-say{min-height:56px;padding:8px 12px;border-left:4px solid var(--color-accent);background:var(--color-paper)}.demo-box{margin-block:var(--space-3);padding:var(--space-3);border:1px dashed var(--color-grid);border-radius:var(--radius-s)}.demo-controls{display:flex;align-items:center;gap:var(--space-3);margin-top:var(--space-3)}.demo-controls button{min-height:44px;padding:8px 16px;border:1px solid var(--color-grid);border-radius:var(--radius-s);background:var(--color-surface);font:inherit;cursor:pointer}.demo-controls [data-next]{background:var(--color-accent);color:var(--color-accent-ink)}.demo-controls button:disabled{opacity:.45;cursor:default}.demo-controls [data-count]{margin-left:auto;color:var(--color-ink-muted);font-size:14px}
+  @media(max-width:900px){.path-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.path-arrow{display:none}}
+  @media(max-width:640px){.path-row{grid-template-columns:1fr}.path-card{grid-template-columns:42px 1fr}.demo-equation{font-size:22px}}
+</style>
