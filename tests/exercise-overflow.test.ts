@@ -9,6 +9,6 @@ const exerciseSource = Object.values(import.meta.glob('../src/components/exercis
 describe('wzory w ćwiczeniach', () => {
   it('pozwala przewijać szerokie wzory bez pionowego paska', () => {
     expect(exerciseSource).toMatch(/\.math\{[^}]*overflow-x:auto;overflow-y:hidden/);
-    expect(exerciseSource).toMatch(/\.math :global\(\.katex-display\)\{[^}]*overflow-x:auto;overflow-y:hidden/);
+    expect(exerciseSource).toMatch(/\.math \.katex-display\{[^}]*overflow-x:auto;overflow-y:hidden/);
   });
 });
