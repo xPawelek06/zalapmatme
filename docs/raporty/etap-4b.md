@@ -31,7 +31,9 @@ Kontrola wizualna w prawdziwej przeglądarce nie została wykonana. Dostępna ko
 - Kontroli wizualnej w prawdziwej przeglądarce nie wykonano. Wskazane wyżej ścieżki i czynności są checklistą do ręcznego odbioru.
 - Generatory zachowują własne formatowanie kroków i różnią się kolejnością commitów od kolejności punktów zlecenia. Każdy punkt był kontrolowany osobno przed commitem, a końcowy `npm run check` przechodzi.
 - Testy przykładów przekształcają mockupowe zapisy do danych `StepVisual`; treści zdań i tytuły są zachowane. Fragmenty źródłowe mockupów pozostają w plikach danych jako `mockupExamples`, a eksport `examples` używany przez widoki ma format `StepVisual`.
+- Decyzje: źródłowe przykłady pozostają w repo jako dosłowne dane mockupów, a widoki korzystają z ich przekształcenia do `StepVisual`; ścieżka tematu, ćwiczenia i galeria renderują wspólnym komponentem React. `docs/pytania.md` nie zawiera nowych pytań dla Etapu 4b; pytania z Etapu 1 mają zapisane odpowiedzi.
 - Nie zmieniono specyfikacji ani zakresu Etapu 5. Etap 5 nie został rozpoczęty.
 - `43db696` Odnotuj postęp Etapu 4b. `npm run check` przeszło.
 - `ea1613f` Dodaj długie formy ułamków z potęgami. `npm run check` przeszło.
-- Kontrola końcowa przed zamknięciem Etapu 4b: `npm run check` przeszło, 7 plików testowych i 18 testów; Astro check bez błędów, ostrzeżeń i podpowiedzi; statyczny build utworzył 7 stron.
+- `7399b2d` Użyj wspólnego obrazka w ścieżkach tematów. `npm run check` przeszło.
+- Kontrola końcowa: `npm run check` przeszło, 7 plików testowych i 18 testów; Astro check bez błędów, ostrzeżeń i podpowiedzi; statyczny build utworzył 7 stron. W zbudowanym HTML nie ma `matma ·` ani `matma.`; w `src` i `tests` nie ma `StepIllustration`.
