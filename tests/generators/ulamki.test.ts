@@ -60,6 +60,7 @@ function answerValue(answer: Answer): Rational {
 describe('generatory ułamków', () => {
   it.each(['ulamki-1', 'ulamki-2', 'ulamki-3'])('sprawdza 1000 ziaren niezależnym liczeniem dla %s', (type) => {
     const seenForms = new Set<string>();
+    let sawTwoMixedNumbers = false;
     for (let seed = 1; seed <= 1000; seed++) {
       const task = generateTask(type, seed);
       const expected = answerValue(task.answer);
@@ -135,6 +136,13 @@ describe('generatory ułamków', () => {
           expect(reduce({ numerator, denominator: operand.denominator })).toEqual({ numerator, denominator: operand.denominator });
         }
         const isMixed = /\d+\\frac/.test(task.promptLatex);
+        const mixedOperands = task.promptLatex.match(/\d+\\frac/g)?.length ?? 0;
+        if (mixedOperands === 2) {
+          sawTwoMixedNumbers = true;
+          const conversion = task.methods[0].steps.find((step) => step.label === 'Zamień liczby mieszane na ułamki niewłaściwe.');
+          expect(conversion).toBeDefined();
+          expect(conversion?.text.match(/ = /g)).toHaveLength(2);
+        }
         const isDivision = task.promptLatex.includes(':');
         const effectiveSecond = isDivision
           ? { numerator: fractions[1].denominator, denominator: fractions[1].numerator }
@@ -157,5 +165,6 @@ describe('generatory ułamków', () => {
     }
     if (type === 'ulamki-1' || type === 'ulamki-2') expect(seenForms).toEqual(new Set(['plus', 'minus']));
     if (type === 'ulamki-3') expect(seenForms).toEqual(new Set(['proper-multiplication', 'proper-division', 'mixed-multiplication', 'mixed-division']));
+    if (type === 'ulamki-3') expect(sawTwoMixedNumbers).toBe(true);
   });
 });

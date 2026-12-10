@@ -4,6 +4,7 @@
 
 - `5de757c` Popraw podpowiedzi dla wylosowanych liczb. `npm.cmd run check` przeszło.
 - `14641bb` Pokaż rachunki w krokach ułamków. `npm.cmd run check` przeszło.
+- `b12c6d9` Sprawdź sposoby skracania ułamków. `npm.cmd run check` przeszło.
 
 ## Do sprawdzenia w przeglądarce
 
