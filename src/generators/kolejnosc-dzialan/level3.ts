@@ -54,7 +54,9 @@ function buildLevel3(seed: number, random: ReturnType<typeof createRandom>, atte
       'Odejmij, bo zostało już tylko odejmowanie.',
     ];
   }
-  return task('kolejnosc-3', seed, expression, value, steps, labels, form >= 2 ? powerHint() : undefined);
+  const base = a;
+  const hint = form >= 2 ? powerHint(expression, base, base * base) : undefined;
+  return task('kolejnosc-3', seed, expression, value, steps, labels, hint);
 }
 
 function fallback(seed: number) {

@@ -53,6 +53,10 @@ describe('generatory kolejności działań', () => {
       expect(task.type).toBe(type);
       expect(generateTask(type, seed)).toEqual(task);
       expect(task.promptLatex).not.toContain('·');
+      if (task.hint) {
+        const promptNumbers = task.promptLatex.match(/\d+/g) ?? [];
+        expect(promptNumbers.some((number) => task.hint!.includes(number))).toBe(true);
+      }
       expect(task.methods.flatMap((method) => method.steps).every((step) => !step.latex?.includes('·'))).toBe(true);
       const multiplyThenDivide = task.promptLatex.match(/^(\d+) \\cdot\s+(\d+) : (\d+)$/);
       if (type === 'kolejnosc-2' && multiplyThenDivide) {

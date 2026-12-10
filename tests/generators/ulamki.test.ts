@@ -78,6 +78,11 @@ describe('generatory ułamków', () => {
         expect(commonDivisor(task.answer.num, task.answer.den)).toBe(1);
       }
       expect(task.methods.length).toBeGreaterThanOrEqual(1);
+      if (task.hint) {
+        const promptNumbers = task.promptLatex.match(/\d+/g) ?? [];
+        expect(task.hint).not.toBe('Mianowników nie dodawaj. Mianownik mówi, na ile części dzielisz całość. Te części się nie zmieniają.');
+        expect(promptNumbers.some((number) => task.hint!.includes(number))).toBe(true);
+      }
       for (const method of task.methods) {
         for (const step of method.steps) {
           expect(step.latex).toBeDefined();

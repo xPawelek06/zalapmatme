@@ -3,7 +3,9 @@ import { gcd, lcm } from '../../lib/fraction';
 import type { Method, Step } from '../index';
 import { fractionLatex, fractionStep, properFraction, simplifiedSteps, task } from './shared';
 
-const hint = 'Najpierw sprowadź ułamki do wspólnego mianownika. Na przykład 1/2 + 1/3 = 3/6 + 2/6 = 5/6.';
+function makeHint(firstNumerator: number, firstDenominator: number, secondNumerator: number, secondDenominator: number, operation: string): string {
+  return `Najpierw sprowadź ułamki do wspólnego mianownika. W zadaniu ${firstNumerator}/${firstDenominator} ${operation} ${secondNumerator}/${secondDenominator} nie ${operation === '+' ? 'dodawaj' : 'odejmuj'} mianowników.`;
+}
 
 export function generateLevel2(seed: number) {
   const random = createRandom(seed);
@@ -27,6 +29,7 @@ function buildLevel2(seed: number, random: ReturnType<typeof createRandom>, subt
   const first = properFraction(firstNumerator, firstDenominator);
   const second = properFraction(secondNumerator, secondDenominator);
   const operation = subtract ? '−' : '+';
+  const hint = makeHint(firstNumerator, firstDenominator, secondNumerator, secondDenominator, operation);
   const commonDenominator = lcm(firstDenominator, secondDenominator);
   const firstExpanded = firstNumerator * (commonDenominator / firstDenominator);
   const secondExpanded = secondNumerator * (commonDenominator / secondDenominator);
@@ -109,5 +112,5 @@ function fallback(seed: number) {
   return task('ulamki-2', seed, '\\frac{1}{4} + \\frac{1}{6}', result, [
     { name: 'Sposób 1: wspólny mianownik z NWW', steps: nwwSteps },
     { name: 'Sposób 2: iloczyn mianowników', steps: productSteps },
-  ], hint);
+  ], makeHint(1, 4, 1, 6, '+'));
 }

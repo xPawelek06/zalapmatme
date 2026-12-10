@@ -3,7 +3,10 @@ import { fraction } from '../../lib/fraction';
 import type { Method, Step } from '../index';
 import { fractionLatex, fractionStep, simplifiedSteps, task } from './shared';
 
-const hint = 'Mianowników nie dodawaj. Mianownik mówi, na ile części dzielisz całość. Te części się nie zmieniają.';
+function makeHint(first: number, second: number, denominator: number, subtract: boolean): string {
+  const sign = subtract ? '−' : '+';
+  return `Mianowników nie ${subtract ? 'odejmuj' : 'dodawaj'}. W zadaniu ${first}/${denominator} ${sign} ${second}/${denominator} mianownik ${denominator} zostaje bez zmian.`;
+}
 
 export function generateLevel1(seed: number) {
   const random = createRandom(seed);
@@ -24,6 +27,7 @@ function buildLevel1(seed: number, random: ReturnType<typeof createRandom>, subt
   const right = { numerator: secondNumerator, denominator };
   const rawResult = { numerator, denominator };
   const sign = subtract ? '−' : '+';
+  const hint = makeHint(firstNumerator, secondNumerator, denominator, subtract);
   const operationLabel = subtract
     ? 'Odejmij liczniki, bo oba ułamki mają ten sam mianownik.'
     : 'Dodaj liczniki, bo oba ułamki mają ten sam mianownik.';
@@ -43,5 +47,5 @@ function fallback(seed: number) {
     'Mianownik zostaw bez zmian. Policz tylko liczniki.',
     fractionLatex(result),
   )];
-  return task('ulamki-1', seed, '\\frac{1}{5} + \\frac{2}{5}', result, [{ name: 'Sposób 1: ten sam mianownik', steps }], hint);
+  return task('ulamki-1', seed, '\\frac{1}{5} + \\frac{2}{5}', result, [{ name: 'Sposób 1: ten sam mianownik', steps }], makeHint(1, 2, 5, false));
 }

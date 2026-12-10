@@ -17,10 +17,10 @@ function formatMath(expression: string): string {
   return expression.replaceAll('·', '\\cdot ').replaceAll('-', '−');
 }
 
-export function divisionHint(): string {
-  return 'Mnożenie i dzielenie są równorzędne. Licz je od lewej do prawej: 12 : 3 · 2 = 4 · 2 = 8, a nie 12 : 6 = 2.';
+export function divisionHint(expression: string, value: number): string {
+  return `Mnożenie i dzielenie są równorzędne. W tym zadaniu policz od lewej: ${expression} = ${value}.`;
 }
 
-export function powerHint(): string {
-  return '−3² to −(3·3) = −9, a (−3)² = (−3)·(−3) = 9. Potęga dotyczy tylko tego, co stoi tuż pod nią.';
+export function powerHint(expression: string, base: number, squared: number): string {
+  return `W zadaniu ${expression} potęga dotyczy tylko podstawy ${base}: ${base} · ${base} = ${squared}.`;
 }

@@ -11,8 +11,6 @@ import {
   task,
 } from './shared';
 
-const mixedHint = 'Liczbę mieszaną zamień na ułamek niewłaściwy, zanim zaczniesz mnożyć.';
-const divisionHint = 'Dzielenie przez ułamek zamień na mnożenie przez jego odwrotność.';
 
 interface MixedPart {
   whole: number;
@@ -80,9 +78,9 @@ function createTask(
   if (canCancelAcross) {
     methods.push(buildMethod(left, right, effectiveRight, divide, result, true, leftMixed, rightMixed));
   }
-  const hint = divide && form === 3
-    ? `${divisionHint} ${mixedHint}`
-    : divide ? divisionHint : form >= 2 ? mixedHint : undefined;
+  const hint = divide
+    ? `Dzielenie w zadaniu ${prompt} zamień na mnożenie przez odwrotność drugiego ułamka.`
+    : form >= 2 ? `Przed mnożeniem w zadaniu ${prompt} zamień liczbę mieszaną na ułamek niewłaściwy.` : undefined;
   return task('ulamki-3', seed, prompt, result, methods, hint);
 }
 
