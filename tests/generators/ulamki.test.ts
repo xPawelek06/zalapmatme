@@ -82,7 +82,8 @@ describe('generatory ułamków', () => {
       if (task.hint) {
         const promptNumbers = task.promptLatex.match(/\d+/g) ?? [];
         expect(task.hint).not.toBe('Mianowników nie dodawaj. Mianownik mówi, na ile części dzielisz całość. Te części się nie zmieniają.');
-        expect(promptNumbers.some((number) => task.hint!.includes(number))).toBe(true);
+        if (type === 'ulamki-1' && task.promptLatex.includes('\\cdot')) expect(task.hint).toContain('mnożeniu');
+        else expect(promptNumbers.some((number) => task.hint!.includes(number))).toBe(true);
       }
       for (const method of task.methods) {
         for (const step of method.steps) {
@@ -103,33 +104,53 @@ describe('generatory ułamków', () => {
       const fractions = operands(task.promptLatex);
       if (type === 'ulamki-1') {
         expect(fractions).toHaveLength(2);
-        expect(fractions[0].denominator).toBe(fractions[1].denominator);
-        expect(fractions[0].denominator).toBeGreaterThanOrEqual(2);
-        expect(fractions[0].denominator).toBeLessThanOrEqual(12);
-        if (task.promptLatex.includes('−')) expect(expected.numerator).toBeGreaterThan(0);
-        seenForms.add(task.promptLatex.includes('+') ? 'plus' : 'minus');
-        if (task.answer.kind === 'fraction') expect(task.answer.num).toBeLessThan(task.answer.den);
+        if (task.promptLatex.includes('\\cdot')) {
+          expect(task.promptLatex).not.toContain(':');
+          for (const operand of fractions) {
+            expect(operand.denominator).toBeGreaterThanOrEqual(2);
+            expect(operand.denominator).toBeLessThanOrEqual(6);
+            expect(operand.numerator).toBeLessThanOrEqual(5);
+            expect(reduce(operand)).toEqual(operand);
+          }
+          seenForms.add('multiply');
+        } else {
+          expect(fractions[0].denominator).toBe(fractions[1].denominator);
+          expect(fractions[0].denominator).toBeGreaterThanOrEqual(2);
+          expect(fractions[0].denominator).toBeLessThanOrEqual(12);
+          if (task.promptLatex.includes('−')) expect(expected.numerator).toBeGreaterThan(0);
+          seenForms.add(task.promptLatex.includes('+') ? 'plus' : 'minus');
+          if (task.answer.kind === 'fraction') expect(task.answer.num).toBeLessThan(task.answer.den);
+        }
       } else if (type === 'ulamki-2') {
-        expect(fractions).toHaveLength(2);
-        expect(fractions[0].denominator).not.toBe(fractions[1].denominator);
+        const hasMixed = /\d+\\frac/.test(task.promptLatex);
+        const isDivision = task.promptLatex.includes(':');
+        const isLong = hasMixed && fractions.length === 3;
+        expect(fractions).toHaveLength(isLong ? 3 : 2);
+        if (!hasMixed && !isDivision) expect(fractions[0].denominator).not.toBe(fractions[1].denominator);
         for (const operand of fractions) {
           expect(operand.denominator).toBeGreaterThanOrEqual(2);
           expect(operand.denominator).toBeLessThanOrEqual(12);
-          expect(operand.numerator).toBeLessThan(operand.denominator);
-          expect(reduce(operand)).toEqual(operand);
+          const proper = operand.numerator % operand.denominator;
+          const whole = Math.floor(operand.numerator / operand.denominator);
+          expect(whole).toBeLessThanOrEqual(hasMixed ? 3 : 0);
+          expect(proper).toBeLessThan(operand.denominator);
+          expect(commonDivisor(proper || operand.numerator, operand.denominator)).toBe(1);
         }
         if (task.promptLatex.includes('−')) expect(expected.numerator).toBeGreaterThan(0);
-        const a = fractions[0].denominator, b = fractions[1].denominator;
-        let x = a, y = b;
-        while (y !== 0) [x, y] = [y, x % y];
-        const common = a / x * b;
-        const nwwStep = task.methods[0].steps.find((step) => step.label === 'Znajdź wspólny mianownik.');
-        const expansion = task.methods[0].steps.find((step) => step.label === 'Rozszerz oba ułamki.');
-        expect(nwwStep?.text).toContain(`NWW(${a}, ${b}) = ${common}`);
-        expect(expansion?.text).toContain(`${common} : ${a} = ${common / a}`);
-        expect(expansion?.text).toContain(`${common} : ${b} = ${common / b}`);
-        expect(task.methods).toHaveLength(common !== a * b ? 2 : 1);
-        seenForms.add(task.promptLatex.includes('+') ? 'plus' : 'minus');
+        if (!hasMixed && !isDivision) {
+          const a = fractions[0].denominator, b = fractions[1].denominator;
+          let x = a, y = b;
+          while (y !== 0) [x, y] = [y, x % y];
+          const common = a / x * b;
+          const nwwStep = task.methods[0].steps.find((step) => step.label === 'Znajdź wspólny mianownik.');
+          const expansion = task.methods[0].steps.find((step) => step.label === 'Rozszerz oba ułamki.');
+          expect(nwwStep?.text).toContain(`NWW(${a}, ${b}) = ${common}`);
+          expect(expansion?.text).toContain(`${common} : ${a} = ${common / a}`);
+          expect(expansion?.text).toContain(`${common} : ${b} = ${common / b}`);
+          expect(task.methods).toHaveLength(common !== a * b ? 2 : 1);
+          seenForms.add(task.promptLatex.includes('+') ? 'plus' : 'minus');
+        } else if (isDivision) seenForms.add('division');
+        else seenForms.add(isLong ? 'mixed-long' : 'mixed-multiply');
       } else {
         expect(fractions).toHaveLength(2);
         for (const operand of fractions) {
@@ -169,7 +190,8 @@ describe('generatory ułamków', () => {
         seenForms.add(`${isMixed ? 'mixed' : 'proper'}-${isDivision ? 'division' : 'multiplication'}`);
       }
     }
-    if (type === 'ulamki-1' || type === 'ulamki-2') expect(seenForms).toEqual(new Set(['plus', 'minus']));
+    if (type === 'ulamki-1') expect(seenForms).toEqual(new Set(['plus', 'minus', 'multiply']));
+    if (type === 'ulamki-2') expect(seenForms).toEqual(new Set(['plus', 'minus', 'division', 'mixed-multiply', 'mixed-long']));
     if (type === 'ulamki-3') expect(seenForms).toEqual(new Set(['proper-multiplication', 'proper-division', 'mixed-multiplication', 'mixed-division']));
     if (type === 'ulamki-3') expect(sawTwoMixedNumbers).toBe(true);
   });
