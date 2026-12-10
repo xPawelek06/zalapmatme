@@ -1,0 +1,9 @@
+# Raport Etapu 4
+
+## Dziennik commitów
+
+- `5de757c` Popraw podpowiedzi dla wylosowanych liczb. `npm.cmd run check` przeszło.
+
+## Do sprawdzenia w przeglądarce
+
+Do uzupełnienia po wdrożeniu widoków Etapu 4.

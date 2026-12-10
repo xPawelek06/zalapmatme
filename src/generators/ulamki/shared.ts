@@ -3,7 +3,7 @@ import { fraction, gcd, type Fraction } from '../../lib/fraction';
 import type { Method, Step, Task } from '../index';
 
 export function fractionLatex(value: Fraction): string {
-  return `\\frac{${value.numerator}}{${value.denominator}}`;
+  return value.denominator === 1 ? `${value.numerator}` : `\\frac{${value.numerator}}{${value.denominator}}`;
 }
 
 export function mixedLatex(value: Fraction): string {
@@ -33,8 +33,10 @@ export function simplifiedSteps(value: Fraction): Step[] {
   if (divisor > 1) {
     steps.push(fractionStep(
       'Skróć ułamek, bo licznik i mianownik mają wspólny dzielnik.',
-      `Podziel licznik i mianownik przez ${divisor}. Wartość ułamka się nie zmieni.`,
-      fractionLatex(reduced),
+      reduced.denominator === 1
+        ? `Podziel ${value.numerator} i ${value.denominator} przez ${divisor}: ${value.numerator}/${value.denominator} = ${reduced.numerator}.`
+        : `Podziel licznik ${value.numerator} i mianownik ${value.denominator} przez ${divisor}. Wartość ułamka się nie zmieni.`,
+      reduced.denominator === 1 ? `${reduced.numerator}` : fractionLatex(reduced),
     ));
   }
   return [...steps, ...mixedNumberSteps(reduced)];
@@ -44,7 +46,7 @@ export function mixedNumberSteps(value: Fraction): Step[] {
   if (value.numerator <= value.denominator || value.numerator % value.denominator === 0) return [];
   return [fractionStep(
     'Zamień ułamek niewłaściwy, bo wynik jest większy od całości.',
-    `W ${value.numerator} mieści się ${Math.floor(value.numerator / value.denominator)} razy ${value.denominator}, a reszta to ${value.numerator % value.denominator}.`,
+    `${Math.floor(value.numerator / value.denominator)}·${value.denominator} + ${value.numerator % value.denominator} = ${value.numerator}.`,
     mixedLatex(value),
   )];
 }

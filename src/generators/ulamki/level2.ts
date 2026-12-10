@@ -36,17 +36,29 @@ function buildLevel2(seed: number, random: ReturnType<typeof createRandom>, subt
   const numerator = subtract ? firstExpanded - secondExpanded : firstExpanded + secondExpanded;
   const rawResult = { numerator, denominator: commonDenominator };
   const operationName = subtract ? 'Odejmij' : 'Dodaj';
+  const firstMultiplicator = commonDenominator / firstDenominator;
+  const secondMultiplicator = commonDenominator / secondDenominator;
+  const multiples = (denominator: number) => {
+    const values = Array.from({ length: Math.ceil(commonDenominator / denominator) }, (_, index) => (index + 1) * denominator);
+    const shown = commonDenominator > denominator * 10 ? [...values.slice(0, 4), commonDenominator] : values;
+    return shown.join(', ').replace(`${denominator * 4}, ${commonDenominator}`, `${denominator * 4}, …, ${commonDenominator}`);
+  };
   const methods: Method[] = [{
     name: 'Sposób 1: wspólny mianownik z NWW',
     steps: [
       fractionStep(
-        'Rozszerz oba ułamki, bo potrzebujesz wspólnego mianownika.',
-        `Użyj NWW równemu ${commonDenominator}. Pomnóż licznik i mianownik każdego ułamka przez tę samą liczbę.`,
+        'Znajdź wspólny mianownik.',
+        `NWW to najmniejsza liczba, która dzieli się bez reszty przez oba mianowniki. Wielokrotności ${firstDenominator}: ${multiples(firstDenominator)}. Wielokrotności ${secondDenominator}: ${multiples(secondDenominator)}. NWW(${firstDenominator}, ${secondDenominator}) = ${commonDenominator}.`,
+        `\\frac{${firstExpanded}}{${commonDenominator}} ${operation} \\frac{${secondExpanded}}{${commonDenominator}}`,
+      ),
+      fractionStep(
+        'Rozszerz oba ułamki.',
+        `${commonDenominator} : ${firstDenominator} = ${firstMultiplicator}, więc pierwszy ułamek mnożysz przez ${firstMultiplicator}. ${commonDenominator} : ${secondDenominator} = ${secondMultiplicator}, więc drugi ułamek mnożysz przez ${secondMultiplicator}.`,
         `\\frac{${firstExpanded}}{${commonDenominator}} ${operation} \\frac{${secondExpanded}}{${commonDenominator}}`,
       ),
       fractionStep(
         `${operationName} liczniki, bo mianowniki są już takie same.`,
-        'Mianownik zostaw bez zmian. Wykonaj działanie na licznikach.',
+        `${firstExpanded} ${operation} ${secondExpanded} = ${numerator}. Mianownik ${commonDenominator} zostaje bez zmian.`,
         `\\frac{${numerator}}{${commonDenominator}}`,
       ),
       ...simplifiedSteps(rawResult),
@@ -86,13 +98,18 @@ function fallback(seed: number) {
   const result = { numerator: 5, denominator: 12 };
   const nwwSteps: Step[] = [
     fractionStep(
-      'Rozszerz oba ułamki, bo potrzebujesz wspólnego mianownika.',
-      'NWW(4, 6) to 12. Pomnóż liczniki i mianowniki przez tę samą liczbę.',
+      'Znajdź wspólny mianownik.',
+      'NWW to najmniejsza liczba, która dzieli się bez reszty przez oba mianowniki. Wielokrotności 4: 4, 8, 12. Wielokrotności 6: 6, 12. NWW(4, 6) = 12.',
+      '\\frac{3}{12} + \\frac{2}{12}',
+    ),
+    fractionStep(
+      'Rozszerz oba ułamki.',
+      '12 : 4 = 3, więc pierwszy ułamek mnożysz przez 3. 12 : 6 = 2, więc drugi ułamek mnożysz przez 2.',
       '\\frac{3}{12} + \\frac{2}{12}',
     ),
     fractionStep(
       'Dodaj liczniki, bo mianowniki są już takie same.',
-      'Mianownik zostaw bez zmian. Wykonaj działanie na licznikach.',
+      '3 + 2 = 5. Mianownik 12 zostaje bez zmian.',
       '\\frac{5}{12}',
     ),
   ];
@@ -104,7 +121,7 @@ function fallback(seed: number) {
     ),
     fractionStep(
       'Dodaj liczniki, bo mianowniki są już takie same.',
-      'Mianownik zostaw bez zmian. Wykonaj działanie na licznikach.',
+      '6 + 4 = 10. Mianownik 24 zostaje bez zmian.',
       '\\frac{10}{24}',
     ),
     ...simplifiedSteps({ numerator: 10, denominator: 24 }),

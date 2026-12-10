@@ -4,7 +4,6 @@ import type { Method, Step } from '../index';
 import {
   fractionLatex,
   fractionStep,
-  mixedLatex,
   mixedNumberSteps,
   properFraction,
   simplifiedSteps,
@@ -72,11 +71,11 @@ function createTask(
     : fractionLatex(second);
   const operator = divide ? ':' : '\\cdot';
   const prompt = `${promptLeft} ${operator} ${promptRight}`;
-  const methods: Method[] = [buildMethod(left, right, effectiveRight, divide, result, false, leftMixed, rightMixed)];
   const canCancelAcross = gcd(left.numerator, effectiveRight.denominator) > 1
     || gcd(effectiveRight.numerator, left.denominator) > 1;
+  const methods: Method[] = [buildMethod(left, right, effectiveRight, divide, result, canCancelAcross, leftMixed, rightMixed, true, 'Sposób 1: sprawdź skracanie na krzyż')];
   if (canCancelAcross) {
-    methods.push(buildMethod(left, right, effectiveRight, divide, result, true, leftMixed, rightMixed));
+    methods.push(buildMethod(left, right, effectiveRight, divide, result, false, leftMixed, rightMixed, false, 'Sposób 2: najpierw pomnóż, potem skróć'));
   }
   const hint = divide
     ? `Dzielenie w zadaniu ${prompt} zamień na mnożenie przez odwrotność drugiego ułamka.`
@@ -93,20 +92,19 @@ function buildMethod(
   crossCancel: boolean,
   leftMixed?: MixedPart,
   rightMixed?: MixedPart,
+  showCrossCheck = true,
+  methodName = 'Sposób 1: sprawdź skracanie na krzyż',
 ): Method {
   const steps: Step[] = [];
-  if (leftMixed) {
+  if (leftMixed || rightMixed) {
+    const conversions = [
+      ...(leftMixed ? [`${leftMixed.whole}·${leftMixed.fraction.denominator} + ${leftMixed.fraction.numerator} = ${left.numerator}`] : []),
+      ...(rightMixed ? [`${rightMixed.whole}·${rightMixed.fraction.denominator} + ${rightMixed.fraction.numerator} = ${originalRight.numerator}`] : []),
+    ];
     steps.push(fractionStep(
-      'Zamień liczbę mieszaną, bo działania wykonujemy na ułamkach niewłaściwych.',
-      `Pomnóż całość przez ${left.denominator} i dodaj licznik ułamka.`,
-      `${fractionLatex(left)} ${divide ? ':' : '\\cdot'} ${rightMixed ? mixedLatex(originalRight) : fractionLatex(originalRight)}`,
-    ));
-  }
-  if (rightMixed) {
-    steps.push(fractionStep(
-      'Zamień liczbę mieszaną, bo działania wykonujemy na ułamkach niewłaściwych.',
-      `Pomnóż całość przez ${rightMixed.fraction.denominator} i dodaj licznik ułamka.`,
-      `${fractionLatex(left)} : ${fractionLatex(originalRight)}`,
+      'Zamień liczby mieszane na ułamki niewłaściwe.',
+      conversions.join('. ') + '.',
+      `${fractionLatex(left)} ${divide ? ':' : '\\cdot'} ${fractionLatex(originalRight)}`,
     ));
   }
   if (divide) {
@@ -119,14 +117,20 @@ function buildMethod(
 
   let productLeft = left;
   let productRight = effectiveRight;
+  const firstDivisor = gcd(productLeft.numerator, productRight.denominator);
+  const secondDivisor = gcd(productRight.numerator, productLeft.denominator);
   if (crossCancel) {
-    const firstDivisor = gcd(productLeft.numerator, productRight.denominator);
-    const secondDivisor = gcd(productRight.numerator, productLeft.denominator);
     productLeft = fraction(productLeft.numerator / firstDivisor, productLeft.denominator / secondDivisor);
     productRight = fraction(productRight.numerator / secondDivisor, productRight.denominator / firstDivisor);
     steps.push(fractionStep(
-      'Skróć na krzyż, bo licznik i mianownik mają wspólny dzielnik.',
-      'Podziel licznik jednego ułamka i mianownik drugiego przez tę samą liczbę.',
+      'Sprawdź, czy da się skrócić na krzyż.',
+      `${firstDivisor > 1 ? `Dzielisz ${left.numerator} i ${effectiveRight.denominator} przez ${firstDivisor}.` : `${left.numerator} i ${effectiveRight.denominator} nie mają wspólnego dzielnika.`} ${secondDivisor > 1 ? `Dzielisz ${effectiveRight.numerator} i ${left.denominator} przez ${secondDivisor}.` : `${effectiveRight.numerator} i ${left.denominator} nie mają wspólnego dzielnika.`}`,
+      `${fractionLatex(productLeft)} \\cdot ${fractionLatex(productRight)}`,
+    ));
+  } else if (showCrossCheck) {
+    steps.push(fractionStep(
+      'Sprawdź, czy da się skrócić na krzyż.',
+      `${left.numerator} i ${effectiveRight.denominator} nie mają wspólnego dzielnika. ${effectiveRight.numerator} i ${left.denominator} też nie. Tu nic nie skrócisz.`,
       `${fractionLatex(productLeft)} \\cdot ${fractionLatex(productRight)}`,
     ));
   }
@@ -142,9 +146,7 @@ function buildMethod(
   ));
   steps.push(...(crossCancel ? mixedNumberSteps(result) : simplifiedSteps(rawResult)));
   return {
-    name: crossCancel
-      ? divide ? 'Sposób 2: odwrotność i skracanie na krzyż' : 'Sposób 2: skracanie na krzyż'
-      : divide ? 'Sposób 1: odwrotność i mnożenie' : 'Sposób 1: mnożenie liczników i mianowników',
+    name: `${methodName}${divide ? ' i użyj odwrotności' : ''}`,
     steps,
   };
 }

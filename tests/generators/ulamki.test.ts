@@ -87,6 +87,9 @@ describe('generatory ułamków', () => {
         for (const step of method.steps) {
           expect(step.latex).toBeDefined();
           expect(evaluate(step.latex!)).toEqual(expected);
+          expect(step.text).not.toContain('tę samą liczbę');
+          expect(step.text).not.toContain('NWW równemu');
+          expect(step.latex).not.toContain('\\frac{1}{1}');
         }
       }
 
@@ -113,6 +116,11 @@ describe('generatory ułamków', () => {
         let x = a, y = b;
         while (y !== 0) [x, y] = [y, x % y];
         const common = a / x * b;
+        const nwwStep = task.methods[0].steps.find((step) => step.label === 'Znajdź wspólny mianownik.');
+        const expansion = task.methods[0].steps.find((step) => step.label === 'Rozszerz oba ułamki.');
+        expect(nwwStep?.text).toContain(`NWW(${a}, ${b}) = ${common}`);
+        expect(expansion?.text).toContain(`${common} : ${a} = ${common / a}`);
+        expect(expansion?.text).toContain(`${common} : ${b} = ${common / b}`);
         expect(task.methods).toHaveLength(common !== a * b ? 2 : 1);
         seenForms.add(task.promptLatex.includes('+') ? 'plus' : 'minus');
       } else {
@@ -133,6 +141,10 @@ describe('generatory ułamków', () => {
           : fractions[1];
         const canCancelAcross = commonDivisor(fractions[0].numerator, effectiveSecond.denominator) > 1
           || commonDivisor(effectiveSecond.numerator, fractions[0].denominator) > 1;
+        expect(task.methods[0].steps.some((step) => step.label === 'Sprawdź, czy da się skrócić na krzyż.')).toBe(true);
+        expect(task.methods.length === 2).toBe(canCancelAcross);
+        if (task.methods.length === 2) expect(task.methods[1].name).toContain('najpierw pomnóż, potem skróć');
+        if (isMixed) expect(task.methods[0].steps.filter((step) => step.label === 'Zamień liczby mieszane na ułamki niewłaściwe.')).toHaveLength(1);
         expect(task.methods).toHaveLength(canCancelAcross ? 2 : 1);
         seenForms.add(`${isMixed ? 'mixed' : 'proper'}-${isDivision ? 'division' : 'multiplication'}`);
       }

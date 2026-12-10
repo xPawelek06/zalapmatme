@@ -33,7 +33,7 @@ function buildLevel1(seed: number, random: ReturnType<typeof createRandom>, subt
     : 'Dodaj liczniki, bo oba ułamki mają ten sam mianownik.';
   const steps: Step[] = [fractionStep(
     operationLabel,
-    'Mianownik zostaw bez zmian. Policz tylko liczniki.',
+    `Policz ${firstNumerator} ${sign} ${secondNumerator} = ${numerator}. Mianownik ${denominator} zostaje bez zmian.`,
     fractionLatex(rawResult),
   ), ...simplifiedSteps(rawResult)];
   const method: Method = { name: 'Sposób 1: ten sam mianownik', steps };
@@ -44,7 +44,7 @@ function fallback(seed: number) {
   const result = fraction(3, 5);
   const steps: Step[] = [fractionStep(
     'Dodaj liczniki, bo oba ułamki mają ten sam mianownik.',
-    'Mianownik zostaw bez zmian. Policz tylko liczniki.',
+    'Policz 1 + 2 = 3. Mianownik 5 zostaje bez zmian.',
     fractionLatex(result),
   )];
   return task('ulamki-1', seed, '\\frac{1}{5} + \\frac{2}{5}', result, [{ name: 'Sposób 1: ten sam mianownik', steps }], makeHint(1, 2, 5, false));
