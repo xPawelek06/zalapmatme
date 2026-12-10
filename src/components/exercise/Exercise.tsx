@@ -121,7 +121,7 @@ export default function Exercise({ levels }: Props) {
             <strong>Krok {index + 1}. {step.label}</strong><p>{step.text}</p>
             {step.latex && <div className="math" dangerouslySetInnerHTML={{ __html: renderMath(step.latex) }} />}
           </li>)}</ol>}
-          {task.hint && <p className="hint"><img src={`${import.meta.env.BASE_URL}logo/lapka.svg`} alt="" /><span><strong>Uważaj:</strong> {task.hint}</span></p>}
+          {task.hint && <p className="hint"><img src={`${import.meta.env.BASE_URL.replace(/\/$/, '')}/logo/lapka.svg`} alt="" /><span><strong>Uważaj:</strong> {task.hint}</span></p>}
         </section>}
       </div>
       <button className="copy" type="button" onClick={copyLink}>{copied ? 'Skopiowano' : 'Skopiuj link do tego zadania'}</button>
