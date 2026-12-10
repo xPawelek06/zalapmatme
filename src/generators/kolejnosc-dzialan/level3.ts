@@ -1,68 +1,57 @@
 import { createRandom } from '../../lib/random';
-import { powerHint, task } from './shared';
+import { buildOrderedTask } from './engine';
 
 export function generateLevel3(seed: number) {
-  return buildLevel3(seed, createRandom(seed));
-}
-
-function buildLevel3(seed: number, random: ReturnType<typeof createRandom>, attempts = 0) {
-  const form = random.int(0, 3), a = random.int(1, 10), b = random.int(1, 10), c = random.int(2, 6);
-  let expression: string, value: number, steps: string[], labels: string[];
-  if (form === 0) {
-    const first = random.int(1, 10), base = random.int(1, 10), multiplier = random.int(2, 6);
-    expression = `${first} − ${base}^{2} · ${multiplier}`;
-    value = first - base * base * multiplier;
-    if (value < -100) {
-      if (attempts >= 99) return fallback(seed);
-      return buildLevel3(seed, random, attempts + 1);
-    }
-    steps = [`${first} − ${base * base} · ${multiplier}`, `${first} − ${base * base * multiplier}`, `${value}`];
-    labels = [
-      'Podnieś do kwadratu, bo potęga ma pierwszeństwo.',
-      'Pomnóż, bo mnożenie ma pierwszeństwo przed odejmowaniem.',
-      'Odejmij, bo zostało już tylko odejmowanie.',
-    ];
-  } else if (form === 1) {
-    const difference = a - b;
-    if (difference * difference % c !== 0) {
-      if (attempts >= 99) return fallback(seed);
-      return buildLevel3(seed, random, attempts + 1);
-    }
-    expression = `(${a} − ${b})^{2} : ${c}`;
-    value = difference * difference / c;
-    steps = [`(${difference})^{2} : ${c}`, `${difference * difference} : ${c}`, `${value}`];
-    labels = [
-      'Oblicz nawias, bo nawias ma pierwszeństwo.',
-      'Podnieś do kwadratu, bo potęga ma pierwszeństwo przed dzieleniem.',
-      'Podziel, bo zostało już tylko dzielenie.',
-    ];
-  } else if (form === 2) {
-    expression = `−${a}^{2} + ${b}`;
-    value = -(a * a) + b;
-    steps = [`−${a * a} + ${b}`, `${value}`];
-    labels = [
-      'Podnieś do kwadratu, bo potęga ma pierwszeństwo przed dodawaniem.',
-      'Dodaj, bo zostało już tylko dodawanie.',
-    ];
-  } else {
-    expression = `(−${a})^{2} − ${b} · ${c}`;
-    value = a * a - b * c;
-    steps = [`${a * a} − ${b} · ${c}`, `${a * a} − ${b * c}`, `${value}`];
-    labels = [
-      'Podnieś do kwadratu, bo potęga ma pierwszeństwo.',
-      'Pomnóż, bo mnożenie ma pierwszeństwo przed odejmowaniem.',
-      'Odejmij, bo zostało już tylko odejmowanie.',
-    ];
+  const random = createRandom(seed);
+  for (let attempt = 0; attempt < 1000; attempt++) {
+    const form = random.int(0, 4);
+    const numbers = Array.from({ length: 8 }, () => random.int(1, 12));
+    const [a, b, c, d, e, f, g, h] = numbers as [number, number, number, number, number, number, number, number];
+    const candidate = makeCandidate(form, [a, b, c, d, e, f, g, h]);
+    if (candidate && isValid(candidate)) return buildOrderedTask('kolejnosc-3', seed, candidate.expression, candidate.hint, true);
   }
-  const base = a;
-  const hint = form >= 2 ? powerHint(expression, base, base * base) : undefined;
-  return task('kolejnosc-3', seed, expression, value, steps, labels, hint);
+  const fallback = '40 − (3 + 2·4)^2 : 11 + 6·(8 − 5)';
+  const hint = 'W nawiasie też obowiązuje kolejność: (3 + 2 · 4) to 3 + 8 = 11, a nie 5 · 4 = 20.';
+  return buildOrderedTask('kolejnosc-3', seed, fallback, hint, true);
 }
 
-function fallback(seed: number) {
-  return task('kolejnosc-3', seed, '20 − 3^{2} · 2', 2, ['20 − 9 · 2', '20 − 18', '2'], [
-    'Podnieś do kwadratu, bo potęga ma pierwszeństwo.',
-    'Pomnóż, bo mnożenie ma pierwszeństwo przed odejmowaniem.',
-    'Odejmij, bo zostało już tylko odejmowanie.',
-  ]);
+interface Candidate { expression: string; hint?: string }
+
+function makeCandidate(form: number, values: number[]): Candidate | null {
+  const [a, b, c, d, e, f, g, h] = values;
+  if ([a, b, c, d, e, f, g, h].some((value) => value === undefined)) return null;
+  const expressions = [
+    `${a} − (${b} + ${c}·${d})^2 : ${e} + ${f}·(${g} − ${h})`,
+    `(${a} + ${b})·${c} − ${d}^2 : ${e}`,
+    `${a}·(${b} − ${c})^2 − (${d} + ${e}) : ${f}`,
+    `(${a} − ${b})^2 : ${c} + ${d}·${e} − ${f}`,
+    `−${a}^2 + ${b}·(${c} − ${d})`,
+  ];
+  const expression = expressions[form];
+  if (!expression) return null;
+  if (form === 0 && b + c * d > 12) return null;
+  if (form === 1 && (a + b < 2 || a + b > 12 || d < 2)) return null;
+  if (form === 2 && (b - c < 2 || b - c > 12 || d + e > 12)) return null;
+  if (form === 3 && (a - b < 2 || a - b > 12 || d < 2 || e < 2)) return null;
+  if (form === 4 && a < 2) return null;
+  if (form === 0) return { expression, hint: `W nawiasie też obowiązuje kolejność: (${b} + ${c} · ${d}) to ${b} + ${c * d} = ${b + c * d}, a nie ${b + c} · ${d} = ${(b + c) * d}.` };
+  if (form === 4 && a !== 1) return { expression, hint: `−${a}² to −(${a} · ${a}) = −${a * a}, a (−${a})² = (−${a}) · (−${a}) = ${a * a}. Potęga dotyczy tylko liczby tuż pod nią.` };
+  return { expression };
+}
+
+function isValid(candidate: Candidate): boolean {
+  try {
+    const task = buildOrderedTask('kolejnosc-3', 1, candidate.expression);
+    const literals = candidate.expression.match(/\d+/g)?.map(Number) ?? [];
+    const answer = task.answer.kind === 'integer' ? task.answer.value : Infinity;
+    return literals.length >= 4
+      && literals.every((value) => value >= 1 && value <= 12)
+      && answer >= -100 && answer <= 200
+      && task.methods[0]!.steps.every((step) => {
+        const values = step.text.match(/(?:= )(-?\d+)/g)?.map((part) => Number(part.slice(2))) ?? [];
+        return values.every((value) => value >= -100 && value <= 400);
+      });
+  } catch {
+    return false;
+  }
 }

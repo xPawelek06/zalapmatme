@@ -44,7 +44,7 @@ function renderNode(node: VNode, key: number): ReactNode {
     case 'mixed': return <span className="mixed-number" key={key}><span>{node.w}</span>{renderFraction(node.n, node.d)}</span>;
     case 'op': return <span className="visual-op" key={key}>{node.v}</span>;
     case 'paren': return <span key={key}>{node.v}</span>;
-    case 'pow': return <span className="visual-power" key={key}>{node.base.some((part) => part.k === 'frac') && <span>(</span>}{renderNodes(node.base)}{node.base.some((part) => part.k === 'frac') && <span>)</span>}<sup>{node.exp}</sup></span>;
+    case 'pow': return <span className="visual-power" key={key}>{node.base.some((part) => part.k === 'frac' || part.k === 'neg' || part.k === 'op') && <span>(</span>}{renderNodes(node.base)}{node.base.some((part) => part.k === 'frac' || part.k === 'neg' || part.k === 'op') && <span>)</span>}<sup>{node.exp}</sup></span>;
     case 'neg': return <span key={key}>−{renderNodes(node.body)}</span>;
     case 'box': return <span className="result-box" key={key}><span className="box-body">{renderNodes(node.body)}</span><span className="box-result"><span>↓</span>{renderNodes(node.result)}</span></span>;
     case 'cross': return <span key={key}>{renderCross(node)}</span>;

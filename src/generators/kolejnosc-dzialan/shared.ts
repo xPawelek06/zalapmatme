@@ -1,26 +1,14 @@
-import type { Task } from '../index';
+﻿import type { Task } from '../index';
+import { buildOrderedTask } from './engine';
 
-export function task(type: string, seed: number, expression: string, value: number, work: string[], labels: string[], hint?: string): Task {
-  return {
-    type, seed, promptText: 'Oblicz.', promptLatex: formatMath(expression),
-    answer: { kind: 'integer', value },
-    methods: [{ name: 'Sposób 1: kolejność działań', steps: work.map((line, index) => ({
-      label: labels[index],
-      text: 'Wykonaj to działanie i zapisz wynik w całym wyrażeniu.',
-      latex: formatMath(line),
-    })) }],
-    ...(hint ? { hint } : {}),
-  };
-}
-
-function formatMath(expression: string): string {
-  return expression.replaceAll('·', '\\cdot ').replaceAll('-', '−');
+export function task(type: string, seed: number, expression: string, _value: number, _work: string[], _labels: string[], hint?: string): Task {
+  return buildOrderedTask(type, seed, expression, hint, type !== 'kolejnosc-1');
 }
 
 export function divisionHint(expression: string, value: number): string {
-  return `Mnożenie i dzielenie są równorzędne. W tym zadaniu policz od lewej: ${expression} = ${value}.`;
+  return `MnoĹĽenie i dzielenie sÄ… rĂłwnorzÄ™dne. W tym zadaniu policz od lewej: ${expression} = ${value}.`;
 }
 
 export function powerHint(expression: string, base: number, squared: number): string {
-  return `W zadaniu ${expression} potęga dotyczy tylko podstawy ${base}: ${base} · ${base} = ${squared}.`;
+  return `W zadaniu ${expression} potÄ™ga dotyczy tylko podstawy ${base}: ${base} Â· ${base} = ${squared}.`;
 }

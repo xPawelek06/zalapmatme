@@ -2,10 +2,10 @@ import { describe, expect, it } from 'vitest';
 import { generateTask } from '../../src/generators';
 
 function evaluate(expression: string): number {
-  const tokens = expression.match(/\\cdot|\d+|[()+−·:/^]/g) ?? [];
+  const tokens = expression.match(/\\cdot|\d+|[()+−·:/^-]/g) ?? [];
   let position = 0;
   function atom(): number {
-    if (tokens[position] === '−') { position++; return -atom(); }
+    if (tokens[position] === '−' || tokens[position] === '-') { position++; return -atom(); }
     if (tokens[position] === '(') {
       position++;
       const value = sum();
@@ -17,7 +17,7 @@ function evaluate(expression: string): number {
     return value;
   }
   function power(): number {
-    if (tokens[position] === '−') { position++; return -power(); }
+    if (tokens[position] === '−' || tokens[position] === '-') { position++; return -power(); }
     const value = atom();
     if (tokens[position] === '^') { position++; return value ** Number(tokens[position++]); }
     return value;
@@ -48,6 +48,7 @@ function evaluate(expression: string): number {
 
 describe('generatory kolejności działań', () => {
   it.each(['kolejnosc-1', 'kolejnosc-2', 'kolejnosc-3'])('sprawdza 1000 ziaren niezależnym ewaluatorem dla %s', (type) => {
+    let fastMethodCount = 0;
     for (let seed = 1; seed <= 1000; seed++) {
       const task = generateTask(type, seed);
       expect(task.type).toBe(type);
@@ -73,15 +74,22 @@ describe('generatory kolejności działań', () => {
         expect(evaluate(step.latex!), `${seed}: ${step.latex}`).toBe(task.answer.kind === 'integer' ? task.answer.value : NaN);
       }
       const literals = task.promptLatex.match(/\d+/g)?.map(Number) ?? [];
-      expect(Math.max(...literals)).toBeLessThanOrEqual(type === 'kolejnosc-3' ? 10 : 100);
+      expect(Math.max(...literals)).toBeLessThanOrEqual(type === 'kolejnosc-3' ? 12 : 100);
       const answer = task.answer.kind === 'integer' ? task.answer.value : NaN;
       if (type === 'kolejnosc-1') expect(answer).toBeGreaterThanOrEqual(0);
       if (type === 'kolejnosc-2') expect(answer).toBeGreaterThanOrEqual(0);
       if (type === 'kolejnosc-2') expect(answer).toBeLessThanOrEqual(200);
       if (type === 'kolejnosc-3') expect(answer).toBeGreaterThanOrEqual(-100);
       if (type === 'kolejnosc-3') expect(answer).toBeLessThanOrEqual(200);
-      expect(task.methods.length).toBe(1);
+      expect(task.methods.length).toBeLessThanOrEqual(type === 'kolejnosc-1' ? 1 : 2);
+      if (task.methods[1]) expect(task.methods[1].name).toBe('Kilka części naraz');
+      if (task.methods[1]) {
+        fastMethodCount++;
+        expect(task.methods[1].steps.length).toBeLessThan(task.methods[0].steps.length);
+        expect(task.methods[1].steps.some((step) => (step.visual?.line.filter((node) => node.k === 'box').length ?? 0) > 1)).toBe(true);
+      }
       expect(task.methods[0].steps.length).toBeGreaterThan(0);
     }
+    if (type === 'kolejnosc-3') expect(fastMethodCount).toBeGreaterThan(0);
   });
 });
