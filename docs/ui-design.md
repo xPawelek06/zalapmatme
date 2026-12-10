@@ -20,11 +20,15 @@ za najważniejszą treścią rozprasza, patrz „Skupienie”.)
 - `glowna.html`: strona główna. `temat.html`: strona tematu (wyjaśnienie, słowniczek,
   „Wytłumacz na obrazku”, wzory, ćwiczenia z rozwiązaniem, kolory znaczące).
 - Zatwierdzone 2026-12-10 (wygrywają z `temat.html` tam, gdzie się różnią):
-  `kroki-ulamki.html` (rozwiązanie krok po kroku z obrazkiem na zapisie),
-  `kolejnosc-graf.html` (graf „schody” + przykład krok po kroku),
+  `kroki-ulamki.html` (rozwiązanie krok po kroku z obrazkiem na zapisie; skracanie na krzyż
+  NIE według niego, tylko według `ulamki-sciezka.html`),
+  `kolejnosc-graf.html` (wersja 2 z 2026-12-10: ścieżka 4 stopni + przykłady „Prosty”, „Trudny”, „Trudny, szybciej”),
+  `ulamki-sciezka.html` (2026-12-10: ścieżka 6 stopni + 6 przykładów, skracanie na krzyż z kolorowymi parami),
   `logo/lapka.svg`, `logo/lapka-ciemne-tlo.svg`, `logo/favicon.svg` (logo, gotowe pliki),
   `logo/lapka-kolory.html?k=sliwkowy` (jak logo wygląda w nagłówku, na ciemnym tle, przy „Uważaj”).
 - Odtwórz ich układ, proporcje, teksty i zachowanie (odsłanianie, zakładki) w Astro/React.
+  Oba mockupy ścieżek mają w kodzie `const examples`: to dosłowne treści przykładów (zapisy i zdania).
+  Konkretny krok otwierasz adresem `#t=<nr zakładki od 0>&s=<nr kroku>`.
   To statyczne podglądy: fonty i KaTeX są w nich z CDN tylko na potrzeby podglądu,
   w projekcie wszystko lokalnie (`AGENTS.md`). Nie kopiuj ich kodu 1:1, tylko wygląd.
 - Gdy podgląd kłóci się z tym dokumentem albo z `docs/content.md`, wygrywa dokument
@@ -60,7 +64,8 @@ za najważniejszą treścią rozprasza, patrz „Skupienie”.)
 | `--color-draft` | `#FFF3BF` | pasek „SZKIC” (tylko dev) |
 | `--color-mark-1` | `#6D28D9` | kolor znaczący nr 1: pierwszy ułamek / pierwszy element w tekście kroku i we wzorze |
 | `--color-mark-2` | `#15803D` | kolor znaczący nr 2: drugi ułamek / drugi element w tym samym kroku |
-| `--color-mark-cut` | `#B91C1C` | tylko skracanie: przekreślenie, nowa liczba, linia na krzyż, która skraca |
+| `--color-mark-cut` | `#B91C1C` | zwykłe skracanie ułamka: kreska przez liczbę (nowa liczba w `--color-mark-2`) |
+| `--color-mark-pairB` | `#C2410C` | druga para przy skracaniu na krzyż (pierwsza para: `--color-mark-1`); od 2026-12-10 |
 | `--color-logo-dark` | `#A58BF5` | łapka na ciemnym tle (tylko logo) |
 
 - Odstępy: skala 4, 8, 12, 16, 24, 32, 48, 64 px (`--space-1` … `--space-8`).
@@ -77,31 +82,71 @@ za najważniejszą treścią rozprasza, patrz „Skupienie”.)
 - Logo: łapka (cztery palce to znaki + − × ÷) w kolorze `--color-accent` + napis „Załap Matmę” (Bricolage 700). Pliki gotowe w `docs/mockups/logo/`: `lapka.svg` (jasne tło), `lapka-ciemne-tlo.svg`, `favicon.svg`. Skopiuj do `public/`, favicon podepnij w `<head>`.
 - Nagłówek każdej strony: łapka (wysokość ok. 1,35 × wysokość napisu) + „Załap Matmę” jako link do `/`, po prawej „Tematy”. Zastępuje tekst „matma.”.
 
-## Kroki z obrazkiem (rozwiązanie, od Etapu 4)
-Wzór: `docs/mockups/kroki-ulamki.html` (ułamki) i przykład w `kolejnosc-graf.html` (kolejność działań).
-- **Przeglądarka kroków:** po „Pokaż rozwiązanie” widać krok 1 (nie wszystkie naraz). Pod nim zdania kroku w ramce z lewą linią akcentu, niżej „Wstecz” (drugorzędny) i „Dalej” (główny), po prawej „Krok N z M”. Na ostatnim kroku główną akcją staje się „Następne zadanie”. Mały link „Pokaż wszystkie kroki naraz” rozwija pełną listę (jak w Etapie 3).
-- **Historia:** zapisy z poprzednich kroków stoją nad bieżącym, mniejsze i szare, każdy w nowej linii zaczynającej się od „=”. Bieżący zapis duży.
-- **Obrazek = adnotacje na samym zapisie**, nie osobny rysunek. Każdy krok dokłada tylko to, co w nim robimy:
-  - *mnożnik*: plakietka „·k” przy liczniku i mianowniku ułamka, w kolorze tego ułamka (rozszerzanie);
-  - *podświetlenie*: tło `--color-accent-soft` pod częścią, którą liczymy (np. „21 + 4” w liczniku), z dopiskiem obok („← 28 zostaje”);
-  - *przekreślenie*: liczba przekreślona kreską `--color-mark-cut`, nad nią (licznik) albo pod nią (mianownik) nowa, mniejsza liczba w tym kolorze, obok „obie liczby : g” (skracanie);
-  - *na krzyż*: linie między licznikiem jednego ułamka a mianownikiem drugiego; ciągła `--color-mark-cut`, gdy skraca, przerywana szara, gdy nie;
-  - *lista*: wielokrotności obu mianowników w małych ramkach, NWW wyróżnione akcentem (szukanie NWW);
-  - *rachunek*: mały szary rachunek pod liczbą, np. „2·9 + 1 = 19” (zamiana liczby mieszanej);
-  - *wynik pod spodem*: część w ramce akcentu, pod nią „↓” i wynik (kolejność działań, jak w `kolejnosc-graf.html`).
-- Kolory: pierwszy ułamek `--color-mark-1`, drugi `--color-mark-2`, skracanie `--color-mark-cut`. W zdaniach kroku te same elementy w tych samych kolorach.
-- Zapis w krokach z obrazkiem renderuje własny komponent (ułamek piętrowy HTML/CSS jak w mockupie, bo na KaTeX nie da się nanieść adnotacji). KaTeX zostaje w treści zadania i w liście „Pokaż wszystkie kroki naraz”.
-- Generatory zwracają **dane** obrazka (typ adnotacji + liczby), nigdy gotowy HTML. Jeden komponent na typ adnotacji, działa dla dowolnych liczb.
-- Dostępność: każda adnotacja ma tekstowy odpowiednik w zdaniach kroku (obrazek nigdy nie jest jedynym nośnikiem informacji). „Wstecz”/„Dalej” działają z klawiatury.
+## Kroki z obrazkiem (rozwiązanie; przebudowa w Etapie 4b, 2026-12-10)
+Wzory: `docs/mockups/ulamki-sciezka.html` i `docs/mockups/kolejnosc-graf.html` (adnotacje, historia, ramki), `kroki-ulamki.html` (lista wielokrotności, mnożniki). **W Etapie 4 zrobiono to źle:** obrazek był kopią wzoru KaTeX bez żadnej adnotacji. Typ `StepIllustration` usuń razem z testami, które go sprawdzają.
 
-## Graf kolejności działań (strona „Kolejność działań”, od Etapu 4)
-Wzór: `docs/mockups/kolejnosc-graf.html`. Stoi w sekcji „Wyjaśnienie” tego tematu zamiast „Wyjaśnienie tego tematu jest w przygotowaniu”.
-- „Schody”: 4 stopnie od góry (najpierw) do dołu (na końcu), każdy niżej i bardziej w prawo: 1 nawiasy, 2 potęgi i pierwiastki, 3 mnożenie i dzielenie (plakietka „od lewej do prawej”), 4 dodawanie i odejmowanie (ta sama plakietka). Oś po lewej „najpierw → na końcu”.
-- Pod schodami przykład `2 + 3 · (5 − 1)² : 8` w przeglądarce kroków; każdy krok podświetla stopień, na którym jesteśmy (aktywny: ramka i tło akcentu, wcześniejsze przygaszone). Teksty kroków i „Po co ta kolejność?” dosłownie z mockupu.
+### Dane obrazka (jedyny format, `src/generators/visual.ts`)
+Generatory zwracają dane według tych typów (nazwy pól dokładnie takie). Renderuje je jeden komponent React `StepVisual` (ułamek piętrowy HTML/CSS jak w mockupach, bez KaTeX).
+```ts
+export type Op = '+' | '−' | '·' | ':';
+export type Mark = 'cut' | 'pairA' | 'pairB';              // kolory: --color-mark-cut, --color-mark-1, --color-mark-pairB
+export interface Cut { to: number; mark: Mark }            // liczba skreślona kreską w kolorze mark, obok nowa liczba `to`
+export interface CrossPair { by: number; top: number; bottom: number } // dzielisz obie przez `by`, zostaje top (licznik) i bottom (mianownik)
+export type VNode =
+  | { k: 'int'; v: number }                                 // liczba całkowita, ujemna z „−”
+  | { k: 'frac'; n: number; d: number; mul?: number; cutN?: Cut; cutD?: Cut } // mul = plakietka „·mul” przy liczniku i mianowniku
+  | { k: 'mixed'; w: number; n: number; d: number }
+  | { k: 'op'; v: Op }
+  | { k: 'paren'; v: '(' | ')' }
+  | { k: 'pow'; base: VNode[]; exp: number }                // 11², (2/3)² (nawias rysuje komponent, gdy base to ułamek)
+  | { k: 'neg'; body: VNode[] }                             // minus przed potęgą: −5² = neg([pow([int 5], 2)])
+  | { k: 'box'; body: VNode[]; result: VNode[] }            // ramka akcentu, pod nią „↓” i wynik
+  | { k: 'cross'; left: { n: number; d: number }; right: { n: number; d: number }; a: CrossPair | null; b: CrossPair | null };
+    // a = licznik lewego z mianownikiem prawego, b = licznik prawego z mianownikiem lewego; null = NWD 1 (szara przerywana linia, nic nie skreślasz)
+export interface MultiplesList { d1: number; m1: number[]; d2: number; m2: number[]; lcm: number } // wielokrotności, lcm podkreślone akcentem
+export interface StepVisual {
+  line: VNode[];         // zapis w tym kroku, z adnotacjami
+  list?: MultiplesList;  // tylko krok szukania NWW (ramka nad zapisem, jak w mockupie)
+  stage: number;         // stopień ścieżki tematu, który ten krok podświetla (kolejność 1–4, ułamki 1–6), 0 = start, 99 = wynik
+}
+// Step: { label, text, formulaId?, latex?, visual: StepVisual }   (latex zostaje dla „Pokaż wszystkie kroki naraz”)
+```
+Przykład jednego kroku (mockup ułamków, zakładka „Mnożenie”, krok 1):
+```ts
+{ label: 'Skróć na krzyż, zanim pomnożysz.', stage: 4,
+  text: '2 i 4 dzielisz przez 2: zostaje 1 i 2. 3 i 3 dzielisz przez 3: zostaje 1 i 1.',
+  visual: { stage: 4, line: [{ k: 'cross', left: { n: 2, d: 3 }, right: { n: 3, d: 4 },
+    a: { by: 2, top: 1, bottom: 2 }, b: { by: 3, top: 1, bottom: 1 } }] } }
+```
+
+### Wygląd adnotacji (dokładnie jak w mockupach)
+- `box`: tło `--color-accent-soft`, ramka 2px akcent, pod spodem „↓” i `result` w kolorze akcentu. **Kilka `box` w jednej linii** = kilka części liczonych naraz.
+- `frac.mul`: „·k” w kolorze akcentu po prawej stronie licznika i mianownika.
+- `cross`: dwa ułamki z kropką mnożenia między nimi, linie po przekątnych w przerwie między ułamkami (nie przez cyfry). Para `a` w kolorze `--color-mark-1` (#6D28D9), para `b` w nowym tokenie `--color-mark-pairB` (#C2410C, dopisz do tabeli tokenów). Skreślona liczba zostaje czarna i czytelna, przez nią ukośna kreska 3px w kolorze pary, nowa liczba pogrubiona w kolorze pary: przy liczniku nad nią po prawej, przy mianowniku pod nią po prawej. Para `null`: szara przerywana linia, bez skreśleń. Kropka mnożenia na białym kółku nad liniami.
+- `frac.cutN/cutD` (zwykłe skracanie): kreska `--color-mark-cut`, nowa liczba `--color-mark-2` (zielona).
+- `list`: ramka przerywana nad zapisem, „Wielokrotności 4: 4, 8, **12**”, NWW podkreślone akcentem, „NWW(4, 6) = 12”.
+- W zdaniach kroku liczby z par krzyża w kolorze swojej pary (`<span>` z klasą), tak jak w mockupie.
+
+### Przeglądarka kroków
+- Po „Pokaż rozwiązanie” widać krok 1. Pod zapisem zdania kroku w ramce z lewą linią akcentu, niżej „Wstecz” (drugorzędny) i „Dalej” (główny), po prawej „Krok N z M”. Na ostatnim kroku główną akcją jest „Następne zadanie”. Mały link „Pokaż wszystkie kroki naraz” rozwija listę wszystkich kroków (ten sam `StepVisual`, mniejszy, bez przeglądarki).
+- **Historia (poprawka 2026-12-10):** nad bieżącym zapisem stoją poprzednie stany, mniejsze i szare, od drugiej linii z „=”. Linia historii to stan **po** danym kroku: każdy `box` zastąpiony swoim `result`, `cross` jako zwykłe ułamki bez skreśleń, bez `mul`. Dwie kolejne identyczne linie (po usunięciu adnotacji) pokazujesz raz; ostatnią linię historii pomijasz, gdy jest taka sama jak bieżący zapis bez adnotacji. Dokładnie jak funkcja `render` w mockupach.
+- Nad zdaniami kroku mała plakietka „Stopień N: <nazwa stopnia>” (z `visual.stage`, nazwy ze ścieżki tematu). Brak przy stage 0 i 99.
+- Dostępność: każda adnotacja ma odpowiednik w zdaniach kroku. „Wstecz”/„Dalej” z klawiatury.
+
+## Ścieżka tematu (kolejność działań i ułamki; zastępuje „schody”, decyzja Pawła 2026-12-10)
+Wzory: `docs/mockups/kolejnosc-graf.html`, `docs/mockups/ulamki-sciezka.html`. Stoi w sekcji „Wyjaśnienie” tematu. To **schemat dla każdego kolejnego tematu**: ścieżka = algorytm tematu, pod nią przykłady przechodzące przez nią krok po kroku.
+- Komponent `TopicPath` (jeden dla wszystkich tematów, dane stopni w `src/data/paths.ts`): karty stopni w rzędzie (numer w kółku, symbol albo nazwa, krótki opis, plakietka „od lewej” gdzie trzeba), strzałki między nimi w kolejności działań; na telefonie (< 640px) w kolumnie albo 2 kolumnach jak w mockupach.
+- Pod ścieżką „Przykład krok po kroku”: zakładki z **samymi tytułami** (bez „Poziom N”), w nich przeglądarka kroków z tym samym `StepVisual`. Krok podświetla stopień `stage` (ramka i tło akcentu, numer na akcencie), wcześniejsze użyte stopnie przygaszone (opacity .45), wcześniejsze nieużyte w tym przykładzie prawie niewidoczne (.25).
+- Treść przykładów dosłownie z `const examples` mockupów (zdania i zapisy), jako dane w `src/data/examples/kolejnosc-dzialan.ts` i `src/data/examples/ulamki.ts` w formacie `StepVisual`.
+  - Kolejność: „Prosty”, „Trudny”, „Trudny, szybciej” + akapit „Po co ta kolejność?”.
+  - Ułamki: „Ten sam mianownik”, „Różne mianowniki”, „Mnożenie”, „Dzielenie”, „Liczby mieszane”, „Długie działanie”.
+
+## Stopka (decyzja Pawła 2026-12-10)
+Łapka (24px) + „Załap Matmę” (Bricolage 700) + „© <rok z daty builda> Załap Matmę. Wszelkie prawa zastrzeżone.” Usuń tekst „matma · wyjaśnienia i zadania z matematyki”. Nigdzie na stronie nie zostaje słowo „matma” jako nazwa (test: zbudowany HTML nie zawiera „matma ·” ani „matma.”).
 
 ## Galeria podglądu `/podglad/` (od Etapu 4)
 Strona do przeglądu jakości zadań przez Pawła (zastępuje ręczną bazę zadań). Nie ma jej w nawigacji ani w spisie, ma `<meta name="robots" content="noindex">`.
-- Dla każdego typu zadania 30 kolejnych ziaren (1–30): zadanie, wynik, wszystkie kroki naraz (lista, nie przeglądarka) z obrazkami i `hint`, link do zadania. Spis typów u góry z kotwicami.
+- Dla każdego typu zadania 30 kolejnych ziaren (1–30): zadanie, wynik, wszystkie kroki naraz **każdego sposobu** (lista, nie przeglądarka) z `StepVisual` i `hint`, link do zadania. Spis typów u góry z kotwicami. W kroku widać też plakietkę stopnia.
 
 ## Widoki
 

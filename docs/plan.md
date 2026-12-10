@@ -64,13 +64,19 @@ Stan: zamknięty (review 2026-12-10, poprawki w Etapie 4)
 - [x] Testy jak w etapie 2 + wynik zawsze nieskracalny, mianownik dodatni.
 
 ### Etap 4: Kroki z obrazkiem, logo, graf, galeria (dodany 2026-12-10)
-Stan: do review
-- [x] Poprawki po review Etapu 3 (lista w `docs/goals.md`, cel Etapu 4), każda osobnym commitem.
-- [x] Kolor śliwkowy i logo łapka wg `docs/ui-design.md` („Tokeny”, „Logo i nagłówek”), favicon.
-- [x] Przeglądarka kroków z obrazkiem wg `docs/ui-design.md` („Kroki z obrazkiem”) dla kolejności działań i ułamków (wszystkie poziomy i sposoby); dane adnotacji z generatorów + testy (każdy krok ma dane obrazka, liczby w adnotacjach zgadzają się z zapisem).
-- [x] Graf „schody” z przykładem na stronie kolejności działań wg `docs/ui-design.md`.
-- [x] Galeria `/podglad/` wg `docs/ui-design.md`.
-- [x] W raporcie lista „Do sprawdzenia w przeglądarce” (adres strony + co kliknąć), bo review wizualne robi Paweł.
+Stan: review 2026-12-10, przyjęte częściowo (logo, śliwka, przeglądarka, galeria, część poprawek E3). Reszta w Etapie 4b.
+
+### Etap 4b: Poprawki Etapu 4, ścieżki tematów, nowe poziomy (dodany 2026-12-10)
+Stan: do zrobienia (gałąź `etap-4`, kontynuacja)
+- [ ] Dane obrazka `StepVisual` według `docs/ui-design.md` (typy TS) + komponent `StepVisual`; `StepIllustration` usunięty.
+- [ ] Wszystkie kroki kolejności działań i ułamków (wszystkie poziomy i sposoby) według nowych opisów w `docs/content.md`, z adnotacjami i liczbami w zdaniach.
+- [ ] Nowe poziomy: kolejność 3 (długie), ułamki 1–3 (nowe formy, limity liczb); sposób 2 „Kilka części naraz” w kolejności.
+- [ ] `hint` jako zwykły tekst, nowy hint −a².
+- [ ] Ścieżka tematu (`TopicPath`) z przykładami z mockupów na stronach kolejności i ułamków; schody usunięte.
+- [ ] Historia kroków: stan po kroku, bez powtórzeń; plakietka stopnia przy kroku.
+- [ ] Stopka.
+- [ ] Testy z `docs/content.md` („Test niezależny”, zakazane zdania, limity) na 1000 ziaren każdego typu.
+- [ ] Raport z listą „Do sprawdzenia w przeglądarce” i adresami `/podglad/` dla każdego typu.
 
 ### Etap 5: Potęgi
 Stan: do zrobienia
