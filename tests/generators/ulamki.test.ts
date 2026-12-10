@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import type { Answer } from '../../src/lib/answers';
 import { generateTask } from '../../src/generators';
+import { examples as orderExamples } from '../../src/data/examples/kolejnosc-dzialan';
+import { examples as fractionExamples } from '../../src/data/examples/ulamki';
 
 interface Rational { numerator: number; denominator: number }
 
@@ -30,19 +32,59 @@ function parseOperand(token: string): Rational {
 }
 
 function evaluate(source: string): Rational {
-  const tokens = source.match(/\d+\\frac\{\d+\}\{\d+\}|\\frac\{\d+\}\{\d+\}|\\cdot|\d+|[+−:]/g) ?? [];
-  if (tokens.length === 0) throw new Error(`Brak liczb w zapisie ${source}`);
-  let result = parseNumber(tokens[0]!);
-  for (let index = 1; index < tokens.length; index += 2) {
-    const operator = tokens[index];
-    const right = parseNumber(tokens[index + 1]);
-    if (operator === '+') result = reduce({ numerator: result.numerator * right.denominator + right.numerator * result.denominator, denominator: result.denominator * right.denominator });
-    else if (operator === '−') result = reduce({ numerator: result.numerator * right.denominator - right.numerator * result.denominator, denominator: result.denominator * right.denominator });
-    else if (operator === '\\cdot') result = reduce({ numerator: result.numerator * right.numerator, denominator: result.denominator * right.denominator });
-    else if (operator === ':') result = reduce({ numerator: result.numerator * right.denominator, denominator: result.denominator * right.numerator });
-    else throw new Error(`Nieznane działanie ${operator} w ${source}`);
+  const tokens = source.match(/\d+\\frac\{\d+\}\{\d+\}|\\frac\{\d+\}\{\d+\}|\\cdot|\d+|[()+−:{}^·]/g) ?? [];
+  let position = 0;
+  function atom(): Rational {
+    if (tokens[position] === '−') { position++; const value = atom(); return reduce({ numerator: -value.numerator, denominator: value.denominator }); }
+    if (tokens[position] === '(') {
+      position++;
+      const value = sum();
+      if (tokens[position++] !== ')') throw new Error(`Brak nawiasu w ${source}`);
+      return value;
+    }
+    while (tokens[position] === '{') position++;
+    const token = tokens[position++];
+    if (!token) throw new Error(`Brak liczby w ${source}`);
+    const value = parseNumber(token);
+    while (tokens[position] === '}') position++;
+    return value;
   }
-  return result;
+  function power(): Rational {
+    let value = atom();
+    if (tokens[position] === '^') {
+      position++;
+      while (tokens[position] === '{') position++;
+      const exponent = Number(tokens[position++]);
+      while (tokens[position] === '}') position++;
+      value = reduce({ numerator: value.numerator ** exponent, denominator: value.denominator ** exponent });
+    }
+    return value;
+  }
+  function product(): Rational {
+    let value = power();
+    while (tokens[position] === '·' || tokens[position] === '\\cdot' || tokens[position] === ':') {
+      const operator = tokens[position++];
+      const right = power();
+      value = operator === '·' || operator === '\\cdot'
+        ? reduce({ numerator: value.numerator * right.numerator, denominator: value.denominator * right.denominator })
+        : reduce({ numerator: value.numerator * right.denominator, denominator: value.denominator * right.numerator });
+    }
+    return value;
+  }
+  function sum(): Rational {
+    let value = product();
+    while (tokens[position] === '+' || tokens[position] === '−') {
+      const operator = tokens[position++];
+      const right = product();
+      value = operator === '+'
+        ? reduce({ numerator: value.numerator * right.denominator + right.numerator * value.denominator, denominator: value.denominator * right.denominator })
+        : reduce({ numerator: value.numerator * right.denominator - right.numerator * value.denominator, denominator: value.denominator * right.denominator });
+    }
+    return value;
+  }
+  const value = sum();
+  if (position !== tokens.length) throw new Error(`Nieodczytane tokeny w ${source}: ${tokens.slice(position).join(' ')}`);
+  return value;
 }
 
 function operands(source: string): Rational[] {
@@ -87,9 +129,58 @@ function commonMultiple(first: number, second: number): number {
 }
 
 describe('generatory ułamków', () => {
+  it('przykłady z mockupów używają poprawnych linii StepVisual', () => {
+    expect(Object.keys(orderExamples)).toEqual(['Prosty', 'Trudny', 'Trudny, szybciej']);
+    expect(Object.keys(fractionExamples)).toEqual(['Ten sam mianownik', 'Różne mianowniki', 'Mnożenie', 'Dzielenie', 'Liczby mieszane', 'Długie działanie']);
+    for (const examples of [orderExamples, fractionExamples]) {
+      for (const [title, steps] of Object.entries(examples)) {
+        const answer = evaluate(visualLatex(steps.at(-1)!.visual.line));
+        let currentNww: number | undefined;
+        for (const step of steps) {
+        const statedNww = step.say.match(/NWW\(\d+,\s*\d+\)\s*=\s*(\d+)/)?.[1];
+        currentNww = step.visual.list?.lcm ?? (statedNww ? Number(statedNww) : currentNww);
+          expect(step.visual.line.length, title).toBeGreaterThan(0);
+          let visualValue: Rational;
+          try { visualValue = evaluate(visualLatex(step.visual.line)); }
+          catch (error) { throw new Error(`${title}: ${step.say} [${visualLatex(step.visual.line)}] ${JSON.stringify(step.visual.line)}`, { cause: error }); }
+          expect(visualValue, `${title}: ${step.say}`).toEqual(answer);
+          for (const node of step.visual.line) {
+            if (node.k === 'box') {
+              expect(evaluate(visualLatex(node.body))).toEqual(evaluate(visualLatex(node.result)));
+            }
+          }
+          inspectNodes(step.visual.line, (node) => {
+            if (node.k === 'frac' && node.mul) {
+              expect(currentNww, `${title} stage ${step.visual.stage}: ${step.say}`).toBeDefined();
+              expect(node.mul).toBe(currentNww! / node.d);
+            }
+            if (node.k !== 'cross') return;
+            const first = commonDivisor(node.left.n, node.right.d);
+            const second = commonDivisor(node.right.n, node.left.d);
+            expect(node.a?.by ?? 1).toBe(first);
+            expect(node.b?.by ?? 1).toBe(second);
+            expect(node.a?.top).toBe(first > 1 ? node.left.n / first : undefined);
+            expect(node.a?.bottom).toBe(first > 1 ? node.right.d / first : undefined);
+            expect(node.b?.top).toBe(second > 1 ? node.right.n / second : undefined);
+            expect(node.b?.bottom).toBe(second > 1 ? node.left.d / second : undefined);
+          });
+          if (step.visual.list) {
+            const list = step.visual.list;
+            const divisor = commonDivisor(list.d1, list.d2);
+            expect(list.lcm).toBe(list.d1 / divisor * list.d2);
+            expect(list.m1.every((multiple) => multiple % list.d1 === 0)).toBe(true);
+            expect(list.m2.every((multiple) => multiple % list.d2 === 0)).toBe(true);
+            expect(list.m1.at(-1)).toBe(list.lcm);
+            expect(list.m2.at(-1)).toBe(list.lcm);
+          }
+        }
+      }
+    }
+  });
+
   it.each(['ulamki-1', 'ulamki-2', 'ulamki-3'])('sprawdza 1000 ziaren niezależnym liczeniem dla %s', (type) => {
     const seenForms = new Set<string>();
-    let sawTwoMixedNumbers = false;
+    let sawPower = false;
     for (let seed = 1; seed <= 1000; seed++) {
       const task = generateTask(type, seed);
       const expected = answerValue(task.answer);
@@ -118,6 +209,7 @@ describe('generatory ułamków', () => {
       for (const method of task.methods) {
         const nww = method.steps.map((step) => step.visual?.list).find(Boolean);
         for (const step of method.steps) {
+          const currentNww = step.visual?.list ?? nww;
           expect(step.text).toMatch(/\d/);
           for (const forbidden of ['Wykonaj to działanie', 'Pomnóż liczniki przez siebie', 'Wykonaj działanie na licznikach', 'przez mianownik drugiego', 'tę samą liczbę', 'NWW równemu']) {
             expect(step.text.toLocaleLowerCase('pl')).not.toContain(forbidden.toLocaleLowerCase('pl'));
@@ -138,7 +230,7 @@ describe('generatory ułamków', () => {
               expect(node.n, `${type} ${seed} ${task.promptLatex} ${method.name}: numerator ${node.n}`).toBeLessThanOrEqual(200);
             }
             if (node.k === 'frac' && node.mul) {
-              if (nww) expect(node.mul).toBe(nww.lcm / node.d);
+              if (currentNww) expect(node.mul).toBe(currentNww.lcm / node.d);
               else {
                 const sourceFractions = operands(task.promptLatex);
                 const expectedMultiplier = method.name.includes('iloczyn mianowników')
@@ -233,37 +325,31 @@ describe('generatory ułamków', () => {
         } else if (isDivision) seenForms.add('division');
         else seenForms.add(isLong ? 'mixed-long' : 'mixed-multiply');
       } else {
-        expect(fractions).toHaveLength(2);
+        expect(fractions.length).toBeGreaterThanOrEqual(3);
         for (const operand of fractions) {
           const proper = operand.numerator % operand.denominator;
-          const whole = Math.floor(operand.numerator / operand.denominator);
-          const numerator = proper === 0 ? operand.numerator : proper;
           expect(operand.denominator).toBeGreaterThanOrEqual(2);
-          expect(operand.denominator).toBeLessThanOrEqual(6);
-          expect(whole).toBeLessThanOrEqual(3);
-          expect(reduce({ numerator, denominator: operand.denominator })).toEqual({ numerator, denominator: operand.denominator });
+          expect(operand.denominator).toBeLessThanOrEqual(12);
+          expect(commonDivisor(proper || operand.numerator, operand.denominator)).toBe(1);
         }
-        const isMixed = /\d+\\frac/.test(task.promptLatex);
-        const mixedOperands = task.promptLatex.match(/\d+\\frac/g)?.length ?? 0;
-        if (mixedOperands === 2) {
-          sawTwoMixedNumbers = true;
-          const conversion = task.methods[0].steps.find((step) => step.label === 'Zamień liczby mieszane na ułamki niewłaściwe.');
-          expect(conversion).toBeDefined();
-          expect(conversion?.text.match(/ = /g)).toHaveLength(2);
+        const powerBase = task.promptLatex.match(/\(\\frac\{(\d+)\}\{(\d+)\}\)\^\{2\}/);
+        if (powerBase) {
+          sawPower = true;
+          expect(Number(powerBase[1])).toBeGreaterThanOrEqual(1);
+          expect(Number(powerBase[1])).toBeLessThanOrEqual(4);
+          expect(Number(powerBase[2])).toBeGreaterThanOrEqual(2);
+          expect(Number(powerBase[2])).toBeLessThanOrEqual(5);
         }
-        const isDivision = task.promptLatex.includes(':');
-        const crossCheck = task.methods[0].steps.find((step) => step.label === 'Sprawdź, czy da się skrócić na krzyż.');
-        expect(crossCheck).toBeDefined();
-        expect(crossCheck?.text).toContain(String(fractions[0].numerator));
-        expect(task.methods[0].name).toContain('Sposób 1');
         expect(task.methods).toHaveLength(1);
-        if (isMixed) expect(task.methods[0].steps.filter((step) => step.label === 'Zamień liczby mieszane na ułamki niewłaściwe.')).toHaveLength(1);
-        seenForms.add(`${isMixed ? 'mixed' : 'proper'}-${isDivision ? 'division' : 'multiplication'}`);
+        const form = task.promptLatex.startsWith('(') && task.promptLatex.includes('\\cdot') ? 'power-product-long'
+          : task.promptLatex.startsWith('(') && task.promptLatex.includes(':') ? 'power-division'
+            : task.promptLatex.includes(':') ? 'mixed-division-power' : 'product-long';
+        seenForms.add(form);
       }
     }
     if (type === 'ulamki-1') expect(seenForms).toEqual(new Set(['plus', 'minus', 'multiply']));
     if (type === 'ulamki-2') expect(seenForms).toEqual(new Set(['plus', 'minus', 'division', 'mixed-multiply', 'mixed-long']));
-    if (type === 'ulamki-3') expect(seenForms).toEqual(new Set(['proper-multiplication', 'proper-division', 'mixed-multiplication', 'mixed-division']));
-    if (type === 'ulamki-3') expect(sawTwoMixedNumbers).toBe(true);
+    if (type === 'ulamki-3') expect(seenForms).toEqual(new Set(['power-product-long', 'power-division', 'mixed-division-power', 'product-long']));
+    if (type === 'ulamki-3') expect(sawPower).toBe(true);
   });
 });
