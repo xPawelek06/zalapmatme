@@ -1,5 +1,3 @@
-import { readdirSync, readFileSync, statSync } from 'node:fs';
-import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { generateTask, generators } from '../../src/generators';
 import type { VNode } from '../../src/generators/visual';
@@ -79,14 +77,41 @@ describe('Etap 4c: poprawki po review 4b', () => {
   });
 
   it('(6) w src nie ma zepsutego kodowania ani BOM', () => {
-    const walk = (dir: string): string[] => readdirSync(dir).flatMap((name) => {
-      const path = join(dir, name);
-      return statSync(path).isDirectory() ? walk(path) : [path];
-    });
-    for (const file of walk('src')) {
-      const text = readFileSync(file, 'utf8');
+    const files = import.meta.glob('/src/**/*.{ts,tsx,astro,css}', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
+    expect(Object.keys(files).length).toBeGreaterThan(10);
+    for (const [file, text] of Object.entries(files)) {
       expect(text.charCodeAt(0), file).not.toBe(0xfeff);
       expect(text, file).not.toMatch(/[ĹÄÂ]/);
+    }
+  });
+});
+
+describe('Etap 4c: kolejność działań, poziom 3', () => {
+  const forms = [/^\d+ − \(/, /^\(\d+ \+ \d+\) \\cdot/, /^\d+ \\cdot \(\d+ − \d+\)\^\{2\} − \(/, /^\(\d+ − \d+\)\^\{2\} :/, /^−\d+\^\{2\}/];
+  it('(8) każda z 5 form w 15–25% ziaren, bez mnożenia i dzielenia przez 1', () => {
+    const counts = [0, 0, 0, 0, 0];
+    for (let seed = 1; seed <= 1000; seed++) {
+      const latex = generateTask('kolejnosc-3', seed).promptLatex;
+      const index = forms.findIndex((form) => form.test(latex));
+      expect(index, latex).toBeGreaterThanOrEqual(0);
+      counts[index]!++;
+      expect(latex, latex).not.toMatch(/(?:\\cdot|:) 1(?!\d)|(?<!\d)1 \\cdot/);
+    }
+    for (const count of counts) { expect(count).toBeGreaterThanOrEqual(150); expect(count).toBeLessThanOrEqual(250); }
+  });
+
+  it('(7) ostatni krok przed wynikiem to jedno działanie, liczby ujemne ze znakiem − i w nawiasie', () => {
+    for (let seed = 1; seed <= 1000; seed++) {
+      const task = generateTask('kolejnosc-3', seed);
+      for (const method of task.methods) {
+        const beforeResult = method.steps.at(-2)!;
+        expect(beforeResult.visual.line.length, `#${seed} ${method.name}`).toBe(1);
+        expect(beforeResult.visual.line[0]!.k).toBe('box');
+        for (const step of method.steps) expect(step.text, `#${seed}`).not.toMatch(/-\d/);
+        for (const step of method.steps) expect(step.text, `#${seed}`).not.toMatch(/(?:·|\+|−|\d :) −\d/);
+      }
+      const power = task.methods[0]!.steps.find((step) => step.label.startsWith('Stopień 2'));
+      if (power) expect(JSON.stringify(power.visual.line)).toContain('"k":"box","body":[{"k":"pow"');
     }
   });
 });

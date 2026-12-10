@@ -70,6 +70,18 @@ class Parser {
   private take(): string { return this.tokens[this.position++] ?? ''; }
 }
 
+// Liczby ujemne: na początku „−3”, w środku działania „(−3)”, zawsze ze znakiem U+2212.
+function num(value: number, inner = false): string {
+  if (value >= 0) return String(value);
+  return inner ? `(−${Math.abs(value)})` : `−${Math.abs(value)}`;
+}
+
+function intNodes(value: number, inner: boolean): VNode[] {
+  if (value >= 0) return [{ k: 'int', v: value }];
+  const neg: VNode = { k: 'neg', body: [{ k: 'int', v: Math.abs(value) }] };
+  return inner ? [{ k: 'paren', v: '(' }, neg, { k: 'paren', v: ')' }] : [neg];
+}
+
 function valueOf(expression: Expression): number {
   if (typeof expression === 'number') return expression;
   if (expression.kind === 'paren') return valueOf(expression.body);
@@ -177,24 +189,26 @@ function replaceAt(expression: Expression, path: Path, replacement: Expression):
   if (expression.kind === 'power' && part === 'base') return { ...expression, base: replaceAt(expression.base, rest, replacement) };
   if ((expression.kind === 'paren' || expression.kind === 'negative') && part === 'body') {
     const body = replaceAt(expression.body, rest, replacement);
-    if (expression.kind === 'paren' && typeof body === 'number') return body;
+    if (typeof body === 'number') return expression.kind === 'paren' ? body : -body;
     return { ...expression, body };
   }
   return expression;
 }
 
-function toVisual(expression: Expression, target: Target | null, path: Path = []): VNode[] {
-  if (typeof expression === 'number') return [{ k: 'int', v: expression }];
+function toVisual(expression: Expression, target: Target | null, path: Path = [], inner = false): VNode[] {
+  if (typeof expression === 'number') return intNodes(expression, inner);
   if (expression.kind === 'paren') return [{ k: 'paren', v: '(' }, ...toVisual(expression.body, target, [...path, 'body']), { k: 'paren', v: ')' }];
   if (expression.kind === 'negative') return [{ k: 'neg', body: toVisual(expression.body, target, [...path, 'body']) }];
   if (expression.kind === 'power') {
     const base = toVisual(expression.base, target, [...path, 'base']);
     if (typeof expression.base === 'number' && expression.base < 0) base.splice(0, base.length, { k: 'neg', body: [{ k: 'int', v: Math.abs(expression.base) }] });
-    return [{ k: 'pow', base, exp: expression.exponent }];
+    const power: VNode = { k: 'pow', base, exp: expression.exponent };
+    if (target && pathEquals(path, target.path)) return [{ k: 'box', body: [power], result: intNodes(valueOf(expression), false) }];
+    return [power];
   }
   if (expression.kind === 'binary') {
-    const body = [...toVisual(expression.left, target, [...path, 'left']), { k: 'op' as const, v: expression.op as Op }, ...toVisual(expression.right, target, [...path, 'right'])];
-    if (target && pathEquals(path, target.path)) return [{ k: 'box', body, result: toVisual(valueOf(expression), null) }];
+    const body = [...toVisual(expression.left, target, [...path, 'left'], inner), { k: 'op' as const, v: expression.op as Op }, ...toVisual(expression.right, target, [...path, 'right'], true)];
+    if (target && pathEquals(path, target.path)) return [{ k: 'box', body, result: intNodes(valueOf(expression), false) }];
     return body;
   }
   return [];
@@ -213,10 +227,11 @@ function toLatex(expression: Expression): string {
     const negativeBase = (typeof expression.base === 'number' && expression.base < 0) || (typeof expression.base === 'object' && expression.base.kind === 'negative');
     return `${negativeBase ? `(${base})` : base}^{${expression.exponent}}`;
   }
-  return `${toLatex(expression.left)} ${expression.op === '·' ? '\\cdot' : expression.op} ${toLatex(expression.right)}`;
+  const right = typeof expression.right === 'number' && expression.right < 0 ? `(${toLatex(expression.right)})` : toLatex(expression.right);
+  return `${toLatex(expression.left)} ${expression.op === '·' ? '\\cdot' : expression.op} ${right}`;
 }
 
-function describe(target: Target, expression: Expression): { label: string; text: string } {
+function describe(target: Target, expression: Expression): { label: string; text: string; short: string } {
   const selected = atPath(expression, target.path);
   if (typeof selected === 'object' && selected.kind === 'binary') {
     const left = valueOf(selected.left), right = valueOf(selected.right), result = valueOf(selected);
@@ -224,20 +239,23 @@ function describe(target: Target, expression: Expression): { label: string; text
     return {
       label: target.stage === 1 ? 'Stopień 1, nawias.' : target.stage === 2 ? 'Stopień 2, potęga.' : `Stopień ${target.stage}, od lewej.`,
       text: target.stage === 1
-        ? `W nawiasie oblicz ${left} ${operator} ${right} = ${result}.`
-        : `Pierwsze od lewej jest ${selected.op === ':' ? 'dzielenie' : selected.op === '·' ? 'mnożenie' : selected.op === '+' ? 'dodawanie' : 'odejmowanie'}: ${left} ${operator} ${right} = ${result}.`,
+        ? `W nawiasie oblicz ${num(left)} ${operator} ${num(right, true)} = ${num(result)}.`
+        : `Pierwsze od lewej jest ${selected.op === ':' ? 'dzielenie' : selected.op === '·' ? 'mnożenie' : selected.op === '+' ? 'dodawanie' : 'odejmowanie'}: ${num(left)} ${operator} ${num(right, true)} = ${num(result)}.`,
+      short: `${num(left)} ${operator} ${num(right, true)} = ${num(result)}`,
     };
   }
   if (typeof selected === 'object' && selected.kind === 'power') {
     const base = valueOf(selected.base), result = valueOf(selected);
-    const shownBase = base < 0 ? `(${base})` : String(base);
-    return { label: 'Stopień 2, potęga.', text: `${shownBase}² = ${shownBase} · ${shownBase} = ${result}.` };
+    const shownBase = num(base, true);
+    return { label: 'Stopień 2, potęga.', text: `${shownBase}² = ${shownBase} · ${shownBase} = ${result}.`, short: `${shownBase}² = ${result}` };
   }
   throw new Error('Nie można opisać kroku.');
 }
 
 function makeStep(expression: Expression, targets: Target[], stage: number): Step {
-  const text = targets.map((target) => describe(target, expression).text).join(' ');
+  const text = targets.length > 1
+    ? `Te części nie zależą od siebie, więc liczysz je naraz: ${targets.map((target) => describe(target, expression).short).join(' oraz ')}.`
+    : describe(targets[0]!, expression).text;
   const label = targets.length > 1 ? `Stopień ${stage}, ${targets.length} ${stage === 1 ? 'nawiasy' : stage === 2 ? 'potęgi' : 'działania'} naraz.` : describe(targets[0]!, expression).label;
   const visual: StepVisual = { line: toVisual(expression, targets.length === 1 ? targets[0]! : null), stage };
   if (targets.length > 1) visual.line = toVisualWithTargets(expression, targets);
@@ -246,8 +264,8 @@ function makeStep(expression: Expression, targets: Target[], stage: number): Ste
 
 function toVisualWithTargets(expression: Expression, targets: Target[], path: Path = []): VNode[] {
   const target = targets.find((item) => pathEquals(path, item.path));
-  if (target) return toVisual(expression, target, path);
-  if (typeof expression === 'number') return [{ k: 'int', v: expression }];
+  if (target) return toVisual(expression, target, path, path.at(-1) === 'right');
+  if (typeof expression === 'number') return intNodes(expression, path.at(-1) === 'right');
   if (expression.kind === 'paren') return [{ k: 'paren', v: '(' }, ...toVisualWithTargets(expression.body, targets, [...path, 'body']), { k: 'paren', v: ')' }];
   if (expression.kind === 'negative') return [{ k: 'neg', body: toVisualWithTargets(expression.body, targets, [...path, 'body']) }];
   if (expression.kind === 'power') return [{ k: 'pow', base: toVisualWithTargets(expression.base, targets, [...path, 'base']), exp: expression.exponent }];
@@ -268,7 +286,7 @@ function reduceExpression(source: string, parallel: boolean): Step[] {
     expression = applyTargets(expression, selected);
   }
   const answer = valueOf(expression);
-  steps.push({ label: 'Wynik', text: `Wynik: ${answer}.`, latex: String(answer), visual: { line: [{ k: 'int', v: answer }], stage: 99 } });
+  steps.push({ label: 'Wynik', text: `Wynik: ${num(answer)}.`, latex: num(answer), visual: { line: intNodes(answer, false), stage: 99 } });
   return steps;
 }
 

@@ -1,19 +1,29 @@
 import { createRandom } from '../../lib/random';
 import { buildOrderedTask } from './engine';
 
+const FALLBACKS: Candidate[] = [
+  { expression: '40 − (3 + 2·4)^2 : 11 + 6·(8 − 5)', hint: 'W nawiasie też obowiązuje kolejność: (3 + 2 · 4) to 3 + 8 = 11, a nie 5 · 4 = 20.' },
+  { expression: '(3 + 5)·4 − 6^2 : 9' },
+  { expression: '3·(7 − 4)^2 − (5 + 7) : 4' },
+  { expression: '(9 − 3)^2 : 4 + 5·2 − 7' },
+  { expression: '−5^2 + 4·(9 − 6)', hint: '−5² to −(5 · 5) = −25, a (−5)² = (−5) · (−5) = 25. Potęga dotyczy tylko liczby tuż pod nią.' },
+];
+
+// Forma zależy od ziarna po kolei (kolejne ziarna = kolejne formy), potem szukamy liczb tylko dla niej.
 export function generateLevel3(seed: number) {
   const random = createRandom(seed);
-  for (let attempt = 0; attempt < 1000; attempt++) {
-    const form = random.int(0, 4);
+  const form = (seed - 1) % 5;
+  for (let attempt = 0; attempt < 2000; attempt++) {
     const numbers = Array.from({ length: 8 }, () => random.int(1, 12));
-    const [a, b, c, d, e, f, g, h] = numbers as [number, number, number, number, number, number, number, number];
-    const candidate = makeCandidate(form, [a, b, c, d, e, f, g, h]);
-    if (candidate && isValid(candidate)) return buildOrderedTask('kolejnosc-3', seed, candidate.expression, candidate.hint, true);
+    const candidate = makeCandidate(form, numbers);
+    if (candidate && !TRIVIAL.test(candidate.expression) && isValid(candidate)) return buildOrderedTask('kolejnosc-3', seed, candidate.expression, candidate.hint, true);
   }
-  const fallback = '40 − (3 + 2·4)^2 : 11 + 6·(8 − 5)';
-  const hint = 'W nawiasie też obowiązuje kolejność: (3 + 2 · 4) to 3 + 8 = 11, a nie 5 · 4 = 20.';
-  return buildOrderedTask('kolejnosc-3', seed, fallback, hint, true);
+  const fallback = FALLBACKS[form]!;
+  return buildOrderedTask('kolejnosc-3', seed, fallback.expression, fallback.hint, true);
 }
+
+// Mnożenie i dzielenie przez 1 nic nie uczy.
+const TRIVIAL = /(?:·|: )1(?!\d)|(?<!\d)1·/;
 
 interface Candidate { expression: string; hint?: string }
 
