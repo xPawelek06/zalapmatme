@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<title>Załap Matmę: 3 propozycje logo</title>
+<style>
+  @font-face { font-family: "Bricolage"; font-weight: 700; src: url(fonts/bricolage-grotesque-latin-700-normal.woff2) format("woff2"); unicode-range: U+0000-00FF, U+2000-206F; }
+  @font-face { font-family: "Bricolage"; font-weight: 700; src: url(fonts/bricolage-grotesque-latin-ext-700-normal.woff2) format("woff2"); unicode-range: U+0100-024F; }
+  @font-face { font-family: "Bricolage"; font-weight: 400; src: url(fonts/bricolage-grotesque-latin-400-normal.woff2) format("woff2"); unicode-range: U+0000-00FF, U+2000-206F; }
+  @font-face { font-family: "Bricolage"; font-weight: 400; src: url(fonts/bricolage-grotesque-latin-ext-400-normal.woff2) format("woff2"); unicode-range: U+0100-024F; }
+  @font-face { font-family: "Atkinson"; font-weight: 400; src: url(fonts/atkinson-hyperlegible-latin-400-normal.woff2) format("woff2"); unicode-range: U+0000-00FF, U+2000-206F; }
+  @font-face { font-family: "Atkinson"; font-weight: 400; src: url(fonts/atkinson-hyperlegible-latin-ext-400-normal.woff2) format("woff2"); unicode-range: U+0100-024F; }
+  @font-face { font-family: "Atkinson"; font-weight: 700; src: url(fonts/atkinson-hyperlegible-latin-700-normal.woff2) format("woff2"); unicode-range: U+0000-00FF, U+2000-206F; }
+  @font-face { font-family: "Atkinson"; font-weight: 700; src: url(fonts/atkinson-hyperlegible-latin-ext-700-normal.woff2) format("woff2"); unicode-range: U+0100-024F; }
+
+  :root {
+    --paper: #FAF7F0; --surface: #FFFFFF; --grid: #E6E0D2; --ink: #1F2430;
+    --muted: #5B6170; --accent: #C2410C; --accent-soft: #FDEBDD; --dark: #1F2430;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font-family: "Atkinson", sans-serif; line-height: 1.5; }
+  main { max-width: 1040px; margin: 0 auto; padding: 48px 24px 80px; }
+  h1 { font-family: "Bricolage"; font-size: 34px; margin: 0 0 6px; }
+  .lead { color: var(--muted); margin: 0 0 40px; max-width: 70ch; }
+  section { background: var(--surface); border: 1px solid var(--grid); border-radius: 16px; padding: 32px; margin-bottom: 32px; }
+  .label { font-family: "Bricolage"; font-weight: 700; font-size: 13px; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); }
+  h2 { font-family: "Bricolage"; font-size: 24px; margin: 4px 0 8px; }
+  .idea { color: var(--muted); margin: 0 0 24px; max-width: 70ch; }
+  .stage { background: var(--paper); border-radius: 12px; padding: 48px 40px; display: flex; align-items: center; justify-content: center; }
+  .row { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 16px; margin-top: 16px; }
+  .tile { border-radius: 12px; padding: 16px; }
+  .tile small { display: block; font-size: 12px; color: var(--muted); margin-bottom: 10px; }
+  .t-header { background: var(--paper); border: 1px solid var(--grid); }
+  .t-header .bar { display: flex; align-items: center; justify-content: space-between; border-bottom: 2px solid var(--ink); padding-bottom: 10px; }
+  .t-header nav { font-size: 14px; color: var(--muted); display: flex; gap: 14px; }
+  .t-dark { background: var(--dark); }
+  .t-dark small { color: #A9AEBB; }
+  .t-tab { background: #E9E6DF; }
+  .tab { display: inline-flex; align-items: center; gap: 8px; background: var(--surface); border-radius: 8px 8px 0 0; padding: 8px 14px; font-size: 13px; }
+  .favs { display: flex; align-items: end; gap: 14px; margin-top: 12px; }
+  .pros { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 20px; font-size: 15px; }
+  .pros h3 { font-family: "Bricolage"; font-size: 15px; margin: 0 0 4px; }
+  .pros ul { margin: 0; padding-left: 18px; }
+
+  /* Wspólny napis */
+  .lockup { display: inline-flex; align-items: center; gap: .32em; font-size: 64px; }
+  .words { display: flex; flex-direction: column; }
+  .name { font-family: "Bricolage"; font-weight: 700; font-size: 1em; line-height: 1; letter-spacing: -.01em; color: var(--ink); white-space: nowrap; }
+  .tag { font-family: "Atkinson"; font-size: .3em; line-height: 1.2; color: var(--muted); margin-top: .35em; letter-spacing: .02em; white-space: nowrap; }
+  .on-dark .name { color: var(--paper); }
+  .on-dark .tag { color: #C9CCD4; }
+  .notag .tag { display: none; }
+  .mark { display: block; height: 1.5em; width: auto; overflow: visible; }
+
+  /* A: pod pierwiastkiem */
+  .lockup.a { gap: 0; align-items: flex-start; }
+  .a .rad { height: 2.1em; width: auto; overflow: visible; flex: none; }
+  .a .words { margin-top: .035em; border-top: .21em solid var(--accent); padding: .16em .15em 0 .12em; }
+  .a.notag .rad { height: 1.55em; }
+  .a.notag .words { border-top-width: .155em; margin-top: .026em; padding-top: .12em; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Załap Matmę: 3 propozycje logo</h1>
+  <p class="lead">Każda propozycja to znak obok napisu, jak u firm z Twojego przykładu. Pokazuję ją w 4 miejscach: duże logo, nagłówek strony, ciemne tło i ikonka w karcie przeglądarki (16 i 32 px). Kolory i fonty są te same co na stronie. Napis to Bricolage Grotesque, a hasło Atkinson Hyperlegible.</p>
+
+  <!-- ===================== A ===================== -->
+  <section>
+    <div class="label">Propozycja A</div>
+    <h2>Pod pierwiastkiem (√ jako ptaszek ✓)</h2>
+    <p class="idea">Znak pierwiastka wygląda jak ptaszek „zrobione”, a jego pozioma kreska obejmuje całą nazwę. „Załap Matmę” stoi pod pierwiastkiem. Jeden symbol mówi naraz „matma” i „załapane”.</p>
+    <div class="stage">
+      <span class="lockup a">
+        <svg class="rad" viewBox="0 0 40 60" aria-hidden="true"><path d="M3 34 L10 30.5 L19 54 L37 4 L41 4" fill="none" stroke="#C2410C" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span class="words"><span class="name">Załap Matmę</span><span class="tag">Zrozum, nie wkuwaj</span></span>
+      </span>
+    </div>
+    <div class="row">
+      <div class="tile t-header"><small>Nagłówek strony</small>
+        <div class="bar"><span class="lockup a notag" style="font-size:24px"><svg class="rad" viewBox="0 0 40 60"><path d="M3 34 L10 30.5 L19 54 L37 4 L41 4" fill="none" stroke="#C2410C" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="words"><span class="name">Załap Matmę</span><span class="tag"></span></span></span><nav><span>Tematy</span></nav></div>
+      </div>
+      <div class="tile t-dark"><small>Ciemne tło</small>
+        <span class="lockup a on-dark" style="font-size:26px"><svg class="rad" viewBox="0 0 40 60"><path d="M3 34 L10 30.5 L19 54 L37 4 L41 4" fill="none" stroke="#F0743A" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="words" style="border-top-color:#F0743A"><span class="name">Załap Matmę</span><span class="tag">Zrozum, nie wkuwaj</span></span></span>
+      </div>
+      <div class="tile t-tab"><small>Ikonka w karcie</small>
+        <span class="tab"><svg width="16" height="16" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#C2410C"/><path d="M13 36 L21 32 L30 50 L46 14 L54 14" fill="none" stroke="#FAF7F0" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>Załap Matmę</span>
+        <div class="favs"><svg width="32" height="32" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#C2410C"/><path d="M13 36 L21 32 L30 50 L46 14 L54 14" fill="none" stroke="#FAF7F0" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg><svg width="16" height="16" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#C2410C"/><path d="M13 36 L21 32 L30 50 L46 14 L54 14" fill="none" stroke="#FAF7F0" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      </div>
+    </div>
+    <div class="pros">
+      <div><h3>Mocne strony</h3><ul><li>Mówi, czym jest strona (matma), bez czytania.</li><li>Ma pomysł do zapamiętania: nazwa „pod pierwiastkiem”.</li><li>Prosty kształt, dobrze wygląda w 16 px.</li></ul></div>
+      <div><h3>Słabsze strony</h3><ul><li>Kreska nad napisem musi się zmieścić, więc logo jest szerokie.</li><li>Młodsze dzieci (klasa 4) mogą nie znać jeszcze znaku √.</li></ul></div>
+    </div>
+  </section>
+
+  <!-- ===================== B ===================== -->
+  <section>
+    <div class="label">Propozycja B</div>
+    <h2>Łapka</h2>
+    <p class="idea">Gra słów z „załap”: odcisk łapki, którego cztery palce to znaki działań + − × ÷. Najbardziej przyjazna i „maskotkowa” z trzech propozycji.</p>
+    <div class="stage">
+      <span class="lockup">
+        <svg class="mark" viewBox="0 0 64 64" aria-hidden="true">
+          <g fill="#C2410C"><circle cx="11" cy="27" r="7.5"/><circle cx="24" cy="13" r="7.5"/><circle cx="40" cy="13" r="7.5"/><circle cx="53" cy="27" r="7.5"/><path d="M32 30 C41 30 49 39 50 47 C51 55 45 59 39 58 C35 57.5 34 56 32 56 C30 56 29 57.5 25 58 C19 59 13 55 14 47 C15 39 23 30 32 30 Z"/></g>
+          <g stroke="#FAF7F0" stroke-width="2.4" stroke-linecap="round" fill="none"><path d="M7.5 27 H14.5 M11 23.5 V30.5"/><path d="M20.5 13 H27.5"/><path d="M37.5 10.5 L42.5 15.5 M42.5 10.5 L37.5 15.5"/><path d="M49.5 27 H56.5"/></g>
+          <g fill="#FAF7F0"><circle cx="53" cy="23.6" r="1.4"/><circle cx="53" cy="30.4" r="1.4"/></g>
+        </svg>
+        <span class="words"><span class="name">Załap Matmę</span><span class="tag">Zrozum, nie wkuwaj</span></span>
+      </span>
+    </div>
+    <div class="row">
+      <div class="tile t-header"><small>Nagłówek strony</small>
+        <div class="bar"><span class="lockup notag" style="font-size:24px"><svg class="mark" viewBox="0 0 64 64"><g fill="#C2410C"><circle cx="11" cy="27" r="7.5"/><circle cx="24" cy="13" r="7.5"/><circle cx="40" cy="13" r="7.5"/><circle cx="53" cy="27" r="7.5"/><path d="M32 30 C41 30 49 39 50 47 C51 55 45 59 39 58 C35 57.5 34 56 32 56 C30 56 29 57.5 25 58 C19 59 13 55 14 47 C15 39 23 30 32 30 Z"/></g><g stroke="#FAF7F0" stroke-width="2.4" stroke-linecap="round" fill="none"><path d="M7.5 27 H14.5 M11 23.5 V30.5"/><path d="M20.5 13 H27.5"/><path d="M37.5 10.5 L42.5 15.5 M42.5 10.5 L37.5 15.5"/><path d="M49.5 27 H56.5"/></g><g fill="#FAF7F0"><circle cx="53" cy="23.6" r="1.4"/><circle cx="53" cy="30.4" r="1.4"/></g></svg><span class="words"><span class="name">Załap Matmę</span><span class="tag"></span></span></span><nav><span>Tematy</span></nav></div>
+      </div>
+      <div class="tile t-dark"><small>Ciemne tło</small>
+        <span class="lockup on-dark" style="font-size:26px"><svg class="mark" viewBox="0 0 64 64"><g fill="#F0743A"><circle cx="11" cy="27" r="7.5"/><circle cx="24" cy="13" r="7.5"/><circle cx="40" cy="13" r="7.5"/><circle cx="53" cy="27" r="7.5"/><path d="M32 30 C41 30 49 39 50 47 C51 55 45 59 39 58 C35 57.5 34 56 32 56 C30 56 29 57.5 25 58 C19 59 13 55 14 47 C15 39 23 30 32 30 Z"/></g><g stroke="#1F2430" stroke-width="2.4" stroke-linecap="round" fill="none"><path d="M7.5 27 H14.5 M11 23.5 V30.5"/><path d="M20.5 13 H27.5"/><path d="M37.5 10.5 L42.5 15.5 M42.5 10.5 L37.5 15.5"/><path d="M49.5 27 H56.5"/></g><g fill="#1F2430"><circle cx="53" cy="23.6" r="1.4"/><circle cx="53" cy="30.4" r="1.4"/></g></svg><span class="words"><span class="name">Załap Matmę</span><span class="tag">Zrozum, nie wkuwaj</span></span></span>
+      </div>
+      <div class="tile t-tab"><small>Ikonka w karcie</small>
+        <span class="tab"><svg width="16" height="16" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#C2410C"/><g fill="#FAF7F0" transform="translate(6 4) scale(.82)"><circle cx="11" cy="27" r="7.5"/><circle cx="24" cy="13" r="7.5"/><circle cx="40" cy="13" r="7.5"/><circle cx="53" cy="27" r="7.5"/><path d="M32 30 C41 30 49 39 50 47 C51 55 45 59 39 58 C35 57.5 34 56 32 56 C30 56 29 57.5 25 58 C19 59 13 55 14 47 C15 39 23 30 32 30 Z"/></g></svg>Załap Matmę</span>
+        <div class="favs"><svg width="32" height="32" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#C2410C"/><g fill="#FAF7F0" transform="translate(6 4) scale(.82)"><circle cx="11" cy="27" r="7.5"/><circle cx="24" cy="13" r="7.5"/><circle cx="40" cy="13" r="7.5"/><circle cx="53" cy="27" r="7.5"/><path d="M32 30 C41 30 49 39 50 47 C51 55 45 59 39 58 C35 57.5 34 56 32 56 C30 56 29 57.5 25 58 C19 59 13 55 14 47 C15 39 23 30 32 30 Z"/></g></svg><svg width="16" height="16" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#C2410C"/><g fill="#FAF7F0" transform="translate(6 4) scale(.82)"><circle cx="11" cy="27" r="7.5"/><circle cx="24" cy="13" r="7.5"/><circle cx="40" cy="13" r="7.5"/><circle cx="53" cy="27" r="7.5"/><path d="M32 30 C41 30 49 39 50 47 C51 55 45 59 39 58 C35 57.5 34 56 32 56 C30 56 29 57.5 25 58 C19 59 13 55 14 47 C15 39 23 30 32 30 Z"/></g></svg></div>
+      </div>
+    </div>
+    <div class="pros">
+      <div><h3>Mocne strony</h3><ul><li>Najłatwiej zapamiętać: obrazek + gra słów z nazwą.</li><li>Ciepła, przyjazna dla młodszych uczniów.</li><li>Można z niej zrobić maskotkę w wyjaśnieniach.</li></ul></div>
+      <div><h3>Słabsze strony</h3><ul><li>Znaki działań znikają w małej ikonce (w 16 px zostaje sama łapka).</li><li>Łapka sama w sobie nie mówi „matma”, robią to dopiero znaki.</li></ul></div>
+    </div>
+  </section>
+
+  <!-- ===================== C ===================== -->
+  <section>
+    <div class="label">Propozycja C</div>
+    <h2>Kwadrat z kafelków</h2>
+    <p class="idea">Kwadrat 3 na 3 kafelki z wyróżnionym jednym bokiem, jak w obrazku „pierwiastek to bok kwadratu” z wyjaśnień na stronie. Logo i treść strony mówią tym samym językiem.</p>
+    <div class="stage">
+      <span class="lockup">
+        <svg class="mark" viewBox="0 0 64 64" aria-hidden="true">
+          <g fill="#C2410C"><rect x="2" y="2" width="18" height="18" rx="4"/><rect x="23" y="2" width="18" height="18" rx="4"/><rect x="44" y="2" width="18" height="18" rx="4"/></g>
+          <g fill="#E6E0D2" stroke="#1F2430" stroke-width="2"><rect x="3" y="24" width="16" height="16" rx="3.5"/><rect x="24" y="24" width="16" height="16" rx="3.5"/><rect x="45" y="24" width="16" height="16" rx="3.5"/><rect x="3" y="45" width="16" height="16" rx="3.5"/><rect x="24" y="45" width="16" height="16" rx="3.5"/><rect x="45" y="45" width="16" height="16" rx="3.5"/></g>
+        </svg>
+        <span class="words"><span class="name">Załap Matmę</span><span class="tag">Zrozum, nie wkuwaj</span></span>
+      </span>
+    </div>
+    <div class="row">
+      <div class="tile t-header"><small>Nagłówek strony</small>
+        <div class="bar"><span class="lockup notag" style="font-size:24px"><svg class="mark" viewBox="0 0 64 64"><g fill="#C2410C"><rect x="2" y="2" width="18" height="18" rx="4"/><rect x="23" y="2" width="18" height="18" rx="4"/><rect x="44" y="2" width="18" height="18" rx="4"/></g><g fill="#E6E0D2" stroke="#1F2430" stroke-width="2"><rect x="3" y="24" width="16" height="16" rx="3.5"/><rect x="24" y="24" width="16" height="16" rx="3.5"/><rect x="45" y="24" width="16" height="16" rx="3.5"/><rect x="3" y="45" width="16" height="16" rx="3.5"/><rect x="24" y="45" width="16" height="16" rx="3.5"/><rect x="45" y="45" width="16" height="16" rx="3.5"/></g></svg><span class="words"><span class="name">Załap Matmę</span><span class="tag"></span></span></span><nav><span>Tematy</span></nav></div>
+      </div>
+      <div class="tile t-dark"><small>Ciemne tło</small>
+        <span class="lockup on-dark" style="font-size:26px"><svg class="mark" viewBox="0 0 64 64"><g fill="#F0743A"><rect x="2" y="2" width="18" height="18" rx="4"/><rect x="23" y="2" width="18" height="18" rx="4"/><rect x="44" y="2" width="18" height="18" rx="4"/></g><g fill="none" stroke="#C9CCD4" stroke-width="2"><rect x="3" y="24" width="16" height="16" rx="3.5"/><rect x="24" y="24" width="16" height="16" rx="3.5"/><rect x="45" y="24" width="16" height="16" rx="3.5"/><rect x="3" y="45" width="16" height="16" rx="3.5"/><rect x="24" y="45" width="16" height="16" rx="3.5"/><rect x="45" y="45" width="16" height="16" rx="3.5"/></g></svg><span class="words"><span class="name">Załap Matmę</span><span class="tag">Zrozum, nie wkuwaj</span></span></span>
+      </div>
+      <div class="tile t-tab"><small>Ikonka w karcie</small>
+        <span class="tab"><svg width="16" height="16" viewBox="0 0 64 64"><g fill="#C2410C"><rect x="2" y="2" width="18" height="18" rx="4"/><rect x="23" y="2" width="18" height="18" rx="4"/><rect x="44" y="2" width="18" height="18" rx="4"/></g><g fill="#1F2430"><rect x="2" y="23" width="18" height="18" rx="4"/><rect x="23" y="23" width="18" height="18" rx="4"/><rect x="44" y="23" width="18" height="18" rx="4"/><rect x="2" y="44" width="18" height="18" rx="4"/><rect x="23" y="44" width="18" height="18" rx="4"/><rect x="44" y="44" width="18" height="18" rx="4"/></g></svg>Załap Matmę</span>
+        <div class="favs"><svg width="32" height="32" viewBox="0 0 64 64"><g fill="#C2410C"><rect x="2" y="2" width="18" height="18" rx="4"/><rect x="23" y="2" width="18" height="18" rx="4"/><rect x="44" y="2" width="18" height="18" rx="4"/></g><g fill="#1F2430"><rect x="2" y="23" width="18" height="18" rx="4"/><rect x="23" y="23" width="18" height="18" rx="4"/><rect x="44" y="23" width="18" height="18" rx="4"/><rect x="2" y="44" width="18" height="18" rx="4"/><rect x="23" y="44" width="18" height="18" rx="4"/><rect x="44" y="44" width="18" height="18" rx="4"/></g></svg><svg width="16" height="16" viewBox="0 0 64 64"><g fill="#C2410C"><rect x="2" y="2" width="18" height="18" rx="4"/><rect x="23" y="2" width="18" height="18" rx="4"/><rect x="44" y="2" width="18" height="18" rx="4"/></g><g fill="#1F2430"><rect x="2" y="23" width="18" height="18" rx="4"/><rect x="23" y="23" width="18" height="18" rx="4"/><rect x="44" y="23" width="18" height="18" rx="4"/><rect x="2" y="44" width="18" height="18" rx="4"/><rect x="23" y="44" width="18" height="18" rx="4"/><rect x="44" y="44" width="18" height="18" rx="4"/></g></svg></div>
+      </div>
+    </div>
+    <div class="pros">
+      <div><h3>Mocne strony</h3><ul><li>Spójne z obrazkami w wyjaśnieniach (te same kafelki).</li><li>Bardzo czytelne w małej ikonce.</li><li>Neutralne, pasuje do każdej klasy.</li></ul></div>
+      <div><h3>Słabsze strony</h3><ul><li>Najmniej charakterystyczne: siatki kwadratów ma wiele marek.</li><li>Bez wyjaśnienia nie każdy połączy je z pierwiastkiem.</li></ul></div>
+    </div>
+  </section>
+
+  <p class="lead">Moja rekomendacja: A, bo jako jedyna łączy matmę i „załapane” w jednym prostym znaku. Po wyborze dopracuję szczegóły (grubości, odstępy, wersję bez hasła) i przygotuję pliki SVG na stronę i do Canvy.</p>
+</main>
+</body>
+</html>
