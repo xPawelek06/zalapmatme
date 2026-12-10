@@ -40,7 +40,7 @@ function evaluate(source: string): Rational {
     else if (operator === '−') result = reduce({ numerator: result.numerator * right.denominator - right.numerator * result.denominator, denominator: result.denominator * right.denominator });
     else if (operator === '\\cdot') result = reduce({ numerator: result.numerator * right.numerator, denominator: result.denominator * right.denominator });
     else if (operator === ':') result = reduce({ numerator: result.numerator * right.denominator, denominator: result.denominator * right.numerator });
-    else throw new Error(`Nieznane działanie ${operator}`);
+    else throw new Error(`Nieznane działanie ${operator} w ${source}`);
   }
   return result;
 }
@@ -55,6 +55,35 @@ function answerValue(answer: Answer): Rational {
   if (answer.kind === 'fraction') return { numerator: answer.num!, denominator: answer.den! };
   if (answer.kind === 'mixed') return { numerator: answer.whole! * answer.den! + answer.num!, denominator: answer.den! };
   throw new Error(`Nieoczekiwany typ odpowiedzi: ${answer.kind}`);
+}
+
+function visualLatex(nodes: import('../../src/generators/visual').VNode[]): string {
+  return nodes.map((node) => {
+    if (node.k === 'int') return String(node.v);
+    if (node.k === 'frac') return `\\frac{${node.n}}{${node.d}}`;
+    if (node.k === 'mixed') return `${node.w}\\frac{${node.n}}{${node.d}}`;
+    if (node.k === 'op') return node.v === '·' ? '\\cdot' : node.v;
+    if (node.k === 'paren') return node.v;
+    if (node.k === 'neg') return `−(${visualLatex(node.body)})`;
+    if (node.k === 'pow') return `(${visualLatex(node.base)})^${node.exp}`;
+    if (node.k === 'box') return visualLatex(node.body);
+    const left = `\\frac{${node.left.n}}{${node.left.d}}`;
+    const right = `\\frac{${node.right.n}}{${node.right.d}}`;
+    return `${left}\\cdot${right}`;
+  }).join(' ');
+}
+
+function inspectNodes(nodes: import('../../src/generators/visual').VNode[], visit: (node: import('../../src/generators/visual').VNode) => void): void {
+  for (const node of nodes) {
+    visit(node);
+    if (node.k === 'box') { inspectNodes(node.body, visit); inspectNodes(node.result, visit); }
+    if (node.k === 'pow') inspectNodes(node.base, visit);
+    if (node.k === 'neg') inspectNodes(node.body, visit);
+  }
+}
+
+function commonMultiple(first: number, second: number): number {
+  return first / commonDivisor(first, second) * second;
 }
 
 describe('generatory ułamków', () => {
@@ -87,12 +116,49 @@ describe('generatory ułamków', () => {
         else expect(promptNumbers.some((number) => task.hint!.includes(number))).toBe(true);
       }
       for (const method of task.methods) {
+        const nww = method.steps.map((step) => step.visual?.list).find(Boolean);
         for (const step of method.steps) {
           expect(step.latex).toBeDefined();
           expect(evaluate(step.latex!)).toEqual(expected);
           expect(step.text).not.toContain('tę samą liczbę');
           expect(step.text).not.toContain('NWW równemu');
           expect(step.latex).not.toContain('\\frac{1}{1}');
+          expect(step.visual).toBeDefined();
+          const serializedVisual = visualLatex(step.visual!.line);
+          try { expect(evaluate(serializedVisual)).toEqual(expected); }
+          catch (error) { throw new Error(`${type} ${seed} ${task.promptLatex} ${method.name}: ${step.label} [${serializedVisual}]`, { cause: error }); }
+          inspectNodes(step.visual!.line, (node) => {
+            if (node.k === 'frac' || node.k === 'mixed') {
+              expect(node.d, `${type} ${seed} ${task.promptLatex} ${method.name}: denominator ${node.d}`).toBeLessThanOrEqual(36);
+              expect(node.n, `${type} ${seed} ${task.promptLatex} ${method.name}: numerator ${node.n}`).toBeLessThanOrEqual(200);
+            }
+            if (node.k === 'frac' && node.mul) {
+              expect(nww).toBeDefined();
+              expect(node.mul).toBe(nww!.lcm / node.d);
+              expect(node.mul).toBeGreaterThan(1);
+            }
+            if (node.k === 'cross') {
+              const a = commonDivisor(node.left.n, node.right.d);
+              const b = commonDivisor(node.right.n, node.left.d);
+              expect(node.a?.by ?? 1).toBe(a);
+              expect(node.b?.by ?? 1).toBe(b);
+              expect(node.a).toEqual(a > 1 ? { by: a, top: node.left.n / a, bottom: node.right.d / a } : null);
+              expect(node.b).toEqual(b > 1 ? { by: b, top: node.right.n / b, bottom: node.left.d / b } : null);
+            }
+          });
+          if (step.visual!.list) {
+            const list = step.visual!.list!;
+            const expectedNww = commonMultiple(list.d1, list.d2);
+            expect(list.lcm).toBe(expectedNww);
+            for (const [divisor, multiples] of [[list.d1, list.m1], [list.d2, list.m2]] as const) {
+              const expectedMultiples = Array.from({ length: Math.floor(expectedNww / divisor) }, (_, index) => (index + 1) * divisor);
+              const shown = expectedMultiples.length > 10 ? [...expectedMultiples.slice(0, 4), expectedNww] : expectedMultiples;
+              expect(multiples).toEqual(shown);
+            }
+          }
+          for (const node of step.visual!.line) {
+            if (node.k === 'box') expect(evaluate(visualLatex(node.body))).toEqual(evaluate(visualLatex(node.result)));
+          }
         }
         if (task.answer.kind === 'integer') {
           expect(method.steps.at(-1)?.latex).not.toContain('\\frac{1}{1}');
@@ -159,7 +225,7 @@ describe('generatory ułamków', () => {
           const whole = Math.floor(operand.numerator / operand.denominator);
           const numerator = proper === 0 ? operand.numerator : proper;
           expect(operand.denominator).toBeGreaterThanOrEqual(2);
-          expect(operand.denominator).toBeLessThanOrEqual(10);
+          expect(operand.denominator).toBeLessThanOrEqual(6);
           expect(whole).toBeLessThanOrEqual(3);
           expect(reduce({ numerator, denominator: operand.denominator })).toEqual({ numerator, denominator: operand.denominator });
         }
@@ -172,22 +238,12 @@ describe('generatory ułamków', () => {
           expect(conversion?.text.match(/ = /g)).toHaveLength(2);
         }
         const isDivision = task.promptLatex.includes(':');
-        const effectiveSecond = isDivision
-          ? { numerator: fractions[1].denominator, denominator: fractions[1].numerator }
-          : fractions[1];
-        const canCancelAcross = commonDivisor(fractions[0].numerator, effectiveSecond.denominator) > 1
-          || commonDivisor(effectiveSecond.numerator, fractions[0].denominator) > 1;
         const crossCheck = task.methods[0].steps.find((step) => step.label === 'Sprawdź, czy da się skrócić na krzyż.');
         expect(crossCheck).toBeDefined();
         expect(crossCheck?.text).toContain(String(fractions[0].numerator));
         expect(task.methods[0].name).toContain('Sposób 1');
-        expect(task.methods.length === 2).toBe(canCancelAcross);
-        if (task.methods.length === 2) {
-          expect(task.methods[1].name).toContain('najpierw pomnóż, potem skróć');
-          expect(task.methods[1].steps.some((step) => step.label === 'Sprawdź, czy da się skrócić na krzyż.')).toBe(false);
-        }
+        expect(task.methods).toHaveLength(1);
         if (isMixed) expect(task.methods[0].steps.filter((step) => step.label === 'Zamień liczby mieszane na ułamki niewłaściwe.')).toHaveLength(1);
-        expect(task.methods).toHaveLength(canCancelAcross ? 2 : 1);
         seenForms.add(`${isMixed ? 'mixed' : 'proper'}-${isDivision ? 'division' : 'multiplication'}`);
       }
     }

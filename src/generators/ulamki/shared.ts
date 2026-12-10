@@ -28,8 +28,8 @@ export function fractionStep(label: string, text: string, latex: string, overrid
   const stage = getStage(label);
   const visual: StepVisual = override ?? { line, stage };
   if (label.includes('wspólny mianownik')) visual.list = makeList(text);
-  if (label.includes('Rozszerz')) addMultipliers(visual.line, text);
-  if (label.includes('krzyż')) visual.line = [makeCross(text)];
+  if (label.includes('Rozszerz') && !override) addMultipliers(visual.line, text);
+  if (label.includes('krzyż') && !override) visual.line = [makeCross(text, line)];
   if (label.includes('Skróć') || label.includes('Skróć')) addCuts(visual.line, text);
   if (label.includes('Dodaj liczniki') || label.includes('Odejmij liczniki') || label.includes('Pomnóż')) {
     visual.line = [{ k: 'box', body: line, result: line }];
@@ -85,18 +85,21 @@ function addMultipliers(line: VNode[], text: string): void {
   });
 }
 
-function makeCross(text: string): VNode {
-  const divided = [...text.matchAll(/Dzielisz (\d+) i (\d+) przez (\d+)/g)].map((match) => ({ first: Number(match[1]), second: Number(match[2]), by: Number(match[3]) }));
-  const untouched = [...text.matchAll(/(\d+) i (\d+) nie mają wspólnego dzielnika/g)].map((match) => ({ first: Number(match[1]), second: Number(match[2]), by: 1 }));
-  const pairs = [...divided, ...untouched];
-  const a = pairs[0] ?? { first: 1, second: 1, by: 1 };
-  const b = pairs[1] ?? { first: 1, second: 1, by: 1 };
+function makeCross(text: string, line: VNode[]): VNode {
+  const pairs = [...text.matchAll(/Dzielisz (\d+) i (\d+) przez (\d+)|(\d+) i (\d+) nie mają wspólnego dzielnika/g)].map((match) => match[1]
+    ? { first: Number(match[1]), second: Number(match[2]), by: Number(match[3]) }
+    : { first: Number(match[4]), second: Number(match[5]), by: 1 });
+  const operands = line.filter((node) => node.k === 'frac' || node.k === 'int').map((node) => node.k === 'frac' ? node : { k: 'frac' as const, n: node.v, d: 1 });
+  const left = operands[0] ?? { k: 'frac' as const, n: 1, d: 1 };
+  const right = operands[1] ?? { k: 'frac' as const, n: 1, d: 1 };
+  const a = pairs[0] ?? { first: left.n, second: right.d, by: 1 };
+  const b = pairs[1] ?? { first: right.n, second: left.d, by: 1 };
   return {
     k: 'cross',
-    left: { n: a.first, d: b.second },
-    right: { n: b.first, d: a.second },
-    a: a.by > 1 ? { by: a.by, top: a.first / a.by, bottom: a.second / a.by } : null,
-    b: b.by > 1 ? { by: b.by, top: b.first / b.by, bottom: b.second / b.by } : null,
+    left: { n: left.n, d: left.d },
+    right: { n: right.n, d: right.d },
+    a: a.by > 1 ? { by: a.by, top: left.n / a.by, bottom: right.d / a.by } : null,
+    b: b.by > 1 ? { by: b.by, top: right.n / b.by, bottom: left.d / b.by } : null,
   };
 }
 

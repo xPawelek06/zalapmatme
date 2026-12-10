@@ -25,13 +25,14 @@ function drawProper(random: ReturnType<typeof createRandom>, maxDenominator = 12
   }
 }
 
-function buildDivision(seed: number, random: ReturnType<typeof createRandom>) {
+function buildDivision(seed: number, random: ReturnType<typeof createRandom>, attempts = 0) {
   const first = drawProper(random), second = drawProper(random);
   const reciprocal = fraction(second.denominator, second.numerator);
   const leftBy = gcd(first.numerator, reciprocal.denominator), rightBy = gcd(reciprocal.numerator, first.denominator);
   const left = fraction(first.numerator / leftBy, first.denominator / rightBy);
   const right = fraction(reciprocal.numerator / rightBy, reciprocal.denominator / leftBy);
   const product = multiplyFractions(left, right);
+  if ((product.denominator > 36 || product.numerator > 200) && attempts < 100) return buildDivision(seed, random, attempts + 1);
   const canCancel = leftBy > 1 || rightBy > 1;
   const crossText = `${leftBy > 1 ? `Dzielisz ${first.numerator} i ${reciprocal.denominator} przez ${leftBy}.` : `${first.numerator} i ${reciprocal.denominator} nie mają wspólnego dzielnika.`} ${rightBy > 1 ? `Dzielisz ${reciprocal.numerator} i ${first.denominator} przez ${rightBy}.` : `${reciprocal.numerator} i ${first.denominator} nie mają wspólnego dzielnika.`}${canCancel ? '' : ' Tu nic nie skrócisz.'}`;
   const reverseLine: VNode[] = [{ k: 'box', body: [
@@ -128,6 +129,8 @@ function buildLevel2(seed: number, random: ReturnType<typeof createRandom>, subt
   const firstNumerator = random.int(1, firstDenominator - 1);
   const secondNumerator = random.int(1, secondDenominator - 1);
   const valid = firstDenominator !== secondDenominator
+    && lcm(firstDenominator, secondDenominator) <= 36
+    && (lcm(firstDenominator, secondDenominator) === firstDenominator * secondDenominator || firstDenominator * secondDenominator <= 36)
     && gcd(firstNumerator, firstDenominator) === 1
     && gcd(secondNumerator, secondDenominator) === 1
     && (!subtract || firstNumerator * secondDenominator > secondNumerator * firstDenominator);
@@ -165,6 +168,11 @@ function buildLevel2(seed: number, random: ReturnType<typeof createRandom>, subt
         'Rozszerz oba ułamki.',
         `${commonDenominator} : ${firstDenominator} = ${firstMultiplicator}, więc pierwszy ułamek mnożysz przez ${firstMultiplicator}. ${commonDenominator} : ${secondDenominator} = ${secondMultiplicator}, więc drugi ułamek mnożysz przez ${secondMultiplicator}.`,
         `\\frac{${firstExpanded}}{${commonDenominator}} ${operation} \\frac{${secondExpanded}}{${commonDenominator}}`,
+        { stage: 5, line: [
+          { k: 'frac', n: firstNumerator, d: firstDenominator, ...(firstMultiplicator > 1 ? { mul: firstMultiplicator } : {}) },
+          { k: 'op', v: operation },
+          { k: 'frac', n: secondNumerator, d: secondDenominator, ...(secondMultiplicator > 1 ? { mul: secondMultiplicator } : {}) },
+        ] },
       ),
       fractionStep(
         `${operationName} liczniki, bo mianowniki są już takie same.`,

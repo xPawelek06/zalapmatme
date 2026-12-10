@@ -30,12 +30,19 @@ function buildLevel3(seed: number, random: ReturnType<typeof createRandom>, atte
   }
   const leftMixed = form >= 2 ? drawWhole(random, first) : undefined;
   const rightMixed = form === 3 ? drawWhole(random, second) : undefined;
+  const left = leftMixed ? toImproperFraction(leftMixed.whole, leftMixed.fraction.numerator, leftMixed.fraction.denominator) : first;
+  const right = rightMixed ? toImproperFraction(rightMixed.whole, rightMixed.fraction.numerator, rightMixed.fraction.denominator) : second;
+  const divide = form === 1 || form === 3;
+  const result = divide
+    ? fraction(left.numerator * right.denominator, left.denominator * right.numerator)
+    : multiplyFractions(left, right);
+  if ((result.denominator > 36 || result.numerator > 200) && attempts < 100) return buildLevel3(seed, random, attempts + 1);
   return createTask(seed, form, first, second, leftMixed, rightMixed);
 }
 
 function drawProperFraction(random: ReturnType<typeof createRandom>): Fraction | null {
   for (let attempt = 0; attempt < 100; attempt++) {
-    const denominator = random.int(2, 10);
+    const denominator = random.int(2, 6);
     const numerator = random.int(1, denominator - 1);
     if (gcd(numerator, denominator) === 1) return properFraction(numerator, denominator);
   }
@@ -71,12 +78,7 @@ function createTask(
     : fractionLatex(second);
   const operator = divide ? ':' : '\\cdot';
   const prompt = `${promptLeft} ${operator} ${promptRight}`;
-  const canCancelAcross = gcd(left.numerator, effectiveRight.denominator) > 1
-    || gcd(effectiveRight.numerator, left.denominator) > 1;
-  const methods: Method[] = [buildMethod(left, right, effectiveRight, divide, result, canCancelAcross, leftMixed, rightMixed, true, 'Sposób 1: sprawdź skracanie na krzyż')];
-  if (canCancelAcross) {
-    methods.push(buildMethod(left, right, effectiveRight, divide, result, false, leftMixed, rightMixed, false, 'Sposób 2: najpierw pomnóż, potem skróć'));
-  }
+  const methods: Method[] = [buildMethod(left, right, effectiveRight, divide, result, true, leftMixed, rightMixed, true, 'Sposób 1: sprawdź skracanie na krzyż')];
   const hint = divide
     ? `Dzielenie w zadaniu ${prompt} zamień na mnożenie przez odwrotność drugiego ułamka.`
     : form >= 2 ? `Przed mnożeniem w zadaniu ${prompt} zamień liczbę mieszaną na ułamek niewłaściwy.` : undefined;
@@ -125,13 +127,13 @@ function buildMethod(
     steps.push(fractionStep(
       'Sprawdź, czy da się skrócić na krzyż.',
       `${firstDivisor > 1 ? `Dzielisz ${left.numerator} i ${effectiveRight.denominator} przez ${firstDivisor}.` : `${left.numerator} i ${effectiveRight.denominator} nie mają wspólnego dzielnika.`} ${secondDivisor > 1 ? `Dzielisz ${effectiveRight.numerator} i ${left.denominator} przez ${secondDivisor}.` : `${effectiveRight.numerator} i ${left.denominator} nie mają wspólnego dzielnika.`}`,
-      `${fractionLatex(productLeft)} \\cdot ${fractionLatex(productRight)}`,
+      `${fractionLatex(left)} \\cdot ${fractionLatex(effectiveRight)}`,
     ));
   } else if (showCrossCheck) {
     steps.push(fractionStep(
       'Sprawdź, czy da się skrócić na krzyż.',
       `${left.numerator} i ${effectiveRight.denominator} nie mają wspólnego dzielnika. ${effectiveRight.numerator} i ${left.denominator} też nie. Tu nic nie skrócisz.`,
-      `${fractionLatex(productLeft)} \\cdot ${fractionLatex(productRight)}`,
+      `${fractionLatex(left)} \\cdot ${fractionLatex(effectiveRight)}`,
     ));
   }
 

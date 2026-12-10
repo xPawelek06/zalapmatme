@@ -1,5 +1,18 @@
 import { describe, expect, it } from 'vitest';
 import { generateTask } from '../../src/generators';
+import type { VNode } from '../../src/generators/visual';
+
+function visualExpression(nodes: VNode[]): string {
+  return nodes.map((node) => {
+    if (node.k === 'int') return String(node.v);
+    if (node.k === 'op') return node.v;
+    if (node.k === 'paren') return node.v;
+    if (node.k === 'neg') return `−(${visualExpression(node.body)})`;
+    if (node.k === 'pow') return `(${visualExpression(node.base)})^${node.exp}`;
+    if (node.k === 'box') return visualExpression(node.body);
+    throw new Error(`Nieoczekiwany węzeł w wyrażeniu całkowitym: ${node.k}`);
+  }).join(' ');
+}
 
 function evaluate(expression: string): number {
   const tokens = expression.match(/\\cdot|\d+|[()+−·:/^-]/g) ?? [];
@@ -72,6 +85,11 @@ describe('generatory kolejności działań', () => {
       for (const step of task.methods.flatMap((method) => method.steps)) {
         expect(step.latex, `${seed}: ${step.label}`).toBeDefined();
         expect(evaluate(step.latex!), `${seed}: ${step.latex}`).toBe(task.answer.kind === 'integer' ? task.answer.value : NaN);
+        expect(step.visual).toBeDefined();
+        expect(evaluate(visualExpression(step.visual!.line)), `${seed}: visual`).toBe(task.answer.kind === 'integer' ? task.answer.value : NaN);
+        for (const node of step.visual!.line) {
+          if (node.k === 'box') expect(evaluate(visualExpression(node.body))).toBe(evaluate(visualExpression(node.result)));
+        }
       }
       const literals = task.promptLatex.match(/\d+/g)?.map(Number) ?? [];
       expect(Math.max(...literals)).toBeLessThanOrEqual(type === 'kolejnosc-3' ? 12 : 100);
