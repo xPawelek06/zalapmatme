@@ -42,3 +42,4 @@
 - `f08d57624fe94ae99be9d0b49c54bc8da8c08456` | Dodaj generatory ułamków poziomów 1 do 3 | `npm run check` przeszło.
 - `9767802ea10ffbe533fc775d5ab78686b81927fe` | Zachowaj formę podczas losowania ułamków | `npm run check` przeszło.
 - `a513716ad5efc88b42d0c9cafca3ba8572863726` | Sprawdź ćwiczenia dla tematu ułamków | `npm run check` przeszło.
+- `f847de6b3d3c6ffeefa199ae79451c3853946199` | Odhacz kryteria Etapu 3 | `npm run check` przeszło.
