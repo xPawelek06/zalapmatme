@@ -1,0 +1,94 @@
+<section class="order-graph" aria-labelledby="stairs-title">
+  <h2 id="stairs-title">Schody</h2>
+  <p>Schodzisz z góry na dół. Nie wejdziesz niżej, dopóki na wyższym stopniu coś zostało.</p>
+  <div class="stairs card">
+    <div class="axis"><b>najpierw</b><div class="axis-line"></div><span>na końcu</span></div>
+    <div class="steps">
+      <div class="stair" data-level="1"><span class="number">1</span><span class="symbol">( )</span><span><b>Nawiasy</b><small>najpierw to, co w środku</small></span></div>
+      <div class="stair" data-level="2"><span class="number">2</span><span class="symbol">x² √</span><b>Potęgi i pierwiastki</b></div>
+      <div class="stair" data-level="3"><span class="number">3</span><span class="symbol">· :</span><span><b>Mnożenie i dzielenie</b><small>równorzędne</small><em>od lewej do prawej</em></span></div>
+      <div class="stair" data-level="4"><span class="number">4</span><span class="symbol">+ −</span><span><b>Dodawanie i odejmowanie</b><small>równorzędne</small><em>od lewej do prawej</em></span></div>
+    </div>
+  </div>
+  <h2>Przykład krok po kroku</h2>
+  <div class="card example" data-example>
+    <div class="equation" aria-live="polite"></div>
+    <p class="explanation" aria-live="polite"></p>
+    <div class="controls"><button type="button" data-back>Wstecz</button><button type="button" data-next>Dalej</button><span data-count></span></div>
+    <p class="why"><b>Po co ta kolejność?</b> To umowa, żeby każdy z tego samego zapisu dostał ten sam wynik. Długopis za 2 zł i 3 zeszyty po 6 zł to 2 + 3 · 6 = 20 zł. Gdyby liczyć po kolei od lewej, wyszłoby (2 + 3) · 6 = 30 zł, czyli za dużo.</p>
+  </div>
+</section>
+
+<script>
+  const examples = [
+    { level: 0, expression: ['2 + 3 · (5 − 1)² : 8'], text: 'Mamy tu wszystkie 4 stopnie. Idziemy po kolei od stopnia 1 i za każdym razem liczymy jedno działanie.' },
+    { level: 1, expression: ['2 + 3 · ', '(5 − 1)', '² : 8'], result: '4', text: 'Stopień 1, nawias. Najpierw to, co w nawiasie: 5 − 1 = 4.' },
+    { level: 2, expression: ['2 + 3 · ', '4²', ' : 8'], result: '16', text: 'Stopień 2, potęga. 4² = 4 · 4 = 16. Nawiasów już nie ma, więc teraz potęga.' },
+    { level: 3, expression: ['2 + ', '3 · 16', ' : 8'], result: '48', text: 'Stopień 3, mnożenie i dzielenie. Są równorzędne, więc liczymy od lewej. Pierwsze od lewej jest mnożenie: 3 · 16 = 48.' },
+    { level: 3, expression: ['2 + ', '48 : 8', ''], result: '6', text: 'Dalej stopień 3. Zostało dzielenie: 48 : 8 = 6. Dodawanie musi poczekać, bo jest niżej.' },
+    { level: 4, expression: ['', '2 + 6', ''], result: '8', text: 'Stopień 4, dodawanie. 2 + 6 = 8.' },
+    { level: 5, expression: ['8'], text: 'Wynik: 8. Sprawdź się: ile wyjdzie, jeśli policzysz od lewej bez kolejności? (2 + 3) · 4² : 8 = 10. Inny wynik, dlatego kolejność jest ważna.' },
+  ];
+  document.querySelectorAll<HTMLElement>('[data-example]').forEach((root) => {
+    const equation = root.querySelector<HTMLElement>('.equation')!;
+    const explanation = root.querySelector<HTMLElement>('.explanation')!;
+    const back = root.querySelector<HTMLButtonElement>('[data-back]')!;
+    const next = root.querySelector<HTMLButtonElement>('[data-next]')!;
+    const count = root.querySelector<HTMLElement>('[data-count]')!;
+    const stairs = root.closest('.order-graph')!.querySelectorAll<HTMLElement>('[data-level]');
+    let index = 0;
+    function render() {
+      const step = examples[index]!;
+      const history = examples.slice(0, index).map((item) => item.expression.join('')).join(' = ');
+      const current = step.expression.length === 3
+        ? `${step.expression[0]}<mark>${step.expression[1]}<small>↓ ${step.result}</small></mark>${step.expression[2]}`
+        : step.expression[0];
+      equation.innerHTML = `${history ? `<div class="history">${history}</div><span>= </span>` : ''}${current}`;
+      explanation.textContent = step.text;
+      count.textContent = `Krok ${index} z ${examples.length - 1}`;
+      back.disabled = index === 0;
+      next.disabled = index === examples.length - 1;
+      stairs.forEach((stair) => {
+        const level = Number(stair.dataset.level);
+        stair.classList.toggle('active', level === step.level);
+        stair.classList.toggle('done', step.level > 0 && level < step.level);
+      });
+    }
+    back.addEventListener('click', () => { if (index > 0) { index--; render(); } });
+    next.addEventListener('click', () => { if (index < examples.length - 1) { index++; render(); } });
+    render();
+  });
+</script>
+
+<style>
+  .order-graph { margin-block: 32px; }
+  .order-graph > p { color: var(--color-ink-muted); }
+  .card { background: var(--color-surface); border: 1px solid var(--color-grid); border-radius: var(--radius-m); padding: var(--space-5); }
+  .stairs { display: grid; grid-template-columns: 34px 1fr; gap: 12px; }
+  .axis { display: flex; flex-direction: column; align-items: center; color: var(--color-ink-muted); font-size: 13px; }
+  .axis span { writing-mode: vertical-rl; transform: rotate(180deg); }
+  .axis-line { flex: 1; width: 2px; margin: 6px 0; background: var(--color-grid); }
+  .steps { display: flex; flex-direction: column; gap: 10px; }
+  .stair { display: grid; grid-template-columns: 44px 96px 1fr; align-items: center; gap: 14px; padding: 12px 16px; border: 2px solid var(--color-grid); border-radius: var(--radius-m); background: var(--color-surface); }
+  .stair:nth-child(2) { margin-left: 6%; } .stair:nth-child(3) { margin-left: 12%; } .stair:nth-child(4) { margin-left: 18%; }
+  .number { display: grid; width: 36px; height: 36px; place-items: center; border: 2px solid var(--color-grid); border-radius: 50%; font-weight: 700; }
+  .symbol { text-align: center; font-size: 28px; font-weight: 700; }
+  .stair small,.stair em { display: block; color: var(--color-ink-muted); font-size: 15px; font-style: normal; }
+  .stair em { display: inline-block; margin-top: 2px; padding: 0 8px; border-radius: var(--radius-s); background: var(--color-accent-soft); color: var(--color-accent); font-weight: 700; }
+  .stair.active { border-color: var(--color-accent); background: var(--color-accent-soft); }
+  .stair.active .number { border-color: var(--color-accent); background: var(--color-accent); color: white; }
+  .stair.done { opacity: .55; }
+  .example { margin-top: 20px; }
+  .equation { min-height: 120px; font-size: 30px; font-weight: 700; overflow-x: auto; }
+  .history { color: var(--color-ink-muted); font-size: 22px; font-weight: 400; }
+  mark { position: relative; padding: 0 6px 48px; border: 2px solid var(--color-accent); border-radius: var(--radius-s); background: var(--color-accent-soft); white-space: nowrap; }
+  mark small { position: absolute; top: 100%; left: 50%; color: var(--color-accent); font-size: 17px; transform: translateX(-50%); }
+  .explanation { min-height: 60px; padding: 8px 14px; border-left: 4px solid var(--color-accent); background: var(--color-paper); }
+  .controls { display: flex; align-items: center; gap: var(--space-3); margin-top: var(--space-4); }
+  .controls button { min-height: 44px; padding: 8px 16px; border: 2px solid var(--color-accent); border-radius: var(--radius-s); background: var(--color-surface); color: var(--color-accent); font: inherit; font-weight: 700; cursor: pointer; }
+  .controls [data-next] { background: var(--color-accent); color: var(--color-accent-ink); }
+  .controls button:disabled { opacity: .45; cursor: default; }
+  .controls [data-count] { margin-left: auto; color: var(--color-ink-muted); font-size: 15px; }
+  .why { color: var(--color-ink-muted); font-size: 16px; }
+  @media (max-width: 640px) { .stair { grid-template-columns: 36px 70px 1fr; } .stair:nth-child(n) { margin-left: 0; } .card { padding: var(--space-4); } }
+</style>
