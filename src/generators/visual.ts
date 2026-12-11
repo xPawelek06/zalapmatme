@@ -36,3 +36,13 @@ export interface StepVisual {
   list?: MultiplesList;
   stage: number;
 }
+
+/** Zamienia każdą ramkę (także zagnieżdżoną w potędze albo minusie) na jej treść („body”) albo wynik („result”). */
+export function resolveBoxes(nodes: VNode[], use: 'body' | 'result'): VNode[] {
+  return nodes.flatMap((node): VNode[] => {
+    if (node.k === 'box') return resolveBoxes(node[use], use);
+    if (node.k === 'pow') return [{ ...node, base: resolveBoxes(node.base, use) }];
+    if (node.k === 'neg') return [{ ...node, body: resolveBoxes(node.body, use) }];
+    return [node];
+  });
+}

@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { answerToLatex } from '../../lib/answers';
 import { generateTask, type Task } from '../../generators';
 import StepVisual from './StepVisual';
+import { resolveBoxes } from '../../generators/visual';
 
 const names = ['łatwy', 'średni', 'trudny'];
 
@@ -75,13 +76,14 @@ export default function Exercise({ levels }: Props) {
     const seen = new Set<string>();
     const states = method.steps.slice(0, stepIndex).flatMap((step) => {
       if (!step.visual) return [];
-      const line = step.visual.line.flatMap((node) => node.k === 'box' ? node.result : [node]);
+      const line = resolveBoxes(step.visual.line, 'result');
       const key = JSON.stringify(line);
       if (seen.has(key)) return [];
       seen.add(key);
       return [{ visual: { ...step.visual, line }, key }];
     });
-    const current = method.steps[stepIndex]?.visual?.line.flatMap((node) => node.k === 'box' ? node.body : [node]);
+    const currentLine = method.steps[stepIndex]?.visual?.line;
+    const current = currentLine && resolveBoxes(currentLine, 'body');
     if (current && states.at(-1)?.key === JSON.stringify(current)) states.pop();
     return states;
   })();
