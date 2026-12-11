@@ -9,6 +9,19 @@ interface Props {
 }
 
 type Verdict = { kind: 'empty' } | { kind: 'all' } | { kind: 'none' } | { kind: 'some'; good: number; total: number };
+type Solution = 'none' | 'errors' | 'full';
+
+/** Każde „Sprawdź” ustawia widok kroków od nowa: część dobrze → kroki z błędem, inaczej bez kroków. */
+export function solutionAfterCheck(verdict: Verdict): Solution {
+  return verdict.kind === 'some' ? 'errors' : 'none';
+}
+
+export function verdictFor(results: boolean[]): Verdict {
+  const good = results.filter(Boolean).length;
+  if (good === results.length) return { kind: 'all' };
+  if (good === 0) return { kind: 'none' };
+  return { kind: 'some', good, total: results.length };
+}
 
 const Rich = ({ text, as: Tag = 'span', className }: { text: string; as?: 'span' | 'p' | 'div'; className?: string }) =>
   <Tag className={className} dangerouslySetInnerHTML={{ __html: richText(text) }} />;
@@ -20,7 +33,7 @@ export default function CheckTask({ task, onNext }: Props) {
   const [values, setValues] = useState<string[][]>(empty);
   const [results, setResults] = useState<FieldResult[] | null>(null);
   const [verdict, setVerdict] = useState<Verdict | null>(null);
-  const [solution, setSolution] = useState<'none' | 'errors' | 'full'>('none');
+  const [solution, setSolution] = useState<Solution>('none');
 
   useEffect(() => { setValues(empty); setResults(null); setVerdict(null); setSolution('none'); }, [empty]);
 
@@ -30,14 +43,13 @@ export default function CheckTask({ task, onNext }: Props) {
 
   function check() {
     if (values.every((row) => row.every((cell) => cell.trim() === ''))) {
-      setVerdict({ kind: 'empty' }); setResults(null); return;
+      setVerdict({ kind: 'empty' }); setResults(null); setSolution('none'); return;
     }
     const next = task.fields.map((field, index) => checkField(field, values[index] ?? []));
-    const good = next.filter((result) => result.ok).length;
+    const verdictNow = verdictFor(next.map((result) => result.ok));
     setResults(next);
-    if (good === next.length) { setVerdict({ kind: 'all' }); setSolution((s) => s === 'errors' ? 'none' : s); }
-    else if (good === 0) { setVerdict({ kind: 'none' }); setSolution((s) => s === 'errors' ? 'none' : s); }
-    else { setVerdict({ kind: 'some', good, total: next.length }); setSolution((s) => s === 'full' ? 'full' : 'errors'); }
+    setVerdict(verdictNow);
+    setSolution(solutionAfterCheck(verdictNow));
   }
 
   const wrongSteps = new Set(task.fields.filter((_, index) => results && !results[index]!.ok).map((field) => field.step));

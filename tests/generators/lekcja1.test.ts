@@ -6,7 +6,7 @@ import { checkField, type InputTask } from '../../src/generators/input-task';
 import { lesson1Check } from '../../src/generators/ulamki-lekcje/czym-jest-ulamek';
 import { fractionWords } from '../../src/lib/fraction-words';
 import { barSvg, pieSvg, richText } from '../../src/lib/fraction-pictures';
-import CheckTask from '../../src/components/exercise/CheckTask';
+import CheckTask, { solutionAfterCheck, verdictFor } from '../../src/components/exercise/CheckTask';
 
 // Tabela kontrolna wpisana ręcznie, niezależnie od src/lib/fraction-words.ts (docs/content.md).
 const CONTROL: [number, number, string][] = [
@@ -139,5 +139,63 @@ describe('sprawdzanie pól', () => {
     expect(count(html, /<input/g)).toBe(4);
     expect(html).toContain('>Sprawdź</button>');
     expect(html).toContain('>Sprawdź rozwiązanie</button>');
+  });
+});
+
+// Formy mianownika przepisane osobno z docs/content.md; reguła zapisana inaczej niż w kodzie (jawne zbiory liczb).
+const FORMS: Record<number, [string, string, string]> = {
+  2: ['druga', 'drugie', 'drugich'], 3: ['trzecia', 'trzecie', 'trzecich'], 4: ['czwarta', 'czwarte', 'czwartych'],
+  5: ['piąta', 'piąte', 'piątych'], 6: ['szósta', 'szóste', 'szóstych'], 7: ['siódma', 'siódme', 'siódmych'],
+  8: ['ósma', 'ósme', 'ósmych'], 9: ['dziewiąta', 'dziewiąte', 'dziewiątych'], 10: ['dziesiąta', 'dziesiąte', 'dziesiątych'],
+  11: ['jedenasta', 'jedenaste', 'jedenastych'], 12: ['dwunasta', 'dwunaste', 'dwunastych'], 100: ['setna', 'setne', 'setnych'],
+};
+const PLURAL_NUMERATORS = new Set([2, 3, 4, 22, 23, 24, 32, 33, 34, 42, 43, 44, 52, 53, 54, 62, 63, 64, 72, 73, 74, 82, 83, 84, 92, 93, 94]);
+
+describe('zapis słowny: wszystkie pary', () => {
+  it('każda para p < d ma właściwą formę mianownika, a licznik 2 na końcu to „dwie”', () => {
+    for (const d of Object.keys(FORMS).map(Number)) for (let p = 1; p < d; p++) {
+      const words = fractionWords(p, d);
+      const expected = p === 1 ? FORMS[d]![0] : PLURAL_NUMERATORS.has(p) ? FORMS[d]![1] : FORMS[d]![2];
+      expect(words.endsWith(` ${expected}`)).toBe(true);
+      if (p % 10 === 2 && p !== 12) expect(words).toMatch(/(^| )dwie /);
+      if (p === 1) expect(words.startsWith('jedna ')).toBe(true);
+    }
+  });
+});
+
+describe('pola liczone niezależnie', () => {
+  it('poziom 1: „Wszystkich części” i „Zamalowanych części” zgadzają się z rysunkiem', () => {
+    for (const task of tasks('ulamki-l1-1')) {
+      const d = count(task.picture!, /data-part=/g), p = count(task.picture!, /data-shaded="1"/g);
+      expect(task.fields.map((f) => f.answer)).toEqual([d, p, [p, d]]);
+    }
+  });
+  it('poziom 3: pola odczytane z rysunku albo z treści zadania', () => {
+    for (const task of tasks('ulamki-l1-3')) {
+      const answers = task.fields.map((f) => f.answer);
+      const asFraction = task.prompt.match(/^Zapisz jako ułamek: (\d+) : (\d+)$/);
+      const asDivision = task.prompt.match(/^Zapisz jako dzielenie: \{\{(\d+)\/(\d+)\}\}$/);
+      const eaten = task.prompt.match(/na (\d+) równych kawałków\. Zjedzono (\d+)/);
+      if (asFraction) expect(answers).toEqual([[Number(asFraction[1]), Number(asFraction[2])]]);
+      else if (asDivision) expect(answers).toEqual([Number(asDivision[1]), Number(asDivision[2])]);
+      else if (eaten) { const d = Number(eaten[1]), q = d - Number(eaten[2]); expect(answers).toEqual([d, q, [q, d]]); }
+      else {
+        const d = count(task.picture!, /data-part=/g), q = d - count(task.picture!, /data-shaded="1"/g);
+        expect(answers).toEqual([d, q, [q, d]]);
+      }
+    }
+  });
+});
+
+describe('CheckTask: przejścia po „Sprawdź”', () => {
+  it('ocena całości', () => {
+    expect(verdictFor([true, true])).toEqual({ kind: 'all' });
+    expect(verdictFor([false, false])).toEqual({ kind: 'none' });
+    expect(verdictFor([true, false, true])).toEqual({ kind: 'some', good: 2, total: 3 });
+  });
+  it('po otwartym rozwiązaniu: część dobrze pokazuje kroki z błędem, wszystko źle chowa kroki (review 4d)', () => {
+    expect(solutionAfterCheck({ kind: 'some', good: 1, total: 2 })).toBe('errors');
+    expect(solutionAfterCheck({ kind: 'none' })).toBe('none');
+    expect(solutionAfterCheck({ kind: 'all' })).toBe('none');
   });
 });

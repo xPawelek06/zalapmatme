@@ -38,7 +38,7 @@ export function generateLesson1Level1(seed: number): InputTask {
       { label: 'Policz zamalowane części', text: `Zamalowanych części: ${p}. To licznik.` },
       { label: 'Zapisz ułamek', text: `{{${p}/${d}}}, czyli ${fractionWords(p, d)}.` },
     ],
-    hint: `Mianownik to liczba wszystkich części: ${p} zamalowane z ${d} to {{${p}/${d}}}, a nie {{${p}/${d - p}}}.`,
+    hint: `Mianownik to liczba wszystkich części, nie tylko niezamalowanych. Zamalowanych części: ${p}, wszystkich: ${d}, więc {{${p}/${d}}}, a nie {{${p}/${d - p}}}.`,
   };
 }
 
