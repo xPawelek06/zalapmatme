@@ -24,7 +24,7 @@ export interface Lesson {
 /** Lekcje działu Ułamki, tabela w docs/content.md („Dział: Ułamki”). */
 export const fractionLessons: Lesson[] = [
   { number: 1, slug: 'czym-jest-ulamek', title: 'Czym jest ułamek', description: 'licznik, mianownik, kreska ułamkowa, jak czytać', ready: true, inputLevels: ['ulamki-l1-1', 'ulamki-l1-2', 'ulamki-l1-3'] },
-  { number: 2, slug: 'wlasciwe-niewlasciwe-mieszane', title: 'Ułamki właściwe, niewłaściwe i liczby mieszane', description: 'zamiana w obie strony', ready: false },
+  { number: 2, slug: 'wlasciwe-niewlasciwe-mieszane', title: 'Ułamki właściwe, niewłaściwe i liczby mieszane', description: 'zamiana w obie strony', ready: true, inputLevels: ['ulamki-l2-1', 'ulamki-l2-2', 'ulamki-l2-3'] },
   { number: 3, slug: 'rozszerzanie', title: 'Rozszerzanie ułamków', description: 'ten sam ułamek, inny zapis', ready: false },
   { number: 4, slug: 'skracanie', title: 'Skracanie ułamków', description: 'najprostszy zapis ułamka', ready: false },
   { number: 5, slug: 'porownywanie', title: 'Porównywanie ułamków', description: 'który większy i dlaczego', ready: false },

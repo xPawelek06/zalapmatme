@@ -98,6 +98,14 @@ Odbiór Pawła 2026-12-11: 4c i 5 nieodebrane. Decyzje Pawła:
 - [ ] Review Codexa (`docs/goals.md`, „Review 4d”)
 - [ ] Odbiór Pawła w przeglądarce (dopiero potem lekcja 2)
 
+### Etap 4e: Ułamki, lekcja 2 (2026-12-11, zrobił Claude Code, raport `docs/raporty/etap-4e.md`)
+- [x] Makieta `docs/mockups/ulamki-lekcja-2.html` zatwierdzona przez Pawła (poprawki: „Na co uważać” z łapką, jaśniejsza uwaga o mianowniku)
+- [x] Lekcja 2 „Ułamki właściwe, niewłaściwe i liczby mieszane”, ćwiczenia `ulamki-l2-1…3`, nowe pola: liczba mieszana i wybór
+- [x] Ramka „Na co uważać” z łapką wszędzie (lekcje, zadania z polami, ćwiczenia tematów)
+- [x] Testy niezależne `tests/generators/lekcja2.test.ts`
+- [ ] Odbiór Pawła w przeglądarce
+- [ ] Review Codexa (wąski goal, tylko czytanie plików)
+
 ### Etap 5: Potęgi
 Stan: zrobiony przez Claude Code 2026-12-10, **nieodebrany 2026-12-11, wstrzymany do końca działu Ułamki** (raport `docs/raporty/etap-5.md`). Potem potęgi przerabiamy schematem z ułamków (dział z lekcjami). Uwagi Pawła z odbioru:
 - Na górze wstęp: definicja formalna potęgi, pod nią prostym językiem, rysunek z nazwami „podstawa” i „wykładnik”. Teraz „czym jest potęga” wyjaśnia tylko zakładka przykładu „Wartość potęgi”.

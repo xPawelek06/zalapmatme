@@ -166,6 +166,10 @@ Komponent `CheckTask` (ćwiczenia lekcji i „Sprawdź się”). Uczeń wpisuje 
 - Przyciski **zawsze widoczne**: „Sprawdź” (główny) i „Sprawdź rozwiązanie” (drugorzędny, pokazuje pełne kroki i „Uważaj”). Po komplecie dobrych odpowiedzi w ćwiczeniach dochodzi „Następne zadanie”. Enter w polu = „Sprawdź”. „Inne zadanie” mały link w rogu.
 - Po „Sprawdź”: przy każdym polu ✓ na zielonym tle albo ✗ na czerwonym, pole z zieloną albo czerwoną ramką. Ocena całości: wszystko dobrze „✓ Dobrze!”; wszystko źle „✗ Wszystko źle. Popraw i kliknij „Sprawdź” albo zobacz rozwiązanie.” (bez kroków); część dobrze „✗ N z M dobrze. Zobacz, gdzie jest błąd:” i od razu rozpisane kroki, krok z błędnym polem na czerwonym tle z dopiskiem „Tu jest błąd.”. Puste pola: „Najpierw wpisz odpowiedź w pola.” (nie „wszystko źle”).
 - Słowa: bez rozróżniania wielkości liter, spacji i polskich znaków; bez ogonków uznane z przypomnieniem „Pamiętaj o polskich literach: …”.
+- Rodzaje pól (od lekcji 2): liczba (jedno okienko), ułamek (licznik nad kreską, mianownik pod), **liczba mieszana** (okienko na część całkowitą, obok ułamek), **wybór** (przyciski, np. „właściwy / niewłaściwy”; wybrany fioletowy, po sprawdzeniu zielony albo czerwony), słowa.
+
+### Ramka „Na co uważać” (decyzja Pawła 2026-12-11, wzór `docs/mockups/ulamki-lekcja-2.html`)
+Zamiast „Uważaj:” (za ostre). Jeden rząd: łapka (logo) po lewej, obok napis „Na co” nad „uważać” oddzielony cienką fioletową kreską, dalej tekst. Wszystko wyśrodkowane w pionie. Na telefonie (≤ 640 px) łapka i napis w pierwszym rzędzie, tekst pod spodem. Ten sam wygląd wszędzie: w treści lekcji (`Uwaga.astro`), pod rozwiązaniem zadań z polami (`exercise/Uwaga.tsx`) i w ćwiczeniach tematów (`Exercise.tsx`).
 
 ### Strona lekcji `/tematy/<dział>/<lekcja>/` (od Etapu 4d)
 Wspólny szablon dla każdej lekcji każdego działu.

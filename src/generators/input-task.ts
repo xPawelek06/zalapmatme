@@ -4,7 +4,11 @@
 export type InputField =
   | { kind: 'num'; label: string; answer: number; step: number }
   | { kind: 'frac'; label: string; answer: [number, number]; step: number }
-  | { kind: 'text'; label: string; answer: string; step: number };
+  | { kind: 'text'; label: string; answer: string; step: number }
+  /** liczba mieszana: [część całkowita, licznik, mianownik] */
+  | { kind: 'mixed'; label: string; answer: [number, number, number]; step: number }
+  /** wybór jednej z odpowiedzi przyciskiem */
+  | { kind: 'choice'; label: string; options: string[]; answer: string; step: number };
 
 export interface InputStep { label: string; text: string }
 
@@ -35,11 +39,20 @@ export function parseWholeNumber(value: string): number | null {
 
 export interface FieldResult { ok: boolean; parts: boolean[]; missingDiacritics: boolean }
 
-/** Sprawdza jedno pole. values: jedna wartość albo dwie (licznik, mianownik). */
+/** Ile okienek ma pole: ułamek 2, liczba mieszana 3, reszta 1. */
+export function fieldParts(field: InputField): number {
+  return field.kind === 'frac' ? 2 : field.kind === 'mixed' ? 3 : 1;
+}
+
+/** Sprawdza jedno pole. values: wartości kolejnych okienek pola. */
 export function checkField(field: InputField, values: string[]): FieldResult {
-  if (field.kind === 'frac') {
-    const parts = field.answer.map((expected, index) => parseWholeNumber(values[index] ?? '') === expected);
+  if (field.kind === 'frac' || field.kind === 'mixed') {
+    const parts = (field.answer as number[]).map((expected, index) => parseWholeNumber(values[index] ?? '') === expected);
     return { ok: parts.every(Boolean), parts, missingDiacritics: false };
+  }
+  if (field.kind === 'choice') {
+    const ok = values[0] === field.answer;
+    return { ok, parts: [ok], missingDiacritics: false };
   }
   if (field.kind === 'num') {
     const ok = parseWholeNumber(values[0] ?? '') === field.answer;

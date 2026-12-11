@@ -205,6 +205,15 @@ Przykłady kontrolne (do testu): 1/2 „jedna druga”, 3/4 „trzy czwarte”, 
 
 **Test niezależny:** tabela odmiany w teście wpisana osobno od generatora, wszystkie przykłady kontrolne wyżej; dla każdej pary p 1–99, d 2–10 i 100, p < d: zapis słowny = zapis z tabeli testu; rysunek ma dokładnie d części i dokładnie p zamalowanych (liczone w danych rysunku); poziom 3: NWD(licznik, mianownik) = 1; 1000 ziaren na poziom bez wyjątku.
 
+### Lekcja 2: Ułamki właściwe, niewłaściwe i liczby mieszane (`wlasciwe-niewlasciwe-mieszane`)
+Treść lekcji: dosłownie z zatwierdzonej makiety `docs/mockups/ulamki-lekcja-2.html` (Paweł 2026-12-11), kod `src/components/lessons/WlasciweNiewlasciweMieszane.astro`. Kolejno: definicje właściwego i niewłaściwego + „Prościej” + trzy karty (3/4, 4/4 = 1, 5/4); liczba mieszana (definicja z nazwami części: część całkowita, część ułamkowa), duże 2 3/4 z podpisami, czytanie; zamiana na liczbę mieszaną (11/4, przepis w 4 krokach, reszta 0: 8/4 = 2); zamiana na ułamek niewłaściwy (2 3/4, 3 kroki, krótki zapis (2 · 4 + 3)/4); ramka „Na co uważać”; „Sprawdź się”: 7/3 = 2 1/3 (pole liczby mieszanej) i 2 1/5 = 11/5.
+
+**Ćwiczenia lekcji 2** (`ulamki-l2-1…3`, `src/generators/ulamki-lekcje/wlasciwe-niewlasciwe-mieszane.ts`):
+- **Poziom 1**, po równo: (a) „Jaki to ułamek: n/d?”, przyciski „właściwy / niewłaściwy”, d 2–12, licznik mniejszy, równy albo większy (do 2d + 3); (b) rysunek: 1–3 całe koła + jedno częściowo zamalowane, d 2–8, pola „Całych kół”, „Część ostatniego koła” (ułamek), „Liczba mieszana”.
+- **Poziom 2**, po równo: (a) „Zamień na liczbę mieszaną: n/d”, d 2–9, część całkowita 1–5, pola „Wynik dzielenia”, „Reszta”, „Liczba mieszana”; (b) „Zamień na ułamek niewłaściwy: w r/d”, d 3–9 (bez 2, bo etykieta „Całości w drugich” brzmi źle), w 1–5, pola „Całości w <mianownik w dopełniaczu>” (np. „w siódmych”), „Licznik”, „Ułamek”.
+- **Poziom 3**, po równo: (a) jak 2a, ale d 5–12, część całkowita 4–12, w 1/4 zadań reszta 0 (wtedy pole „Wynik” to liczba całkowita, podpowiedź „Nie piszesz 4 0/9”); (b) jak 2b, d 6–12, w 4–9; (c) „<Imię> ma w r/d pizzy. Każda pizza ma d kawałków/kawałki. Ile kawałków ma <Imię> i jaki to ułamek pizzy?”, pola „Kawałki w całych pizzach”, „Wszystkich kawałków”, „Jako ułamek”.
+- Odmiana po liczbie przez `plural` (`src/lib/fraction-words.ts`): „4 kawałki”, „5 kawałków”. Przy okazji poprawione w lekcji 1: „na 4 równe kawałki” zamiast „na 4 równych kawałków”.
+
 ## Temat: Ułamki (`ulamki`, klasa 7, dział „Liczby i działania”)
 
 **Wszystkie poziomy:** ścieżka 6 stopni: 1 liczby mieszane → ułamki niewłaściwe, 2 potęgi, 3 dzielenie → mnożenie przez odwrotność, 4 mnożenie (najpierw na krzyż), 5 dodawanie i odejmowanie od lewej (wspólny mianownik), 6 wynik (skróć, wyłącz całości). Kroki idą po ścieżce, stopnie, których w zadaniu nie ma, pomijasz. Zdania i adnotacje każdego rodzaju kroku dosłownie według mockupu `ulamki-sciezka.html` (liczby z zadania):

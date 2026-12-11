@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
-import { checkField, type FieldResult, type InputField, type InputTask } from '../../generators/input-task';
+import { checkField, fieldParts, type FieldResult, type InputField, type InputTask } from '../../generators/input-task';
+import Uwaga from './Uwaga';
 import { richText } from '../../lib/fraction-pictures';
 
 interface Props {
@@ -26,10 +27,8 @@ export function verdictFor(results: boolean[]): Verdict {
 const Rich = ({ text, as: Tag = 'span', className }: { text: string; as?: 'span' | 'p' | 'div'; className?: string }) =>
   <Tag className={className} dangerouslySetInnerHTML={{ __html: richText(text) }} />;
 
-function partsOf(field: InputField): number { return field.kind === 'frac' ? 2 : 1; }
-
 export default function CheckTask({ task, onNext }: Props) {
-  const empty = useMemo(() => task.fields.map((field) => Array.from({ length: partsOf(field) }, () => '')), [task]);
+  const empty = useMemo(() => task.fields.map((field) => Array.from({ length: fieldParts(field) }, () => '')), [task]);
   const [values, setValues] = useState<string[][]>(empty);
   const [results, setResults] = useState<FieldResult[] | null>(null);
   const [verdict, setVerdict] = useState<Verdict | null>(null);
@@ -80,7 +79,13 @@ export default function CheckTask({ task, onNext }: Props) {
     <span className="in">
       {field.kind === 'frac'
         ? <span className="frin">{input(index, 0, `${field.label}, licznik`)}<span className="line" />{input(index, 1, `${field.label}, mianownik`)}</span>
-        : input(index, 0, field.label, field.kind === 'text')}
+        : field.kind === 'mixed'
+          ? <span className="mxin">{input(index, 0, `${field.label}, część całkowita`)}<span className="frin">{input(index, 1, `${field.label}, licznik`)}<span className="line" />{input(index, 2, `${field.label}, mianownik`)}</span></span>
+          : field.kind === 'choice'
+            ? <span className={`choice ${results?.[index] ? (results[index]!.ok ? 'okc' : 'badc') : ''}`} role="group" aria-label={field.label}>
+                {field.options.map((option) => <button type="button" key={option} aria-pressed={values[index]?.[0] === option} onClick={() => setValue(index, 0, option)}>{option}</button>)}
+              </span>
+            : input(index, 0, field.label, field.kind === 'text')}
       {mark(index)}
     </span>
   </div>;
@@ -105,7 +110,7 @@ export default function CheckTask({ task, onNext }: Props) {
             <b>{step.label}</b>{wrong && <span className="stepwrong">Tu jest błąd.</span>}<Rich text={step.text} />
           </div></li>;
         })}</ol>
-        <div className="uwaga"><b>Uważaj:</b> <Rich text={task.hint} /></div>
+        <Uwaga html={richText(task.hint)} />
       </>}
     </div>
     <div className="actions">

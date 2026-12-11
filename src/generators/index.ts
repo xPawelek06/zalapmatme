@@ -8,6 +8,7 @@ import { generateLevel1 as generatePowersLevel1 } from './potegi/level1';
 import { generateLevel2 as generatePowersLevel2 } from './potegi/level2';
 import { generateLevel3 as generatePowersLevel3 } from './potegi/level3';
 import { generateLesson1Level1, generateLesson1Level2, generateLesson1Level3 } from './ulamki-lekcje/czym-jest-ulamek';
+import { generateLesson2Level1, generateLesson2Level2, generateLesson2Level3 } from './ulamki-lekcje/wlasciwe-niewlasciwe-mieszane';
 import type { InputGenerator, InputTask } from './input-task';
 import type { Answer } from '../lib/answers';
 import type { StepVisual } from './visual';
@@ -52,6 +53,9 @@ export const inputGenerators: Record<string, InputGenerator> = {
   'ulamki-l1-1': generateLesson1Level1,
   'ulamki-l1-2': generateLesson1Level2,
   'ulamki-l1-3': generateLesson1Level3,
+  'ulamki-l2-1': generateLesson2Level1,
+  'ulamki-l2-2': generateLesson2Level2,
+  'ulamki-l2-3': generateLesson2Level3,
 };
 
 export function generateInputTask(type: string, seed: number): InputTask {

@@ -108,7 +108,7 @@ describe('treść ćwiczeń liczona w teście', () => {
         const d = count(task.picture, /data-part=/g), p = count(task.picture, /data-shaded="1"/g);
         expect(frac!.answer).toEqual([d - p, d]);
       }
-      const eaten = task.prompt.match(/na (\d+) równych kawałków\. Zjedzono (\d+)/);
+      const eaten = task.prompt.match(/na (\d+) równ(?:ych kawałków|e kawałki)\. Zjedzono (\d+)/);
       if (eaten) expect(frac!.answer).toEqual([Number(eaten[1]) - Number(eaten[2]), Number(eaten[1])]);
     }
   });
@@ -175,7 +175,7 @@ describe('pola liczone niezależnie', () => {
       const answers = task.fields.map((f) => f.answer);
       const asFraction = task.prompt.match(/^Zapisz jako ułamek: (\d+) : (\d+)$/);
       const asDivision = task.prompt.match(/^Zapisz jako dzielenie: \{\{(\d+)\/(\d+)\}\}$/);
-      const eaten = task.prompt.match(/na (\d+) równych kawałków\. Zjedzono (\d+)/);
+      const eaten = task.prompt.match(/na (\d+) równ(?:ych kawałków|e kawałki)\. Zjedzono (\d+)/);
       if (asFraction) expect(answers).toEqual([[Number(asFraction[1]), Number(asFraction[2])]]);
       else if (asDivision) expect(answers).toEqual([Number(asDivision[1]), Number(asDivision[2])]);
       else if (eaten) { const d = Number(eaten[1]), q = d - Number(eaten[2]); expect(answers).toEqual([d, q, [q, d]]); }

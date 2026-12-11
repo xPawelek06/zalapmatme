@@ -54,3 +54,15 @@ export function denominatorWord(d: number, form: DenominatorForm): string {
 export function fractionWords(n: number, d: number): string {
   return `${numeratorWords(n)} ${denominatorWord(d, denominatorForm(n))}`;
 }
+
+/** Odmiana rzeczownika po liczbie: 1 → one, 2–4 (bez 12–14, też 22–24…) → few, reszta → many. */
+export function plural(count: number, one: string, few: string, many: string): string {
+  if (count === 1) return one;
+  const last = count % 10, lastTwo = count % 100;
+  return last >= 2 && last <= 4 && !(lastTwo >= 12 && lastTwo <= 14) ? few : many;
+}
+
+/** „4 równe kawałki”, „5 równych kawałków”. */
+export function equalPieces(count: number): string {
+  return `${count} ${plural(count, 'równy kawałek', 'równe kawałki', 'równych kawałków')}`;
+}

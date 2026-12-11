@@ -1,0 +1,83 @@
+---
+// Lekcja 2 działu Ułamki. Treść dosłownie z docs/mockups/ulamki-lekcja-2.html (zatwierdzona przez Pawła 2026-12-11).
+import CheckTask from '../exercise/CheckTask';
+import Uwaga from '../Uwaga.astro';
+import { lesson2Check } from '../../generators/ulamki-lekcje/wlasciwe-niewlasciwe-mieszane';
+import { fractionHtml as fr, mixedHtml as mx, pieSvg } from '../../lib/fraction-pictures';
+
+const all = [0, 1, 2, 3];
+const full = (size: number) => pieSvg(4, { shaded: all, size, label: 'całe koło zamalowane' });
+const part = (count: number, size: number) => pieSvg(4, { shaded: all.slice(0, count), size, label: `koło, zamalowane ${count} z 4 równych części` });
+const kinds = [
+  { pics: [part(3, 90)], eq: fr(3, 4), text: 'licznik 3 < mianownik 4', name: 'właściwy' },
+  { pics: [full(90)], eq: `${fr(4, 4)} = 1`, text: 'licznik 4 = mianownik 4', name: 'niewłaściwy' },
+  { pics: [full(90), part(1, 90)], eq: fr(5, 4), text: 'licznik 5 > mianownik 4', name: 'niewłaściwy' },
+];
+---
+<nav class="anchors" aria-label="Sekcje lekcji">
+  <a href="#rodzaje">Właściwe i niewłaściwe</a><a href="#mieszane">Liczba mieszana</a><a href="#na-mieszana">Na liczbę mieszaną</a><a href="#na-niewlasciwy">Na ułamek niewłaściwy</a><a href="#sprawdz">Sprawdź się</a><a href="#cwiczenia">Ćwiczenia</a>
+</nav>
+
+<h2 id="rodzaje">Ułamki właściwe i niewłaściwe</h2>
+<div class="def">
+  <span class="lab">Definicja</span>
+  <p><b>Ułamek właściwy</b> to ułamek, w którym licznik jest mniejszy od mianownika, np. <Fragment set:html={fr(3, 4)} />. Jest mniejszy od 1.</p>
+  <p><b>Ułamek niewłaściwy</b> to ułamek, w którym licznik jest większy od mianownika albo mu równy, np. <Fragment set:html={fr(5, 4)} /> albo <Fragment set:html={fr(4, 4)} />. Jest równy 1 albo większy od 1.</p>
+</div>
+<div class="simple">
+  <span class="lab">Prościej</span>
+  <p>Właściwy to mniej niż cała pizza. Niewłaściwy to cała pizza albo więcej.</p>
+</div>
+<div class="kinds">
+  {kinds.map((kind) => <div class="card">
+    <div class="pics">{kind.pics.map((pic) => <Fragment set:html={pic} />)}</div>
+    <p class="eq" set:html={kind.eq} />
+    <p>{kind.text}<br /><b>{kind.name}</b></p>
+  </div>)}
+</div>
+
+<h2 id="mieszane">Liczba mieszana</h2>
+<div class="def">
+  <span class="lab">Definicja</span>
+  <p><b>Liczba mieszana</b> to liczba całkowita i ułamek właściwy zapisane obok siebie, np. <Fragment set:html={mx(1, 1, 4)} />. Oznacza ich sumę: <Fragment set:html={mx(1, 1, 4)} /> = 1 + <Fragment set:html={fr(1, 4)} />. Liczbę całkowitą nazywamy <b>częścią całkowitą</b>, a ułamek <b>częścią ułamkową</b>.</p>
+</div>
+<div class="simple">
+  <span class="lab">Prościej</span>
+  <p>Liczba mieszana mówi, ile masz całych rzeczy i jaki kawałek jeszcze. <Fragment set:html={mx(1, 1, 4)} /> to jedna cała pizza i jeszcze ćwiartka.</p>
+</div>
+<div class="card mxanat">
+  <div class="bigmx" role="math" aria-label="dwa i trzy czwarte">2<Fragment set:html={fr(3, 4)} /></div>
+  <ul>
+    <li><b>2</b>: część całkowita, czyli ile całych</li>
+    <li><b set:html={fr(3, 4)} />: część ułamkowa, zawsze ułamek właściwy</li>
+  </ul>
+  <div class="pies"><Fragment set:html={full(90)} /><Fragment set:html={full(90)} /><Fragment set:html={part(3, 90)} /></div>
+</div>
+<p>Czytasz: <Fragment set:html={mx(2, 3, 4)} /> „dwa i trzy czwarte”, <Fragment set:html={mx(1, 1, 2)} /> „jeden i jedna druga” (albo „półtora”), <Fragment set:html={mx(5, 2, 5)} /> „pięć i dwie piąte”.</p>
+
+<h2 id="na-mieszana">Ułamek niewłaściwy na liczbę mieszaną</h2>
+<p>Przykład: <Fragment set:html={fr(11, 4)} />. To 11 ćwiartek. Z każdych 4 ćwiartek składasz całe koło.</p>
+<div class="row-pics">
+  <Fragment set:html={full(100)} /><Fragment set:html={full(100)} /><Fragment set:html={part(3, 100)} />
+  <p style="flex:1 1 220px">11 ćwiartek to 2 całe koła i jeszcze 3 ćwiartki.</p>
+</div>
+<ol class="recipe">
+  <li><div><b>Podziel licznik przez mianownik z resztą.</b> 11 : 4 = 2 reszta 3, bo 2 · 4 = 8 i 11 − 8 = 3.</div></li>
+  <li><div><b>Wynik dzielenia to część całkowita.</b> 2.</div></li>
+  <li><div><b>Reszta to licznik, mianownik zostaje ten sam.</b> <Fragment set:html={fr(3, 4)} />.</div></li>
+  <li><div><b>Zapisz razem.</b> <Fragment set:html={fr(11, 4)} /> = <Fragment set:html={mx(2, 3, 4)} />.</div></li>
+</ol>
+<p>Gdy reszta wynosi 0, wychodzi liczba całkowita: <Fragment set:html={fr(8, 4)} /> = 8 : 4 = 2.</p>
+
+<h2 id="na-niewlasciwy">Liczba mieszana na ułamek niewłaściwy</h2>
+<p>Przykład: <Fragment set:html={mx(2, 3, 4)} />. Kroisz całe koła na ćwiartki i liczysz wszystkie ćwiartki.</p>
+<ol class="recipe">
+  <li><div><b>Zamień całości na części.</b> W 2 całych kołach jest 2 · 4 = 8 ćwiartek.</div></li>
+  <li><div><b>Dodaj części z ułamka.</b> 8 + 3 = 11. To licznik.</div></li>
+  <li><div><b>Mianownik zostaje ten sam.</b> <Fragment set:html={mx(2, 3, 4)} /> = <Fragment set:html={fr(11, 4)} />.</div></li>
+</ol>
+<p>Krócej: mnożysz część całkowitą przez mianownik i dodajesz licznik. <Fragment set:html={mx(2, 3, 4)} /> = <Fragment set:html={fr('2 · 4 + 3', 4)} /> = <Fragment set:html={fr(11, 4)} />.</p>
+<Uwaga><Fragment set:html={mx(2, 3, 4)} /> to 2 + <Fragment set:html={fr(3, 4)} />, a nie 2 · <Fragment set:html={fr(3, 4)} />. Mianownik przy zamianie się nie zmienia: w <Fragment set:html={fr(11, 4)} /> i w <Fragment set:html={mx(2, 3, 4)} /> jest ten sam mianownik 4.</Uwaga>
+
+<h2 id="sprawdz">Sprawdź się</h2>
+<div class="card"><CheckTask client:visible task={lesson2Check} /></div>

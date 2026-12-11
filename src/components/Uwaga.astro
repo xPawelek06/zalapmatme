@@ -1,0 +1,9 @@
+---
+// Ramka „Na co uważać” z łapką w treści lekcji. Ten sam wygląd co exercise/Uwaga.tsx.
+const paw = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/logo/lapka.svg`;
+---
+<div class="uwaga">
+  <img src={paw} alt="" width="34" height="34" />
+  <b class="uw-lab">Na co<br />uważać</b>
+  <div><slot /></div>
+</div>

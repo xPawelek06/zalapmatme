@@ -5,6 +5,7 @@ import Exercise from '../../../components/exercise/Exercise';
 import LessonExercise from '../../../components/exercise/LessonExercise';
 import TopicPath from '../../../components/TopicPath.astro';
 import CzymJestUlamek from '../../../components/lessons/CzymJestUlamek.astro';
+import WlasciweNiewlasciweMieszane from '../../../components/lessons/WlasciweNiewlasciweMieszane.astro';
 import '../../../styles/lesson.css';
 
 export function getStaticPaths() {
@@ -27,6 +28,7 @@ const link = (item: Lesson) => `${base}tematy/${topic.slug}/${item.slug}/`;
     <p class="lesson-meta">{topic.title}, lekcja {lesson.number} z {lessons.length}</p>
     <h1>{lesson.title}</h1>
     {lesson.slug === 'czym-jest-ulamek' && <CzymJestUlamek />}
+    {lesson.slug === 'wlasciwe-niewlasciwe-mieszane' && <WlasciweNiewlasciweMieszane />}
     {lesson.slug === 'dzialania-laczne' && <>
       <nav class="anchors" aria-label="Sekcje lekcji"><a href="#wyjasnienie">Wyjaśnienie</a><a href="#cwiczenia">Ćwiczenia</a></nav>
       <section id="wyjasnienie"><h2>Wyjaśnienie</h2><TopicPath slug="ulamki" /></section>

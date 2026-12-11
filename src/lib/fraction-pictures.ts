@@ -47,9 +47,27 @@ export function barSvg(parts: number, options: PictureOptions = {}): string {
   return `${svg}</svg>`;
 }
 
-/** Ułamek w tekście: „{{3/8}}” zamienia na pionowy ułamek HTML. Reszta tekstu jest escapowana. */
+/** Ułamek HTML (pionowy). */
+export function fractionHtml(n: number | string, d: number | string): string {
+  return `<span class="fr" role="math" aria-label="${n} przez ${d}"><span>${n}</span><span>${d}</span></span>`;
+}
+
+/** Liczba mieszana HTML, np. 2 i 3/4. */
+export function mixedHtml(whole: number | string, n: number | string, d: number | string): string {
+  return `<span class="mx" role="math" aria-label="${whole} i ${n} przez ${d}">${whole}${fractionHtml(n, d)}</span>`;
+}
+
+/** Ułamek w tekście: „{{3/8}}” zamienia na pionowy ułamek HTML, „{{2 3/8}}” na liczbę mieszaną. Reszta tekstu jest escapowana. */
 export function richText(source: string): string {
   const escaped = source.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-  return escaped.replace(/\{\{(\d+)\/(\d+)\}\}/g, (_, n: string, d: string) =>
-    `<span class="fr" role="math" aria-label="${n} przez ${d}"><span>${n}</span><span>${d}</span></span>`);
+  return escaped.replace(/\{\{(?:(\d+) )?(\d+)\/(\d+)\}\}/g, (_, whole: string | undefined, n: string, d: string) =>
+    whole === undefined ? fractionHtml(n, d) : mixedHtml(whole, n, d));
+}
+
+/** Kilka kół obok siebie: całe koła i jedno z zamalowanymi pierwszymi częściami. */
+export function piesSvg(whole: number, part: number, parts: number, size = 80): string {
+  const full = Array.from({ length: parts }, (_, index) => index);
+  const pies = Array.from({ length: whole }, () => pieSvg(parts, { shaded: full, size, label: 'całe koło zamalowane' }));
+  if (part > 0) pies.push(pieSvg(parts, { shaded: full.slice(0, part), size, label: `koło, zamalowane ${part} z ${parts} równych części` }));
+  return `<div class="pies">${pies.join('')}</div>`;
 }

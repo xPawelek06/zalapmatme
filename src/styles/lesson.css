@@ -86,7 +86,19 @@ table.read th { color: var(--color-ink-muted); font-size: 14px; }
 .check-task .steps li.wrong { border-radius: var(--radius-s); background: #FEF2F2; }
 .check-task .steps li.wrong::before { background: var(--color-mark-cut); color: #fff; }
 .stepwrong { display: block; color: var(--color-mark-cut); font-size: 15px; }
-.uwaga { margin-top: 12px; padding: 10px 14px; border-radius: var(--radius-s); background: var(--color-accent-soft); font-size: 16px; }
+.uwaga { display: flex; align-items: center; gap: 12px; margin-top: 12px; padding: 12px 16px; border-radius: var(--radius-s); background: var(--color-accent-soft); font-size: 16px; }
+.uwaga img { flex: none; width: 34px; height: 34px; }
+.uwaga .uw-lab { flex: none; padding-right: 12px; border-right: 2px solid #C4B5FD; line-height: 1.2; }
+.uwaga p { margin: 0; }
+.mx { display: inline-flex; align-items: center; gap: 3px; vertical-align: middle; }
+.pies { display: flex; flex-wrap: wrap; gap: 8px; }
+.mxin { display: inline-flex; align-items: center; gap: 8px; }
+.mxin > input { width: 64px; text-align: center; }
+.choice { display: inline-flex; flex-wrap: wrap; gap: 8px; }
+.choice button { padding: 8px 16px; border: 2px solid var(--color-grid); border-radius: 8px; background: #fff; color: var(--color-ink); font: 700 17px var(--font-heading); cursor: pointer; }
+.choice button[aria-pressed='true'] { border-color: var(--color-accent); background: var(--color-accent-soft); color: var(--color-accent); }
+.choice.okc button[aria-pressed='true'] { border-color: var(--color-mark-2); background: #F0FDF4; color: var(--color-mark-2); }
+.choice.badc button[aria-pressed='true'] { border-color: var(--color-mark-cut); background: #FEF2F2; color: var(--color-mark-cut); }
 .check-task .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
 .check-task .actions button { min-height: 44px; padding: 10px 16px; border: 2px solid var(--color-accent); border-radius: 8px; font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; }
 .check-task .actions .primary { background: var(--color-accent); color: var(--color-accent-ink); }
@@ -106,3 +118,17 @@ table.read th { color: var(--color-ink-muted); font-size: 14px; }
 .lessons small { display: block; color: var(--color-ink-muted); font-size: 14px; }
 .soonbadge { margin-left: 6px; padding: 0 8px; border: 1px solid var(--color-grid); border-radius: 999px; color: var(--color-ink-muted); font-size: 12px; font-weight: 400; }
 @media (max-width: 640px) { .lessons { margin-left: 0; } }
+
+/* lekcja 2 (wzór: docs/mockups/ulamki-lekcja-2.html) */
+.kinds { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin: 14px 0; }
+.lesson .kinds .card { margin: 0; text-align: center; }
+.kinds .pics { display: flex; justify-content: center; align-items: center; gap: 8px; min-height: 96px; }
+.kinds p { margin: 6px auto; }
+.mxanat { display: flex; flex-wrap: wrap; align-items: center; gap: 24px; }
+.mxanat ul { display: grid; gap: 10px; margin: 0; padding: 0; font-size: 17px; list-style: none; }
+.bigmx { display: flex; align-items: center; gap: 6px; font-family: var(--font-heading); font-size: 64px; font-weight: 700; line-height: 1; }
+.bigmx .fr { font-size: 40px; }
+.recipe { display: grid; gap: 10px; margin: 12px 0; padding: 0; list-style: none; counter-reset: r; }
+.recipe li { display: flex; align-items: flex-start; gap: 12px; counter-increment: r; }
+.recipe li::before { display: grid; flex: none; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--color-accent-soft); color: var(--color-accent); font-weight: 700; content: counter(r); }
+@media (max-width: 640px) { .uwaga { flex-wrap: wrap; } .uwaga > div { flex-basis: 100%; } .uwaga .uw-lab { border-right: 0; } }
