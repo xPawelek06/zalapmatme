@@ -7,7 +7,7 @@ export const mockupExamples = {
       "expr": [
         "2 + 3 · (5 − 1)² : 8"
       ],
-      "say": "Idziemy po ścieżce od stopnia 1 i za każdym razem liczymy <b>jedno</b> działanie."
+      "say": "Idziemy po ścieżce od stopnia 1. Na początek liczymy <b>jedno</b> działanie na krok, żeby widzieć każdy ruch. Później można liczyć kilka rzeczy naraz, pokazuje to zakładka „Trudny, szybciej”."
     },
     {
       "level": 1,
@@ -80,7 +80,7 @@ export const mockupExamples = {
       "expr": [
         "40 − (3 + 2 · 4)² : 11 + 6 · (8 − 5)"
       ],
-      "say": "Dwa nawiasy, potęga i wszystkie działania. Dalej jedno działanie na krok, po ścieżce."
+      "say": "Dwa nawiasy, potęga i wszystkie działania. Dalej jedno działanie na krok, po ścieżce. Szybszy sposób jest w zakładce „Trudny, szybciej”."
     },
     {
       "level": 1,
