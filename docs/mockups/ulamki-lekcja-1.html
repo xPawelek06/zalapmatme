@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ułamki: lista lekcji i lekcja 1 (propozycja)</title>
+<style>
+  @font-face { font-family: "Bricolage"; font-weight: 700; src: url(logo/fonts/bricolage-grotesque-latin-700-normal.woff2) format("woff2"); unicode-range: U+0000-00FF, U+2000-206F; }
+  @font-face { font-family: "Bricolage"; font-weight: 700; src: url(logo/fonts/bricolage-grotesque-latin-ext-700-normal.woff2) format("woff2"); unicode-range: U+0100-024F; }
+  @font-face { font-family: "Atkinson"; font-weight: 400; src: url(logo/fonts/atkinson-hyperlegible-latin-400-normal.woff2) format("woff2"); unicode-range: U+0000-00FF, U+2000-206F; }
+  @font-face { font-family: "Atkinson"; font-weight: 400; src: url(logo/fonts/atkinson-hyperlegible-latin-ext-400-normal.woff2) format("woff2"); unicode-range: U+0100-024F; }
+  @font-face { font-family: "Atkinson"; font-weight: 700; src: url(logo/fonts/atkinson-hyperlegible-latin-700-normal.woff2) format("woff2"); unicode-range: U+0000-00FF, U+2000-206F; }
+  @font-face { font-family: "Atkinson"; font-weight: 700; src: url(logo/fonts/atkinson-hyperlegible-latin-ext-700-normal.woff2) format("woff2"); unicode-range: U+0100-024F; }
+  :root { --paper:#FAF7F0; --surface:#FFFFFF; --grid:#E6E0D2; --ink:#1F2430; --muted:#5B6170; --accent:#6D28D9; --accent-soft:#EDE9FE; --green:#15803D; --orange:#C2410C; --cut:#B91C1C; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--paper); color:var(--ink); font:18px/1.6 "Atkinson", sans-serif; }
+  .wrap { max-width:820px; margin:0 auto; padding:24px 20px 80px; }
+  h1,h2,h3 { font-family:"Bricolage", sans-serif; line-height:1.15; }
+  h1 { font-size:48px; margin:4px 0 8px; letter-spacing:-.01em; }
+  h2 { font-size:26px; margin:44px 0 10px; }
+  h3 { font-size:20px; margin:28px 0 6px; }
+  p { margin:8px 0; max-width:68ch; }
+  .tag { display:inline-block; font-size:14px; color:var(--muted); border:1px solid var(--grid); border-radius:999px; padding:2px 10px; margin-bottom:12px; }
+  .part { font:700 13px/1 "Atkinson"; letter-spacing:.08em; text-transform:uppercase; color:#fff; background:var(--ink); padding:9px 14px; border-radius:6px; display:inline-block; margin:40px 0 4px; }
+  .note { font-size:15px; color:var(--muted); }
+
+  /* ---------- spis tematów ---------- */
+  .toc-grade { font:700 15px "Atkinson"; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); border-bottom:2px solid var(--ink); padding-bottom:8px; margin-top:24px; }
+  .toc-sec { font:700 22px "Bricolage"; margin:22px 0 2px; }
+  .row { display:grid; grid-template-columns:52px 1fr auto; align-items:start; padding:14px 0; border-bottom:1px dashed var(--grid); }
+  .row .n { font:700 18px "Bricolage"; color:var(--accent); padding-top:2px; }
+  .row .t { font:700 20px "Bricolage"; color:var(--ink); text-decoration:none; }
+  a.t:hover { color:var(--accent); }
+  .row small { display:block; color:var(--muted); font-size:15px; }
+  details.dzial > summary { list-style:none; cursor:pointer; }
+  details.dzial > summary::-webkit-details-marker { display:none; }
+  .chev { width:30px; height:30px; border-radius:50%; border:1.5px solid var(--grid); display:grid; place-items:center; color:var(--accent); font-weight:700; transition:transform .18s, background .18s; margin-top:2px; }
+  details.dzial[open] .chev { transform:rotate(180deg); background:var(--accent-soft); border-color:var(--accent); }
+  details.dzial > summary:hover .t { color:var(--accent); }
+  details.dzial > summary:focus-visible { outline:2px solid var(--accent); outline-offset:3px; border-radius:6px; }
+  .lessons { list-style:none; margin:0 0 6px 52px; padding:4px 0 8px; border-left:2px solid var(--accent-soft); }
+  .lessons li { display:grid; grid-template-columns:40px 1fr; padding:8px 0 8px 14px; }
+  .lessons .ln { color:var(--accent); font-weight:700; }
+  .lessons a { font-weight:700; color:var(--ink); }
+  .lessons a:hover { color:var(--accent); }
+  .lessons li.soon { opacity:.45; }
+  .lessons li.soon b { font-weight:700; }
+  .lessons small { display:block; color:var(--muted); font-size:14px; }
+  .soonbadge { font-size:12px; border:1px solid var(--grid); border-radius:999px; padding:0 8px; margin-left:6px; color:var(--muted); font-weight:400; }
+
+  /* ---------- lekcja ---------- */
+  .crumbs { font-size:15px; color:var(--muted); }
+  .crumbs a { color:var(--muted); }
+  .meta { color:var(--muted); font-size:15px; }
+  .anchors { display:flex; flex-wrap:wrap; gap:6px 20px; font-size:15px; margin:10px 0 0; }
+  .anchors a { color:var(--ink); }
+  .def { background:var(--accent-soft); border-left:4px solid var(--accent); border-radius:0 12px 12px 0; padding:16px 20px; margin:14px 0; }
+  .def .lab { font:700 13px "Atkinson"; letter-spacing:.08em; text-transform:uppercase; color:var(--accent); }
+  .def p { margin:6px 0 0; }
+  .simple .lab { font:700 13px "Atkinson"; letter-spacing:.08em; text-transform:uppercase; color:var(--green); }
+  .card { background:var(--surface); border:1px solid var(--grid); border-radius:12px; padding:20px; margin:14px 0; }
+
+  /* ułamek pionowy */
+  .fr { display:inline-flex; flex-direction:column; align-items:center; vertical-align:middle; line-height:1.1; margin:0 2px; }
+  .fr > span:first-child { border-bottom:2px solid currentColor; padding:0 3px 1px; }
+  .fr > span:last-child { padding:1px 3px 0; }
+
+  /* rysunek z podpisami */
+  .anat { display:grid; grid-template-columns:auto 1fr auto; gap:20px; align-items:center; }
+  .bigfr { display:grid; grid-template-rows:auto auto auto; justify-items:center; font:700 64px/1 "Bricolage"; }
+  .bigfr .bar { width:84px; height:5px; background:var(--ink); border-radius:3px; margin:8px 0; }
+  .bigfr .num { color:var(--accent); }
+  .bigfr .den { color:var(--green); }
+  .labels { display:grid; grid-template-rows:1fr auto 1fr; gap:6px; height:100%; font-size:16px; }
+  .labels div { display:flex; align-items:center; gap:10px; }
+  .labels .arrow { font-weight:700; }
+  .lnum { color:var(--accent); } .lbar { color:var(--ink); } .lden { color:var(--green); }
+  .labels b { font-weight:700; }
+  .figcap { font-size:15px; color:var(--muted); text-align:center; }
+  @media (max-width:640px) {
+    .anat { grid-template-columns:auto 1fr; }
+    .anat .pic { grid-column:1 / -1; justify-self:center; }
+    h1 { font-size:38px; }
+  }
+
+  table.read { border-collapse:collapse; margin:10px 0; min-width:320px; }
+  table.read th, table.read td { text-align:left; padding:8px 16px 8px 0; border-bottom:1px solid var(--grid); }
+  table.read th { font-size:14px; color:var(--muted); font-weight:700; }
+  .rule { display:flex; flex-wrap:wrap; gap:8px; margin:10px 0; }
+  .rule span { background:var(--surface); border:1px solid var(--grid); border-radius:8px; padding:4px 12px; font-size:16px; }
+  .row-pics { display:flex; flex-wrap:wrap; gap:20px; align-items:center; margin:10px 0; }
+  .eq { font:700 28px "Bricolage"; }
+  .nope { display:flex; gap:20px; flex-wrap:wrap; }
+  .nope .card { flex:1 1 280px; margin:6px 0; border-color:#F3C8C8; }
+  .nope .x { color:var(--cut); font-weight:700; }
+
+  /* przyciski */
+  button { font:700 15px "Atkinson", sans-serif; border-radius:8px; padding:10px 16px; cursor:pointer; border:2px solid var(--accent); min-height:44px; }
+  .primary { background:var(--accent); color:#fff; }
+  .secondary { background:#fff; color:var(--accent); }
+  .ans { display:none; margin-top:10px; background:var(--paper); border-radius:8px; padding:10px 14px; }
+  .ans.show { display:block; }
+
+  /* ćwiczenia */
+  .levels { display:inline-flex; border:1.5px solid var(--ink); border-radius:8px; overflow:hidden; margin:6px 0 12px; }
+  .levels button { border:0; border-radius:0; background:transparent; color:var(--ink); font-weight:400; padding:8px 18px; line-height:1.2; }
+  .levels button + button { border-left:1.5px solid var(--ink); }
+  .levels button small { display:block; font-size:13px; color:var(--muted); }
+  .levels button[aria-pressed=true] { background:var(--ink); color:#fff; }
+  .levels button[aria-pressed=true] small { color:#C9CCD3; }
+  .task { position:relative; }
+  .task .q { font-size:22px; margin:0 0 12px; max-width:none; }
+  .task .other { position:absolute; top:16px; right:18px; font-size:14px; color:var(--muted); background:none; border:0; padding:0; min-height:0; text-decoration:underline; font-weight:400; }
+  .steps { margin:12px 0 0; padding:0; list-style:none; counter-reset:s; }
+  .steps li { counter-increment:s; display:grid; grid-template-columns:32px 1fr; gap:8px; padding:8px 0; border-top:1px solid var(--grid); }
+  .steps li::before { content:counter(s); width:26px; height:26px; border-radius:50%; background:var(--accent-soft); color:var(--accent); font-weight:700; display:grid; place-items:center; font-size:14px; margin-top:2px; }
+  .steps b { display:block; }
+  .uwaga { background:var(--accent-soft); border-radius:8px; padding:10px 14px; margin-top:12px; font-size:16px; }
+  .actions { display:flex; gap:10px; flex-wrap:wrap; margin-top:14px; }
+  .result { font-size:22px; margin-top:12px; }
+
+  .pager { display:flex; justify-content:space-between; gap:12px; margin-top:48px; padding-top:18px; border-top:1px solid var(--grid); font-size:16px; }
+  .pager .off { color:var(--muted); opacity:.6; }
+  .pager a { font-weight:700; color:var(--ink); }
+  .fields { display:flex; flex-wrap:wrap; gap:12px 22px; align-items:flex-end; margin:14px 0 4px; }
+  .field { display:flex; flex-direction:column; gap:4px; font-size:15px; color:var(--muted); }
+  .field .in { display:flex; align-items:center; gap:8px; }
+  .field input { font:22px "Atkinson", sans-serif; width:90px; padding:6px 10px; border:2px solid var(--grid); border-radius:8px; background:#fff; color:var(--ink); }
+  .field input.wide { width:300px; }
+  .field input:focus { outline:none; border-color:var(--accent); }
+  .frin { display:inline-flex; flex-direction:column; align-items:center; gap:4px; }
+  .frin input { width:70px; text-align:center; }
+  .frin .line { width:80px; height:2px; background:var(--ink); }
+  .ok input, input.ok { border-color:var(--green); background:#F0FDF4; }
+  input.bad { border-color:var(--cut); background:#FEF2F2; }
+  .mark { width:26px; height:26px; border-radius:6px; display:inline-grid; place-items:center; color:#fff; font-weight:700; font-size:16px; }
+  .mark.g { background:var(--green); } .mark.r { background:var(--cut); }
+  .verdict { display:flex; align-items:center; gap:12px; margin-top:14px; font:700 20px "Bricolage"; }
+  .verdict .mark { width:40px; height:40px; font-size:24px; border-radius:10px; }
+  .steps li.wrong { background:#FEF2F2; border-radius:8px; }
+  .steps li.wrong::before { background:var(--cut); color:#fff; }
+  .stepwrong { color:var(--cut); font-size:15px; display:block; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<span class="tag">Propozycja, 2026-12-11. Dwie części: spis tematów na stronie głównej i strona lekcji 1.</span>
+
+<!-- ======================= CZĘŚĆ A ======================= -->
+<div class="part">Część A: strona główna, spis tematów</div>
+<p class="note">Kliknij „Ułamki”: lista lekcji rozwija się w miejscu, bez przechodzenia. Lekcje, których jeszcze nie ma, są wyszarzone.</p>
+
+<div class="toc-grade">Klasa 7</div>
+<div class="toc-sec">Liczby i działania</div>
+<div class="row">
+  <span class="n">01</span>
+  <div><a class="t" href="#">Kolejność działań</a><small>nawiasy, potęgi, mnożenie i dzielenie od lewej</small></div>
+  <span></span>
+</div>
+<details class="dzial">
+  <summary class="row">
+    <span class="n">02</span>
+    <div><span class="t">Ułamki</span><small>12 lekcji: od tego, czym jest ułamek, do działań na wszystkim naraz</small></div>
+    <span class="chev" aria-hidden="true">⌄</span>
+  </summary>
+  <ol class="lessons">
+    <li><span class="ln">1</span><div><a href="#lekcja">Czym jest ułamek</a><small>licznik, mianownik, kreska ułamkowa, jak czytać</small></div></li>
+    <li class="soon"><span class="ln">2</span><div><b>Ułamki właściwe, niewłaściwe i liczby mieszane</b><span class="soonbadge">wkrótce</span><small>zamiana w obie strony</small></div></li>
+    <li class="soon"><span class="ln">3</span><div><b>Rozszerzanie ułamków</b><span class="soonbadge">wkrótce</span><small>ten sam ułamek, inny zapis</small></div></li>
+    <li class="soon"><span class="ln">4</span><div><b>Skracanie ułamków</b><span class="soonbadge">wkrótce</span><small>najprostszy zapis ułamka</small></div></li>
+    <li class="soon"><span class="ln">5</span><div><b>Porównywanie ułamków</b><span class="soonbadge">wkrótce</span><small>który większy i dlaczego</small></div></li>
+    <li class="soon"><span class="ln">6</span><div><b>Ułamki dziesiętne</b><span class="soonbadge">wkrótce</span><small>zapis, czytanie, zamiana na zwykłe i odwrotnie</small></div></li>
+    <li class="soon"><span class="ln">7</span><div><b>Dodawanie i odejmowanie</b><span class="soonbadge">wkrótce</span><small>ten sam i różne mianowniki</small></div></li>
+    <li class="soon"><span class="ln">8</span><div><b>Mnożenie</b><span class="soonbadge">wkrótce</span><small>skracanie na krzyż, ułamek z liczby</small></div></li>
+    <li class="soon"><span class="ln">9</span><div><b>Dzielenie</b><span class="soonbadge">wkrótce</span><small>mnożenie przez odwrotność</small></div></li>
+    <li class="soon"><span class="ln">10</span><div><b>Działania na ułamkach dziesiętnych</b><span class="soonbadge">wkrótce</span><small>dodawanie, odejmowanie, mnożenie, dzielenie</small></div></li>
+    <li><span class="ln">11</span><div><a href="#">Działania łączne</a><small>długie działania krok po kroku (obecna strona „Ułamki”)</small></div></li>
+    <li class="soon"><span class="ln">12</span><div><b>Wszystko naraz</b><span class="soonbadge">wkrótce</span><small>zadania mieszane ze wszystkich lekcji</small></div></li>
+  </ol>
+</details>
+<div class="toc-sec">Potęgi</div>
+<div class="row">
+  <span class="n">01</span>
+  <div><a class="t" href="#">Potęgi</a><small>wartość potęgi, iloczyn i iloraz potęg, potęga potęgi</small></div>
+  <span></span>
+</div>
+
+<!-- ======================= CZĘŚĆ B ======================= -->
+<div class="part" id="lekcja">Część B: strona lekcji 1</div>
+
+<p class="crumbs" style="margin-top:16px"><a href="#">Tematy</a> / Klasa 7 / <a href="#">Ułamki</a> / Czym jest ułamek</p>
+<p class="meta" style="margin:0">Ułamki, lekcja 1 z 12</p>
+<h1>Czym jest ułamek</h1>
+<nav class="anchors"><a href="#definicja">Definicja</a><a href="#czytanie">Jak czytać</a><a href="#dzielenie">Ułamek to dzielenie</a><a href="#calosc">Wszystkie części i żadna</a><a href="#sprawdz">Sprawdź się</a><a href="#cwiczenia">Ćwiczenia</a></nav>
+
+<h2 id="definicja">Definicja</h2>
+<div class="def">
+  <span class="lab">Definicja</span>
+  <p>Ułamek zwykły to liczba zapisana w postaci <span class="fr"><span>a</span><span>b</span></span>, gdzie a i b są liczbami naturalnymi, a b jest różne od zera. Liczbę a nazywamy <b>licznikiem</b>, liczbę b <b>mianownikiem</b>, a kreskę między nimi <b>kreską ułamkową</b>.</p>
+</div>
+<div class="simple">
+  <span class="lab">Prościej</span>
+  <p>Mianownik (na dole) mówi, na ile równych części dzielisz całość. Licznik (na górze) mówi, ile takich części bierzesz. W <span class="fr"><span>3</span><span>4</span></span> dzielisz całość na 4 równe części i bierzesz 3 z nich.</p>
+</div>
+
+<div class="card anat">
+  <div class="bigfr" aria-label="trzy czwarte">
+    <span class="num">3</span><span class="bar"></span><span class="den">4</span>
+  </div>
+  <div class="labels">
+    <div class="lnum"><span class="arrow">←</span><span><b>licznik</b>: ile części bierzesz</span></div>
+    <div class="lbar"><span class="arrow">←</span><span><b>kreska ułamkowa</b>: znaczy to samo co dzielenie</span></div>
+    <div class="lden"><span class="arrow">←</span><span><b>mianownik</b>: na ile równych części dzielisz całość</span></div>
+  </div>
+  <div class="pic">
+    <div data-pie="4" data-shade="0,1,2" data-size="150"></div>
+    <div class="figcap"><span class="fr"><span>3</span><span>4</span></span> koła</div>
+  </div>
+</div>
+
+<h3>To nie są ułamki</h3>
+<div class="nope">
+  <div class="card">
+    <p class="eq"><span class="fr"><span>3</span><span>0</span></span> <span class="x">✗</span></p>
+    <p>Nie da się podzielić całości na 0 części. Dlatego mianownik nigdy nie jest zerem.</p>
+  </div>
+  <div class="card">
+    <div style="display:flex;gap:16px;align-items:center">
+      <svg width="110" height="110" viewBox="0 0 110 110" aria-label="koło pocięte na nierówne części">
+        <circle cx="55" cy="55" r="50" fill="#fff" stroke="#1F2430" stroke-width="2"/>
+        <path d="M55 55 L55 5 A50 50 0 0 1 103.3 42 Z" fill="#EDE9FE" stroke="#1F2430" stroke-width="2"/>
+        <path d="M55 55 L103.3 42 A50 50 0 0 1 20 90 Z" fill="#EDE9FE" stroke="#1F2430" stroke-width="2"/>
+        <path d="M55 55 L20 90 A50 50 0 0 1 10 35 Z" fill="#EDE9FE" stroke="#1F2430" stroke-width="2"/>
+      </svg>
+      <p style="margin:0">To nie są czwarte części. Kawałki muszą być <b>równe</b>.</p>
+    </div>
+  </div>
+</div>
+
+<h2 id="czytanie">Jak czytać ułamek</h2>
+<p>Licznik czytasz jak liczbę: jedna, dwie, trzy. Mianownik czytasz jak część: druga, trzecia, czwarta.</p>
+<table class="read">
+  <tr><th>Ułamek</th><th>Czytasz</th></tr>
+  <tr><td><span class="fr"><span>1</span><span>2</span></span></td><td>jedna druga (inaczej połowa)</td></tr>
+  <tr><td><span class="fr"><span>1</span><span>3</span></span></td><td>jedna trzecia</td></tr>
+  <tr><td><span class="fr"><span>1</span><span>4</span></span></td><td>jedna czwarta (inaczej ćwierć)</td></tr>
+  <tr><td><span class="fr"><span>2</span><span>5</span></span></td><td>dwie piąte</td></tr>
+  <tr><td><span class="fr"><span>5</span><span>8</span></span></td><td>pięć ósmych</td></tr>
+  <tr><td><span class="fr"><span>1</span><span>10</span></span></td><td>jedna dziesiąta</td></tr>
+  <tr><td><span class="fr"><span>7</span><span>10</span></span></td><td>siedem dziesiątych</td></tr>
+  <tr><td><span class="fr"><span>3</span><span>100</span></span></td><td>trzy setne</td></tr>
+</table>
+<h3>Dlaczego raz „ósme”, a raz „ósmych”?</h3>
+<p>Mianownik mówisz w różnej formie. Forma zależy od licznika:</p>
+<table class="read">
+  <tr><th>Licznik</th><th>Mianownik mówisz tak</th><th>Przykłady</th></tr>
+  <tr><td>1</td><td>ósma, setna</td><td><span class="fr"><span>1</span><span>8</span></span> jedna ósma</td></tr>
+  <tr><td>2, 3, 4</td><td>ósme, setne</td><td><span class="fr"><span>3</span><span>8</span></span> trzy ósme</td></tr>
+  <tr><td>od 5 do 21</td><td>ósmych, setnych</td><td><span class="fr"><span>5</span><span>8</span></span> pięć ósmych, <span class="fr"><span>12</span><span>100</span></span> dwanaście setnych</td></tr>
+  <tr><td>od 22 w górę</td><td>patrzysz na ostatnią cyfrę: 2, 3, 4 to setne, inna to setnych</td><td><span class="fr"><span>22</span><span>100</span></span> dwadzieścia dwie setne, <span class="fr"><span>25</span><span>100</span></span> dwadzieścia pięć setnych</td></tr>
+</table>
+
+<h2 id="dzielenie">Ułamek to dzielenie</h2>
+<p>Kreska ułamkowa znaczy to samo co znak dzielenia: <span class="fr"><span>3</span><span>4</span></span> = 3 : 4.</p>
+<p>3 pizze dzielisz równo między 4 osoby. Każdą pizzę kroisz na 4 części i każda osoba bierze po jednej części z każdej pizzy. Każda dostaje 3 części, czyli <span class="fr"><span>3</span><span>4</span></span> pizzy.</p>
+<div class="row-pics">
+  <div data-pie="4" data-colors="1,2,3,4" data-size="110"></div>
+  <div data-pie="4" data-colors="1,2,3,4" data-size="110"></div>
+  <div data-pie="4" data-colors="1,2,3,4" data-size="110"></div>
+  <div style="font-size:16px">
+    <div><span style="color:#6D28D9">■</span> Ania: <span class="fr"><span>3</span><span>4</span></span></div>
+    <div><span style="color:#15803D">■</span> Bartek: <span class="fr"><span>3</span><span>4</span></span></div>
+    <div><span style="color:#C2410C">■</span> Ola: <span class="fr"><span>3</span><span>4</span></span></div>
+    <div><span style="color:#0E7490">■</span> Kuba: <span class="fr"><span>3</span><span>4</span></span></div>
+  </div>
+</div>
+
+<h2 id="calosc">Wszystkie części i żadna</h2>
+<div class="row-pics">
+  <div style="text-align:center"><div data-pie="4" data-shade="0,1,2,3" data-size="100"></div><p class="eq"><span class="fr"><span>4</span><span>4</span></span> = 1</p></div>
+  <div style="text-align:center"><div data-pie="4" data-shade="" data-size="100"></div><p class="eq"><span class="fr"><span>0</span><span>4</span></span> = 0</p></div>
+  <p style="flex:1 1 260px">4/4 to wszystkie 4 części, czyli cała pizza. 0/4 to żadna część. Ułamki większe od całości, jak 5/4, poznasz w lekcji 2.</p>
+</div>
+
+<h2 id="sprawdz">Sprawdź się</h2>
+<div class="card task" id="check"></div>
+
+<h2 id="cwiczenia">Ćwiczenia</h2>
+<p class="note">Wpisujesz odpowiedzi w pola i klikasz „Sprawdź”. W makiecie po jednym zadaniu na poziom (na poziomie 2 dwa, „Inne zadanie”). Na stronie losowane.</p>
+<div class="levels" role="group" aria-label="Poziom">
+  <button aria-pressed="true" data-lv="0">Poziom 1<small>łatwy</small></button>
+  <button aria-pressed="false" data-lv="1">Poziom 2<small>średni</small></button>
+  <button aria-pressed="false" data-lv="2">Poziom 3<small>trudny</small></button>
+</div>
+<div class="card task" id="task"></div>
+
+<div class="pager"><span class="off">← to pierwsza lekcja</span><span class="off">Lekcja 2: Ułamki właściwe, niewłaściwe i liczby mieszane → <small>(wkrótce)</small></span></div>
+</div>
+
+<script>
+const COLORS = { 1:'#6D28D9', 2:'#15803D', 3:'#C2410C', 4:'#0E7490' };
+function pie(d, shade, size, colors) {
+  const r = size/2 - 3, c = size/2;
+  let s = `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">`;
+  for (let i = 0; i < d; i++) {
+    const a0 = (-90 + i*360/d) * Math.PI/180, a1 = (-90 + (i+1)*360/d) * Math.PI/180;
+    const x0 = c + r*Math.cos(a0), y0 = c + r*Math.sin(a0), x1 = c + r*Math.cos(a1), y1 = c + r*Math.sin(a1);
+    const fill = colors ? COLORS[colors[i]] : (shade.includes(i) ? '#6D28D9' : '#fff');
+    s += `<path d="M${c} ${c} L${x0} ${y0} A${r} ${r} 0 0 1 ${x1} ${y1} Z" fill="${fill}" fill-opacity="${colors ? .8 : (shade.includes(i) ? .85 : 1)}" stroke="#1F2430" stroke-width="2"/>`;
+  }
+  return s + '</svg>';
+}
+function bar(d, shade, w) {
+  const h = 54, cw = w/d;
+  let s = `<svg width="${w+4}" height="${h+4}" viewBox="-2 -2 ${w+4} ${h+4}">`;
+  for (let i = 0; i < d; i++) s += `<rect x="${i*cw}" y="0" width="${cw}" height="${h}" fill="${shade.includes(i) ? '#6D28D9' : '#fff'}" fill-opacity="${shade.includes(i) ? .85 : 1}" stroke="#1F2430" stroke-width="2"/>`;
+  return s + '</svg>';
+}
+document.querySelectorAll('[data-pie]').forEach(el => {
+  const d = +el.dataset.pie, size = +el.dataset.size || 120;
+  const shade = (el.dataset.shade || '').split(',').filter(x => x !== '').map(Number);
+  const colors = el.dataset.colors ? el.dataset.colors.split(',').map(Number) : null;
+  el.innerHTML = pie(d, shade, size, colors);
+});
+const fr = (a, b) => `<span class="fr"><span>${a}</span><span>${b}</span></span>`;
+// pola: num = liczba; frac = [licznik, mianownik]; text = słowa (bez wielkości liter, spacji i ogonków)
+const norm = t => t.toLowerCase().trim().replace(/\s+/g, ' ')
+  .replace(/ą/g,'a').replace(/ć/g,'c').replace(/ę/g,'e').replace(/ł/g,'l').replace(/ń/g,'n').replace(/ó/g,'o').replace(/ś/g,'s').replace(/[źż]/g,'z');
+const TASKS = [
+  [{
+    q: 'Jaką część paska zamalowano?',
+    pic: bar(8, [0, 3, 5], 360),
+    fields: [
+      { label: 'Wszystkich części', kind: 'num', ans: 8, step: 0 },
+      { label: 'Zamalowanych części', kind: 'num', ans: 3, step: 1 },
+      { label: 'Ułamek', kind: 'frac', ans: [3, 8], step: 2 },
+    ],
+    steps: [
+      ['Policz wszystkie części', 'Wszystkich części jest 8. To mianownik.'],
+      ['Policz zamalowane części', 'Zamalowane są 3. To licznik.'],
+      ['Zapisz ułamek', `${fr(3,8)}, czyli trzy ósme.`],
+    ],
+    hint: `Mianownik to liczba wszystkich części: 3 zamalowane z 8 to ${fr(3,8)}, a nie ${fr(3,5)}.`,
+  }],
+  [{
+    q: 'Zapisz cyframi: pięć ósmych.',
+    fields: [
+      { label: 'Licznik', kind: 'num', ans: 5, step: 0 },
+      { label: 'Mianownik', kind: 'num', ans: 8, step: 1 },
+    ],
+    steps: [
+      ['Znajdź licznik', 'Pięć to licznik: 5.'],
+      ['Znajdź mianownik', 'Ósmych to części ósme, więc mianownik to 8.'],
+      ['Zapisz ułamek', `${fr(5,8)}`],
+    ],
+    hint: `Pięć ósmych to ${fr(5,8)}, a nie ${fr(8,5)}: najpierw czytasz licznik.`,
+  }, {
+    q: `Zapisz słowami: ${fr(22,100)}`,
+    fields: [
+      { label: 'Licznik słowami', kind: 'text', ans: 'dwadzieścia dwie', step: 0 },
+      { label: 'Mianownik słowami', kind: 'text', ans: 'setne', step: 1 },
+    ],
+    steps: [
+      ['Przeczytaj licznik', '22 czytasz: dwadzieścia dwie.'],
+      ['Przeczytaj mianownik', 'Licznik jest od 22 w górę, więc patrzysz na ostatnią cyfrę. To 2, więc mówisz „setne”.'],
+      ['Zapisz słowami', 'dwadzieścia dwie setne.'],
+    ],
+    hint: 'Od 22 w górę decyduje ostatnia cyfra licznika: dwadzieścia dwie setne, ale dwadzieścia pięć setnych.',
+  }],
+  [{
+    q: 'Tort pokrojono na 12 równych kawałków. Zjedzono 5. Jaka część tortu została?',
+    pic: pie(12, [0,1,2,3,4], 150),
+    fields: [
+      { label: 'Wszystkich kawałków', kind: 'num', ans: 12, step: 0 },
+      { label: 'Zostało kawałków', kind: 'num', ans: 7, step: 1 },
+      { label: 'Ułamek', kind: 'frac', ans: [7, 12], step: 2 },
+    ],
+    steps: [
+      ['Znajdź mianownik', 'Tort pokrojono na 12 równych kawałków. Mianownik to 12.'],
+      ['Policz, ile zostało', 'Zostało 12 − 5 = 7 kawałków. To licznik.'],
+      ['Zapisz ułamek', `${fr(7,12)}, czyli siedem dwunastych.`],
+    ],
+    hint: `Pytanie jest o to, co zostało: 12 − 5 = 7, więc ${fr(7,12)}, a nie ${fr(5,12)}.`,
+  }],
+];
+const CHECK = {
+  q: 'Pizza jest pokrojona na 8 równych kawałków. Zjadłeś 3. Jaką część pizzy zjadłeś, a jaka została?',
+  fields: [
+    { label: 'Zjadłeś', kind: 'frac', ans: [3, 8], step: 0 },
+    { label: 'Zostało', kind: 'frac', ans: [5, 8], step: 1 },
+  ],
+  steps: [
+    ['Zjedzona część', `Pizza ma 8 kawałków, zjadłeś 3: ${fr(3,8)}.`],
+    ['Co zostało', `8 − 3 = 5 kawałków: ${fr(5,8)}.`],
+  ],
+  hint: `Zostało to wszystkie kawałki minus zjedzone: 8 − 3 = 5, więc ${fr(5,8)}.`,
+};
+
+function fieldHTML(f, i) {
+  if (f.kind === 'frac') return `<div class="field"><span>${f.label}</span><span class="in"><span class="frin"><input inputmode="numeric" data-i="${i}" data-p="0" aria-label="${f.label}, licznik"><span class="line"></span><input inputmode="numeric" data-i="${i}" data-p="1" aria-label="${f.label}, mianownik"></span><span class="mk"></span></span></div>`;
+  const cls = f.kind === 'text' ? 'wide' : '';
+  const im = f.kind === 'num' ? 'inputmode="numeric"' : '';
+  return `<div class="field"><span>${f.label}</span><span class="in"><input class="${cls}" ${im} data-i="${i}" aria-label="${f.label}"><span class="mk"></span></span></div>`;
+}
+function makeTask(el, getTask, withLevels) {
+  let state = { checked: false, results: [], showSteps: false };
+  function draw() {
+    const t = getTask();
+    let h = withLevels ? `<button class="other" onclick="nextTask()">Inne zadanie</button>` : '';
+    h += `<p class="q">${t.q}</p>`;
+    if (t.pic) h += `<div>${t.pic}</div>`;
+    h += `<div class="fields">${t.fields.map(fieldHTML).join('')}</div>`;
+    h += `<div class="verdict-slot"></div><div class="steps-slot"></div><div class="actions"><button class="primary act-check">Sprawdź</button><button class="secondary act-show">Sprawdź rozwiązanie</button>${withLevels ? '<button class="secondary act-next" hidden onclick="nextTask()">Następne zadanie</button>' : ''}</div>`;
+    el.innerHTML = h;
+    el.querySelector('.act-check').onclick = check;
+    el.querySelector('.act-show').onclick = () => showSteps(t, t.fields.map(() => true), true);
+    el.querySelectorAll('input').forEach(inp => inp.addEventListener('keydown', e => { if (e.key === 'Enter') check(); }));
+  }
+  function check() {
+    const t = getTask();
+    const v0 = el.querySelector('.verdict-slot');
+    if ([...el.querySelectorAll('input')].every(x => x.value.trim() === '')) { v0.innerHTML = '<p class="note">Najpierw wpisz odpowiedź w pola.</p>'; return; }
+    const res = t.fields.map((f, i) => {
+      const ins = [...el.querySelectorAll(`input[data-i="${i}"]`)];
+      let good;
+      if (f.kind === 'frac') good = ins.map((x, k) => +x.value.trim() === f.ans[k] && x.value.trim() !== '');
+      else if (f.kind === 'num') good = [ins[0].value.trim() !== '' && +ins[0].value.trim().replace(',', '.') === f.ans];
+      else good = [norm(ins[0].value) === norm(f.ans)];
+      ins.forEach((x, k) => { x.classList.toggle('ok', good[k]); x.classList.toggle('bad', !good[k]); });
+      const all = good.every(Boolean);
+      el.querySelectorAll('.mk')[i].innerHTML = `<span class="mark ${all ? 'g' : 'r'}">${all ? '✓' : '✗'}</span>`;
+      return all;
+    });
+    const v = el.querySelector('.verdict-slot');
+    const ok = res.filter(Boolean).length;
+    const typo = t.fields.some((f, i) => f.kind === 'text' && res[i] && el.querySelector(`input[data-i="${i}"]`).value.trim().toLowerCase().replace(/\s+/g,' ') !== f.ans);
+    if (ok === res.length) {
+      v.innerHTML = `<div class="verdict"><span class="mark g">✓</span>Dobrze!</div>` + (typo ? `<p class="note">Uznane. Pamiętaj o polskich literach: ${t.fields.filter(f => f.kind === 'text').map(f => f.ans).join(' ')}.</p>` : '');
+      el.querySelector('.steps-slot').innerHTML = '';
+      const nx = el.querySelector('.act-next'); if (nx) nx.hidden = false;
+    } else if (ok === 0) {
+      v.innerHTML = `<div class="verdict"><span class="mark r">✗</span>Wszystko źle. Popraw i kliknij „Sprawdź” albo zobacz rozwiązanie.</div>`;
+      el.querySelector('.steps-slot').innerHTML = '';
+    } else {
+      v.innerHTML = `<div class="verdict"><span class="mark r">✗</span>${ok} z ${res.length} dobrze. Zobacz, gdzie jest błąd:</div>`;
+      showSteps(t, res, false);
+    }
+  }
+  function showSteps(t, res, all) {
+    const wrongSteps = new Set(t.fields.filter((f, i) => !res[i]).map(f => f.step));
+    const s = '<ol class="steps">' + t.steps.map((st, k) => {
+      const w = !all && wrongSteps.has(k);
+      return `<li class="${w ? 'wrong' : ''}"><div><b>${st[0]}</b>${w ? '<span class="stepwrong">Tu jest błąd.</span>' : ''}${st[1]}</div></li>`;
+    }).join('') + '</ol>' + `<div class="uwaga"><b>Uważaj:</b> ${t.hint}</div>`;
+    el.querySelector('.steps-slot').innerHTML = s;
+  }
+  return draw;
+}
+let lv = 0, idx = 0;
+const drawTask = makeTask(document.getElementById('task'), () => TASKS[lv][idx % TASKS[lv].length], true);
+function nextTask() { idx++; drawTask(); }
+makeTask(document.getElementById('check'), () => CHECK, false)();
+document.querySelectorAll('.levels button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('.levels button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  lv = +b.dataset.lv; idx = 0; drawTask();
+});
+drawTask();
+</script>
+</body>
+</html>
