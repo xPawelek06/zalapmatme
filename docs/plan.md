@@ -103,7 +103,8 @@ Odbiór Pawła 2026-12-11: 4c i 5 nieodebrane. Decyzje Pawła:
 - [x] Lekcja 2 „Ułamki właściwe, niewłaściwe i liczby mieszane”, ćwiczenia `ulamki-l2-1…3`, nowe pola: liczba mieszana i wybór
 - [x] Ramka „Na co uważać” z łapką wszędzie (lekcje, zadania z polami, ćwiczenia tematów)
 - [x] Testy niezależne `tests/generators/lekcja2.test.ts`
-- [ ] Odbiór Pawła w przeglądarce
+- [ ] **Do zrobienia (uwaga Pawła 2026-12-11, NIE zrobione):** poziom 2 ma mieć same zadania „Zamień na liczbę mieszaną” (bez „albo całkowitą” i bez przypadku z resztą 0). Powód: przy reszcie 0 po samych polach (bez okienek ułamka) widać, że wynik będzie całkowity, więc zadanie podpowiada odpowiedź. Polecenie zawsze „Zamień na liczbę mieszaną: n/d”, pola zawsze „Wynik dzielenia”, „Reszta”, „Liczba mieszana”. Druga połowa poziomu 2 („Zamień na ułamek niewłaściwy”) zostaje. Poprawić też `docs/content.md` (Ćwiczenia lekcji 2) i test poziomu 2.
+- [ ] Odbiór Pawła w przeglądarce (reszta lekcji 2 odebrana 2026-12-11: OK)
 - [ ] Review Codexa (wąski goal, tylko czytanie plików)
 
 ### Etap 5: Potęgi
