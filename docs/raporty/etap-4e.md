@@ -15,3 +15,6 @@ Lekcja 2 działu Ułamki według zatwierdzonej makiety `docs/mockups/ulamki-lekc
 ## Odstępstwa od makiety
 - Karty „właściwy / niewłaściwy” mają minimalną szerokość 200 px zamiast 230 px, żeby trzy mieściły się w rzędzie na stronie (strona jest węższa niż makieta).
 - Zadanie z pizzą losuje imię (Kasia, Tomek, Ola, Kuba, Zosia, Bartek) i liczby.
+
+## Poprawka po odbiorze (2026-12-11)
+Paweł: poziomy ćwiczeń były do siebie podobne. Teraz poziom 1 to tylko rozpoznawanie właściwy/niewłaściwy, poziom 2 zamiany w obie strony (z resztą 0), poziom 3 tylko zadania z treścią w kilku krokach (zjedzone kawałki, ciasta babci, dokupiona pizza). Liczby mieszane w treści bez skracalnych części. Testy liczą każdy krok z treści zadania, sprawdzają odmianę „kawałki/kawałków”, „ciasta/ciast” i rodzaj czasownika („zjadł/zjadła”). 105 testów.

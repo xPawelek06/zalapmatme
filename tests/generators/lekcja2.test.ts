@@ -49,32 +49,21 @@ describe('lekcja 2: pola i zadania', () => {
     expect(checkField(choice, ['']).ok).toBe(false);
   });
 
-  it('poziom 1: wybór zgodny z porównaniem licznika i mianownika, rysunek zgodny z liczbą mieszaną', () => {
-    let choices = 0, pictures = 0;
+  it('poziom 1: tylko „Jaki to ułamek”, wybór zgodny z porównaniem licznika i mianownika', () => {
+    const kinds = new Set<string>();
     for (const task of tasks('ulamki-l2-1')) {
       const fraction = task.prompt.match(/^Jaki to ułamek: \{\{(\d+)\/(\d+)\}\}\?$/);
-      if (fraction) {
-        choices++;
-        const [n, d] = [Number(fraction[1]), Number(fraction[2])];
-        expect(answers(task)).toEqual([n < d ? 'właściwy' : 'niewłaściwy']);
-        continue;
-      }
-      pictures++;
-      const svgs = task.picture!.split('<svg').slice(1);
-      const parts = count(svgs[0]!, /data-part=/g);
-      const wholes = svgs.filter((svg) => count(svg, /data-shaded="1"/g) === parts).length;
-      const last = count(svgs.at(-1)!, /data-shaded="1"/g);
-      expect(last).toBeGreaterThan(0);
-      expect(last).toBeLessThan(parts);
-      expect(answers(task)).toEqual([wholes, [last, parts], [wholes, last, parts]]);
+      expect(fraction).not.toBeNull();
+      const [n, d] = [Number(fraction![1]), Number(fraction![2])];
+      kinds.add(n < d ? '<' : n === d ? '=' : '>');
+      expect(answers(task)).toEqual([n < d ? 'właściwy' : 'niewłaściwy']);
     }
-    expect(choices).toBeGreaterThan(300);
-    expect(pictures).toBeGreaterThan(300);
+    expect(kinds.size).toBe(3);
   });
 
-  it('poziom 2 i 3: zamiany policzone z treści zadania', () => {
-    const seen = { toMixed: 0, toImproper: 0, zero: 0, story: 0 };
-    for (const task of [...tasks('ulamki-l2-2'), ...tasks('ulamki-l2-3')]) {
+  it('poziom 2: zamiany w obie strony, liczone z treści zadania', () => {
+    const seen = { toMixed: 0, zero: 0, toImproper: 0 };
+    for (const task of tasks('ulamki-l2-2')) {
       const a = answers(task);
       if (/^Zamień na liczbę mieszaną/.test(task.prompt)) {
         seen.toMixed++;
@@ -82,20 +71,65 @@ describe('lekcja 2: pola i zadania', () => {
         const [w, r] = toMixed(n, d);
         expect(a[0]).toBe(w); expect(a[1]).toBe(r);
         if (r === 0) { seen.zero++; expect(a[2]).toBe(w); } else expect(a[2]).toEqual([w, r, d]);
-      } else if (/^Zamień na ułamek niewłaściwy/.test(task.prompt)) {
+      } else {
+        expect(task.prompt).toMatch(/^Zamień na ułamek niewłaściwy/);
         seen.toImproper++;
         const [, w, r, d] = task.prompt.match(MIXED)!.map(Number) as [number, number, number, number];
         expect(r).toBeLessThan(d);
         let n = r; for (let k = 0; k < w; k++) n += d;
         expect(a).toEqual([n - r, n, [n, d]]);
-      } else {
-        seen.story++;
-        const [, w, r, d] = task.prompt.match(MIXED)!.map(Number) as [number, number, number, number];
-        expect(task.prompt).toContain(`Każda pizza ma ${d} `);
-        expect(a).toEqual([w * d, w * d + r, [w * d + r, d]]);
       }
     }
     expect(Object.values(seen).every((value) => value > 50)).toBe(true);
+  });
+
+  it('poziom 3: tylko zadania z treścią, liczone krok po kroku z treści', () => {
+    const num = (text: string, re: RegExp) => Number(text.match(re)![1]);
+    const seen = { eaten: 0, cake: 0, brought: 0 };
+    for (const task of tasks('ulamki-l2-3')) {
+      const a = answers(task), p = task.prompt;
+      if (p.startsWith('Babcia')) {
+        seen.cake++;
+        const w = num(p, /upiekła (\d+) /), d = num(p, /pokroiła na (\d+) /), e = num(p, /zjedli (\d+) /);
+        const q = w * d - e; const [mw, mr] = toMixed(q, d);
+        expect(mr).toBeGreaterThan(0); expect(mw).toBeGreaterThan(0);
+        expect(a).toEqual([w * d, q, [mw, mr, d]]);
+        continue;
+      }
+      const [, w, r, d] = p.match(MIXED)!.map(Number) as [number, number, number, number];
+      expect(p).toContain(`na ${d} `);
+      const e = num(p, /(?:zjadł|zjadła) (\d+) /);
+      const n = w * d + r;
+      expect(e).toBeLessThan(n);
+      if (p.includes('przyniosła')) {
+        seen.brought++;
+        const b = p.includes('jedną całą pizzę') ? 1 : 2;
+        const f = n - e + b * d; const [mw, mr] = toMixed(f, d);
+        expect(mr).toBeGreaterThan(0);
+        expect(a).toEqual([n, n - e, f, [mw, mr, d]]);
+      } else {
+        seen.eaten++;
+        expect(a).toEqual([n, n - e, [n - e, d]]);
+      }
+    }
+    expect(Object.values(seen).every((value) => value > 200)).toBe(true);
+  });
+
+  it('liczby mieszane w treści zadań mają nieskracalną część ułamkową (skracanie dopiero w lekcji 4)', () => {
+    const g = (x: number, y: number): number => (y === 0 ? x : g(y, x % y));
+    for (const task of [...tasks('ulamki-l2-2'), ...tasks('ulamki-l2-3')]) {
+      const m = task.prompt.match(MIXED);
+      if (m) expect(g(Number(m[2]), Number(m[3]))).toBe(1);
+    }
+  });
+
+  it('polszczyzna w zadaniach z treścią: odmiana kawałków, ciast i rodzaj czasownika', () => {
+    for (const task of tasks('ulamki-l2-3')) {
+      const text = [task.prompt, task.hint, ...task.steps.map((step) => step.text)].join(' ');
+      expect(text).not.toMatch(/(^|[^\d])[234] kawałków|(^|[^\d])1 kawałki|(^|[^\d])([5-9]|1[0-9]) kawałki|(^|[^\d])[234] ciast[^a]|(^|[^\d])[5-9] ciasta/);
+      if (/^(Ola|Zosia|Kasia) /.test(task.prompt)) expect(task.prompt).not.toContain('zjadł ');
+      if (/^(Tomek|Kuba|Bartek) /.test(task.prompt)) expect(task.prompt).not.toContain('zjadła');
+    }
   });
 
   it('każde zadanie: kroki, podpowiedź, poprawne odpowiedzi przechodzą, bez undefined i NaN', () => {

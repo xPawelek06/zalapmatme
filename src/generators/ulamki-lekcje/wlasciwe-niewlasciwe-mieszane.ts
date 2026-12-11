@@ -1,11 +1,16 @@
 // Lekcja 2 działu Ułamki: „Ułamki właściwe, niewłaściwe i liczby mieszane”.
 // Specyfikacja: docs/content.md („Lekcja 2”), wygląd: docs/mockups/ulamki-lekcja-2.html.
-import { piesSvg } from '../../lib/fraction-pictures';
 import { denominatorWord, fractionWords, plural } from '../../lib/fraction-words';
+import { gcd } from '../../lib/fraction';
 import { createRandom, type RandomSource } from '../../lib/random';
-import type { InputTask } from '../input-task';
 
-const NAMES = ['Kasia', 'Tomek', 'Ola', 'Kuba', 'Zosia', 'Bartek'];
+/** Licznik części ułamkowej nieskracalny z mianownikiem (skracanie jest dopiero w lekcji 4). */
+function coprimeBelow(random: RandomSource, d: number): number {
+  let r: number;
+  do { r = random.int(1, d - 1); } while (gcd(r, d) !== 1);
+  return r;
+}
+import type { InputTask } from '../input-task';
 
 /** Liczba mieszana słowami, np. „dwa i trzy czwarte” (część całkowita do 12). */
 const WHOLE_WORDS = ['zero', 'jeden', 'dwa', 'trzy', 'cztery', 'pięć', 'sześć', 'siedem', 'osiem', 'dziewięć', 'dziesięć', 'jedenaście', 'dwanaście'];
@@ -23,75 +28,53 @@ function improperToMixedSteps(n: number, d: number) {
   ];
 }
 
-/** Poziom 1: rozpoznaj ułamek właściwy albo niewłaściwy; odczytaj liczbę mieszaną z rysunku. */
+/** Poziom 1: czy ułamek jest właściwy, czy niewłaściwy. */
 export function generateLesson2Level1(seed: number): InputTask {
   const random = createRandom(seed);
-  if (random.int(0, 1) === 0) {
-    const d = random.int(2, 12);
-    const kind = random.int(0, 2); // 0 mniejszy, 1 równy, 2 większy licznik
-    const n = kind === 0 ? random.int(1, d - 1) : kind === 1 ? d : random.int(d + 1, 2 * d + 3);
-    const proper = n < d;
-    const relation = n < d ? 'mniejsze od' : n === d ? 'równe' : 'większe od';
-    return {
-      type: 'ulamki-l2-1', seed,
-      prompt: `Jaki to ułamek: {{${n}/${d}}}?`,
-      fields: [{ kind: 'choice', label: 'Ułamek', options: ['właściwy', 'niewłaściwy'], answer: proper ? 'właściwy' : 'niewłaściwy', step: 1 }],
-      steps: [
-        { label: 'Porównaj licznik z mianownikiem', text: `Licznik ${n}, mianownik ${d}. ${n} jest ${relation} ${d}.` },
-        { label: 'Nazwij ułamek', text: proper
-          ? 'Licznik mniejszy od mianownika, więc to ułamek właściwy.'
-          : n === d ? 'Licznik równy mianownikowi, więc to ułamek niewłaściwy. Jest równy 1.' : 'Licznik większy od mianownika, więc to ułamek niewłaściwy.' },
-      ],
-      hint: 'Właściwy ma licznik mniejszy od mianownika. Gdy licznik równa się mianownikowi albo jest większy, ułamek jest niewłaściwy.',
-    };
-  }
-  const d = random.int(2, 8);
-  const w = random.int(1, 3);
-  const r = random.int(1, d - 1);
+  const d = random.int(2, 12);
+  const kind = random.int(0, 2); // 0 mniejszy, 1 równy, 2 większy licznik
+  const n = kind === 0 ? random.int(1, d - 1) : kind === 1 ? d : random.int(d + 1, 2 * d + 3);
+  const proper = n < d;
+  const relation = n < d ? 'mniejsze od' : n === d ? 'równe' : 'większe od';
   return {
     type: 'ulamki-l2-1', seed,
-    prompt: 'Zapisz zamalowaną część jako liczbę mieszaną.',
-    picture: piesSvg(w, r, d),
-    fields: [
-      { kind: 'num', label: 'Całych kół', answer: w, step: 0 },
-      { kind: 'frac', label: 'Część ostatniego koła', answer: [r, d], step: 1 },
-      { kind: 'mixed', label: 'Liczba mieszana', answer: [w, r, d], step: 2 },
-    ],
+    prompt: `Jaki to ułamek: {{${n}/${d}}}?`,
+    fields: [{ kind: 'choice', label: 'Ułamek', options: ['właściwy', 'niewłaściwy'], answer: proper ? 'właściwy' : 'niewłaściwy', step: 1 }],
     steps: [
-      { label: 'Policz całe koła', text: `Całych kół: ${w}. To część całkowita.` },
-      { label: 'Odczytaj ostatnie koło', text: `Ostatnie koło ma ${d} części, zamalowanych: ${r}. To {{${r}/${d}}}.` },
-      { label: 'Zapisz razem', text: `{{${w} ${r}/${d}}}, czyli ${mixedWords(w, r, d)}.` },
+      { label: 'Porównaj licznik z mianownikiem', text: `Licznik ${n}, mianownik ${d}. ${n} jest ${relation} ${d}.` },
+      { label: 'Nazwij ułamek', text: proper
+        ? 'Licznik mniejszy od mianownika, więc to ułamek właściwy.'
+        : n === d ? 'Licznik równy mianownikowi, więc to ułamek niewłaściwy. Jest równy 1.' : 'Licznik większy od mianownika, więc to ułamek niewłaściwy.' },
     ],
-    hint: `Część ułamkowa to tylko ostatnie koło. Mianownik to liczba części jednego koła: ${d}, a nie wszystkich części: ${(w + 1) * d}.`,
+    hint: 'Właściwy ma licznik mniejszy od mianownika. Gdy licznik równa się mianownikowi albo jest większy, ułamek jest niewłaściwy.',
   };
 }
 
-/** Poziom 2: ułamek niewłaściwy na liczbę mieszaną i odwrotnie. */
+/** Poziom 2: ułamek niewłaściwy na liczbę mieszaną (czasem z resztą 0) i odwrotnie. */
 export function generateLesson2Level2(seed: number): InputTask {
   const random = createRandom(seed);
   if (random.int(0, 1) === 0) {
-    const d = random.int(2, 9), w = random.int(1, 5), r = random.int(1, d - 1);
+    const d = random.int(2, 12), w = random.int(1, 9);
+    const r = random.int(1, 5) === 1 ? 0 : random.int(1, d - 1);
     const n = w * d + r;
     return {
       type: 'ulamki-l2-2', seed,
-      prompt: `Zamień na liczbę mieszaną: {{${n}/${d}}}`,
+      prompt: `Zamień na liczbę mieszaną albo całkowitą: {{${n}/${d}}}`,
       fields: [
         { kind: 'num', label: 'Wynik dzielenia', answer: w, step: 0 },
         { kind: 'num', label: 'Reszta', answer: r, step: 0 },
-        { kind: 'mixed', label: 'Liczba mieszana', answer: [w, r, d], step: 1 },
+        r === 0 ? { kind: 'num', label: 'Wynik', answer: w, step: 1 } : { kind: 'mixed', label: 'Wynik', answer: [w, r, d], step: 1 },
       ],
       steps: improperToMixedSteps(n, d),
-      hint: `Mianownik się nie zmienia: w {{${n}/${d}}} i w {{${w} ${r}/${d}}} jest ten sam mianownik ${d}.`,
+      hint: r === 0
+        ? `Gdy reszta to 0, wynik jest liczbą całkowitą. Nie piszesz {{${w} 0/${d}}}.`
+        : `Mianownik się nie zmienia: w {{${n}/${d}}} i w {{${w} ${r}/${d}}} jest ten sam mianownik ${d}.`,
     };
   }
-  return mixedToImproper(random, seed, 'ulamki-l2-2', [3, 9], [1, 5]);
-}
-
-function mixedToImproper(random: RandomSource, seed: number, type: string, dRange: [number, number], wRange: [number, number]): InputTask {
-  const d = random.int(...dRange), w = random.int(...wRange), r = random.int(1, d - 1);
+  const d = random.int(3, 12), w = random.int(1, 9), r = coprimeBelow(random, d);
   const n = w * d + r;
   return {
-    type, seed,
+    type: 'ulamki-l2-2', seed,
     prompt: `Zamień na ułamek niewłaściwy: {{${w} ${r}/${d}}}`,
     fields: [
       { kind: 'num', label: `Całości w ${denominatorWord(d, 'gen')}`, answer: w * d, step: 0 },
@@ -107,46 +90,81 @@ function mixedToImproper(random: RandomSource, seed: number, type: string, dRang
   };
 }
 
-/** Poziom 3: większe liczby, reszta 0, zadanie tekstowe. */
+const PEOPLE: [string, 'm' | 'f'][] = [['Tomek', 'm'], ['Ola', 'f'], ['Kuba', 'm'], ['Zosia', 'f'], ['Bartek', 'm'], ['Kasia', 'f']];
+const pieces = (count: number) => `${count} ${plural(count, 'kawałek', 'kawałki', 'kawałków')}`;
+const PIZZA_PARTS = [4, 6, 8, 10, 12];
+
+function toMixedParts(q: number, d: number): [number, number] { return [Math.floor(q / d), q % d]; }
+
+/** Poziom 3: zadania z treścią, kilka kroków (kawałki, odejmowanie, zamiana). */
 export function generateLesson2Level3(seed: number): InputTask {
   const random = createRandom(seed);
+  const [name, gender] = PEOPLE[random.int(0, PEOPLE.length - 1)]!;
+  const ate = gender === 'm' ? 'zjadł' : 'zjadła';
   const form = random.int(0, 2);
   if (form === 0) {
-    const d = random.int(5, 12), w = random.int(4, 12);
-    const r = random.int(1, 4) === 1 ? 0 : random.int(1, d - 1);
-    const n = w * d + r;
+    const d = PIZZA_PARTS[random.int(0, PIZZA_PARTS.length - 1)]!, w = random.int(1, 4), r = coprimeBelow(random, d);
+    const n = w * d + r, e = random.int(2, n - 1), q = n - e;
     return {
       type: 'ulamki-l2-3', seed,
-      prompt: `Zamień na liczbę mieszaną albo całkowitą: {{${n}/${d}}}`,
+      prompt: `${name} ma {{${w} ${r}/${d}}} pizzy. Każdą pizzę pokrojono na ${pieces(d)}. Na kolację ${ate} ${pieces(e)}. Ile kawałków zostało i jaki to ułamek pizzy?`,
       fields: [
-        { kind: 'num', label: 'Wynik dzielenia', answer: w, step: 0 },
-        { kind: 'num', label: 'Reszta', answer: r, step: 0 },
-        r === 0 ? { kind: 'num', label: 'Wynik', answer: w, step: 1 } : { kind: 'mixed', label: 'Wynik', answer: [w, r, d], step: 1 },
+        { kind: 'num', label: 'Kawałków na początku', answer: n, step: 0 },
+        { kind: 'num', label: 'Zostało kawałków', answer: q, step: 1 },
+        { kind: 'frac', label: 'Zostało pizzy', answer: [q, d], step: 2 },
       ],
-      steps: improperToMixedSteps(n, d),
-      hint: r === 0
-        ? `Gdy reszta to 0, wynik jest liczbą całkowitą. Nie piszesz {{${w} 0/${d}}}.`
-        : `Szukasz największej wielokrotności ${d}, która nie przekracza ${n}: ${w * d}. Gdy weźmiesz ${(w + 1) * d}, reszta wyjdzie ujemna.`,
+      steps: [
+        { label: 'Zamień pizzę na kawałki', text: `${w} · ${d} + ${r} = ${n}.` },
+        { label: 'Odejmij zjedzone', text: `${n} − ${e} = ${q}.` },
+        { label: 'Zapisz ułamek', text: `Jeden kawałek to {{1/${d}}} pizzy, więc zostało {{${q}/${d}}} pizzy.` },
+      ],
+      hint: `Najpierw zamień {{${w} ${r}/${d}}} na kawałki. Nie odejmuj ${e} od ${w}: ${e} to kawałki, a ${w} to całe pizze.`,
     };
   }
-  if (form === 1) return mixedToImproper(random, seed, 'ulamki-l2-3', [6, 12], [4, 9]);
-  const d = random.int(4, 12), w = random.int(1, 4), r = random.int(1, d - 1);
-  const name = NAMES[random.int(0, NAMES.length - 1)]!;
-  const n = w * d + r;
+  if (form === 1) {
+    const d = random.int(6, 12), w = random.int(2, 5);
+    let e: number, q: number;
+    do { e = random.int(2, w * d - d - 1); q = w * d - e; } while (q % d === 0);
+    const [w2, r2] = toMixedParts(q, d);
+    const cakes = `${w} ${plural(w, 'ciasto', 'ciasta', 'ciast')}`;
+    return {
+      type: 'ulamki-l2-3', seed,
+      prompt: `Babcia upiekła ${cakes}. Każde pokroiła na ${pieces(d)}. Goście zjedli ${pieces(e)}. Ile ciasta zostało? Zapisz jako liczbę mieszaną.`,
+      fields: [
+        { kind: 'num', label: 'Kawałków na początku', answer: w * d, step: 0 },
+        { kind: 'num', label: 'Zostało kawałków', answer: q, step: 1 },
+        { kind: 'mixed', label: 'Zostało ciasta', answer: [w2, r2, d], step: 2 },
+      ],
+      steps: [
+        { label: 'Policz wszystkie kawałki', text: `${w} · ${d} = ${w * d}.` },
+        { label: 'Odejmij zjedzone', text: `${w * d} − ${e} = ${q}.` },
+        { label: 'Zamień na liczbę mieszaną', text: `${q} : ${d} = ${w2} reszta ${r2}, więc zostało {{${w2} ${r2}/${d}}} ciasta.` },
+      ],
+      hint: `Jeden kawałek to {{1/${d}}} ciasta, bo każde ciasto ma ${pieces(d)}. ${pieces(q)} to {{${q}/${d}}}, a to zamieniasz dzieleniem z resztą.`,
+    };
+  }
+  const d = PIZZA_PARTS[random.int(0, PIZZA_PARTS.length - 1)]!, w = random.int(1, 3), b = random.int(1, 2);
+  let r: number, e: number, f: number;
+  do { r = coprimeBelow(random, d); e = random.int(2, w * d + r - 1); f = w * d + r - e + b * d; } while (f % d === 0);
+  const n = w * d + r, after = n - e;
+  const [w2, r2] = toMixedParts(f, d);
+  const brought = b === 1 ? 'jedną całą pizzę' : 'dwie całe pizze';
   return {
     type: 'ulamki-l2-3', seed,
-    prompt: `${name} ma {{${w} ${r}/${d}}} pizzy. Każda pizza ma ${d} ${plural(d, 'kawałek', 'kawałki', 'kawałków')}. Ile kawałków ma ${name} i jaki to ułamek pizzy?`,
+    prompt: `${name} ma {{${w} ${r}/${d}}} pizzy, każda pokrojona na ${pieces(d)}. Na kolację ${ate} ${pieces(e)}, a potem mama przyniosła jeszcze ${brought}. Ile pizzy ma teraz? Zapisz jako liczbę mieszaną.`,
     fields: [
-      { kind: 'num', label: 'Kawałki w całych pizzach', answer: w * d, step: 0 },
-      { kind: 'num', label: 'Wszystkich kawałków', answer: n, step: 1 },
-      { kind: 'frac', label: 'Jako ułamek', answer: [n, d], step: 2 },
+      { kind: 'num', label: 'Kawałków na początku', answer: n, step: 0 },
+      { kind: 'num', label: 'Po kolacji', answer: after, step: 1 },
+      { kind: 'num', label: 'Kawałków teraz', answer: f, step: 2 },
+      { kind: 'mixed', label: 'Pizzy teraz', answer: [w2, r2, d], step: 3 },
     ],
     steps: [
-      { label: 'Kawałki w całych pizzach', text: `${w} · ${d} = ${w * d}.` },
-      { label: 'Dodaj resztę', text: `${w * d} + ${r} = ${n}.` },
-      { label: 'Zapisz ułamek', text: `Każdy kawałek to {{1/${d}}} pizzy, więc {{${n}/${d}}}.` },
+      { label: 'Zamień pizzę na kawałki', text: `${w} · ${d} + ${r} = ${n}.` },
+      { label: 'Odejmij zjedzone', text: `${n} − ${e} = ${after}.` },
+      { label: 'Dodaj przyniesione', text: `Cała pizza to ${pieces(d)}: ${after} + ${b} · ${d} = ${f}.` },
+      { label: 'Zamień na liczbę mieszaną', text: `${f} : ${d} = ${w2} reszta ${r2}, więc {{${w2} ${r2}/${d}}} pizzy.` },
     ],
-    hint: `{{${w} ${r}/${d}}} to ${w} + {{${r}/${d}}} pizzy. Kawałki w całych pizzach liczysz mnożeniem ${w} · ${d}. Nie dodawaj ${w} + ${r}.`,
+    hint: `Licz wszystko w kawałkach, a na końcu zamień na liczbę mieszaną. Przyniesioną pizzę też zamieniasz na kawałki: ${b} · ${d} = ${b * d}.`,
   };
 }
 
