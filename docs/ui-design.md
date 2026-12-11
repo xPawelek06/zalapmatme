@@ -161,6 +161,12 @@ Strona do przeglądu jakości zadań przez Pawła (zastępuje ręczną bazę zad
 
 - **Dział z lekcjami (od Etapu 4d, decyzja Pawła 2026-12-11; na razie tylko Ułamki):** wiersz działu na liście to `<details>`/`<summary>` (działa bez JS, klawiatura), a nie link. Kliknięcie rozwija pod nim listę lekcji: numer, tytuł, jedna linijka opisu (dane z `docs/content.md`, „Dział: Ułamki”). Lekcje zrobione to linki, niezrobione wyszarzone z dopiskiem „wkrótce”, bez linku. Domyślnie zwinięte. Znacznik rozwinięcia (strzałka) obraca się przy otwarciu. Wygląd listy lekcji jak obecna lista tematów, wcięta pod tytułem działu.
 
+### Zadanie z polami (od Etapu 4d, wzór `docs/mockups/ulamki-lekcja-1.html`, decyzje Pawła 2026-12-11)
+Komponent `CheckTask` (ćwiczenia lekcji i „Sprawdź się”). Uczeń wpisuje wynik i obliczenia pośrednie, każde w swoim polu (ułamek: dwa pola, licznik nad kreską, mianownik pod). Obliczeń pisanych dowolnie w jednym polu nie sprawdzamy (to dopiero z AI, plan „Po MVP”).
+- Przyciski **zawsze widoczne**: „Sprawdź” (główny) i „Sprawdź rozwiązanie” (drugorzędny, pokazuje pełne kroki i „Uważaj”). Po komplecie dobrych odpowiedzi w ćwiczeniach dochodzi „Następne zadanie”. Enter w polu = „Sprawdź”. „Inne zadanie” mały link w rogu.
+- Po „Sprawdź”: przy każdym polu ✓ na zielonym tle albo ✗ na czerwonym, pole z zieloną albo czerwoną ramką. Ocena całości: wszystko dobrze „✓ Dobrze!”; wszystko źle „✗ Wszystko źle. Popraw i kliknij „Sprawdź” albo zobacz rozwiązanie.” (bez kroków); część dobrze „✗ N z M dobrze. Zobacz, gdzie jest błąd:” i od razu rozpisane kroki, krok z błędnym polem na czerwonym tle z dopiskiem „Tu jest błąd.”. Puste pola: „Najpierw wpisz odpowiedź w pola.” (nie „wszystko źle”).
+- Słowa: bez rozróżniania wielkości liter, spacji i polskich znaków; bez ogonków uznane z przypomnieniem „Pamiętaj o polskich literach: …”.
+
 ### Strona lekcji `/tematy/<dział>/<lekcja>/` (od Etapu 4d)
 Wspólny szablon dla każdej lekcji każdego działu.
 - Okruszki: „Tematy / Klasa 7 / Ułamki / Czym jest ułamek”. H1 = tytuł lekcji, pod nim spis sekcji (kotwice).
@@ -170,7 +176,8 @@ Wspólny szablon dla każdej lekcji każdego działu.
 - Gdy lekcja jest algorytmem: ścieżka i przykład krok po kroku (sekcja „Ścieżka tematu”).
 - „Sprawdź się”: pytanie + przycisk drugorzędny „Pokaż odpowiedź”.
 - Ćwiczenia: ta sama wyspa `Exercise` co na stronie tematu.
-- Na dole: „← Poprzednia lekcja” i „Następna lekcja →” (tytuły lekcji; niezrobiona: wyszarzona, bez linku).
+- Na dole: „← Lekcja N: tytuł” i „Lekcja N: tytuł →” (niezrobiona: wyszarzona, bez linku, „(wkrótce)”).
+- Strona działu `/tematy/ulamki/`: okruszki, H1, jedno zdanie, lista lekcji jak na stronie głównej. Strona główna z `#ulamki` w adresie otwiera listę od razu.
 
 ### Strona tematu `/tematy/<slug>/`
 - Okruszki: „Tematy / Klasa 7 / Pierwiastki”.

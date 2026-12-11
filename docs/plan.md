@@ -85,16 +85,17 @@ Review 2026-12-10: Etap 4b odhaczony przez agenta, ale nieodebrany. Ramki pokazu
 - [ ] Niezależny review drugiej sesji (`docs/raporty/review-4c.md`)
 - [ ] Odbiór Pawła w przeglądarce
 
-### Etap 4d: Ułamki jako dział z lekcjami, lekcja 1 (dodany 2026-12-11, SZKIC do akceptacji Pawła)
+### Etap 4d: Ułamki jako dział z lekcjami, lekcja 1 (dodany 2026-12-11, zrobił Claude Code tego samego dnia, raport `docs/raporty/etap-4d.md`)
 Odbiór Pawła 2026-12-11: 4c i 5 nieodebrane. Decyzje Pawła:
 1. Przykład krok po kroku ma wyglądać jak w makietach `kolejnosc-graf.html` i `ulamki-sciezka.html`: ścieżka sama podświetla stopień, na którym jesteś. To było w specu od 4b (`docs/ui-design.md`, „Ścieżka tematu”), kod tego nie robi.
 2. Ułamki dzielimy na osobne lekcje, każda o jednej umiejętności (pomysł podejrzany na matemaksie: bierzemy tylko podział, żadnych treści). Lista w `docs/content.md`, „Dział: Ułamki”.
 3. Każda lekcja: definicja formalna, pod nią to samo prostym językiem, rysunek z nazwami części (licznik, mianownik, kreska ułamkowa).
 4. Kolejność pracy: lekcja 1, odbiór Pawła, lekcja 2, odbiór, potem reszta. Potęgi czekają do końca działu Ułamki (uwagi przy Etapie 5).
-- [ ] Przykład krok po kroku jak w makietach (kolejność działań, ułamki, potęgi): podświetlony stopień na ścieżce, bez plakietki „Stopień N”, bez „=” przyklejonego do pierwszej linii
-- [ ] Strona główna: klik w „Ułamki” rozwija listę lekcji (bez przechodzenia), lekcje niezrobione wyszarzone
-- [ ] Szablon strony lekcji (`docs/ui-design.md`, „Strona lekcji”), obecna strona ułamków jako lekcja 11
-- [ ] Lekcja 1 „Czym jest ułamek” wg `docs/content.md` + ćwiczenia 3 poziomy + testy niezależne
+- [x] Przykład krok po kroku jak w makietach (kolejność działań, ułamki, potęgi): podświetlony stopień na ścieżce, bez plakietki „Stopień N”, bez „=” przyklejonego do pierwszej linii
+- [x] Strona główna: klik w „Ułamki” rozwija listę lekcji (bez przechodzenia), lekcje niezrobione wyszarzone
+- [x] Szablon strony lekcji (`docs/ui-design.md`, „Strona lekcji”), obecna strona ułamków jako lekcja 11
+- [x] Lekcja 1 „Czym jest ułamek” wg `docs/content.md` i makiety `ulamki-lekcja-1.html`, ćwiczenia z polami do wpisania (3 poziomy) + testy niezależne
+- [ ] Review Codexa (`docs/goals.md`, „Review 4d”)
 - [ ] Odbiór Pawła w przeglądarce (dopiero potem lekcja 2)
 
 ### Etap 5: Potęgi
