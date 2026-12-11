@@ -7,6 +7,8 @@ import { generateLevel3 as generateFractionsLevel3 } from './ulamki/level3';
 import { generateLevel1 as generatePowersLevel1 } from './potegi/level1';
 import { generateLevel2 as generatePowersLevel2 } from './potegi/level2';
 import { generateLevel3 as generatePowersLevel3 } from './potegi/level3';
+import { generateLesson1Level1, generateLesson1Level2, generateLesson1Level3 } from './ulamki-lekcje/czym-jest-ulamek';
+import type { InputGenerator, InputTask } from './input-task';
 import type { Answer } from '../lib/answers';
 import type { StepVisual } from './visual';
 
@@ -43,4 +45,17 @@ export function generateTask(type: string, seed: number): Task {
 
 export function hasGenerators(types: string[]): boolean {
   return types.every((type) => type in generators);
+}
+
+/** Zadania z polami do wpisania (lekcje działów). */
+export const inputGenerators: Record<string, InputGenerator> = {
+  'ulamki-l1-1': generateLesson1Level1,
+  'ulamki-l1-2': generateLesson1Level2,
+  'ulamki-l1-3': generateLesson1Level3,
+};
+
+export function generateInputTask(type: string, seed: number): InputTask {
+  const generator = inputGenerators[type];
+  if (!generator) throw new Error(`Nieznany typ zadania: ${type}`);
+  return generator(seed);
 }

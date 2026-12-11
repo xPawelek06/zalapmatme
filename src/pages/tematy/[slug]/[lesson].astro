@@ -1,0 +1,45 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { topics, type Lesson, type Topic } from '../../../data/topics';
+import Exercise from '../../../components/exercise/Exercise';
+import LessonExercise from '../../../components/exercise/LessonExercise';
+import TopicPath from '../../../components/TopicPath.astro';
+import CzymJestUlamek from '../../../components/lessons/CzymJestUlamek.astro';
+import '../../../styles/lesson.css';
+
+export function getStaticPaths() {
+  return topics.flatMap((topic) => (topic.lessons ?? []).filter((lesson) => lesson.ready)
+    .map((lesson) => ({ params: { slug: topic.slug, lesson: lesson.slug }, props: { topic, lesson } })));
+}
+
+interface Props { topic: Topic; lesson: Lesson }
+const { topic, lesson } = Astro.props;
+const lessons = topic.lessons!;
+const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
+const prev = lessons.find((item) => item.number === lesson.number - 1);
+const next = lessons.find((item) => item.number === lesson.number + 1);
+const link = (item: Lesson) => `${base}tematy/${topic.slug}/${item.slug}/`;
+---
+
+<BaseLayout title={`${lesson.title} | ${topic.title} | Załap Matmę`}>
+  <main id="tresc" class="wrap lesson">
+    <p class="crumbs"><a href={base}>Tematy</a> / Klasa {topic.grade} / <a href={`${base}tematy/${topic.slug}/`}>{topic.title}</a> / {lesson.title}</p>
+    <p class="lesson-meta">{topic.title}, lekcja {lesson.number} z {lessons.length}</p>
+    <h1>{lesson.title}</h1>
+    {lesson.slug === 'czym-jest-ulamek' && <CzymJestUlamek />}
+    {lesson.slug === 'dzialania-laczne' && <>
+      <nav class="anchors" aria-label="Sekcje lekcji"><a href="#wyjasnienie">Wyjaśnienie</a><a href="#cwiczenia">Ćwiczenia</a></nav>
+      <section id="wyjasnienie"><h2>Wyjaśnienie</h2><TopicPath slug="ulamki" /></section>
+    </>}
+    <section id="cwiczenia">
+      <h2>Ćwiczenia</h2>
+      {lesson.inputLevels
+        ? <><p class="note">Wpisz odpowiedzi w pola i kliknij „Sprawdź”.</p><LessonExercise client:visible levels={lesson.inputLevels} /></>
+        : <Exercise client:visible levels={topic.levels} />}
+    </section>
+    <nav class="pager" aria-label="Lekcje">
+      {prev ? (prev.ready ? <a href={link(prev)}>← Lekcja {prev.number}: {prev.title}</a> : <span class="off">← Lekcja {prev.number}: {prev.title} (wkrótce)</span>) : <span class="off">← to pierwsza lekcja</span>}
+      {next ? (next.ready ? <a href={link(next)}>Lekcja {next.number}: {next.title} →</a> : <span class="off">Lekcja {next.number}: {next.title} → (wkrótce)</span>) : <span class="off">to ostatnia lekcja →</span>}
+    </nav>
+  </main>
+</BaseLayout>
