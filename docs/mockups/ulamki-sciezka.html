@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ułamki: ścieżka (propozycja)</title>
+<style>
+  @font-face { font-family: "Bricolage"; font-weight: 700; src: url(logo/fonts/bricolage-grotesque-latin-700-normal.woff2) format("woff2"); unicode-range: U+0000-00FF, U+2000-206F; }
+  @font-face { font-family: "Bricolage"; font-weight: 700; src: url(logo/fonts/bricolage-grotesque-latin-ext-700-normal.woff2) format("woff2"); unicode-range: U+0100-024F; }
+  @font-face { font-family: "Atkinson"; font-weight: 400; src: url(logo/fonts/atkinson-hyperlegible-latin-400-normal.woff2) format("woff2"); unicode-range: U+0000-00FF, U+2000-206F; }
+  @font-face { font-family: "Atkinson"; font-weight: 400; src: url(logo/fonts/atkinson-hyperlegible-latin-ext-400-normal.woff2) format("woff2"); unicode-range: U+0100-024F; }
+  @font-face { font-family: "Atkinson"; font-weight: 700; src: url(logo/fonts/atkinson-hyperlegible-latin-700-normal.woff2) format("woff2"); unicode-range: U+0000-00FF, U+2000-206F; }
+  @font-face { font-family: "Atkinson"; font-weight: 700; src: url(logo/fonts/atkinson-hyperlegible-latin-ext-700-normal.woff2) format("woff2"); unicode-range: U+0100-024F; }
+  :root { --paper:#FAF7F0; --surface:#FFFFFF; --grid:#E6E0D2; --ink:#1F2430; --muted:#5B6170; --accent:#6D28D9; --accent-soft:#EDE9FE; --green:#15803D; --cut:#B91C1C; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--paper); color:var(--ink); font:18px/1.6 "Atkinson", sans-serif; }
+  main { max-width:920px; margin:0 auto; padding:32px 20px 64px; }
+  h1,h2 { font-family:"Bricolage", sans-serif; line-height:1.15; }
+  h1 { font-size:40px; margin:0 0 8px; } h2 { font-size:26px; margin:40px 0 8px; }
+  .lead { color:var(--muted); margin:0 0 8px; }
+  .tag { display:inline-block; font-size:14px; color:var(--muted); border:1px solid var(--grid); border-radius:999px; padding:2px 10px; margin-bottom:12px; }
+  .card { background:var(--surface); border:1px solid var(--grid); border-radius:12px; padding:20px; }
+  .path { display:grid; grid-template-columns:repeat(6, 1fr); gap:8px; }
+  .node { border:2px solid var(--grid); border-radius:12px; padding:10px 8px; text-align:center; font-size:14px; line-height:1.35; transition:border-color .14s, background .14s, opacity .14s; }
+  .node .num { width:30px; height:30px; border-radius:50%; display:grid; place-items:center; font-weight:700; background:var(--paper); border:2px solid var(--grid); margin:0 auto 6px; }
+  .node b { display:block; font-size:15px; margin-bottom:2px; }
+  .node .sub { color:var(--muted); }
+  .active { border-color:var(--accent); background:var(--accent-soft); }
+  .active .num { background:var(--accent); border-color:var(--accent); color:#fff; }
+  .done { opacity:.45; }
+  .skip { opacity:.25; }
+  @media (max-width:720px) { .path { grid-template-columns:1fr 1fr; } }
+  .tabs { display:flex; flex-wrap:wrap; gap:8px; margin:20px 0 12px; }
+  button { font:700 15px "Atkinson", sans-serif; border-radius:8px; padding:9px 16px; cursor:pointer; border:2px solid var(--accent); }
+  .tabs button { background:var(--surface); color:var(--ink); border:1.5px solid var(--grid); }
+  .tabs button.on { border-color:var(--accent); color:var(--accent); background:var(--accent-soft); }
+  .lines { font-size:26px; font-weight:700; }
+  .ln { display:flex; align-items:center; gap:10px; padding:8px 0; flex-wrap:wrap; }
+  .ln.old { color:var(--muted); font-size:18px; font-weight:400; padding:2px 0; }
+  .old .ann, .old .res { display:none; } .old .hl { border:none; background:none; padding:0; } .old .cut { text-decoration:none; color:inherit; }
+  .eq { width:20px; color:var(--muted); }
+  .fr { display:inline-flex; flex-direction:column; align-items:center; vertical-align:middle; margin:0 3px; position:relative; }
+  .fr > span { padding:0 4px; position:relative; }
+  .fr > span:first-child { border-bottom:2px solid currentColor; }
+  .mix { display:inline-flex; align-items:center; }
+  .pow { display:inline-flex; align-items:flex-start; } .pow sup { font-size:.6em; }
+  .ann.m { position:absolute; left:100%; font-size:15px; color:var(--accent); white-space:nowrap; margin-left:2px; }
+  .sl { position:relative; display:inline-block; margin-right:10px; }
+  .sl::after { content:""; position:absolute; left:-5px; right:-5px; top:50%; border-top:3px solid var(--c); transform:rotate(-35deg); }
+  .ann.nw2 { position:absolute; top:-14px; right:-15px; font-size:17px; font-style:normal; font-weight:700; color:var(--n, var(--c)); }
+  .old .sl::after { display:none; } .old .sl { margin-right:0; }
+  .kx { position:relative; display:inline-grid; grid-template-columns:64px 64px 64px; grid-template-rows:44px 44px; align-items:center; justify-items:center; margin:6px 6px; }
+  .kx .t { grid-row:1; border-bottom:2px solid currentColor; width:80%; text-align:center; align-self:end; }
+  .kx .b { grid-row:2; width:80%; text-align:center; align-self:start; }
+  .kx .c1 { grid-column:1; } .kx .c3 { grid-column:3; } .kx .dot { grid-column:2; grid-row:1 / 3; z-index:1; background:var(--surface); border-radius:50%; width:22px; height:22px; display:grid; place-items:center; }
+  .kx .b .nw2 { top:auto; bottom:-16px; }
+  .kx svg { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; overflow:visible; }
+  .old .kx { grid-template-rows:30px 30px; }
+  .pa { color:#6D28D9; font-weight:700; } .pb { color:#C2410C; font-weight:700; }
+  .hl { position:relative; display:inline-flex; align-items:center; background:var(--accent-soft); border:2px solid var(--accent); border-radius:8px; padding:2px 6px; }
+  .res { position:absolute; left:50%; top:100%; transform:translateX(-50%); margin-top:6px; white-space:nowrap; font-size:17px; color:var(--accent); text-align:center; }
+  .res::before { content:"↓"; display:block; line-height:1; }
+  .ln.cur.hasres { padding-bottom:60px; }
+  .box { font-size:16px; font-weight:400; background:var(--paper); border:1px dashed var(--grid); border-radius:8px; padding:8px 12px; margin:4px 0 10px; }
+  .box .hit { color:var(--accent); font-weight:700; text-decoration:underline; }
+  .say { border-left:4px solid var(--accent); padding:8px 14px; background:var(--paper); border-radius:0 8px 8px 0; min-height:60px; margin-top:6px; }
+  .say b { color:var(--accent); }
+  .ctrl { display:flex; gap:10px; align-items:center; margin-top:14px; }
+  .primary { background:var(--accent); color:#fff; } .secondary { background:var(--surface); color:var(--accent); }
+  button:disabled { opacity:.4; cursor:default; }
+  .count { color:var(--muted); font-size:15px; margin-left:auto; }
+  .note { font-size:15px; color:var(--muted); margin-top:28px; }
+</style>
+</head>
+<body>
+<main>
+  <span class="tag">Propozycja do strony tematu, 2026-12-10</span>
+  <h1>Ułamki</h1>
+  <p class="lead">Jedna ścieżka na każde działanie z ułamkami. Pomijasz stopnie, których w zadaniu nie ma. W przykładzie podświetla się stopień, na którym jesteś.</p>
+
+  <div class="card path">
+    <div class="node" data-level="1"><span class="num">1</span><b>Liczby mieszane</b><span class="sub">zamień na ułamki niewłaściwe</span></div>
+    <div class="node" data-level="2"><span class="num">2</span><b>Potęgi</b><span class="sub">licznik i mianownik do potęgi</span></div>
+    <div class="node" data-level="3"><span class="num">3</span><b>Dzielenie</b><span class="sub">zamień na mnożenie przez odwrotność</span></div>
+    <div class="node" data-level="4"><span class="num">4</span><b>Mnożenie</b><span class="sub">skróć na krzyż, potem pomnóż</span></div>
+    <div class="node" data-level="5"><span class="num">5</span><b>Dodawanie, odejmowanie</b><span class="sub">wspólny mianownik, potem liczniki</span></div>
+    <div class="node" data-level="6"><span class="num">6</span><b>Wynik</b><span class="sub">skróć, wyłącz całości</span></div>
+  </div>
+
+  <h2>Przykład krok po kroku</h2>
+  <div class="tabs" id="tabs"></div>
+  <div class="card">
+    <div class="lines" id="lines"></div>
+    <div class="say" id="say"></div>
+    <div class="ctrl"><button class="secondary" id="back">Wstecz</button><button class="primary" id="next">Dalej</button><span class="count" id="count"></span></div>
+  </div>
+  <p class="note">Kolory adnotacji: śliwkowy mnożnik ·k (rozszerzanie), przy skracaniu na krzyż każda para ma swój kolor (linia, skreślenie, nowa liczba), przerywana szara linia to para bez wspólnego dzielnika; zwykłe skracanie: czerwone skreślenie, zielona nowa liczba, ramka z wynikiem pod spodem (działanie w tym kroku).</p>
+</main>
+<script>
+  // Pomocnicze: F ułamek, X liczba mieszana, M ułamek z mnożnikiem, C przekreślona liczba z nową, H podświetlenie z wynikiem
+  const F = (n, d) => `<span class="fr"><span>${n}</span><span>${d}</span></span>`;
+  const X = (w, n, d) => `<span class="mix">${w}${F(n, d)}</span>`;
+  const P = (inner, e) => `<span class="pow">(${inner})<sup>${e}</sup></span>`;
+  const M = (n, d, k) => `<span class="fr"><span>${n}<i class="ann m">·${k}</i></span><span>${d}<i class="ann m">·${k}</i></span></span>`;
+  const C = (old, nw) => `<span class="sl" style="--c:#B91C1C;--n:#15803D">${old}<i class="ann nw2">${nw}</i></span>`;
+  // K: skracanie na krzyż. A = para licznik 1 i mianownik 2, B = para licznik 2 i mianownik 1.
+  // Para {t: nowa liczba w liczniku, b: nowa w mianowniku} albo null, gdy nic się nie skraca.
+  const CA = "#6D28D9", CB = "#C2410C";
+  const nk = (v, nw, col) => (nw == null ? v : `<span class="sl" style="--c:${col}">${v}<i class="ann nw2">${nw}</i></span>`);
+  const line = (x1, y1, x2, y2, col, on) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${on ? col : "#9CA3AF"}" stroke-width="2.5" ${on ? "" : 'stroke-dasharray="5 5"'} stroke-linecap="round"/>`;
+  const K = (n1, d1, n2, d2, A, B) => `<span class="kx">
+    <span class="t c1">${nk(n1, A && A.t, CA)}</span><span class="b c1">${nk(d1, B && B.b, CB)}</span><span class="dot">·</span>
+    <span class="t c3">${nk(n2, B && B.t, CB)}</span><span class="b c3">${nk(d2, A && A.b, CA)}</span>
+    <svg class="ann" viewBox="0 0 192 88" preserveAspectRatio="none">${line(62, 20, 130, 68, CA, A)}${line(130, 20, 62, 68, CB, B)}</svg></span>`;
+  const H = (inner, res) => `<span class="hl">${inner}<span class="res">${res}</span></span>`;
+
+  const examples = {
+    "Ten sam mianownik": [
+      { lv: 0, html: `${F(3, 7)} + ${F(2, 7)}`, say: "Mianowniki są takie same. Takie ułamki to kawałki tej samej wielkości, więc liczysz tylko kawałki, czyli liczniki." },
+      { lv: 5, html: H(`${F(3, 7)} + ${F(2, 7)}`, F(5, 7)), say: "<b>Stopień 5.</b> 3 + 2 = 5. Mianownik 7 zostaje, bo kawałki dalej są siódmymi częściami." },
+      { lv: 6, html: F(5, 7), say: "<b>Wynik: 5/7.</b> 5 i 7 nie mają wspólnego dzielnika, więc nie skrócisz. Licznik mniejszy od mianownika, więc całości nie ma." },
+    ],
+    "Różne mianowniki": [
+      { lv: 0, html: `${F(5, 6)} + ${F(3, 4)}`, say: "Mianowniki są różne: szóste i czwarte części to kawałki innej wielkości. Najpierw trzeba je pociąć na równe kawałki." },
+      { lv: 5, html: `${F(5, 6)} + ${F(3, 4)}`, box: "Wielokrotności 6: 6, <span class='hit'>12</span>, 18<br>Wielokrotności 4: 4, 8, <span class='hit'>12</span>, 16<br>NWW(6, 4) = 12", say: "<b>Stopień 5, wspólny mianownik.</b> NWW to najmniejsza liczba, która dzieli się przez oba mianowniki. Wypisz wielokrotności i znajdź pierwszą wspólną: 12." },
+      { lv: 5, html: `${M(5, 6, 2)}&nbsp;&nbsp; + ${M(3, 4, 3)}&nbsp;&nbsp; = ${F(10, 12)} + ${F(9, 12)}`, say: "<b>Rozszerz.</b> 12 : 6 = 2, więc pierwszy ułamek mnożysz przez 2. 12 : 4 = 3, więc drugi przez 3. Licznik i mianownik przez tę samą liczbę, więc wartość się nie zmienia." },
+      { lv: 5, html: H(`${F(10, 12)} + ${F(9, 12)}`, F(19, 12)), say: "<b>Dodaj liczniki.</b> 10 + 9 = 19. Mianownik 12 zostaje." },
+      { lv: 6, html: H(F(19, 12), X(1, 7, 12)), say: "<b>Stopień 6, wyłącz całości.</b> W 19 mieści się 12 jeden raz, zostaje 7. Czyli 1 cała i 7/12." },
+      { lv: 7, html: X(1, 7, 12), say: "<b>Wynik: 1 7/12.</b>" },
+    ],
+    "Mnożenie": [
+      { lv: 0, html: `${F(2, 3)} · ${F(3, 4)}`, say: "Mnożysz licznik przez licznik i mianownik przez mianownik. Zanim pomnożysz, sprawdź skracanie na krzyż: wyjdą mniejsze liczby." },
+      { lv: 4, html: K(2, 3, 3, 4, { t: 1, b: 2 }, { t: 1, b: 1 }), say: "<b>Stopień 4, na krzyż.</b> Łączysz licznik jednego ułamka z mianownikiem drugiego, po przekątnej. <span class='pa'>2 i 4</span> dzielisz przez 2: zostaje 1 i 2. <span class='pb'>3 i 3</span> dzielisz przez 3: zostaje 1 i 1." },
+      { lv: 4, html: H(`${F(1, 1)} · ${F(1, 2)}`, F(1, 2)), say: "<b>Pomnóż.</b> 1 · 1 = 1 w liczniku, 1 · 2 = 2 w mianowniku." },
+      { lv: 6, html: F(1, 2), say: "<b>Wynik: 1/2.</b> Już skrócone, bo skracałeś przed mnożeniem. Bez skracania wyszłoby 6/12 i trzeba by skracać na końcu." },
+    ],
+    "Dzielenie": [
+      { lv: 0, html: `${F(2, 5)} : ${F(4, 15)}`, say: "Dzielenie przez ułamek to mnożenie przez jego odwrotność. Odwrotność to ten sam ułamek odwrócony do góry nogami." },
+      { lv: 3, html: H(`${F(2, 5)} : ${F(4, 15)}`, `${F(2, 5)} · ${F(15, 4)}`), say: "<b>Stopień 3.</b> Pierwszy ułamek zostaje, dzielenie zmieniasz na mnożenie, drugi ułamek odwracasz: 4/15 → 15/4." },
+      { lv: 4, html: K(2, 5, 15, 4, { t: 1, b: 2 }, { t: 3, b: 1 }), say: "<b>Stopień 4, na krzyż.</b> <span class='pa'>2 i 4</span> dzielisz przez 2: 1 i 2. <span class='pb'>15 i 5</span> dzielisz przez 5: 3 i 1." },
+      { lv: 4, html: H(`${F(1, 1)} · ${F(3, 2)}`, F(3, 2)), say: "<b>Pomnóż.</b> 1 · 3 = 3, 1 · 2 = 2." },
+      { lv: 6, html: H(F(3, 2), X(1, 1, 2)), say: "<b>Stopień 6.</b> W 3 mieści się 2 jeden raz, zostaje 1." },
+      { lv: 7, html: X(1, 1, 2), say: "<b>Wynik: 1 1/2.</b> Sprawdź się: ile razy 4/15 mieści się w 2/5? Prawie półtora raza, zgadza się." },
+    ],
+    "Liczby mieszane": [
+      { lv: 0, html: `${X(2, 1, 4)} · ${F(2, 5)} + ${F(3, 10)}`, say: "Liczba mieszana, mnożenie i dodawanie. Idziesz po ścieżce: najpierw zamiana, potem mnożenie, na końcu dodawanie." },
+      { lv: 1, html: `${H(X(2, 1, 4), F(9, 4))} · ${F(2, 5)} + ${F(3, 10)}`, say: "<b>Stopień 1.</b> 2 całe to 8 czwartych (2 · 4 = 8), plus 1 czwarta: 8 + 1 = 9. Czyli 9/4." },
+      { lv: 4, html: `${K(9, 4, 2, 5, null, { t: 1, b: 2 })} + ${F(3, 10)}`, say: "<b>Stopień 4, na krzyż.</b> <span class='pb'>2 i 4</span> dzielisz przez 2: 1 i 2. 9 i 5 nie mają wspólnego dzielnika, więc ta przekątna jest przerywana i nic nie skreślasz." },
+      { lv: 4, html: `${H(`${F(9, 2)} · ${F(1, 5)}`, F(9, 10))} + ${F(3, 10)}`, say: "<b>Pomnóż.</b> 9 · 1 = 9, 2 · 5 = 10." },
+      { lv: 5, html: H(`${F(9, 10)} + ${F(3, 10)}`, F(12, 10)), say: "<b>Stopień 5.</b> Mianowniki już równe: 9 + 3 = 12." },
+      { lv: 6, html: `${F(C(12, 6), C(10, 5))} = ${F(6, 5)} = ${X(1, 1, 5)}`, say: "<b>Stopień 6.</b> 12 i 10 dzielisz przez 2: 6/5. W 6 mieści się 5 jeden raz, zostaje 1." },
+      { lv: 7, html: X(1, 1, 5), say: "<b>Wynik: 1 1/5.</b>" },
+    ],
+    "Długie działanie": [
+      { lv: 0, html: `${P(F(2, 3), 2)} · ${F(9, 8)} + ${X(1, 1, 4)} − ${F(1, 6)}`, say: "Cztery liczby: potęga, mnożenie, liczba mieszana, dodawanie i odejmowanie. Ścieżka mówi, co po kolei." },
+      { lv: 1, html: `${P(F(2, 3), 2)} · ${F(9, 8)} + ${H(X(1, 1, 4), F(5, 4))} − ${F(1, 6)}`, say: "<b>Stopień 1.</b> 1 · 4 + 1 = 5, czyli 5/4." },
+      { lv: 2, html: `${H(P(F(2, 3), 2), F(4, 9))} · ${F(9, 8)} + ${F(5, 4)} − ${F(1, 6)}`, say: "<b>Stopień 2.</b> Do potęgi podnosisz licznik i mianownik: 2² = 4, 3² = 9." },
+      { lv: 4, html: `${K(4, 9, 9, 8, { t: 1, b: 2 }, { t: 1, b: 1 })} + ${F(5, 4)} − ${F(1, 6)}`, say: "<b>Stopień 4, na krzyż.</b> <span class='pa'>4 i 8</span> dzielisz przez 4: 1 i 2. <span class='pb'>9 i 9</span> dzielisz przez 9: 1 i 1." },
+      { lv: 4, html: `${H(`${F(1, 1)} · ${F(1, 2)}`, F(1, 2))} + ${F(5, 4)} − ${F(1, 6)}`, say: "<b>Pomnóż.</b> 1 · 1 = 1, 1 · 2 = 2." },
+      { lv: 5, html: `${H(`${M(1, 2, 2)}&nbsp;&nbsp; + ${F(5, 4)}`, F(7, 4))} − ${F(1, 6)}`, say: "<b>Stopień 5, od lewej.</b> Najpierw dodawanie. NWW(2, 4) = 4, więc 1/2 rozszerzasz przez 2: 2/4. Potem 2 + 5 = 7." },
+      { lv: 5, html: `${M(7, 4, 3)}&nbsp;&nbsp; − ${M(1, 6, 2)}&nbsp;&nbsp; = ${H(`${F(21, 12)} − ${F(2, 12)}`, F(19, 12))}`, box: "Wielokrotności 4: 4, 8, <span class='hit'>12</span><br>Wielokrotności 6: 6, <span class='hit'>12</span><br>NWW(4, 6) = 12", say: "<b>Dalej stopień 5.</b> NWW(4, 6) = 12. 12 : 4 = 3, 12 : 6 = 2. Potem 21 − 2 = 19." },
+      { lv: 6, html: H(F(19, 12), X(1, 7, 12)), say: "<b>Stopień 6.</b> W 19 mieści się 12 jeden raz, zostaje 7." },
+      { lv: 7, html: X(1, 7, 12), say: "<b>Wynik: 1 7/12.</b>" },
+    ],
+  };
+  let name = Object.keys(examples)[0], i = 0;
+  const $ = (id) => document.getElementById(id);
+  function tabs() {
+    $("tabs").innerHTML = Object.keys(examples).map((k) => `<button class="${k === name ? "on" : ""}">${k}</button>`).join("");
+    $("tabs").querySelectorAll("button").forEach((b) => (b.onclick = () => { name = b.textContent; i = 0; tabs(); render(); }));
+  }
+  function render() {
+    const steps = examples[name], s = steps[i];
+    let html = "";
+    // historia: poprzednie stany bez adnotacji, bez powtórzeń
+    // plain: stan przed krokiem (bez adnotacji); after: stan po kroku (ramka zamieniona na swój wynik)
+    const plain = (h) => { const d = document.createElement("div"); d.innerHTML = h; d.querySelectorAll(".ann,.res").forEach((e) => e.remove()); return d; };
+    const after = (h) => { const d = document.createElement("div"); d.innerHTML = h; d.querySelectorAll(".hl").forEach((e) => { const r = e.querySelector(".res"); e.outerHTML = r ? r.innerHTML : ""; }); d.querySelectorAll(".ann").forEach((e) => e.remove()); return d; };
+    const txt = (d) => d.textContent.replace(/\s+/g, "");
+    const seen = [];
+    for (let k = 0; k < i; k++) { const d = after(steps[k].html); if (seen.length && txt(seen[seen.length - 1]) === txt(d)) continue; seen.push(d); }
+    if (seen.length && txt(seen[seen.length - 1]) === txt(plain(s.html))) seen.pop();
+    seen.forEach((d, k) => (html += `<div class="ln old"><span class="eq">${k ? "=" : ""}</span><span class="ln">${d.innerHTML}</span></div>`));
+    if (s.box) html += `<div class="box">${s.box}</div>`;
+    html += `<div class="ln cur ${s.html.includes('class="hl"') ? "hasres" : ""}"><span class="eq">${seen.length ? "=" : ""}</span>${s.html}</div>`;
+    $("lines").innerHTML = html;
+    $("say").innerHTML = s.say;
+    $("count").textContent = `Krok ${i} z ${steps.length - 1}`;
+    $("back").disabled = i === 0; $("next").disabled = i === steps.length - 1;
+    const used = new Set(steps.map((x) => x.lv));
+    document.querySelectorAll("[data-level]").forEach((el) => {
+      const lv = +el.dataset.level;
+      el.classList.toggle("active", lv === s.lv);
+      el.classList.toggle("done", s.lv > 0 && lv < s.lv && used.has(lv));
+      el.classList.toggle("skip", s.lv > 0 && lv < s.lv && !used.has(lv));
+    });
+  }
+  $("next").onclick = () => { if (i < examples[name].length - 1) { i++; render(); } };
+  $("back").onclick = () => { if (i > 0) { i--; render(); } };
+  const h = new URLSearchParams(location.hash.slice(1));
+  if (h.has('t')) { name = Object.keys(examples)[+h.get('t')]; i = +(h.get('s') || 0); }
+  tabs(); render();
+</script>
+</body>
+</html>

@@ -15,12 +15,15 @@
   --color-grid: #E6E0D2;
   --color-ink: #1F2430;
   --color-ink-muted: #5B6170;
-  --color-accent: #1D4ED8;
+  --color-accent: #6D28D9;
   --color-accent-ink: #FFFFFF;
-  --color-accent-soft: #DBEAFE;
+  --color-accent-soft: #EDE9FE;
   --color-draft: #FFF3BF;
-  --color-mark-1: #1D4ED8;
+  --color-mark-1: #6D28D9;
   --color-mark-2: #15803D;
+  --color-mark-pairB: #C2410C;
+  --color-mark-cut: #B91C1C;
+  --color-logo-dark: #A58BF5;
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;

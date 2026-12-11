@@ -73,7 +73,7 @@ Format: **pojęcie**: definicja. Przykład. Nie-przykład.
 
 ### Potęgi
 - **Potęga**: krótszy zapis mnożenia tej samej liczby przez siebie. 3⁴ = 3·3·3·3 = 81. Nie: 3⁴ to nie 3·4.
-- **Podstawa**: liczba, którą mnożymy (w 3⁴ to 3). **Wykładnik**: ile razy ją mnożymy (w 3⁴ to 4).
+- **Podstawa**: liczba, którą mnożymy (w 3⁴ to 3). **Wykładnik**: ile razy podstawa stoi w mnożeniu jako czynnik (w 3⁴ to 4: 3 · 3 · 3 · 3). Nie pisz „3 razy 4” ani „dwa razy 7”: w mowie to znaczy mnożenie przez wykładnik (review 4c/5, W2).
 - **Liczba kwadratowa**: wynik mnożenia liczby całkowitej przez samą siebie, np. 36 = 6². Nie: 2.
 
 ### Pierwiastki
@@ -86,7 +86,7 @@ Format: **pojęcie**: definicja. Przykład. Nie-przykład.
 - **Wyłączanie czynnika przed pierwiastek**: zapisanie np. √72 jako 6√2. Wartość się nie zmienia, tylko zapis.
 
 ## Zasady wspólne dla generatorów
-- Każdy poziom ma kilka **form**. Forma wybierana jednostajnie losowo (z ziarna).
+- Każdy poziom ma kilka **form**. Forma zależy od ziarna po kolei: `(ziarno − 1) mod liczba form` (od 4c i Etapu 5). W ćwiczeniach ziarno jest losowe, więc uczeń i tak dostaje formy losowo, a galeria pokazuje wszystkie po kolei.
 - Gdy wylosowane liczby łamią warunek (np. wynik ujemny tam, gdzie zakazany), losuj
   dalej z tego samego RNG (deterministycznie). Po 100 nieudanych próbach zwróć
   stały przykład podany przy formie (test ma wykazać, że to się nie zdarza w 1000 ziaren).
@@ -99,7 +99,10 @@ Format: **pojęcie**: definicja. Przykład. Nie-przykład.
 - **Krok pokazuje liczby, nie samą regułę** (od 2026-12-10): każdy rachunek z kroku stoi w zdaniach na liczbach zadania („28 : 4 = 7, więc pierwszy ułamek mnożysz przez 7”, „2·9 + 1 = 19”, „dzielisz licznik i mianownik przez 6”). Zakazane: „pomnóż przez tę samą liczbę”, „podziel przez wspólny dzielnik” bez podania liczby.
 - **Jeden krok na jedną czynność, nie na jedną liczbę:** ta sama czynność na dwóch liczbach (np. zamiana dwóch liczb mieszanych) to jeden krok z dwoma rachunkami.
 - **Pojęcie w kroku = definicja przy pierwszym użyciu w danym zadaniu** (np. NWW, NWD, odwrotność), krótko, ze „Słowniczka”.
-- **Obrazek kroku:** każdy krok ma dane adnotacji według `docs/ui-design.md` („Kroki z obrazkiem”); typy adnotacji przy krokach tematów niżej.
+- **Obrazek kroku:** każdy krok ma `visual: StepVisual` według `docs/ui-design.md` („Kroki z obrazkiem”, typy TS); które adnotacje w którym kroku, opisane przy tematach niżej w nawiasach kwadratowych.
+- **`hint` to zwykły tekst, nie LaTeX** (błąd z Etapu 4: w „Uważaj” było widać `−1^{2}` i `1\frac{1}{2}`): ułamki jako „3/7”, liczby mieszane „2 1/4”, potęgi Unicode „5²”, mnożenie „·”. Test: żaden `hint` nie zawiera `\`, `{`, `}`, `^`.
+- **Zakazane w zdaniach kroków (test na 1000 ziaren każdego typu i każdego sposobu, błąd z Etapu 4):** „Wykonaj to działanie”, „Pomnóż liczniki przez siebie”, „Wykonaj działanie na licznikach”, „przez mianownik drugiego”, „tę samą liczbę”, „NWW równemu”, „mnożysz przez 1”, rachunek zamiany na mieszaną w postaci „1·20 + 7 = 27”. Każde zdanie kroku (`text`) zawiera co najmniej jedną liczbę, a każdy wynik z `box` i każdy mnożnik `mul` stoi w `text` tego kroku.
+- **Limity liczb (decyzja Pawła 2026-12-10):** ćwiczenie ma uczyć tematu, nie żmudnego liczenia. Limity przy poziomach niżej są twarde (test na 1000 ziaren sprawdza każdą liczbę w każdym `visual.line`).
 - **Wynik całkowity:** gdy ułamek po skróceniu ma mianownik 1, ostatni krok to „4/4 = 1” (nie zostawiaj 1/1).
 - Drugi sposób (`methods[1]`) tylko tam, gdzie jest opisany niżej, i tylko gdy
   daje inne kroki niż sposób 1.
@@ -110,74 +113,137 @@ Format: **pojęcie**: definicja. Przykład. Nie-przykład.
 
 ## Temat: Kolejność działań (`kolejnosc-dzialan`, klasa 7, dział „Liczby i działania”)
 
-**Wszystkie poziomy (od 2026-12-10):** obrazek każdego kroku = *wynik pod spodem* (liczona część w ramce akcentu, pod nią „↓” i wynik), jak w przykładzie z `docs/mockups/kolejnosc-graf.html`. `hint` na liczbach z zadania, np. „Nie licz po kolei od lewej: 6 + 2 · 5 to 6 + 10 = 16, a nie 8 · 5 = 40.”
+**Wszystkie poziomy:** ścieżka 4 stopni (1 nawiasy, 2 potęgi i pierwiastki, 3 mnożenie i dzielenie od lewej, 4 dodawanie i odejmowanie od lewej). Jeden krok = jedno działanie: `visual.line` to całe wyrażenie, liczona część w `box` z wynikiem, `stage` = stopień tej części. **Zdania kroku zawsze na liczbach**, wzór (z mockupu „Trudny”): label „Stopień 3, od lewej.”, text „Pierwsze od lewej jest dzielenie: 121 : 11 = 11.”; w nawiasie „W nawiasie też obowiązuje kolejność: najpierw mnożenie 2 · 4 = 8, dopiero potem dodawanie.”; potęga „11² = 11 · 11 = 121.”. Ostatni krok (stage 99): „Wynik: 47.” `hint` na liczbach z zadania, np. „Nie licz po kolei od lewej: 6 + 2 · 5 to 6 + 10 = 16, a nie 8 · 5 = 40.”
 
-### Poziom 1 (`kolejnosc-1`): dwa działania, bez nawiasów
+**Sposób 2 „Kilka części naraz”** (decyzja Pawła 2026-12-10, mockup „Trudny, szybciej”): na poziomach 2 i 3, tylko gdy w co najmniej jednym kroku liczą się naraz ≥ 2 części (inaczej brak sposobu 2). Algorytm: podziel wyrażenie na składniki rozdzielone + i − poza nawiasami. W każdej rundzie weź z każdego składnika jego następne działanie (według kolejności wewnątrz składnika) i wykonaj naraz wszystkie, których stopień jest równy najniższemu stopniowi wśród nich; każde w osobnym `box` w tej samej linii. Stopień 4 (+ i − między składnikami) zawsze po jednym, od lewej. Zdanie przy kroku z kilkoma `box`: „Stopień 1, dwa nawiasy naraz. Drugi nawias nie zależy od pierwszego, więc liczysz oba w tej samej linijce: 2 · 4 = 8 i 8 − 5 = 3.” Ostatni krok: „Wynik: 47, ten sam, w 7 linijkach zamiast 9. Uważaj: naraz licz tylko części rozdzielone znakiem + lub −, albo osobne nawiasy.” (liczby linijek wyliczone). Test: wynik sposobu 2 = wynik sposobu 1; sposób 2 ma mniej kroków.
+
+### Poziom 1 (`kolejnosc-1`): dwa działania, bez nawiasów (bez zmian)
 Formy: `a + b·c`, `a − b·c`, `a + b:c`, `a − b:c`, `b·c + a`, `b:c − a`.
-- a: 1–30; b, c: 2–10. Przy dzieleniu b = c·k, k: 2–10 (zawsze bez reszty).
-- Wynik ≥ 0. Przykład awaryjny: `5 + 3·4 = 17`.
-- Kroki: 1) najpierw mnożenie albo dzielenie (bo ma pierwszeństwo przed + i −); 2) potem dodawanie albo odejmowanie.
-- `hint`: „Nie licz po kolei od lewej. Najpierw mnożenie i dzielenie: 5 + 3·4 = 5 + 12 = 17, a nie 8·4.”
+- a: 1–30; b, c: 2–10. Przy dzieleniu b = c·k, k: 2–10 (zawsze bez reszty). Wynik ≥ 0. Awaryjny: `5 + 3·4 = 17`.
+- Kroki: 1) mnożenie albo dzielenie [box, stage 3]; 2) dodawanie albo odejmowanie [box, stage 4]; 3) „Wynik: …” [stage 99].
 
-### Poziom 2 (`kolejnosc-2`): trzy działania, mnożenie i dzielenie od lewej, nawiasy
+### Poziom 2 (`kolejnosc-2`): trzy działania, mnożenie i dzielenie od lewej, nawiasy (bez zmian w formach)
 Formy: `a : b · c`, `a · b : c`, `(a + b) : c · d`, `(a − b) : c · d`, `a − b · c : d`.
-- Liczby 2–20 (a do 100 przy formach z dzieleniem na początku). Każde dzielenie bez
-  reszty, każdy wynik pośredni ≥ 0, wynik końcowy 0–200.
-- Przykład awaryjny: `(18 − 6) : 3 · 2 = 8`.
-- Kroki: każde działanie osobno, w poprawnej kolejności, z zapisem całego wyrażenia po kroku.
-- `hint` (formy z `:` i `·` obok siebie): „Mnożenie i dzielenie są równorzędne, licz je od
-  lewej do prawej: 12 : 3 · 2 = 4 · 2 = 8, a nie 12 : 6 = 2.”
+- Liczby 2–20 (a do 100 przy formach z dzieleniem na początku). Dzielenie bez reszty, wyniki pośrednie ≥ 0, wynik 0–200. Awaryjny: `(18 − 6) : 3 · 2 = 8`.
+- `hint` (formy z `:` i `·` obok siebie): „Mnożenie i dzielenie są równorzędne, licz od lewej: 12 : 3 · 2 = 4 · 2 = 8, a nie 12 : 6 = 2.” (liczby zadania).
 
-### Poziom 3 (`kolejnosc-3`): potęgi i liczby ujemne
-Formy: `a − b²·c`, `(a − b)² : c`, `−a² + b`, `(−a)² − b·c`.
-- a, b: 1–10; c: 2–6. Dzielenie bez reszty. Wyniki mogą być ujemne (od −100 do 200).
-- Przykład awaryjny: `20 − 3²·2 = 2`.
-- Kroki: nawias, potęga, mnożenie/dzielenie, dodawanie/odejmowanie.
-- `hint` (formy z `−a²` i `(−a)²`): „−3² to −(3·3) = −9, a (−3)² = (−3)·(−3) = 9.
-  Potęga dotyczy tylko tego, co stoi tuż pod nią.”
+### Poziom 3 (`kolejnosc-3`): długie wyrażenia (zmiana 2026-12-10, Paweł: „żeby trzeba było się chwilę zastanowić”)
+4–5 liczb, kilka nawiasów, potęga, co najmniej 3 różne z czterech działań. Formy:
+`a − (b + c·d)² : e + f·(g − h)`, `(a + b)·c − d² : e`, `a·(b − c)² − (d + e) : f`, `(a − b)² : c + d·e − f`, `−a² + b·(c − d)`.
+- Liczby 1–12, podstawa potęgi (po policzeniu nawiasu) 2–12, wykładnik 2 (3 tylko gdy podstawa ≤ 5). Dzielenie bez reszty. Każdy wynik pośredni od −100 do 400, wynik końcowy od −100 do 200.
+- Awaryjny: `40 − (3 + 2·4)² : 11 + 6·(8 − 5) = 47` (mockup).
+- `hint`: formy z nawiasem z mnożeniem w środku: „W nawiasie też obowiązuje kolejność: (3 + 2 · 4) to 3 + 8 = 11, a nie 5 · 4 = 20.”; forma `−a² + …`: „−5² to −(5 · 5) = −25, a (−5)² = (−5) · (−5) = 25. Potęga dotyczy tylko liczby tuż pod nią.” (liczby zadania; błąd z Etapu 4: „potęga dotyczy tylko podstawy 1: 1 · 1 = 1” bez porównania z (−a)² nic nie uczy, a = 1 wyklucz).
 
-**Test niezależny:** osobny ewaluator wyrażeń w `tests/` (tokenizer + kolejność działań), porównanie z `answer`.
+**Test niezależny:** osobny ewaluator wyrażeń w `tests/`: wartość KAŻDEJ linii `visual.line` (po zamianie `box` na `body`) równa `answer`; wartość każdego `box.body` równa `box.result`; `stage` każdego `box` zgodny z rodzajem działania (nawias 1, potęga 2, · i : 3, + i − 4).
 
 ---
 
+## Dział: Ułamki (lekcje; zatwierdzone przez Pawła 2026-12-11 na makiecie `docs/mockups/ulamki-lekcja-1.html`)
+Decyzja Pawła 2026-12-11: zamiast jednego tematu „Ułamki” osobne lekcje, każda o jednej umiejętności. Adres lekcji `/tematy/ulamki/<slug>/`.
+
+| Nr | Slug | Tytuł | Opis (jedna linijka na liście) |
+|---|---|---|---|
+| 1 | `czym-jest-ulamek` | Czym jest ułamek | licznik, mianownik, kreska ułamkowa, jak czytać |
+| 2 | `wlasciwe-niewlasciwe-mieszane` | Ułamki właściwe, niewłaściwe i liczby mieszane | zamiana w obie strony |
+| 3 | `rozszerzanie` | Rozszerzanie ułamków | ten sam ułamek, inny zapis |
+| 4 | `skracanie` | Skracanie ułamków | najprostszy zapis ułamka |
+| 5 | `porownywanie` | Porównywanie ułamków | który większy i dlaczego |
+| 6 | `ulamki-dziesietne` | Ułamki dziesiętne | zapis, czytanie, zamiana na zwykłe i odwrotnie |
+| 7 | `dodawanie-odejmowanie` | Dodawanie i odejmowanie | ten sam i różne mianowniki |
+| 8 | `mnozenie` | Mnożenie | skracanie na krzyż, ułamek z liczby |
+| 9 | `dzielenie` | Dzielenie | mnożenie przez odwrotność |
+| 10 | `dzialania-dziesietne` | Działania na ułamkach dziesiętnych | dodawanie, odejmowanie, mnożenie, dzielenie |
+| 11 | `dzialania-laczne` | Działania łączne | długie działania, ścieżka 6 stopni (obecny temat „Ułamki”, ćwiczenia `ulamki-1…3`) |
+| 12 | `wszystko-naraz` | Wszystko naraz | zadania mieszane ze wszystkich lekcji |
+
+Dlaczego dziesiętne na 6. miejscu: zamiana 3/4 = 75/100 = 0,75 wymaga rozszerzania i skracania (lekcje 3, 4), a działania na dziesiętnych (10) idą po działaniach na zwykłych, żeby lekcje 11 i 12 mieszały oba zapisy. Zakres porównany z wymaganiami podstawy programowej SP (skracanie i rozszerzanie, wspólny mianownik, porównywanie, zamiana zwykłe ↔ dziesiętne, cztery działania na zwykłych, mieszanych i dziesiętnych).
+
+**Schemat każdej lekcji:** definicja formalna → „Prościej” (to samo prostym językiem) → rysunek z podpisanymi częściami → krótkie sekcje wyjaśnienia → (gdy lekcja jest algorytmem) ścieżka i przykład krok po kroku → jedno pytanie „Sprawdź się” → ćwiczenia na 3 poziomach. Przykłady zawsze policzone do końca.
+
+### Lekcja 1: Czym jest ułamek (`czym-jest-ulamek`)
+**Definicja:** „Ułamek zwykły to liczba zapisana w postaci a/b, gdzie a i b są liczbami naturalnymi, a b jest różne od zera. Liczbę a nazywamy licznikiem, liczbę b mianownikiem, a kreskę między nimi kreską ułamkową.”
+
+**Prościej:** „Mianownik (na dole) mówi, na ile równych części dzielisz całość. Licznik (na górze) mówi, ile takich części bierzesz. W 3/4 dzielisz całość na 4 równe części i bierzesz 3 z nich.”
+
+**Rysunek z podpisami:** duży ułamek 3/4, trzy strzałki z podpisami: „licznik: ile części bierzesz”, „kreska ułamkowa: znaczy to samo co dzielenie”, „mianownik: na ile równych części dzielisz całość”. Obok koło podzielone na 4 równe części, 3 zamalowane, podpis „3/4 koła”.
+
+**Nie-przykłady** (nagłówek „To nie są ułamki”, brzmienie z zatwierdzonej makiety): 3/0 z czerwonym ✗ i „Nie da się podzielić całości na 0 części. Dlatego mianownik nigdy nie jest zerem.” Rysunek: koło pocięte na 4 nierówne kawałki, podpis „To nie są czwarte części. Kawałki muszą być równe.”
+
+Sekcje wyjaśnienia (każda 1–3 krótkie zdania + zapis albo rysunek):
+1. **Jak czytać ułamek.** „Licznik czytasz jak liczbę: jedna, dwie, trzy. Mianownik czytasz jak część: druga, trzecia, czwarta.” Tabela: 1/2 jedna druga (inaczej połowa), 1/3 jedna trzecia, 1/4 jedna czwarta (inaczej ćwierć), 2/5 dwie piąte, 5/8 pięć ósmych, 1/10 jedna dziesiąta, 7/10 siedem dziesiątych, 3/100 trzy setne. Pod tabelą podsekcja „Dlaczego raz „ósme”, a raz „ósmych”?”: „Mianownik mówisz w różnej formie. Forma zależy od licznika:” i tabela (licznik / mianownik mówisz tak / przykłady): 1 → ósma, setna (1/8 jedna ósma); 2, 3, 4 → ósme, setne (3/8 trzy ósme); od 5 do 21 → ósmych, setnych (5/8 pięć ósmych, 12/100 dwanaście setnych); od 22 w górę → patrzysz na ostatnią cyfrę: 2, 3, 4 to setne, inna to setnych (22/100 dwadzieścia dwie setne, 25/100 dwadzieścia pięć setnych). Bez analogii z liczeniem rzeczy (Paweł 2026-12-11: „książki” mają inne końcówki i mylą).
+2. **Ułamek to dzielenie.** „Kreska ułamkowa znaczy to samo co znak dzielenia: 3/4 = 3 : 4.” Na konkrecie: „3 pizze dzielisz równo między 4 osoby. Każdą pizzę kroisz na 4 części i każda osoba bierze po jednej części z każdej pizzy. Każda dostaje 3 części, czyli 3/4 pizzy.” Rysunek: 3 koła, każde na 4 części, kolory osób.
+3. **Wszystkie części i żadna.** „4/4 to wszystkie 4 części, czyli cała pizza: 4/4 = 1. 0/4 to żadna część: 0/4 = 0.” Jedno zdanie zapowiedzi: „Ułamki większe od całości, jak 5/4, poznasz w lekcji 2.”
+4. **Sprawdź się:** „Pizza jest pokrojona na 8 równych kawałków. Zjadłeś 3. Jaką część pizzy zjadłeś, a jaka została?” Dwa pola ułamka („Zjadłeś” 3/8, „Zostało” 5/8), sprawdzanie jak w ćwiczeniach.
+
+Bez ścieżki i przykładu krok po kroku: lekcja 1 uczy pojęcia, nie algorytmu.
+
+**Odmiana zapisu słownego (dane dla generatora, wpisane na sztywno, nie składane regułą z głowy):**
+- Licznik: 1 → „jedna”, 2 → „dwie”, pozostałe jak zwykła liczba („trzy”, „dwanaście”, „dwadzieścia jeden”, „dwadzieścia dwie”). Gdy licznik kończy się na 2 (poza 12), piszesz „dwie”: „dwadzieścia dwie”, „trzydzieści dwie”.
+- Mianownik, trzy formy: po liczniku 1 (mianownik l.poj.), po liczniku kończącym się na 2, 3, 4 poza 12–14 (mianownik l.mn.), w pozostałych przypadkach, także 21, 31… (dopełniacz l.mn.):
+
+| d | po 1 | po 2–4 | po 5+ |
+|---|---|---|---|
+| 2 | druga | drugie | drugich |
+| 3 | trzecia | trzecie | trzecich |
+| 4 | czwarta | czwarte | czwartych |
+| 5 | piąta | piąte | piątych |
+| 6 | szósta | szóste | szóstych |
+| 7 | siódma | siódme | siódmych |
+| 8 | ósma | ósme | ósmych |
+| 9 | dziewiąta | dziewiąte | dziewiątych |
+| 10 | dziesiąta | dziesiąte | dziesiątych |
+| 11 | jedenasta | jedenaste | jedenastych |
+| 12 | dwunasta | dwunaste | dwunastych |
+| 100 | setna | setne | setnych |
+
+Przykłady kontrolne (do testu): 1/2 „jedna druga”, 3/4 „trzy czwarte”, 5/8 „pięć ósmych”, 12/100 „dwanaście setnych”, 21/100 „dwadzieścia jeden setnych”, 22/100 „dwadzieścia dwie setne”, 25/100 „dwadzieścia pięć setnych”, 44/100 „czterdzieści cztery setne”, 99/100 „dziewięćdziesiąt dziewięć setnych”.
+
+**Ćwiczenia lekcji 1** (poziomy `ulamki-l1-1`, `ulamki-l1-2`, `ulamki-l1-3`, komponent `LessonExercise` + `CheckTask`, typ `InputTask` w `src/generators/input-task.ts`). Uczeń **wpisuje** odpowiedzi w pola, jedno pole na każdy krok (decyzja Pawła 2026-12-11, zachowanie w `docs/ui-design.md`, „Zadanie z polami”). Pola: poziom 1 „Wszystkich części”, „Zamalowanych części”, „Ułamek”; poziom 2 cyframi „Licznik”, „Mianownik”, słowami „Licznik słowami”, „Mianownik słowami” (mianownik 2 tylko przy cyframi, bo „połowa”); poziom 3 (a) „Wszystkich części”, „Niezamalowanych części”, „Ułamek”, (b) „Ułamek” albo „Dzielna” : „Dzielnik”, (c) „Wszystkich kawałków”, „Zostało kawałków”, „Ułamek”. Kroki mówią liczby bez odmiany przez liczbę („Zamalowanych części: 3.”), żeby zdanie było poprawne dla każdej liczby. Formy zadań:
+- **Poziom 1 (łatwy): „Jaką część figury zamalowano?”** Rysunek: pasek albo koło (losowo) podzielone na d równych części, d 2–10, zamalowane p, p od 1 do d−1, zamalowane części mogą nie stać obok siebie. Wynik: p/d i zapis słowny. Kroki: „Policz wszystkie części: 8. To mianownik.” → „Policz zamalowane części: 3. To licznik.” → „Wynik: 3/8, czyli trzy ósme.” `hint`: „Mianownik to liczba wszystkich części, nie tylko niezamalowanych. Zamalowanych części: 3, wszystkich: 8, więc 3/8, a nie 3/5.” (liczby z zadania; bez „3 zamalowane”, bo przy 1 byłby błąd odmiany, review 4d).
+- **Poziom 2 (średni)**, dwie formy po równo: „Zapisz cyframi: pięć ósmych.” i „Zapisz słowami: 7/10.” d 2–10 albo 100 (100 w ok. 1/4 losowań), p od 1 do d−1. Kroki: „Pięć to licznik, ósmych to mianownik 8.” → wynik; przy słowach krok nazywa końcówkę: „Licznik 7, czyli 5 albo więcej: końcówka -ych, siedem dziesiątych.” `hint`: „Pięć ósmych to 5/8, a nie 8/5: najpierw czytasz licznik.”
+- **Poziom 3 (trudny)**, trzy formy po równo: (a) „Jaka część figury NIE jest zamalowana?” z rysunkiem, d 3–10 (d = 2 daje zawsze 1/2, za łatwe na poziom trudny), wynik (d−p)/d, krok „Wszystkich części 8, zamalowane 3, niezamalowane 8 − 3 = 5.”; (b) „Zapisz jako ułamek: 3 : 7.” albo „Zapisz jako dzielenie: 5/9.” (po równo), d 2–12; (c) „Tort pokrojono na 12 równych kawałków. Zjedzono 5. Jaka część tortu została?” d 4–12, wynik (d−p)/d. Na tym poziomie losuj tylko tak, żeby wynik był nieskracalny (skracanie to lekcja 4). `hint` (a), (c): „Zostało to wszystkie części minus zjedzone: 12 − 5 = 7, więc 7/12.”
+
+**Test niezależny:** tabela odmiany w teście wpisana osobno od generatora, wszystkie przykłady kontrolne wyżej; dla każdej pary p 1–99, d 2–10 i 100, p < d: zapis słowny = zapis z tabeli testu; rysunek ma dokładnie d części i dokładnie p zamalowanych (liczone w danych rysunku); poziom 3: NWD(licznik, mianownik) = 1; 1000 ziaren na poziom bez wyjątku.
+
 ## Temat: Ułamki (`ulamki`, klasa 7, dział „Liczby i działania”)
 
-### Poziom 1 (`ulamki-1`): dodawanie i odejmowanie, ten sam mianownik
-Formy: `p/d + q/d`, `p/d − q/d`.
-- d: 2–12; p, q: 1 do d−1. Przy odejmowaniu wynik > 0.
-- Przykład awaryjny: `1/5 + 2/5 = 3/5`.
-- Kroki: 1) mianownik ten sam, więc dodajemy (odejmujemy) tylko liczniki [podświetlenie liczników, „← d zostaje”]; 2) skracamy, jeśli się da [przekreślenie]; 3) ułamek niewłaściwy zamieniamy na liczbę mieszaną albo całkowitą.
-- `hint`: „Mianowników nie dodajemy: 1/5 + 2/5 = 3/5, a nie 3/10. Mianownik mówi, na ile części dzielimy całość, a to się nie zmienia.” (przy odejmowaniu: „Mianowników nie odejmujemy: …”, bez błędnego wyniku z zerem w mianowniku).
+**Wszystkie poziomy:** ścieżka 6 stopni: 1 liczby mieszane → ułamki niewłaściwe, 2 potęgi, 3 dzielenie → mnożenie przez odwrotność, 4 mnożenie (najpierw na krzyż), 5 dodawanie i odejmowanie od lewej (wspólny mianownik), 6 wynik (skróć, wyłącz całości). Kroki idą po ścieżce, stopnie, których w zadaniu nie ma, pomijasz. Zdania i adnotacje każdego rodzaju kroku dosłownie według mockupu `ulamki-sciezka.html` (liczby z zadania):
+- *zamiana mieszanej* [stage 1, box mieszana → ułamek]: „2 całe to 8 czwartych (2 · 4 = 8), plus 1 czwarta: 8 + 1 = 9. Czyli 9/4.” Dwie mieszane w zadaniu: jeden krok, dwa `box`, dwa rachunki.
+- *potęga* [stage 2, box]: „Do potęgi podnosisz licznik i mianownik: 2² = 4, 3² = 9.”
+- *odwrotność* [stage 3, box `a/b : c/d` → `a/b · d/c`]: „Pierwszy ułamek zostaje, dzielenie zmieniasz na mnożenie, drugi ułamek odwracasz: 4/15 → 15/4.” Przy pierwszym użyciu w zadaniu definicja: „Odwrotność to ten sam ułamek odwrócony do góry nogami.”
+- *na krzyż* [stage 4, `cross`], **zawsze** przed mnożeniem: „2 i 4 dzielisz przez 2: zostaje 1 i 2. 3 i 3 dzielisz przez 3: zostaje 1 i 1.”; para bez wspólnego dzielnika: „9 i 5 nie mają wspólnego dzielnika, więc ta przekątna jest przerywana i nic nie skreślasz.”; gdy obie pary bez: „… Tu nic nie skrócisz.”
+- *pomnóż* [stage 4, box]: „1 · 3 = 3, 1 · 2 = 2.” (licznik i mianownik na liczbach).
+- *NWW* [stage 5, `list`, zapis BEZ zmian, czyli wyjściowe ułamki; błąd z Etapu 4: ten krok pokazywał już rozszerzone]: „NWW to najmniejsza liczba, która dzieli się przez oba mianowniki. Wypisz wielokrotności i znajdź pierwszą wspólną: 12.” Lista: gdy NWW > 10 · mianownik, pierwsze 4 wielokrotności, „…”, NWW.
+- *rozszerz* [stage 5, `mul` przy ułamkach, które mnożysz; ułamka z mnożnikiem 1 nie oznaczasz i nie piszesz o nim]: „12 : 6 = 2, więc pierwszy ułamek mnożysz przez 2. 12 : 4 = 3, więc drugi przez 3.” Gdy jeden mianownik już równy NWW: „Drugi ułamek ma już mianownik 12, zostaje bez zmian.”
+- *dodaj/odejmij liczniki* [stage 5, box]: „10 + 9 = 19. Mianownik 12 zostaje.”
+- *skróć* [stage 6, `cutN`/`cutD`]: „12 i 10 dzielisz przez 2: 6/5.”
+- *wyłącz całości* [stage 6, box ułamek → mieszana]: „W 19 mieści się 12 jeden raz, zostaje 7. Czyli 1 cała i 7/12.” (dwa razy, trzy razy…). Całkowity: „4/4 = 1”.
+- ostatni krok [stage 99]: „Wynik: 1 7/12.”
 
-### Poziom 2 (`ulamki-2`): dodawanie i odejmowanie, różne mianowniki
-Formy: `p/d₁ + q/d₂`, `p/d₁ − q/d₂`.
-- d₁ ≠ d₂: 2–12; ułamki właściwe i nieskracalne; przy odejmowaniu wynik > 0.
-- Przykład awaryjny: `1/4 + 1/6 = 5/12`.
-- **Sposób 1 (NWW):** kroki jak w `docs/mockups/kroki-ulamki.html`:
-  1) „Znajdź wspólny mianownik”: zdanie z definicją NWW, wielokrotności d₁ i d₂ aż do NWW, „NWW(d₁, d₂) = L” [lista];
-  2) „Rozszerz oba ułamki”: „L : d₁ = k₁, więc pierwszy ułamek mnożysz przez k₁ (licznik i mianownik). L : d₂ = k₂, więc drugi przez k₂.” [mnożnik przy każdym ułamku, w jego kolorze];
-  3) dodaj (odejmij) liczniki, mianownik L zostaje [podświetlenie];
-  4) skróć, jeśli się da, z podaniem liczby [przekreślenie]; 5) zamień na mieszaną albo całkowitą.
-  Lista wielokrotności: gdy NWW jest większe niż 10·d, pokaż tylko pierwsze 4 wielokrotności, „…” i NWW.
-- **Sposób 2 (iloczyn mianowników):** tylko gdy NWW(d₁, d₂) ≠ d₁·d₂. Wspólny mianownik = d₁·d₂, rozszerz, dodaj, na końcu skróć (więcej liczenia, ale zawsze działa).
-- `hint`: „Najpierw sprowadź do wspólnego mianownika. 1/2 + 1/3 to nie 2/5: to 3/6 + 2/6 = 5/6.”
+**Limity (wszystkie poziomy, decyzja Pawła):** żaden mianownik w żadnej linii > 36 (więc NWW ≤ 36), żaden licznik > 200, wynik > 0 z mianownikiem ≤ 36.
 
-### Poziom 3 (`ulamki-3`): mnożenie i dzielenie, liczby mieszane
-Formy: `p/d₁ · q/d₂`, `p/d₁ : q/d₂`, `w₁ p/d₁ · q/d₂` (mieszana razy ułamek), `w₁ p/d₁ : w₂ q/d₂`.
-- Mianowniki 2–10, ułamki właściwe nieskracalne, całości w: 1–3.
-- Przykład awaryjny: `2/3 · 9/10 = 3/5`.
-- Mnożenie, **sposób 1 (zmiana 2026-12-10, decyzja Pawła): najpierw sprawdź na krzyż, potem pomnóż.**
-  Krok „Sprawdź, czy da się skrócić na krzyż” jest **zawsze** [linie na krzyż]: gdy NWD(licznik jednego, mianownik drugiego) > 1, skróć z podaniem liczby [przekreślenie]; gdy obie pary mają NWD = 1, zdanie „19 i 9 nie mają wspólnego dzielnika, 2 i 9 też nie. Tu nic nie skrócisz.” Potem pomnóż liczniki i mianowniki [podświetlenie „n₁ · n₂” nad „d₁ · d₂”], zamień na mieszaną.
-  **Sposób 2 (najpierw pomnóż, potem skróć):** tylko gdy na krzyż dało się coś skrócić (inaczej kroki byłyby takie same).
-- Dzielenie: zamień na mnożenie przez odwrotność drugiego ułamka, dalej jak mnożenie
-  (sposób 2 na krzyż według tej samej reguły).
-- Liczby mieszane: zawsze pierwszy krok to zamiana na ułamek niewłaściwy (w·d + p)/d, z rachunkiem na liczbach („2 całe to 2·9 = 18 dziewiątych, plus 1, razem 19/9”) [rachunek pod ułamkiem]. Dwie liczby mieszane: jeden krok „Zamień liczby mieszane na ułamki niewłaściwe” z dwoma rachunkami.
-- Dzielenie: krok „Zamień dzielenie na mnożenie przez odwrotność”: definicja odwrotności przy pierwszym użyciu, zapis drugiego ułamka z zamienionymi licznikiem i mianownikiem [podświetlenie drugiego ułamka].
-- `hint`: przy mieszanych „Liczbę mieszaną zamień na ułamek niewłaściwy, zanim pomnożysz:
-  1½ · 2 to 3/2 · 2 = 3, a nie 1·2 i ½·2.”; przy dzieleniu „Dzielenie przez ułamek
-  to mnożenie przez jego odwrotność: : 2/3 to · 3/2.”
+### Poziom 1 (`ulamki-1`): ten sam mianownik + proste mnożenie
+Formy: `p/d + q/d`, `p/d − q/d`, `p/d₁ · q/d₂`.
+- Dodawanie/odejmowanie: d 2–12, p, q 1 do d−1, przy odejmowaniu wynik > 0. Mnożenie: ułamki właściwe nieskracalne, mianowniki 2–6, liczniki 1–5 (np. 2/3 · 3/4). **Bez dzielenia** (od poziomu 2) i bez liczb mieszanych.
+- Awaryjny: `1/5 + 2/5 = 3/5`.
+- `hint`: + i −: „Mianowników nie dodajesz: 3/7 + 2/7 = 5/7, a nie 5/14.” (− bez błędnego wyniku z zerem); mnożenie: „Przy mnożeniu nie szukasz wspólnego mianownika: mnożysz licznik przez licznik i mianownik przez mianownik.”
+- Sposób 2 przy mnożeniu („najpierw pomnóż, potem skróć”) tylko gdy na krzyż coś się skraca.
 
-**Test niezależny:** obliczenie w `tests/` na parach (licznik, mianownik) z własnym NWD, porównanie z `answer` po sprowadzeniu do jednej postaci.
+### Poziom 2 (`ulamki-2`): różne mianowniki, dzielenie, liczby mieszane w jednym działaniu
+Formy: `p/d₁ + q/d₂`, `p/d₁ − q/d₂` (prostsze formy, zostają), `p/d₁ : q/d₂`, `w p/d₁ · q/d₂`, `w p/d₁ · q/d₂ ± r/d₃` (np. `2 1/4 · 2/5 + 3/10`, mockup „Liczby mieszane”).
+- Mianowniki 2–12, ułamki właściwe nieskracalne, całości 1–3, limity wspólne wyżej. Formy dodawania/odejmowania i dzielenia z prawdopodobieństwem łącznie ok. 1/2 (żeby poziom nie był za trudny).
+- Awaryjny: `2 1/4 · 2/5 + 3/10 = 1 1/5`.
+- Sposób 2 (iloczyn mianowników) tylko przy formach `p/d₁ ± q/d₂` i tylko gdy NWW ≠ d₁·d₂; jego kroki też z liczbami („6 · 4 = 24, więc wspólny mianownik 24. Pierwszy ułamek mnożysz przez 4, drugi przez 6.”).
+- `hint`: na formie zadania (różne mianowniki: „5/6 + 3/4 to nie 8/10: najpierw wspólny mianownik.”; mieszana: „Liczbę mieszaną zamień na ułamek niewłaściwy, zanim pomnożysz: 2 1/4 to 9/4.”; dzielenie: „Dzielenie przez 4/15 to mnożenie przez 15/4.”).
+
+### Poziom 3 (`ulamki-3`): potęgi ułamków i długie wyrażenia (4–5 liczb)
+Formy (zmienione w 4c, czekają na akceptację Pawła, pytanie w `docs/pytania.md`): `(a/b)² · c/d + w e/f − g/h` (mockup „Długie działanie”), `(a/b)² : c/d + e/f − g/h`, `w p/d : q/e + (r/s)²`, `w p/d − (a/b)² · c/d + e/f`. Powód: goal 4c wymaga potęgi w każdej formie, a dawna forma 4 jej nie miała; kolejność składników tak, żeby wynik był dodatni.
+- Podstawa potęgi: licznik 1–3, mianownik 2–4 (węższe niż wcześniej 1–4 i 2–5: przy większych liczby wychodzą poza limity w ponad połowie losowań), wykładnik 2. Inne ułamki: mianowniki 2–6.
+- Kroki „skróć na krzyż” i „pomnóż” są na poziomie 3 jednym krokiem („Skróć na krzyż, potem pomnóż”), a „NWW” i „rozszerz” też jednym. Mniej kroków w długim działaniu. Pozostałe jak na poziomie 2, limity wspólne.
+- Awaryjny: `(2/3)² · 9/8 + 1 1/4 − 1/6 = 1 7/12`.
+- Bez sposobu 2. `hint`: na potędze „(2/3)² to 4/9: do potęgi podnosisz licznik i mianownik, nie tylko licznik.”
+
+**Test niezależny:** w `tests/` własna arytmetyka (pary licznik, mianownik + własne NWD): wartość KAŻDEJ linii `visual.line` (adnotacje pominięte, `box` jako `body`, `cross` jako iloczyn ułamków przed skróceniem) równa `answer`; `box.result` równe wartości `box.body`; `mul` = NWW / mianownik liczone w teście; `cross.a/b` niepuste dokładnie wtedy, gdy NWD > 1, a `by`, `top`, `bottom` zgadzają się z NWD; `list.lcm` = NWW liczone w teście, `m1`, `m2` to kolejne wielokrotności do NWW; limity liczb; poziom 1 nie ma dzielenia ani mieszanych; poziom 3 ma potęgę i ≥ 4 liczby.
 
 ---
 

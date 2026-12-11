@@ -1,0 +1,76 @@
+---
+import katex from 'katex';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { topics } from '../../data/topics';
+import { generateTask, hasGenerators } from '../../generators';
+import { answerToLatex } from '../../lib/answers';
+import StepVisual from '../../components/exercise/StepVisual';
+import { generateInputTask, inputGenerators } from '../../generators';
+import { richText } from '../../lib/fraction-pictures';
+import '../../styles/lesson.css';
+
+const inputTypes = Object.keys(inputGenerators);
+const answerText = (field: { kind: string; answer: unknown }) => Array.isArray(field.answer) ? `${field.answer[0]}/${field.answer[1]}` : String(field.answer);
+
+const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
+const availableTopics = topics.filter((topic) => hasGenerators(topic.levels));
+const examples = availableTopics.flatMap((topic) => topic.levels.flatMap((type) =>
+  Array.from({ length: 30 }, (_, index) => {
+    const seed = index + 1;
+    return { topic, type, seed, task: generateTask(type, seed) };
+  }),
+));
+const math = (latex: string) => katex.renderToString(latex, { throwOnError: false, output: 'htmlAndMathml' });
+---
+
+<BaseLayout title="Podgląd zadań | Załap Matmę" noindex>
+  <main id="tresc" class="wrap preview">
+    <h1>Podgląd zadań</h1>
+    <p>Każdy typ zadania, 30 przykładów z kolejnymi ziarnami.</p>
+    <nav aria-label="Typy zadań">
+      <ul>{inputTypes.map((type) => <li><a href={`#${type}`}>Lekcja 1, poziom {type.at(-1)}</a></li>)}{availableTopics.flatMap((topic) => topic.levels.map((type) => <li><a href={`#${type}`}>{topic.title}, poziom {type.at(-1)}</a></li>))}</ul>
+    </nav>
+    {availableTopics.flatMap((topic) => topic.levels.map((type) => <section id={type}>
+      <h2>{topic.title}, poziom {type.at(-1)}</h2>
+      {examples.filter((example) => example.type === type).map(({ seed, task }) => <article class="sample">
+        <h3>Ziarno {seed}</h3>
+        <p>{task.promptText}</p>
+        <div class="math" set:html={math(task.promptLatex)} />
+        <p>Wynik: <span class="math" set:html={math(answerToLatex(task.answer))} /></p>
+        {task.methods.map((method) => <section>
+          <h4>{method.name}</h4>
+          <ol>{method.steps.map((step) => <li>
+            <strong>{step.label}</strong><p>{step.text}</p>
+            {step.visual && <>{step.visual.stage >= 1 && step.visual.stage <= 6 && <span class="stage-badge">Stopień {step.visual.stage}</span>}<StepVisual visual={step.visual} /></>}
+          </li>)}</ol>
+        </section>)}
+        {task.hint && <p class="hint"><strong>Uważaj:</strong> {task.hint}</p>}
+        <a href={`${base}tematy/${topic.slug}/?z=${type}.${seed}`}>Otwórz to zadanie</a>
+      </article>)}
+    </section>))}
+    {inputTypes.map((type) => <section id={type}>
+      <h2>Lekcja 1 „Czym jest ułamek”, poziom {type.at(-1)}</h2>
+      {Array.from({ length: 30 }, (_, i) => generateInputTask(type, i + 1)).map((task) => <article class="sample">
+        <h3>Ziarno {task.seed}</h3>
+        <p set:html={richText(task.prompt)} />
+        {task.picture && <div set:html={task.picture} />}
+        <p><b>Pola:</b> {task.fields.map((field) => `${field.label}: ${answerText(field)}`).join(' · ')}</p>
+        <ol>{task.steps.map((step) => <li><b>{step.label}.</b> <span set:html={richText(step.text)} /></li>)}</ol>
+        <p><b>Uważaj:</b> <span set:html={richText(task.hint)} /></p>
+      </article>)}
+    </section>)}
+  </main>
+</BaseLayout>
+
+<style>
+  .preview { padding-top: var(--space-6); }
+  h1 { font-size: 40px; }
+  h2 { margin-top: var(--space-7); }
+  h3 { margin-top: 0; }
+  .sample { margin-block: var(--space-5); padding: var(--space-5); border: 1px solid var(--color-grid); border-radius: var(--radius-m); background: var(--color-surface); }
+  .sample li { margin-block: var(--space-3); }
+  .sample p { margin-block: var(--space-2); }
+  .math { max-width: 100%; overflow-x: auto; overflow-y: hidden; font-size: 24px; }
+  .hint { padding: var(--space-3); background: var(--color-accent-soft); }
+  .stage-badge { display: inline-block; padding: 0 var(--space-2); border-radius: var(--radius-s); background: var(--color-accent-soft); color: var(--color-ink-muted); font-size: 14px; }
+</style>

@@ -64,17 +64,50 @@ Stan: zamknięty (review 2026-12-10, poprawki w Etapie 4)
 - [x] Testy jak w etapie 2 + wynik zawsze nieskracalny, mianownik dodatni.
 
 ### Etap 4: Kroki z obrazkiem, logo, graf, galeria (dodany 2026-12-10)
-Stan: do zrobienia
-- [ ] Poprawki po review Etapu 3 (lista w `docs/goals.md`, cel Etapu 4), każda osobnym commitem.
-- [ ] Kolor śliwkowy i logo łapka wg `docs/ui-design.md` („Tokeny”, „Logo i nagłówek”), favicon.
-- [ ] Przeglądarka kroków z obrazkiem wg `docs/ui-design.md` („Kroki z obrazkiem”) dla kolejności działań i ułamków (wszystkie poziomy i sposoby); dane adnotacji z generatorów + testy (każdy krok ma dane obrazka, liczby w adnotacjach zgadzają się z zapisem).
-- [ ] Graf „schody” z przykładem na stronie kolejności działań wg `docs/ui-design.md`.
-- [ ] Galeria `/podglad/` wg `docs/ui-design.md`.
-- [ ] W raporcie lista „Do sprawdzenia w przeglądarce” (adres strony + co kliknąć), bo review wizualne robi Paweł.
+Stan: review 2026-12-10, przyjęte częściowo (logo, śliwka, przeglądarka, galeria, część poprawek E3). Reszta w Etapie 4b.
+
+### Etap 4b: Poprawki Etapu 4, ścieżki tematów, nowe poziomy (dodany 2026-12-10)
+  Stan: zamknięty (gałąź `etap-4`, 2026-12-10)
+  - [x] Dane obrazka `StepVisual` według `docs/ui-design.md` (typy TS) + komponent `StepVisual`; `StepIllustration` usunięty.
+- [x] Wszystkie kroki kolejności działań i ułamków (wszystkie poziomy i sposoby) według nowych opisów w `docs/content.md`, z adnotacjami i liczbami w zdaniach.
+- [x] Nowe poziomy: kolejność 3 (długie), ułamki 1–3 (nowe formy, limity liczb); sposób 2 „Kilka części naraz” w kolejności.
+  - [x] `hint` jako zwykły tekst, nowy hint −a².
+- [x] Ścieżka tematu (`TopicPath`) z przykładami z mockupów na stronach kolejności i ułamków; schody usunięte.
+  - [x] Historia kroków: stan po kroku, bez powtórzeń; plakietka stopnia przy kroku.
+  - [x] Stopka.
+- [x] Testy z `docs/content.md` („Test niezależny”, zakazane zdania, limity) na 1000 ziaren każdego typu.
+  - [x] Raport z listą „Do sprawdzenia w przeglądarce” i adresami `/podglad/` dla każdego typu.
+
+### Etap 4c: Poprawki po review 4b (dodany 2026-12-10)
+Review 2026-12-10: Etap 4b odhaczony przez agenta, ale nieodebrany. Ramki pokazują tylko licznik wyniku, potęgi i skracanie na krzyż renderują się źle, „Wynik: 11/20” zamiast 1 1/20, zepsute kodowanie podpowiedzi, poziom 3 ułamków powtarza jeden przykład. Lista 13 błędów w goalu Etapu 4c w `docs/goals.md`.
+- [x] Wszystkie 13 punktów z goalu poprawione, każdy z testem (zrobił Claude Code, raport `docs/raporty/etap-4c.md`)
+- [x] Zrzuty przed/po każdej poprawki wyglądu w `docs/raporty/zrzuty-4c/`
+- [ ] Niezależny review drugiej sesji (`docs/raporty/review-4c.md`)
+- [ ] Odbiór Pawła w przeglądarce
+
+### Etap 4d: Ułamki jako dział z lekcjami, lekcja 1 (dodany 2026-12-11, zrobił Claude Code tego samego dnia, raport `docs/raporty/etap-4d.md`)
+Odbiór Pawła 2026-12-11: 4c i 5 nieodebrane. Decyzje Pawła:
+1. Przykład krok po kroku ma wyglądać jak w makietach `kolejnosc-graf.html` i `ulamki-sciezka.html`: ścieżka sama podświetla stopień, na którym jesteś. To było w specu od 4b (`docs/ui-design.md`, „Ścieżka tematu”), kod tego nie robi.
+2. Ułamki dzielimy na osobne lekcje, każda o jednej umiejętności (pomysł podejrzany na matemaksie: bierzemy tylko podział, żadnych treści). Lista w `docs/content.md`, „Dział: Ułamki”.
+3. Każda lekcja: definicja formalna, pod nią to samo prostym językiem, rysunek z nazwami części (licznik, mianownik, kreska ułamkowa).
+4. Kolejność pracy: lekcja 1, odbiór Pawła, lekcja 2, odbiór, potem reszta. Potęgi czekają do końca działu Ułamki (uwagi przy Etapie 5).
+- [x] Przykład krok po kroku jak w makietach (kolejność działań, ułamki, potęgi): podświetlony stopień na ścieżce, bez plakietki „Stopień N”, bez „=” przyklejonego do pierwszej linii
+- [x] Strona główna: klik w „Ułamki” rozwija listę lekcji (bez przechodzenia), lekcje niezrobione wyszarzone
+- [x] Szablon strony lekcji (`docs/ui-design.md`, „Strona lekcji”), obecna strona ułamków jako lekcja 11
+- [x] Lekcja 1 „Czym jest ułamek” wg `docs/content.md` i makiety `ulamki-lekcja-1.html`, ćwiczenia z polami do wpisania (3 poziomy) + testy niezależne
+- [ ] Review Codexa (`docs/goals.md`, „Review 4d”)
+- [ ] Odbiór Pawła w przeglądarce (dopiero potem lekcja 2)
 
 ### Etap 5: Potęgi
-Stan: do zrobienia
-- [ ] Generatory „Potęgi” poziomy 1–3 wg `docs/content.md` + testy.
+Stan: zrobiony przez Claude Code 2026-12-10, **nieodebrany 2026-12-11, wstrzymany do końca działu Ułamki** (raport `docs/raporty/etap-5.md`). Potem potęgi przerabiamy schematem z ułamków (dział z lekcjami). Uwagi Pawła z odbioru:
+- Na górze wstęp: definicja formalna potęgi, pod nią prostym językiem, rysunek z nazwami „podstawa” i „wykładnik”. Teraz „czym jest potęga” wyjaśnia tylko zakładka przykładu „Wartość potęgi”.
+- −3² i (−3)²: tłumaczyć przez to, przy czym stoi wykładnik: w −3² przy samej trójce, więc potęgujesz 3, a minus zostaje przed wynikiem; w (−3)² przy nawiasie, w którym jest −3, więc potęgujesz −3. Zdanie „różnią się tylko nawiasem” niejasne.
+- Ćwiczenia za łatwe: obecny poziom 3 → poziom 2, obecny 2 → poziom 1, nowy poziom 3 do zaprojektowania (kilka reguł naraz, ułamek i liczba dziesiętna do potęgi, minus z nawiasem w długim działaniu; formy do akceptacji Pawła).
+- Przykłady liczone do końca (2⁵ = 32), gdy wynik ma najwyżej 4 cyfry; większe (3¹²) zostają potęgą. W ćwiczeniach różne polecenia: „Oblicz” albo „Zapisz w postaci jednej potęgi”.
+- Pytania z `docs/pytania.md` (ścieżka potęg, a¹, przekreślanie przy dzieleniu potęg) wracają przy przeróbce.
+- [x] Generatory „Potęgi” poziomy 1–3 wg `docs/content.md` + testy (niezależne liczenie na BigInt)
+- [x] Ścieżka tematu (4 stopnie) i 7 przykładów krok po kroku na stronie `/tematy/potegi/`
+- [ ] Review drugiej sesji i odbiór Pawła
 
 ### Etap 6: Pierwiastki
 Stan: do zrobienia
@@ -104,7 +137,7 @@ Stan: do zrobienia
 ## Po MVP (kolejne cele, każdy osobno speców przed startem)
 7a. „Dokończ rozwiązanie”: przykłady z wygaszanymi krokami od końca (backward fading), uczeń dopisuje brakujące kroki.
 7b. Strona „Wszystkie wzory” (do druku) z trybem „Zakryj i sprawdź się” (przypominanie z pamięci), później powtórki rozłożone w czasie.
-8. Kolejne tematy SP (procenty, liczby ujemne, ułamki dziesiętne, wyrażenia algebraiczne, Pitagoras), potem E8.
+8. Kolejne tematy SP (procenty, liczby ujemne, wyrażenia algebraiczne, Pitagoras), potem E8. Ułamki dziesiętne weszły do działu Ułamki (2026-12-11).
 9. Cele z paskiem postępu (np. „Egzamin ósmoklasisty”), wymagania CKE wpisane ręcznie,
    postęp w `localStorage` (bez kont).
 10. „Masz pytanie?”: AI wyjaśnia krok rozwiązania (koszt, limity, osobny backend, moderacja).

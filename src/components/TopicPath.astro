@@ -1,0 +1,148 @@
+---
+// Ścieżka tematu + przykład krok po kroku. Wzór: docs/mockups/kolejnosc-graf.html i ulamki-sciezka.html.
+import { paths, type PathSlug } from '../data/paths';
+import { examples as orderExamples } from '../data/examples/kolejnosc-dzialan';
+import { examples as fractionExamples } from '../data/examples/ulamki';
+import { examples as powerExamples } from '../data/examples/potegi';
+import StepVisual from './exercise/StepVisual';
+import type { MockupStep } from '../data/examples/step-visual';
+import { resolveBoxes, type VNode } from '../generators/visual';
+import { historyPrefix } from '../lib/path-state';
+
+interface Props { slug: PathSlug }
+const { slug } = Astro.props;
+const isOrder = slug === 'kolejnosc-dzialan';
+const stages = paths[slug];
+const allExamples: Record<PathSlug, Record<string, readonly MockupStep[]>> = { 'kolejnosc-dzialan': orderExamples, ulamki: fractionExamples, potegi: powerExamples };
+const examples = allExamples[slug];
+const names = Object.keys(examples);
+function historyFor(steps: readonly MockupStep[], currentIndex: number) {
+  const history: { line: VNode[]; key: string }[] = [];
+  for (const step of steps.slice(0, currentIndex)) {
+    const line = resolveBoxes(step.visual.line, 'result');
+    const key = JSON.stringify(line);
+    if (history.at(-1)?.key !== key) history.push({ line, key });
+  }
+  const currentLine = steps[currentIndex]?.visual.line;
+  const current = currentLine && resolveBoxes(currentLine, 'body');
+  if (current && history.at(-1)?.key === JSON.stringify(current)) history.pop();
+  return history.map((entry) => ({ stage: 99, line: entry.line as VNode[] }));
+}
+---
+<section class="topic-path" aria-label="Ścieżka tematu" data-topic-path>
+  <div class={`path-row${stages.length > 4 ? ' many' : ''}`}>
+    {stages.map((stage, index) => <>
+      <article class="path-card" data-stage={stage.level}>
+        <span class="path-number">{stage.level}</span>
+        <span class="path-symbol">{stage.symbol}</span>
+        <strong>{stage.title}</strong>
+        {stages.length > 4 && <span class="path-desc">{stage.description}</span>}
+        {stage.leftToRight && <small class="direction">od lewej</small>}
+      </article>
+      {index < stages.length - 1 && <span class="path-arrow" aria-hidden="true">→</span>}
+    </>)}
+  </div>
+  <h2>Przykład krok po kroku</h2>
+  <div class="example-tabs" role="tablist" aria-label="Przykłady">
+    {names.map((name, index) => <button type="button" role="tab" aria-selected={index === 0} data-tab={index}>{name}</button>)}
+  </div>
+  <div class="example-browser">
+    {names.map((name, exampleIndex) => <section class="example" data-example={exampleIndex} hidden={exampleIndex !== 0}>
+      {examples[name]!.map((step, index, steps) => {
+        const history = historyFor(steps, index);
+        return <article class="demo-step" data-step={index} data-stage={step.visual.stage} hidden={index !== 0}>
+          {history.map((visual, k) => <div class="demo-history"><span class="eq">{historyPrefix(k)}</span><StepVisual visual={visual} compact /></div>)}
+          <div class="demo-current"><span class="eq">{history.length ? '=' : ''}</span><StepVisual visual={step.visual} /></div>
+          <p class="demo-say" set:html={step.say} />
+        </article>;
+      })}
+      <div class="demo-controls"><button type="button" class="secondary" data-back>Wstecz</button><button type="button" class="primary" data-next>Dalej</button><span data-count /></div>
+      {isOrder && <p class="why"><b>Po co ta kolejność?</b> To umowa, żeby każdy z tego samego zapisu dostał ten sam wynik. Długopis za 5 zł i 2 zeszyty po 3 zł to 5 + 2 · 3 = 11 zł. Gdyby liczyć po kolei od lewej, wyszłoby (5 + 2) · 3 = 21 zł, czyli za dużo.</p>}
+    </section>)}
+  </div>
+</section>
+
+<script>
+  import { pathCardStates } from '../lib/path-state';
+
+  document.querySelectorAll<HTMLElement>('[data-topic-path]').forEach((root) => {
+    const tabs = [...root.querySelectorAll<HTMLButtonElement>('[data-tab]')];
+    const examples = [...root.querySelectorAll<HTMLElement>('[data-example]')];
+    const cards = [...root.querySelectorAll<HTMLElement>('.path-card')];
+    const levels = cards.map((card) => Number(card.dataset.stage));
+    let active = 0;
+    const hash = new URLSearchParams(location.hash.slice(1));
+    if (hash.has('t')) {
+      active = Math.min(Number(hash.get('t')) || 0, examples.length - 1);
+      examples[active]!.dataset.current = hash.get('s') ?? '0';
+    }
+    function render() {
+      examples.forEach((example, exampleIndex) => {
+        example.hidden = exampleIndex !== active;
+        if (exampleIndex !== active) return;
+        const steps = [...example.querySelectorAll<HTMLElement>('[data-step]')];
+        const current = Math.max(0, Math.min(Number(example.dataset.current ?? '0'), steps.length - 1));
+        steps.forEach((step, index) => { step.hidden = index !== current; });
+        const states = pathCardStates(levels, steps.map((step) => Number(step.dataset.stage)), current);
+        cards.forEach((card, index) => {
+          for (const name of ['active', 'done', 'skip']) card.classList.toggle(name, states[index] === name);
+          if (states[index] === 'active') card.setAttribute('aria-current', 'step'); else card.removeAttribute('aria-current');
+        });
+        const back = example.querySelector<HTMLButtonElement>('[data-back]')!;
+        const next = example.querySelector<HTMLButtonElement>('[data-next]')!;
+        back.disabled = current === 0;
+        next.disabled = current === steps.length - 1;
+        example.querySelector<HTMLElement>('[data-count]')!.textContent = `Krok ${current + 1} z ${steps.length}`;
+        back.onclick = () => { example.dataset.current = String(current - 1); render(); };
+        next.onclick = () => { example.dataset.current = String(current + 1); render(); };
+      });
+      tabs.forEach((tab, index) => tab.setAttribute('aria-selected', String(index === active)));
+    }
+    tabs.forEach((tab, index) => tab.addEventListener('click', () => { active = index; examples[active]!.dataset.current = '0'; render(); }));
+    render();
+  });
+</script>
+
+<style>
+  .topic-path { margin-block: var(--space-5); }
+  .path-row { display: flex; align-items: stretch; gap: 6px; padding: 16px; border: 1px solid var(--color-grid); border-radius: var(--radius-m); background: var(--color-surface); }
+  .path-row.many { width: min(900px, calc(100vw - 40px)); position: relative; left: 50%; transform: translateX(-50%); }
+  .path-card { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 14px 8px; border: 2px solid var(--color-grid); border-radius: var(--radius-m); background: var(--color-surface); text-align: center; transition: border-color .14s, background .14s, opacity .14s; }
+  .path-number { display: grid; place-items: center; width: 34px; height: 34px; margin-bottom: 4px; border: 2px solid var(--color-grid); border-radius: 50%; background: var(--color-paper); font-weight: 700; }
+  .path-symbol { font-size: 26px; font-weight: 700; letter-spacing: 4px; line-height: 1.3; }
+  .path-card strong { font-size: 15px; line-height: 1.3; }
+  .path-desc { color: var(--color-ink-muted); font-size: 13px; line-height: 1.35; }
+  .direction { margin-top: 4px; padding: 0 8px; border-radius: 6px; background: var(--color-accent-soft); color: var(--color-accent); font-size: 13px; font-weight: 700; }
+  .path-card.active { border-color: var(--color-accent); background: var(--color-accent-soft); }
+  .path-card.active .path-number { border-color: var(--color-accent); background: var(--color-accent); color: var(--color-accent-ink); }
+  .path-card.done { opacity: .45; }
+  .path-card.skip { opacity: .25; }
+  .path-arrow { align-self: center; color: var(--color-ink-muted); font-size: 22px; }
+  .topic-path h2 { margin-top: var(--space-6); }
+  .example-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+  .example-tabs button { min-height: 40px; padding: 6px 14px; border: 1.5px solid var(--color-grid); border-radius: 8px; background: var(--color-surface); color: var(--color-ink); font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; }
+  .example-tabs button[aria-selected="true"] { border-color: var(--color-accent); background: var(--color-accent-soft); color: var(--color-accent); }
+  .example-browser { padding: 24px; border: 1px solid var(--color-grid); border-radius: var(--radius-m); background: var(--color-surface); }
+  .demo-history { display: flex; align-items: center; gap: 12px; color: var(--color-ink-muted); font-size: 18px; }
+  .demo-current { display: flex; align-items: center; gap: 12px; padding: 6px 0; }
+  .eq { flex: none; width: 22px; color: var(--color-ink-muted); font-size: 24px; }
+  .demo-say { min-height: 60px; margin: 16px 0 0; padding: 8px 14px; border-left: 4px solid var(--color-accent); border-radius: 0 8px 8px 0; background: var(--color-paper); }
+  .demo-say :global(b) { color: var(--color-accent); }
+  .demo-controls { display: flex; align-items: center; gap: 10px; margin-top: 16px; }
+  .demo-controls button { min-height: 44px; padding: 10px 18px; border: 2px solid var(--color-accent); border-radius: 8px; font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; }
+  .demo-controls .primary { width: auto; background: var(--color-accent); color: var(--color-accent-ink); }
+  .demo-controls .secondary { background: var(--color-surface); color: var(--color-accent); }
+  .demo-controls button:disabled { opacity: .4; cursor: default; }
+  .demo-controls [data-count] { margin-left: auto; color: var(--color-ink-muted); font-size: 15px; }
+  .why { margin: 16px 0 0; color: var(--color-ink-muted); font-size: 16px; }
+  @media (max-width: 900px) {
+    .path-row.many { width: auto; left: 0; transform: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .path-row.many .path-arrow { display: none; }
+  }
+  @media (max-width: 640px) {
+    .path-row { flex-direction: column; }
+    .path-row .path-arrow { transform: rotate(90deg); align-self: center; }
+    .path-row.many { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .example-browser { padding: 16px; }
+  }
+</style>

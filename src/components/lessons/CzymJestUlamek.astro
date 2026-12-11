@@ -1,0 +1,94 @@
+---
+// Lekcja 1 działu Ułamki. Treść dosłownie z docs/content.md, wygląd z docs/mockups/ulamki-lekcja-1.html.
+import CheckTask from '../exercise/CheckTask';
+import { lesson1Check } from '../../generators/ulamki-lekcje/czym-jest-ulamek';
+import { PERSON_COLORS, pieSvg } from '../../lib/fraction-pictures';
+
+const fr = (n: number | string, d: number | string) => `<span class="fr" role="math" aria-label="${n} przez ${d}"><span>${n}</span><span>${d}</span></span>`;
+const unequal = `<svg width="110" height="110" viewBox="0 0 110 110" role="img" aria-label="koło pocięte na cztery nierówne kawałki">
+  <circle cx="55" cy="55" r="50" fill="#fff" stroke="#1F2430" stroke-width="2"/>
+  <path d="M55 55 L55 5 A50 50 0 0 1 103.3 42 Z" fill="#EDE9FE" stroke="#1F2430" stroke-width="2"/>
+  <path d="M55 55 L103.3 42 A50 50 0 0 1 20 90 Z" fill="#EDE9FE" stroke="#1F2430" stroke-width="2"/>
+  <path d="M55 55 L20 90 A50 50 0 0 1 10 35 Z" fill="#EDE9FE" stroke="#1F2430" stroke-width="2"/></svg>`;
+const pizzaColors = PERSON_COLORS;
+const reading: [number, number, string][] = [
+  [1, 2, 'jedna druga (inaczej połowa)'], [1, 3, 'jedna trzecia'], [1, 4, 'jedna czwarta (inaczej ćwierć)'],
+  [2, 5, 'dwie piąte'], [5, 8, 'pięć ósmych'], [1, 10, 'jedna dziesiąta'], [7, 10, 'siedem dziesiątych'], [3, 100, 'trzy setne'],
+];
+const people = ['Ania', 'Bartek', 'Ola', 'Kuba'];
+---
+<nav class="anchors" aria-label="Sekcje lekcji">
+  <a href="#definicja">Definicja</a><a href="#czytanie">Jak czytać</a><a href="#dzielenie">Ułamek to dzielenie</a><a href="#calosc">Wszystkie części i żadna</a><a href="#sprawdz">Sprawdź się</a><a href="#cwiczenia">Ćwiczenia</a>
+</nav>
+
+<h2 id="definicja">Definicja</h2>
+<div class="def">
+  <span class="lab">Definicja</span>
+  <p>Ułamek zwykły to liczba zapisana w postaci <Fragment set:html={fr('a', 'b')} />, gdzie a i b są liczbami naturalnymi, a b jest różne od zera. Liczbę a nazywamy <b>licznikiem</b>, liczbę b <b>mianownikiem</b>, a kreskę między nimi <b>kreską ułamkową</b>.</p>
+</div>
+<div class="simple">
+  <span class="lab">Prościej</span>
+  <p>Mianownik (na dole) mówi, na ile równych części dzielisz całość. Licznik (na górze) mówi, ile takich części bierzesz. W <Fragment set:html={fr(3, 4)} /> dzielisz całość na 4 równe części i bierzesz 3 z nich.</p>
+</div>
+
+<div class="card anat">
+  <div class="bigfr" role="math" aria-label="trzy czwarte"><span class="num">3</span><span class="bar"></span><span class="den">4</span></div>
+  <div class="labels">
+    <div class="lnum"><span aria-hidden="true">←</span><span><b>licznik</b>: ile części bierzesz</span></div>
+    <div class="lbar"><span aria-hidden="true">←</span><span><b>kreska ułamkowa</b>: znaczy to samo co dzielenie</span></div>
+    <div class="lden"><span aria-hidden="true">←</span><span><b>mianownik</b>: na ile równych części dzielisz całość</span></div>
+  </div>
+  <div class="pic">
+    <Fragment set:html={pieSvg(4, { shaded: [0, 1, 2], size: 150, label: 'koło, zamalowane 3 z 4 równych części' })} />
+    <div class="figcap"><Fragment set:html={fr(3, 4)} /> koła</div>
+  </div>
+</div>
+
+<h3>To nie są ułamki</h3>
+<div class="nope">
+  <div class="card">
+    <p class="eq"><Fragment set:html={fr(3, 0)} /> <span class="x" aria-label="błąd">✗</span></p>
+    <p>Nie da się podzielić całości na 0 części. Dlatego mianownik nigdy nie jest zerem.</p>
+  </div>
+  <div class="card">
+    <div class="nope-row"><Fragment set:html={unequal} /><p>To nie są czwarte części. Kawałki muszą być <b>równe</b>.</p></div>
+  </div>
+</div>
+
+<h2 id="czytanie">Jak czytać ułamek</h2>
+<p>Licznik czytasz jak liczbę: jedna, dwie, trzy. Mianownik czytasz jak część: druga, trzecia, czwarta.</p>
+<table class="read">
+  <thead><tr><th>Ułamek</th><th>Czytasz</th></tr></thead>
+  <tbody>{reading.map(([n, d, text]) => <tr><td><Fragment set:html={fr(n, d)} /></td><td>{text}</td></tr>)}</tbody>
+</table>
+<h3>Dlaczego raz „ósme”, a raz „ósmych”?</h3>
+<p>Mianownik mówisz w różnej formie. Forma zależy od licznika:</p>
+<table class="read">
+  <thead><tr><th>Licznik</th><th>Mianownik mówisz tak</th><th>Przykłady</th></tr></thead>
+  <tbody>
+    <tr><td>1</td><td>ósma, setna</td><td><Fragment set:html={fr(1, 8)} /> jedna ósma</td></tr>
+    <tr><td>2, 3, 4</td><td>ósme, setne</td><td><Fragment set:html={fr(3, 8)} /> trzy ósme</td></tr>
+    <tr><td>od 5 do 21</td><td>ósmych, setnych</td><td><Fragment set:html={fr(5, 8)} /> pięć ósmych, <Fragment set:html={fr(12, 100)} /> dwanaście setnych</td></tr>
+    <tr><td>od 22 w górę</td><td>patrzysz na ostatnią cyfrę: 2, 3, 4 to setne, inna to setnych</td><td><Fragment set:html={fr(22, 100)} /> dwadzieścia dwie setne, <Fragment set:html={fr(25, 100)} /> dwadzieścia pięć setnych</td></tr>
+  </tbody>
+</table>
+
+<h2 id="dzielenie">Ułamek to dzielenie</h2>
+<p>Kreska ułamkowa znaczy to samo co znak dzielenia: <Fragment set:html={fr(3, 4)} /> = 3 : 4.</p>
+<p>3 pizze dzielisz równo między 4 osoby. Każdą pizzę kroisz na 4 części i każda osoba bierze po jednej części z każdej pizzy. Każda dostaje 3 części, czyli <Fragment set:html={fr(3, 4)} /> pizzy.</p>
+<div class="row-pics">
+  {[0, 1, 2].map(() => <Fragment set:html={pieSvg(4, { colors: pizzaColors, size: 110, label: 'pizza podzielona na 4 części, każda część dla innej osoby' })} />)}
+  <div class="people">
+    {people.map((name, index) => <div><span style={`color:${pizzaColors[index]}`} aria-hidden="true">■</span> {name}: <Fragment set:html={fr(3, 4)} /></div>)}
+  </div>
+</div>
+
+<h2 id="calosc">Wszystkie części i żadna</h2>
+<div class="row-pics">
+  <div class="center"><Fragment set:html={pieSvg(4, { shaded: [0, 1, 2, 3], size: 100, label: 'całe koło zamalowane' })} /><p class="eq"><Fragment set:html={fr(4, 4)} /> = 1</p></div>
+  <div class="center"><Fragment set:html={pieSvg(4, { shaded: [], size: 100, label: 'koło bez zamalowanych części' })} /><p class="eq"><Fragment set:html={fr(0, 4)} /> = 0</p></div>
+  <p style="flex:1 1 260px"><Fragment set:html={fr(4, 4)} /> to wszystkie 4 części, czyli cała pizza. <Fragment set:html={fr(0, 4)} /> to żadna część. Ułamki większe od całości, jak <Fragment set:html={fr(5, 4)} />, poznasz w lekcji 2.</p>
+</div>
+
+<h2 id="sprawdz">Sprawdź się</h2>
+<div class="card"><CheckTask client:visible task={lesson1Check} /></div>

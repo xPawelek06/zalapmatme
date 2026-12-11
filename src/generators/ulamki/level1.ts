@@ -1,13 +1,52 @@
 import { createRandom } from '../../lib/random';
-import { fraction } from '../../lib/fraction';
+import { fraction, gcd, multiplyFractions } from '../../lib/fraction';
 import type { Method, Step } from '../index';
 import { fractionLatex, fractionStep, simplifiedSteps, task } from './shared';
 
-const hint = 'Mianowników nie dodawaj. Mianownik mówi, na ile części dzielisz całość. Te części się nie zmieniają.';
+function makeHint(first: number, second: number, denominator: number, subtract: boolean): string {
+  const sign = subtract ? '−' : '+';
+  return `Mianowników nie ${subtract ? 'odejmuj' : 'dodawaj'}. W zadaniu ${first}/${denominator} ${sign} ${second}/${denominator} mianownik ${denominator} zostaje bez zmian.`;
+}
 
 export function generateLevel1(seed: number) {
   const random = createRandom(seed);
-  return buildLevel1(seed, random, random.int(0, 1) === 1);
+  const form = random.int(0, 2);
+  return form === 2 ? buildMultiplication(seed, random) : buildLevel1(seed, random, form === 1);
+}
+
+function buildMultiplication(seed: number, random: ReturnType<typeof createRandom>) {
+  let first = fraction(1, 2), second = fraction(1, 2);
+  for (let attempt = 0; attempt < 100; attempt++) {
+    const firstDenominator = random.int(2, 6), secondDenominator = random.int(2, 6);
+    const candidateFirst = fraction(random.int(1, Math.min(5, firstDenominator - 1)), firstDenominator);
+    const candidateSecond = fraction(random.int(1, Math.min(5, secondDenominator - 1)), secondDenominator);
+    if (gcd(candidateFirst.numerator, candidateFirst.denominator) === 1 && gcd(candidateSecond.numerator, candidateSecond.denominator) === 1) {
+      first = candidateFirst;
+      second = candidateSecond;
+      break;
+    }
+  }
+  const firstCross = gcd(first.numerator, second.denominator);
+  const secondCross = gcd(second.numerator, first.denominator);
+  const hasCross = firstCross > 1 || secondCross > 1;
+  const reducedFirst = fraction(first.numerator / firstCross, first.denominator / secondCross);
+  const reducedSecond = fraction(second.numerator / secondCross, second.denominator / firstCross);
+  const raw = multiplyFractions(first, second);
+  const samePairs = !hasCross && first.numerator === second.numerator && first.denominator === second.denominator;
+  const crossText = samePairs ? `${first.numerator} i ${first.denominator} nie mają wspólnego dzielnika, a na krzyż obie pary są takie same. Tu nic nie skrócisz.` : `${firstCross > 1 ? `Dzielisz ${first.numerator} i ${second.denominator} przez ${firstCross}.` : `${first.numerator} i ${second.denominator} nie mają wspólnego dzielnika.`} ${secondCross > 1 ? `Dzielisz ${second.numerator} i ${first.denominator} przez ${secondCross}.` : `${second.numerator} i ${first.denominator} nie mają wspólnego dzielnika.`}${hasCross ? '' : ' Tu nic nie skrócisz.'}`;
+  const crossStep = fractionStep('Sprawdź, czy da się skrócić na krzyż.', crossText, `${fractionLatex(first)} \\cdot ${fractionLatex(second)}`);
+  const product = fraction(reducedFirst.numerator * reducedSecond.numerator, reducedFirst.denominator * reducedSecond.denominator);
+  const productText = `${reducedFirst.numerator} · ${reducedSecond.numerator} = ${product.numerator}. ${reducedFirst.denominator} · ${reducedSecond.denominator} = ${product.denominator}.`;
+  const firstMethod = { name: 'Sposób 1: najpierw skróć na krzyż', steps: [crossStep, fractionStep('Pomnóż po skróceniu na krzyż.', productText, fractionLatex(product))] };
+  const methods = [firstMethod];
+  if (hasCross) {
+    const productWithoutCross = { numerator: first.numerator * second.numerator, denominator: first.denominator * second.denominator };
+    methods.push({ name: 'Sposób 2: najpierw pomnóż, potem skróć', steps: [
+      fractionStep('Pomnóż liczniki i mianowniki.', `${first.numerator} · ${second.numerator} = ${productWithoutCross.numerator}. ${first.denominator} · ${second.denominator} = ${productWithoutCross.denominator}.`, fractionLatex(productWithoutCross)),
+      ...simplifiedSteps(productWithoutCross),
+    ] });
+  }
+  return task('ulamki-1', seed, `${fractionLatex(first)} \\cdot ${fractionLatex(second)}`, raw, methods, 'Przy mnożeniu nie szukasz wspólnego mianownika. Mnożysz licznik przez licznik i mianownik przez mianownik.');
 }
 
 function buildLevel1(seed: number, random: ReturnType<typeof createRandom>, subtract: boolean, attempts = 0) {
@@ -24,12 +63,13 @@ function buildLevel1(seed: number, random: ReturnType<typeof createRandom>, subt
   const right = { numerator: secondNumerator, denominator };
   const rawResult = { numerator, denominator };
   const sign = subtract ? '−' : '+';
+  const hint = makeHint(firstNumerator, secondNumerator, denominator, subtract);
   const operationLabel = subtract
     ? 'Odejmij liczniki, bo oba ułamki mają ten sam mianownik.'
     : 'Dodaj liczniki, bo oba ułamki mają ten sam mianownik.';
   const steps: Step[] = [fractionStep(
     operationLabel,
-    'Mianownik zostaw bez zmian. Policz tylko liczniki.',
+    `Policz ${firstNumerator} ${sign} ${secondNumerator} = ${numerator}. Mianownik ${denominator} zostaje bez zmian.`,
     fractionLatex(rawResult),
   ), ...simplifiedSteps(rawResult)];
   const method: Method = { name: 'Sposób 1: ten sam mianownik', steps };
@@ -40,8 +80,8 @@ function fallback(seed: number) {
   const result = fraction(3, 5);
   const steps: Step[] = [fractionStep(
     'Dodaj liczniki, bo oba ułamki mają ten sam mianownik.',
-    'Mianownik zostaw bez zmian. Policz tylko liczniki.',
+    'Policz 1 + 2 = 3. Mianownik 5 zostaje bez zmian.',
     fractionLatex(result),
   )];
-  return task('ulamki-1', seed, '\\frac{1}{5} + \\frac{2}{5}', result, [{ name: 'Sposób 1: ten sam mianownik', steps }], hint);
+  return task('ulamki-1', seed, '\\frac{1}{5} + \\frac{2}{5}', result, [{ name: 'Sposób 1: ten sam mianownik', steps }], makeHint(1, 2, 5, false));
 }

@@ -57,7 +57,7 @@ function buildLevel2(seed: number, random: ReturnType<typeof createRandom>, atte
     if (attempts >= 99) return fallback(seed);
     return buildLevel2(seed, random, attempts + 1);
   }
-  return task('kolejnosc-2', seed, expression, value, steps, labels, divisionHint());
+  return task('kolejnosc-2', seed, expression, value, steps, labels, divisionHint(expression, value));
 }
 
 function fallback(seed: number) {
@@ -65,5 +65,5 @@ function fallback(seed: number) {
     'Odejmij w nawiasie, bo nawias ma pierwszeństwo.',
     'Podziel od lewej, bo mnożenie i dzielenie są równorzędne.',
     'Pomnóż, bo zostało już tylko mnożenie.',
-  ], divisionHint());
+  ], divisionHint('(18 − 6) : 3 · 2', 8));
 }

@@ -1,6 +1,10 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { topics } from '../data/topics';
+import LessonList from '../components/LessonList.astro';
+import '../styles/lesson.css';
+
+const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
 
 const grades = [...new Set(topics.map((topic) => topic.grade))];
 const sectionsForGrade = (grade: number) => [...new Set(topics.filter((topic) => topic.grade === grade).map((topic) => topic.section))];
@@ -20,8 +24,13 @@ const sectionsForGrade = (grade: number) => [...new Set(topics.filter((topic) =>
           return <div>
             <h3>{section}</h3>
             <ol>
-              {sectionTopics.map((topic) => <li><div>
-                <a href={`${import.meta.env.BASE_URL}/tematy/${topic.slug}/`}>{topic.title}</a>
+              {sectionTopics.map((topic) => topic.lessons
+                ? <li class="has-lessons"><details class="dzial" id={topic.slug}>
+                    <summary><span class="t">{topic.title}</span><small>{topic.description}</small><span class="chev" aria-hidden="true">⌄</span></summary>
+                    <LessonList topicSlug={topic.slug} lessons={topic.lessons} />
+                  </details></li>
+                : <li><div>
+                <a href={`${base}tematy/${topic.slug}/`}>{topic.title}</a>
                 <small>{topic.description}</small>
               </div></li>)}
             </ol>
@@ -31,6 +40,12 @@ const sectionsForGrade = (grade: number) => [...new Set(topics.filter((topic) =>
     </section>
   </main>
 </BaseLayout>
+
+<script>
+  // #ulamki w adresie: od razu rozwinięta lista lekcji (link „Ułamki” z okruszków lekcji).
+  const target = location.hash ? document.getElementById(location.hash.slice(1)) : null;
+  if (target instanceof HTMLDetailsElement) target.open = true;
+</script>
 
 <style>
   .intro { padding: 56px 0 32px; }
@@ -44,5 +59,14 @@ const sectionsForGrade = (grade: number) => [...new Set(topics.filter((topic) =>
   .toc li::before { padding-top: 2px; color: var(--color-accent); font-family: var(--font-heading); font-weight: 700; content: counter(topics, decimal-leading-zero); }
   .toc li a { font-size: 20px; font-weight: 700; }
   .toc li small { display: block; color: var(--color-ink-muted); font-size: 15px; }
+  .dzial summary { position: relative; display: block; padding-right: 44px; cursor: pointer; list-style: none; }
+  .dzial summary::-webkit-details-marker { display: none; }
+  .dzial .t { font-family: var(--font-heading); font-size: 20px; font-weight: 700; }
+  .dzial summary:hover .t { color: var(--color-accent); }
+  .dzial summary:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 3px; border-radius: 6px; }
+  .chev { position: absolute; top: 2px; right: 0; display: grid; place-items: center; width: 30px; height: 30px; border: 1.5px solid var(--color-grid); border-radius: 50%; color: var(--color-accent); font-weight: 700; transition: transform .18s, background .18s; }
+  .dzial[open] .chev { transform: rotate(180deg); border-color: var(--color-accent); background: var(--color-accent-soft); }
+  .toc li.has-lessons > details { grid-column: 2; }
+  .toc :global(.lessons) { margin: 10px 0 0 0; }
   @media (max-width: 640px) { .intro h1 { font-size: 40px; } }
 </style>
