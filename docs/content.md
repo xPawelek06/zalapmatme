@@ -138,6 +138,71 @@ Formy: `a : b · c`, `a · b : c`, `(a + b) : c · d`, `(a − b) : c · d`, `a 
 
 ---
 
+## Dział: Ułamki (lekcje; SZKIC 2026-12-11, do akceptacji Pawła)
+Decyzja Pawła 2026-12-11: zamiast jednego tematu „Ułamki” osobne lekcje, każda o jednej umiejętności. Adres lekcji `/tematy/ulamki/<slug>/`.
+
+| Nr | Slug | Tytuł | Opis (jedna linijka na liście) |
+|---|---|---|---|
+| 1 | `czym-jest-ulamek` | Czym jest ułamek | licznik, mianownik, kreska ułamkowa, jak czytać |
+| 2 | `wlasciwe-niewlasciwe-mieszane` | Ułamki właściwe, niewłaściwe i liczby mieszane | zamiana w obie strony |
+| 3 | `rozszerzanie` | Rozszerzanie ułamków | ten sam ułamek, inny zapis |
+| 4 | `skracanie` | Skracanie ułamków | najprostszy zapis ułamka |
+| 5 | `porownywanie` | Porównywanie ułamków | który większy i dlaczego |
+| 6 | `ulamki-dziesietne` | Ułamki dziesiętne | zapis, czytanie, zamiana na zwykłe i odwrotnie |
+| 7 | `dodawanie-odejmowanie` | Dodawanie i odejmowanie | ten sam i różne mianowniki |
+| 8 | `mnozenie` | Mnożenie | skracanie na krzyż, ułamek z liczby |
+| 9 | `dzielenie` | Dzielenie | mnożenie przez odwrotność |
+| 10 | `dzialania-dziesietne` | Działania na ułamkach dziesiętnych | dodawanie, odejmowanie, mnożenie, dzielenie |
+| 11 | `dzialania-laczne` | Działania łączne | długie działania, ścieżka 6 stopni (obecny temat „Ułamki”, ćwiczenia `ulamki-1…3`) |
+| 12 | `wszystko-naraz` | Wszystko naraz | zadania mieszane ze wszystkich lekcji |
+
+Dlaczego dziesiętne na 6. miejscu: zamiana 3/4 = 75/100 = 0,75 wymaga rozszerzania i skracania (lekcje 3, 4), a działania na dziesiętnych (10) idą po działaniach na zwykłych, żeby lekcje 11 i 12 mieszały oba zapisy. Zakres porównany z wymaganiami podstawy programowej SP (skracanie i rozszerzanie, wspólny mianownik, porównywanie, zamiana zwykłe ↔ dziesiętne, cztery działania na zwykłych, mieszanych i dziesiętnych).
+
+**Schemat każdej lekcji:** definicja formalna → „Prościej” (to samo prostym językiem) → rysunek z podpisanymi częściami → krótkie sekcje wyjaśnienia → (gdy lekcja jest algorytmem) ścieżka i przykład krok po kroku → jedno pytanie „Sprawdź się” → ćwiczenia na 3 poziomach. Przykłady zawsze policzone do końca.
+
+### Lekcja 1: Czym jest ułamek (`czym-jest-ulamek`)
+**Definicja:** „Ułamek zwykły to liczba zapisana w postaci a/b, gdzie a i b są liczbami naturalnymi, a b jest różne od zera. Liczbę a nazywamy licznikiem, liczbę b mianownikiem, a kreskę między nimi kreską ułamkową.”
+
+**Prościej:** „Mianownik (na dole) mówi, na ile równych części dzielisz całość. Licznik (na górze) mówi, ile takich części bierzesz. W 3/4 dzielisz całość na 4 równe części i bierzesz 3 z nich.”
+
+**Rysunek z podpisami:** duży ułamek 3/4, trzy strzałki z podpisami: „licznik: ile części bierzesz”, „kreska ułamkowa: znaczy to samo co dzielenie”, „mianownik: na ile równych części dzielisz całość”. Obok koło podzielone na 4 równe części, 3 zamalowane, podpis „3/4 koła”.
+
+**Nie-przykłady:** „3/0 to nie ułamek: nie da się podzielić całości na 0 części.” Rysunek: koło pocięte na 4 nierówne kawałki, podpis „To nie są czwarte części: kawałki muszą być równe.”
+
+Sekcje wyjaśnienia (każda 1–3 krótkie zdania + zapis albo rysunek):
+1. **Jak czytać ułamek.** „Licznik czytasz jak liczbę: jedna, dwie, trzy. Mianownik czytasz jak część: druga, trzecia, czwarta.” Tabela: 1/2 jedna druga (inaczej połowa), 1/3 jedna trzecia, 1/4 jedna czwarta (inaczej ćwierć), 2/5 dwie piąte, 5/8 pięć ósmych, 1/10 jedna dziesiąta, 7/10 siedem dziesiątych, 3/100 trzy setne. Pod tabelą reguła końcówek: „1 → jedna piąta. 2, 3, 4 → dwie piąte. 5 i więcej → pięć piątych.”
+2. **Ułamek to dzielenie.** „Kreska ułamkowa znaczy to samo co znak dzielenia: 3/4 = 3 : 4.” Na konkrecie: „3 pizze dzielisz równo między 4 osoby. Każda dostaje 3/4 pizzy.” Rysunek: 3 koła, każde na 4 części, kolory osób.
+3. **Wszystkie części i żadna.** „4/4 to wszystkie 4 części, czyli cała pizza: 4/4 = 1. 0/4 to żadna część: 0/4 = 0.” Jedno zdanie zapowiedzi: „Ułamki większe od całości, jak 5/4, poznasz w lekcji 2.”
+4. **Sprawdź się:** „Pizza jest pokrojona na 8 równych kawałków. Zjadłeś 3. Jaką część pizzy zjadłeś, a jaka została?” Przycisk „Pokaż odpowiedź”: „Zjadłeś 3/8 pizzy, zostało 5/8.”
+
+Bez ścieżki i przykładu krok po kroku: lekcja 1 uczy pojęcia, nie algorytmu.
+
+**Odmiana zapisu słownego (dane dla generatora, wpisane na sztywno, nie składane regułą z głowy):**
+- Licznik: 1 → „jedna”, 2 → „dwie”, pozostałe jak zwykła liczba („trzy”, „dwanaście”, „dwadzieścia jeden”, „dwadzieścia dwie”). Gdy licznik kończy się na 2 (poza 12), piszesz „dwie”: „dwadzieścia dwie”, „trzydzieści dwie”.
+- Mianownik, trzy formy: po liczniku 1 (mianownik l.poj.), po liczniku kończącym się na 2, 3, 4 poza 12–14 (mianownik l.mn.), w pozostałych przypadkach, także 21, 31… (dopełniacz l.mn.):
+
+| d | po 1 | po 2–4 | po 5+ |
+|---|---|---|---|
+| 2 | druga | drugie | drugich |
+| 3 | trzecia | trzecie | trzecich |
+| 4 | czwarta | czwarte | czwartych |
+| 5 | piąta | piąte | piątych |
+| 6 | szósta | szóste | szóstych |
+| 7 | siódma | siódme | siódmych |
+| 8 | ósma | ósme | ósmych |
+| 9 | dziewiąta | dziewiąte | dziewiątych |
+| 10 | dziesiąta | dziesiąte | dziesiątych |
+| 100 | setna | setne | setnych |
+
+Przykłady kontrolne (do testu): 1/2 „jedna druga”, 3/4 „trzy czwarte”, 5/8 „pięć ósmych”, 12/100 „dwanaście setnych”, 21/100 „dwadzieścia jeden setnych”, 22/100 „dwadzieścia dwie setne”, 25/100 „dwadzieścia pięć setnych”, 44/100 „czterdzieści cztery setne”, 99/100 „dziewięćdziesiąt dziewięć setnych”.
+
+**Ćwiczenia lekcji 1** (poziomy `ulamki-l1-1`, `ulamki-l1-2`, `ulamki-l1-3`, ten sam silnik `Exercise`):
+- **Poziom 1 (łatwy): „Jaką część figury zamalowano?”** Rysunek: pasek albo koło (losowo) podzielone na d równych części, d 2–10, zamalowane p, p od 1 do d−1, zamalowane części mogą nie stać obok siebie. Wynik: p/d i zapis słowny. Kroki: „Policz wszystkie części: 8. To mianownik.” → „Policz zamalowane części: 3. To licznik.” → „Wynik: 3/8, czyli trzy ósme.” `hint`: „Mianownik to liczba wszystkich części: 3 zamalowane z 8 to 3/8, a nie 3/5.” (liczby z zadania).
+- **Poziom 2 (średni)**, dwie formy po równo: „Zapisz cyframi: pięć ósmych.” i „Zapisz słowami: 7/10.” d 2–10 albo 100 (100 w ok. 1/4 losowań), p od 1 do d−1. Kroki: „Pięć to licznik, ósmych to mianownik 8.” → wynik; przy słowach krok nazywa końcówkę: „Licznik 7, czyli 5 albo więcej: końcówka -ych, siedem dziesiątych.” `hint`: „Pięć ósmych to 5/8, a nie 8/5: najpierw czytasz licznik.”
+- **Poziom 3 (trudny)**, trzy formy po równo: (a) „Jaka część figury NIE jest zamalowana?” z rysunkiem, wynik (d−p)/d, krok „Wszystkich części 8, zamalowane 3, niezamalowane 8 − 3 = 5.”; (b) „Zapisz jako ułamek: 3 : 7.” albo „Zapisz jako dzielenie: 5/9.” (po równo), d 2–12; (c) „Tort pokrojono na 12 równych kawałków. Zjedzono 5. Jaka część tortu została?” d 4–12, wynik (d−p)/d. Na tym poziomie losuj tylko tak, żeby wynik był nieskracalny (skracanie to lekcja 4). `hint` (a), (c): „Zostało to wszystkie części minus zjedzone: 12 − 5 = 7, więc 7/12.”
+
+**Test niezależny:** tabela odmiany w teście wpisana osobno od generatora, wszystkie przykłady kontrolne wyżej; dla każdej pary p 1–99, d 2–10 i 100, p < d: zapis słowny = zapis z tabeli testu; rysunek ma dokładnie d części i dokładnie p zamalowanych (liczone w danych rysunku); poziom 3: NWD(licznik, mianownik) = 1; 1000 ziaren na poziom bez wyjątku.
+
 ## Temat: Ułamki (`ulamki`, klasa 7, dział „Liczby i działania”)
 
 **Wszystkie poziomy:** ścieżka 6 stopni: 1 liczby mieszane → ułamki niewłaściwe, 2 potęgi, 3 dzielenie → mnożenie przez odwrotność, 4 mnożenie (najpierw na krzyż), 5 dodawanie i odejmowanie od lewej (wspólny mianownik), 6 wynik (skróć, wyłącz całości). Kroki idą po ścieżce, stopnie, których w zadaniu nie ma, pomijasz. Zdania i adnotacje każdego rodzaju kroku dosłownie według mockupu `ulamki-sciezka.html` (liczby z zadania):

@@ -159,6 +159,19 @@ Strona do przeglądu jakości zadań przez Pawła (zastępuje ręczną bazę zad
   wyłączanie przed pierwiastek”). Bez kart z ikonami.
 - Jedna główna akcja: wybór tematu.
 
+- **Dział z lekcjami (od Etapu 4d, decyzja Pawła 2026-12-11; na razie tylko Ułamki):** wiersz działu na liście to `<details>`/`<summary>` (działa bez JS, klawiatura), a nie link. Kliknięcie rozwija pod nim listę lekcji: numer, tytuł, jedna linijka opisu (dane z `docs/content.md`, „Dział: Ułamki”). Lekcje zrobione to linki, niezrobione wyszarzone z dopiskiem „wkrótce”, bez linku. Domyślnie zwinięte. Znacznik rozwinięcia (strzałka) obraca się przy otwarciu. Wygląd listy lekcji jak obecna lista tematów, wcięta pod tytułem działu.
+
+### Strona lekcji `/tematy/<dział>/<lekcja>/` (od Etapu 4d)
+Wspólny szablon dla każdej lekcji każdego działu.
+- Okruszki: „Tematy / Klasa 7 / Ułamki / Czym jest ułamek”. H1 = tytuł lekcji, pod nim spis sekcji (kotwice).
+- **Definicja:** ramka (`--color-accent-soft`, cienka lewa krawędź akcentu), nagłówek „Definicja”, tekst formalny. Pod nią, poza ramką, nagłówek „Prościej” i to samo prostym językiem.
+- **Rysunek z podpisami** (SVG, inline): zapis matematyczny duży, strzałki do części z podpisami, obok konkret (koło, pasek). Na telefonie podpisy pod zapisem, nie obok.
+- Sekcje wyjaśnienia z treścią z `docs/content.md`; tabele zwykłe HTML.
+- Gdy lekcja jest algorytmem: ścieżka i przykład krok po kroku (sekcja „Ścieżka tematu”).
+- „Sprawdź się”: pytanie + przycisk drugorzędny „Pokaż odpowiedź”.
+- Ćwiczenia: ta sama wyspa `Exercise` co na stronie tematu.
+- Na dole: „← Poprzednia lekcja” i „Następna lekcja →” (tytuły lekcji; niezrobiona: wyszarzona, bez linku).
+
 ### Strona tematu `/tematy/<slug>/`
 - Okruszki: „Tematy / Klasa 7 / Pierwiastki”.
 - H1 tematu, pod nim spis sekcji (kotwice): „Wyjaśnienie”, „Ćwiczenia”.

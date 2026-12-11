@@ -85,8 +85,25 @@ Review 2026-12-10: Etap 4b odhaczony przez agenta, ale nieodebrany. Ramki pokazu
 - [ ] Niezależny review drugiej sesji (`docs/raporty/review-4c.md`)
 - [ ] Odbiór Pawła w przeglądarce
 
+### Etap 4d: Ułamki jako dział z lekcjami, lekcja 1 (dodany 2026-12-11, SZKIC do akceptacji Pawła)
+Odbiór Pawła 2026-12-11: 4c i 5 nieodebrane. Decyzje Pawła:
+1. Przykład krok po kroku ma wyglądać jak w makietach `kolejnosc-graf.html` i `ulamki-sciezka.html`: ścieżka sama podświetla stopień, na którym jesteś. To było w specu od 4b (`docs/ui-design.md`, „Ścieżka tematu”), kod tego nie robi.
+2. Ułamki dzielimy na osobne lekcje, każda o jednej umiejętności (pomysł podejrzany na matemaksie: bierzemy tylko podział, żadnych treści). Lista w `docs/content.md`, „Dział: Ułamki”.
+3. Każda lekcja: definicja formalna, pod nią to samo prostym językiem, rysunek z nazwami części (licznik, mianownik, kreska ułamkowa).
+4. Kolejność pracy: lekcja 1, odbiór Pawła, lekcja 2, odbiór, potem reszta. Potęgi czekają do końca działu Ułamki (uwagi przy Etapie 5).
+- [ ] Przykład krok po kroku jak w makietach (kolejność działań, ułamki, potęgi): podświetlony stopień na ścieżce, bez plakietki „Stopień N”, bez „=” przyklejonego do pierwszej linii
+- [ ] Strona główna: klik w „Ułamki” rozwija listę lekcji (bez przechodzenia), lekcje niezrobione wyszarzone
+- [ ] Szablon strony lekcji (`docs/ui-design.md`, „Strona lekcji”), obecna strona ułamków jako lekcja 11
+- [ ] Lekcja 1 „Czym jest ułamek” wg `docs/content.md` + ćwiczenia 3 poziomy + testy niezależne
+- [ ] Odbiór Pawła w przeglądarce (dopiero potem lekcja 2)
+
 ### Etap 5: Potęgi
-Stan: zrobiony przez Claude Code 2026-12-10, czeka na review i odbiór Pawła (raport `docs/raporty/etap-5.md`)
+Stan: zrobiony przez Claude Code 2026-12-10, **nieodebrany 2026-12-11, wstrzymany do końca działu Ułamki** (raport `docs/raporty/etap-5.md`). Potem potęgi przerabiamy schematem z ułamków (dział z lekcjami). Uwagi Pawła z odbioru:
+- Na górze wstęp: definicja formalna potęgi, pod nią prostym językiem, rysunek z nazwami „podstawa” i „wykładnik”. Teraz „czym jest potęga” wyjaśnia tylko zakładka przykładu „Wartość potęgi”.
+- −3² i (−3)²: tłumaczyć przez to, przy czym stoi wykładnik: w −3² przy samej trójce, więc potęgujesz 3, a minus zostaje przed wynikiem; w (−3)² przy nawiasie, w którym jest −3, więc potęgujesz −3. Zdanie „różnią się tylko nawiasem” niejasne.
+- Ćwiczenia za łatwe: obecny poziom 3 → poziom 2, obecny 2 → poziom 1, nowy poziom 3 do zaprojektowania (kilka reguł naraz, ułamek i liczba dziesiętna do potęgi, minus z nawiasem w długim działaniu; formy do akceptacji Pawła).
+- Przykłady liczone do końca (2⁵ = 32), gdy wynik ma najwyżej 4 cyfry; większe (3¹²) zostają potęgą. W ćwiczeniach różne polecenia: „Oblicz” albo „Zapisz w postaci jednej potęgi”.
+- Pytania z `docs/pytania.md` (ścieżka potęg, a¹, przekreślanie przy dzieleniu potęg) wracają przy przeróbce.
 - [x] Generatory „Potęgi” poziomy 1–3 wg `docs/content.md` + testy (niezależne liczenie na BigInt)
 - [x] Ścieżka tematu (4 stopnie) i 7 przykładów krok po kroku na stronie `/tematy/potegi/`
 - [ ] Review drugiej sesji i odbiór Pawła
@@ -119,7 +136,7 @@ Stan: do zrobienia
 ## Po MVP (kolejne cele, każdy osobno speców przed startem)
 7a. „Dokończ rozwiązanie”: przykłady z wygaszanymi krokami od końca (backward fading), uczeń dopisuje brakujące kroki.
 7b. Strona „Wszystkie wzory” (do druku) z trybem „Zakryj i sprawdź się” (przypominanie z pamięci), później powtórki rozłożone w czasie.
-8. Kolejne tematy SP (procenty, liczby ujemne, ułamki dziesiętne, wyrażenia algebraiczne, Pitagoras), potem E8.
+8. Kolejne tematy SP (procenty, liczby ujemne, wyrażenia algebraiczne, Pitagoras), potem E8. Ułamki dziesiętne weszły do działu Ułamki (2026-12-11).
 9. Cele z paskiem postępu (np. „Egzamin ósmoklasisty”), wymagania CKE wpisane ręcznie,
    postęp w `localStorage` (bez kont).
 10. „Masz pytanie?”: AI wyjaśnia krok rozwiązania (koszt, limity, osobny backend, moderacja).
