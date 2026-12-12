@@ -227,11 +227,14 @@ Paweł zlecił resztę działu naraz, bez makiet po kolei („Wiesz już, jaki s
 - Dobra wartość w innej postaci (6/8 zamiast 3/4) nie jest uznana, ale uczeń dostaje osobny komunikat: „Wartość jest dobra, ale zapis nie jest taki, jak w poleceniu.”
 - Ułamek dziesiętny: przecinek albo kropka, zera na końcu bez znaczenia (0,5 = 0.5 = 0,50).
 - Mianowniki w lekcjach 5, 7, 8, 9 do 36.
+- Po liczbie nie stawiasz dwukropka, gdy dalej w zdaniu jest dzielenie („Dla 18 i 24 to 6: 18 : 6 = 3” wygląda jak dwa dzielenia). Piszesz „czyli”, „więc” albo nowe zdanie. Pilnuje tego test (Paweł 2026-12-12).
+- NWD zapisujesz od razu wzorem: NWD(18, 24) = 6 (Paweł 2026-12-12).
+- Podpowiedź przy rozszerzaniu i skracaniu pokazuje oba błędy: sam licznik i sam mianownik (Paweł 2026-12-12).
 
 | Lekcja | Poziom 1 | Poziom 2 | Poziom 3 |
 |---|---|---|---|
 | 3 `rozszerzanie` | rozszerz przez podaną liczbę | rozszerz do podanego mianownika albo licznika | dwa ułamki do najmniejszego wspólnego mianownika; z treścią (czekolada, pizza, parking) |
-| 4 `skracanie` | skróć przez podaną liczbę | skróć do nieskracalnego | z treścią „jaka to część” (klasa, książka, jabłka); niewłaściwy: skróć i zamień na liczbę mieszaną |
+| 4 `skracanie` | skróć przez podaną liczbę (2–10) | podaj NWD licznika i mianownika, potem ułamek nieskracalny | z treścią „jaka to część” (klasa, książka, jabłka): najpierw ułamek z liczb z zadania, potem nieskracalny; niewłaściwy: skróć i zamień na liczbę mieszaną |
 | 5 `porownywanie` | ten sam mianownik albo ten sam licznik | różne mianowniki (też równe ułamki) | ustaw trzy ułamki; liczba mieszana i ułamek niewłaściwy; z treścią „kto więcej” |
 | 6 `ulamki-dziesietne` | zapis z kreską ↔ z przecinkiem przy mianowniku 10, 100, 1000 | zamiany z rozszerzaniem i skracaniem | liczby mieszane; ustaw trzy liczby; z treścią zwykły kontra dziesiętny |
 | 7 `dodawanie-odejmowanie` | ten sam mianownik | różne mianowniki | liczby mieszane, rozmienianie całości, z treścią |

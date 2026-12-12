@@ -131,7 +131,7 @@ export const lesson9Check: InputTask = {
   ],
   steps: [
     { label: 'Odwróć drugą liczbę', text: 'Odwrotność {{4/7}} to {{7/4}}.' },
-    { label: 'Zamień na mnożenie i skróć', text: '{{2/3}} : {{4/7}} = {{2/3}} · {{7/4}}. 2 i 4 dzielisz przez 2: 2 : 2 = 1 i 4 : 2 = 2.' },
+    { label: 'Zamień na mnożenie i skróć', text: '{{2/3}} : {{4/7}} = {{2/3}} · {{7/4}}. 2 i 4 dzielisz przez 2, czyli 2 : 2 = 1 i 4 : 2 = 2.' },
     { label: 'Pomnóż i zamień na liczbę mieszaną', text: '{{1/3}} · {{7/2}} = {{7/6}} = {{1 1/6}}.' },
   ],
   hint: 'Odwracasz tylko drugą liczbę. {{2/3}} zostaje bez zmian.',

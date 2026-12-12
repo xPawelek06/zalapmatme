@@ -123,6 +123,26 @@ Stan: zrobiony przez Claude Code 2026-12-10, **nieodebrany 2026-12-11, wstrzyman
 - Ćwiczenia za łatwe: obecny poziom 3 → poziom 2, obecny 2 → poziom 1, nowy poziom 3 do zaprojektowania (kilka reguł naraz, ułamek i liczba dziesiętna do potęgi, minus z nawiasem w długim działaniu; formy do akceptacji Pawła).
 - Przykłady liczone do końca (2⁵ = 32), gdy wynik ma najwyżej 4 cyfry; większe (3¹²) zostają potęgą. W ćwiczeniach różne polecenia: „Oblicz” albo „Zapisz w postaci jednej potęgi”.
 - Pytania z `docs/pytania.md` (ścieżka potęg, a¹, przekreślanie przy dzieleniu potęg) wracają przy przeróbce.
+
+**Szkic listy lekcji (Claude, 2026-12-12, jeszcze bez stron; Paweł zlecił zrobienie działu tym samym schematem co ułamki).** Źródła: lista matemaks, rozkład GWO dla klasy 7 (potęga o wykładniku naturalnym, iloczyn i iloraz potęg o jednakowych podstawach, potęgowanie potęgi, potęgowanie iloczynu i ilorazu, działania na potęgach, notacja wykładnicza), podstawa programowa SP.
+
+| Nr | Lekcja | Najczęstszy błąd, który idzie do „Na co uważać” |
+|---|---|---|
+| 1 | Czym jest potęga (podstawa, wykładnik, a¹ = a) | 2³ = 6, czyli mnożenie podstawy przez wykładnik |
+| 2 | Minus i nawias | −3² = 9; nawias pomijany jako nieważny |
+| 3 | Potęga ułamka zwykłego i dziesiętnego | potęgowanie samego licznika albo samego mianownika |
+| 4 | Mnożenie potęg o tej samej podstawie | mnożenie wykładników |
+| 5 | Dzielenie potęg o tej samej podstawie, a⁰ = 1 | dzielenie wykładników, a⁰ = 0 |
+| 6 | Potęga potęgi | dodawanie wykładników |
+| 7 | Mnożenie i dzielenie potęg o tym samym wykładniku | dodawanie wykładników przy różnych podstawach |
+| 8 | Działania na potęgach (kilka reguł naraz) | 2³ + 2⁴ = 2⁷ |
+| 9 | Wykładnik ujemny | 2⁻³ jako liczba ujemna |
+| 10 | Notacja wykładnicza | liczba przed 10 poza zakresem od 1 do 10 |
+| 11 | Działania w notacji wykładniczej | brak poprawy zapisu po mnożeniu, np. 36 · 10⁴ |
+| 12 | Wszystko naraz | wybór złej reguły |
+
+Poza działem: pierwiastki (osobny temat, Etap 6), wykładnik wymierny i zagnieżdżone pierwiastki (szkoła średnia). Potrzebne najpierw: zapis potęgi w tekstach lekcji i pole na potęgę w `CheckTask`.
+
 - [x] Generatory „Potęgi” poziomy 1–3 wg `docs/content.md` + testy (niezależne liczenie na BigInt)
 - [x] Ścieżka tematu (4 stopnie) i 7 przykładów krok po kroku na stronie `/tematy/potegi/`
 - [ ] Review drugiej sesji i odbiór Pawła

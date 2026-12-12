@@ -96,8 +96,8 @@ export function generateLesson6Level2(seed: number): InputTask {
     prompt: `Zamień na ułamek zwykły nieskracalny: ${text}`,
     fields: [{ kind: 'frac', label: 'Ułamek', answer: [n, d], step: 1 }],
     steps: [
-      { label: 'Zapisz z kreską ułamkową', text: `Po przecinku ${standsWord(value.places)}, więc mianownik to ${target}: ${text} = ${fr(value.units, target)}.` },
-      { label: 'Skróć ułamek', text: `${value.units} i ${target} dzielisz przez ${k}: ${fr(value.units, target)} = ${fr(n, d)}.` },
+      { label: 'Zapisz z kreską ułamkową', text: `Po przecinku ${standsWord(value.places)}, więc mianownik to ${target}. Zapisujesz ${text} = ${fr(value.units, target)}.` },
+      { label: 'Skróć ułamek', text: `${value.units} i ${target} dzielisz przez ${k}, czyli ${fr(value.units, target)} = ${fr(n, d)}.` },
     ],
     hint: `${fr(value.units, target)} to dobra wartość, ale ten ułamek da się jeszcze skrócić przez ${k}.`,
   };
@@ -147,7 +147,7 @@ function mixedAndDecimal(seed: number, random: RandomSource): InputTask {
     steps: [
       { label: 'Oddziel całości', text: `Przed przecinkiem stoi ${w}, to część całkowita. Zostaje ${decimalText(part)}.` },
       { label: 'Zapisz z kreską ułamkową', text: `${decimalText(part)} = ${fr(part.units, target)}.` },
-      { label: 'Skróć i zapisz razem', text: `${part.units} i ${target} dzielisz przez ${k}: ${fr(part.units, target)} = ${fr(n, d)}. Razem ${text} = ${mx(w, n, d)}.` },
+      { label: 'Skróć i zapisz razem', text: `${part.units} i ${target} dzielisz przez ${k}, czyli ${fr(part.units, target)} = ${fr(n, d)}. Razem ${text} = ${mx(w, n, d)}.` },
     ],
     hint: `Skracasz tylko część ułamkową. Część całkowita ${w} zostaje bez zmian.`,
   };
@@ -198,7 +198,7 @@ export const lesson6Check: InputTask = {
   ],
   steps: [
     { label: 'Na dziesiętny', text: '10 : 5 = 2, więc {{3/5}} = {{6/10}} = 0,6.' },
-    { label: 'Na zwykły', text: 'Po przecinku stoją 2 cyfry: 0,08 = {{8/100}}. 8 i 100 dzielisz przez 4: {{8/100}} = {{2/25}}.' },
+    { label: 'Na zwykły', text: 'Po przecinku stoją 2 cyfry: 0,08 = {{8/100}}. 8 i 100 dzielisz przez 4, czyli {{8/100}} = {{2/25}}.' },
   ],
   hint: '0,08 to osiem setnych, a nie osiem dziesiątych. Osiem dziesiątych to 0,8.',
 };

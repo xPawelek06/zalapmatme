@@ -19,7 +19,7 @@ export function generateLesson3Level1(seed: number): InputTask {
       { label: 'Pomnóż mianownik', text: `${d} · ${k} = ${d * k}.` },
       { label: 'Zapisz ułamek', text: `${fr(p, d)} = ${fr(p * k, d * k)}.` },
     ],
-    hint: `Mnożysz i licznik, i mianownik. Gdy pomnożysz tylko licznik, wyjdzie ${fr(p * k, d)}, a to już inna liczba niż ${fr(p, d)}.`,
+    hint: `Mnożysz i licznik, i mianownik. Gdy pomnożysz sam licznik, wyjdzie ${fr(p * k, d)}, a gdy sam mianownik, ${fr(p, d * k)}. To już inne liczby niż ${fr(p, d)}.`,
   };
 }
 
@@ -112,7 +112,7 @@ export const lesson3Check: InputTask = {
   ],
   steps: [
     { label: 'Rozszerz przez 3', text: '3 · 3 = 9 i 5 · 3 = 15, więc {{3/5}} = {{9/15}}.' },
-    { label: 'Rozszerz do mianownika 20', text: '20 : 5 = 4, więc mnożysz przez 4: {{3/5}} = {{12/20}}.' },
+    { label: 'Rozszerz do mianownika 20', text: '20 : 5 = 4, więc mnożysz przez 4, czyli {{3/5}} = {{12/20}}.' },
   ],
   hint: 'Wszystkie trzy ułamki, {{3/5}}, {{9/15}} i {{12/20}}, to ta sama liczba.',
 };

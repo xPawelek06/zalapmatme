@@ -95,7 +95,7 @@ export function generateLesson8Level3(seed: number): InputTask {
     type: 'ulamki-l8-3', seed, prompt,
     fields: [{ kind: 'num', label, answer: part * p, step: 1 }],
     steps: [
-      { label: 'Policz jedną część', text: `Dzielisz ${total} na ${plural(d, `${d} równą część`, `${d} równe części`, `${d} równych części`)}: ${total} : ${d} = ${part}.` },
+      { label: 'Policz jedną część', text: `Dzielisz ${total} na ${plural(d, `${d} równą część`, `${d} równe części`, `${d} równych części`)}, czyli ${total} : ${d} = ${part}.` },
       { label: 'Weź tyle części, ile mówi licznik', text: `${p} · ${part} = ${p * part}.` },
     ],
     hint: `Ułamek z liczby to mnożenie: ${fr(p, d)} · ${total}. Dzielisz przez mianownik ${d}, a mnożysz przez licznik ${p}, nie odwrotnie.`,
@@ -111,7 +111,7 @@ export const lesson8Check: InputTask = {
     { kind: 'num', label: 'Ułamek z liczby', answer: 16, step: 1 },
   ],
   steps: [
-    { label: 'Skróć na krzyż i pomnóż', text: '5 i 10 dzielisz przez 5: 5 : 5 = 1 i 10 : 5 = 2. 3 i 6 dzielisz przez 3: 3 : 3 = 1 i 6 : 3 = 2. {{1/2}} · {{1/2}} = {{1/4}}.' },
+    { label: 'Skróć na krzyż i pomnóż', text: '5 i 10 dzielisz przez 5, czyli 5 : 5 = 1 i 10 : 5 = 2. 3 i 6 dzielisz przez 3, czyli 3 : 3 = 1 i 6 : 3 = 2. {{1/2}} · {{1/2}} = {{1/4}}.' },
     { label: 'Policz ułamek z liczby', text: '24 : 3 = 8, potem 2 · 8 = 16.' },
   ],
   hint: 'Gdy wyszło {{15/60}}, wartość jest dobra, tylko trzeba ją jeszcze skrócić. Po skróceniu na krzyż liczysz na mniejszych liczbach.',

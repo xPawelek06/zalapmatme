@@ -4,7 +4,7 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import CheckTask, { verdictForFields, VerdictView } from '../../src/components/exercise/CheckTask';
-import { generateInputTask } from '../../src/generators';
+import { generateInputTask, inputGenerators } from '../../src/generators';
 import { checkField, type InputField, type InputTask } from '../../src/generators/input-task';
 import { lesson3Check } from '../../src/generators/ulamki-lekcje/rozszerzanie';
 import { lesson4Check } from '../../src/generators/ulamki-lekcje/skracanie';
@@ -87,8 +87,8 @@ function checkSentences(text: string, context: string): number {
       expect({ context, sentence: match[0], value: actual }).toEqual({ context, sentence: match[0], value: expected });
     }
   };
-  check(/(\d+) i (\d+) dzielisz przez (\d+): \{\{(\d+)\/(\d+)\}\} = \{\{(\d+)\/(\d+)\}\}/g, (v) => { const [a, b, g, n, d, x, y] = v.map(Number) as [number, number, number, number, number, number, number]; return [[n, d, x * g, y * g], [a, b, a, b]]; });
-  check(/(\d+) i (\d+) dzielisz przez (\d+): (\d+) : (\d+) = \d+ i (\d+) : (\d+) = \d+/g, ([a, b, g, c, g1, d, g2]) => [[c, g1, d, g2], [a, g, b, g]]);
+  check(/(\d+) i (\d+) dzielisz przez (\d+), czyli \{\{(\d+)\/(\d+)\}\} = \{\{(\d+)\/(\d+)\}\}/g, (v) => { const [a, b, g, n, d, x, y] = v.map(Number) as [number, number, number, number, number, number, number]; return [[n, d, x * g, y * g], [a, b, a, b]]; });
+  check(/(\d+) i (\d+) dzielisz przez (\d+), czyli (\d+) : (\d+) = \d+ i (\d+) : (\d+) = \d+/g, ([a, b, g, c, g1, d, g2]) => [[c, g1, d, g2], [a, g, b, g]]);
   check(/(\d+) i (\d+) nie mają wspólnego dzielnika większego od 1/g, ([a, b]) => [gcd(BigInt(a!), BigInt(b!)), 1n]);
   check(/Najmniejsza liczba, która dzieli się ((?:przez \d+(?:, | i )?)+), to (\d+)/g, ([list, found]) => {
     const divisors = list!.match(/\d+/g)!.map(Number); let common = 1; while (divisors.some((d) => common % d !== 0)) common++;
@@ -97,7 +97,7 @@ function checkSentences(text: string, context: string): number {
   check(/(?<!\d)(10+) ma (\d+) (?:zero|zera|zer)(?!\p{L})/gu, ([power, zeros]) => [Number(zeros), power!.length - 1]);
   check(/mianownik ma (\d+) (?:zero|zera|zer): (10+)/g, ([zeros, power]) => [Number(zeros), power!.length - 1]);
   check(/W (\d+(?:,\d+)?) po przecinku (?:stoi|stoją) (\d+)/g, ([value, digits]) => [Number(digits), (value!.split(',')[1] ?? '').length]);
-  check(/[Oo]bie liczby mnożysz przez (\d+): (\d+(?:,\d+)?) : (\d+(?:,\d+)?) = (\d+(?:,\d+)?) : (\d+(?:,\d+)?)/g, ([k, a, b, c, d]) => {
+  check(/[Oo]bie liczby mnożysz przez (\d+), czyli (\d+(?:,\d+)?) : (\d+(?:,\d+)?) = (\d+(?:,\d+)?) : (\d+(?:,\d+)?)/g, ([k, a, b, c, d]) => {
     const times = (x: string) => OPS['·']!(parseNumber(x), parseNumber(k!));
     return [[compare(times(a!), parseNumber(c!)), compare(times(b!), parseNumber(d!))], [0, 0]];
   });
@@ -154,6 +154,14 @@ describe('lekcje 3–12: każde zadanie', () => {
     // Na poziomie 1 i w zamianach na dziesiętne różnych zadań jest z natury mniej (małe liczby).
     expect(prompts.size).toBeGreaterThan(/-1$|l6-2/.test(type) ? 75 : 300);
     expect(relations, 'test ma co sprawdzać').toBeGreaterThan(500);
+  });
+
+  it('dwukropek po liczbie nie stoi w zdaniu z dzieleniem (wygląda jak drugie dzielenie)', () => {
+    for (const type of Object.keys(inputGenerators)) for (const task of tasks(type)) {
+      for (const text of [task.prompt, task.hint, ...task.steps.map((step) => step.text)]) for (const sentence of text.split(/\. /)) {
+        if (/[\d}]: [\d{]/.test(sentence)) expect(sentence, type).not.toMatch(/ : /);
+      }
+    }
   });
 
   it('„Tu jest błąd” wskazuje krok, w którym stoi odpowiedź', () => {
@@ -232,13 +240,19 @@ describe('lekcje 3–12: każde zadanie', () => {
 describe('lekcje 3–10: zadania liczone z treści polecenia', () => {
   it('lekcje 3 i 4: rozszerzanie i skracanie', () => {
     for (const type of ['ulamki-l3-1', 'ulamki-l3-2', 'ulamki-l4-1', 'ulamki-l4-2']) for (const task of tasks(type)) {
-      const [source, target] = numbers(task.prompt), field = task.fields[0]! as Extract<InputField, { kind: 'frac' }>;
+      const [source, target] = numbers(task.prompt), field = last(task) as Extract<InputField, { kind: 'frac' }>;
       const [n, d] = parseNumber(source!), [a, b] = field.answer.map(BigInt) as [bigint, bigint];
       same([a, b], [n, d], task.prompt);
       if (type === 'ulamki-l3-1') expect(a).toBe(n * BigInt(target!));
       if (type === 'ulamki-l3-2') expect(String(task.prompt.includes('mianownik') ? b : a)).toBe(target);
       if (type === 'ulamki-l4-1') expect(a * BigInt(target!)).toBe(n);
-      if (type === 'ulamki-l4-2') expect(b).toBeLessThan(d);
+      if (type === 'ulamki-l4-2') {
+        expect(b).toBeLessThan(d);
+        expect(task.fields).toHaveLength(2);
+        expect(BigInt(task.fields[0]!.answer as number), task.prompt).toBe(gcd(n, d));
+      }
+      // Podpowiedź pokazuje oba błędy: sam licznik i sam mianownik (uwaga Pawła 2026-12-12).
+      if (type.endsWith('-1')) expect(task.hint, task.prompt).toMatch(/sam licznik, wyjdzie .*sam mianownik, /);
     }
   });
 
@@ -261,7 +275,9 @@ describe('lekcje 3–10: zadania liczone z treści polecenia', () => {
     for (const task of tasks('ulamki-l4-3')) {
       const given = numbers(task.prompt), story = !task.prompt.startsWith('Skróć');
       const expected: Q = story ? [BigInt(given[1]!), BigInt(given[0]!)] : parseNumber(given[0]!);
-      expect(task.fields).toHaveLength(story ? 1 : 2);
+      expect(task.fields).toHaveLength(2);
+      if (story) expect(task.fields[0]!.answer, task.prompt).toEqual([Number(given[1]), Number(given[0])]);
+      expect(gcd(...fieldValue(task.fields[story ? 1 : 0]!)), task.prompt).toBe(1n);
       for (const field of task.fields) same(fieldValue(field), expected, task.prompt);
     }
   });

@@ -12,9 +12,13 @@ const bar = (n: number, d: number) => barSvg(d, { shaded: Array.from({ length: n
 const rules: [string, string, string][] = [
   ['2', 'ostatnia cyfra to 0, 2, 4, 6 albo 8', '36, 70'],
   ['3', 'suma cyfr dzieli się przez 3', '48, bo 4 + 8 = 12'],
+  ['4', 'dwie ostatnie cyfry tworzą liczbę, która dzieli się przez 4', '316, bo 16 : 4 = 4'],
   ['5', 'ostatnia cyfra to 0 albo 5', '45, 60'],
+  ['6', 'dzieli się przez 2 i przez 3', '42, bo jest parzyste i 4 + 2 = 6'],
   ['9', 'suma cyfr dzieli się przez 9', '63, bo 6 + 3 = 9'],
   ['10', 'ostatnia cyfra to 0', '30, 120'],
+  ['25', 'dwie ostatnie cyfry to 00, 25, 50 albo 75', '175, 350'],
+  ['100', 'dwie ostatnie cyfry to 00', '300, 1200'],
 ];
 ---
 <nav class="anchors" aria-label="Sekcje lekcji">
@@ -41,13 +45,19 @@ const rules: [string, string, string][] = [
 <h2 id="krok-po-kroku">Skracanie krok po kroku</h2>
 <p set:html={t('Przykład: skróć {{18/24}} do ułamka nieskracalnego.')} />
 <Recipe steps={[
-  ['Znajdź liczbę, przez którą dzielą się 18 i 24.', 'Obie są parzyste, więc dzielą się przez 2: {{18/24}} = {{9/12}}.'],
-  ['Sprawdź, czy da się dalej.', '9 i 12 dzielą się przez 3: {{9/12}} = {{3/4}}.'],
+  ['Znajdź liczbę, przez którą dzielą się 18 i 24.', 'Obie są parzyste, więc dzielą się przez 2, więc {{18/24}} = {{9/12}}.'],
+  ['Sprawdź, czy da się dalej.', '9 i 12 dzielą się przez 3, więc {{9/12}} = {{3/4}}.'],
   ['Zatrzymaj się, gdy obie liczby dzielą się już tylko przez 1.', 'Nie ma większej liczby, przez którą dzieli się i 3, i 4, więc {{3/4}} jest nieskracalny.'],
 ]} />
 
 <h2 id="nwd">Jednym ruchem</h2>
-<p set:html={t('Możesz od razu podzielić przez największą liczbę, przez którą dzielą się licznik i mianownik. **Wspólny dzielnik** to liczba, przez którą obie dzielą się bez reszty. Największa z nich nazywa się **największym wspólnym dzielnikiem** (NWD). Dla 18 i 24 to 6: 18 : 6 = 3 i 24 : 6 = 4, więc {{18/24}} = {{3/4}}.')} />
+<p set:html={t('Możesz od razu podzielić przez największą liczbę, przez którą dzielą się licznik i mianownik. **Wspólny dzielnik** to liczba, przez którą obie dzielą się bez reszty. Największa z nich nazywa się **największym wspólnym dzielnikiem**, w skrócie NWD.')} />
+<p set:html={t('Przykład: skróć {{18/24}} jednym ruchem.')} />
+<Recipe steps={[
+  ['Wypisz dzielniki obu liczb.', 'Dzielniki 18 to 1, 2, 3, 6, 9, 18. Dzielniki 24 to 1, 2, 3, 4, 6, 8, 12, 24.'],
+  ['Wybierz największy wspólny.', 'To 6. Zapisujesz tak: NWD(18, 24) = 6.'],
+  ['Podziel licznik i mianownik przez NWD.', '18 : 6 = 3 i 24 : 6 = 4, więc {{18/24}} = {{3/4}}.'],
+]} />
 <p>Wynik jest ten sam co przy skracaniu po kolei. Wybierz sposób, który jest dla Ciebie łatwiejszy.</p>
 <Uwaga><Fragment set:html={t('Skracać możesz tylko dzieląc i licznik, i mianownik. Nie skreślaj takich samych cyfr. Gdy w {{12/24}} skreślisz dwójki, zostanie {{1/4}}, a {{12/24}} to {{1/2}}.')} /></Uwaga>
 

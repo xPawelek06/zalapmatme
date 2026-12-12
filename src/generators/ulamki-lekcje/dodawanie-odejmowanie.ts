@@ -63,7 +63,7 @@ function finalStep(w: number, r: number, d: number): InputStep {
   const [a, b] = reduce(r, d), result = w === 0 ? fr(a, b) : mx(w, a, b);
   return b === d
     ? { label: 'Zapisz wynik', text: `${a} i ${b} nie mają wspólnego dzielnika większego od 1, więc nic nie skracasz. Wynik: ${result}.` }
-    : { label: 'Skróć i zapisz wynik', text: `${r} i ${d} dzielisz przez ${d / b}: ${fr(r, d)} = ${fr(a, b)}. Wynik: ${result}.` };
+    : { label: 'Skróć i zapisz wynik', text: `${r} i ${d} dzielisz przez ${d / b}, czyli ${fr(r, d)} = ${fr(a, b)}. Wynik: ${result}.` };
 }
 
 /** Dodawanie i odejmowanie liczb mieszanych: całości i ułamki osobno. */
@@ -149,8 +149,8 @@ export const lesson7Check: InputTask = {
     resultField('Różnica', 1, 2, 1),
   ],
   steps: [
-    { label: 'Dodaj', text: 'Wspólny mianownik to 6: {{1/2}} + {{1/3}} = {{3/6}} + {{2/6}} = {{5/6}}.' },
-    { label: 'Odejmij i skróć', text: 'Wspólny mianownik to 6: {{5/6}} − {{1/3}} = {{5/6}} − {{2/6}} = {{3/6}} = {{1/2}}.' },
+    { label: 'Dodaj', text: 'Wspólny mianownik to 6, więc {{1/2}} + {{1/3}} = {{3/6}} + {{2/6}} = {{5/6}}.' },
+    { label: 'Odejmij i skróć', text: 'Wspólny mianownik to 6, więc {{5/6}} − {{1/3}} = {{5/6}} − {{2/6}} = {{3/6}} = {{1/2}}.' },
   ],
   hint: '{{1/2}} + {{1/3}} to nie {{2/5}}. {{2/5}} < {{1/2}}, a po dodaniu musi wyjść więcej niż {{1/2}}.',
 };

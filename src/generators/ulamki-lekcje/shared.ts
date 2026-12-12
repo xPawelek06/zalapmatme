@@ -77,7 +77,7 @@ export function resultField(label: string, n: number, d: number, step: number): 
 export function simplifySteps(n: number, d: number): InputStep[] {
   const steps: InputStep[] = [];
   const g = gcd(n, d), [a, b] = reduce(n, d);
-  if (g > 1) steps.push({ label: 'Skróć ułamek', text: `${n} i ${d} dzielisz przez ${g}: ${fr(n, d)} = ${fr(a, b)}.` });
+  if (g > 1) steps.push({ label: 'Skróć ułamek', text: `${n} i ${d} dzielisz przez ${g}, czyli ${fr(n, d)} = ${fr(a, b)}.` });
   if (a > b) {
     const [w, r] = wholeAndRest(a, b);
     steps.push({ label: 'Zamień na liczbę mieszaną', text: `${a} : ${b} = ${w} reszta ${r}, więc ${fr(a, b)} = ${mx(w, r, b)}.` });
@@ -104,7 +104,7 @@ export function expandText(n: number, d: number, common: number): string {
 export function multiplySteps([a, b]: Pair, [c, d]: Pair): { steps: InputStep[]; result: Pair } {
   const g1 = gcd(a, d), g2 = gcd(c, b);
   const pair = (x: number, y: number, g: number) => g > 1
-    ? `${x} i ${y} dzielisz przez ${g}: ${x} : ${g} = ${x / g} i ${y} : ${g} = ${y / g}.`
+    ? `${x} i ${y} dzielisz przez ${g}, czyli ${x} : ${g} = ${x / g} i ${y} : ${g} = ${y / g}.`
     : `${x} i ${y} nie mają wspólnego dzielnika większego od 1, zostają bez zmian.`;
   const crossText = g1 === 1 && g2 === 1
     ? `Ani ${a} i ${d}, ani ${c} i ${b} nie mają wspólnego dzielnika większego od 1. Tu nic nie skrócisz.`

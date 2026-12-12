@@ -77,7 +77,7 @@ function divideTask(seed: number, random: RandomSource): InputTask {
     prompt: `Oblicz: ${A} : ${B}`,
     fields: [{ kind: 'dec', label: 'Wynik', answer: Q, step: 1 }],
     steps: [
-      { label: 'Usuń przecinek z drugiej liczby', text: `W ${B} po przecinku ${plural(b.places, 'stoi', 'stoją', 'stoi')} ${digitsWord(b.places)}, więc obie liczby mnożysz przez ${factor}: ${A} : ${B} = ${decimalText(moved)} : ${b.units}.` },
+      { label: 'Usuń przecinek z drugiej liczby', text: `W ${B} po przecinku ${plural(b.places, 'stoi', 'stoją', 'stoi')} ${digitsWord(b.places)}, więc obie liczby mnożysz przez ${factor}, czyli ${A} : ${B} = ${decimalText(moved)} : ${b.units}.` },
       { label: 'Podziel', text: `${decimalText(moved)} : ${b.units} = ${Q}. Sprawdź: ${Q} · ${B} = ${A}.` },
     ],
     hint: `Przez ${factor} mnożysz obie liczby, nie tylko drugą. Wtedy wynik dzielenia się nie zmienia.`,
@@ -171,7 +171,7 @@ function portionsTask(seed: number, random: RandomSource): InputTask {
     fields: [{ kind: 'num', label, answer: count, step: 2 }],
     steps: [
       { label: 'Zapisz działanie', text: `Pytanie brzmi: ile razy ${S} mieści się w ${L}? To dzielenie: ${L} : ${S}.` },
-      { label: 'Usuń przecinek z drugiej liczby', text: `Obie liczby mnożysz przez ${factor}: ${L} : ${S} = ${moved} : ${size.units}.` },
+      { label: 'Usuń przecinek z drugiej liczby', text: `Obie liczby mnożysz przez ${factor}, czyli ${L} : ${S} = ${moved} : ${size.units}.` },
       { label: 'Podziel', text: `${moved} : ${size.units} = ${count}. Sprawdź: ${count} · ${S} = ${L}.` },
     ],
     hint: `Przez ${factor} mnożysz obie liczby: ${L} i ${S}. Gdy pomnożysz tylko jedną, wynik będzie zły.`,
@@ -196,7 +196,7 @@ export const lesson10Check: InputTask = {
   steps: [
     { label: 'Dodaj', text: '2,50 + 0,75 = 3,25.' },
     { label: 'Pomnóż', text: '4 · 6 = 24. Po przecinku stoją 2 cyfry, bo 1 + 1 = 2. Wychodzi 0,24.' },
-    { label: 'Podziel', text: 'Obie liczby mnożysz przez 10: 3,6 : 0,9 = 36 : 9 = 4.' },
+    { label: 'Podziel', text: 'Obie liczby mnożysz przez 10, czyli 3,6 : 0,9 = 36 : 9 = 4.' },
   ],
   hint: '0,4 · 0,6 to 0,24, a nie 2,4. Obie liczby są mniejsze od 1, więc wynik jest mniejszy od każdej z nich.',
 };
