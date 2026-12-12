@@ -1,0 +1,62 @@
+---
+// Lekcja 4 działu Ułamki. Treść: docs/content.md, „Lekcja 4”.
+import CheckTask from '../exercise/CheckTask';
+import Uwaga from '../Uwaga.astro';
+import Definicja from './Definicja.astro';
+import Recipe from './Recipe.astro';
+import { lesson4Check } from '../../generators/ulamki-lekcje/skracanie';
+import { barSvg, fractionHtml as fr } from '../../lib/fraction-pictures';
+import { lessonText as t } from '../../lib/lesson-text';
+
+const bar = (n: number, d: number) => barSvg(d, { shaded: Array.from({ length: n }, (_, i) => i), label: `pasek, zamalowane ${n} z ${d} równych części` });
+const rules: [string, string, string][] = [
+  ['2', 'ostatnia cyfra to 0, 2, 4, 6 albo 8', '36, 70'],
+  ['3', 'suma cyfr dzieli się przez 3', '48, bo 4 + 8 = 12'],
+  ['5', 'ostatnia cyfra to 0 albo 5', '45, 60'],
+  ['9', 'suma cyfr dzieli się przez 9', '63, bo 6 + 3 = 9'],
+  ['10', 'ostatnia cyfra to 0', '30, 120'],
+];
+---
+<nav class="anchors" aria-label="Sekcje lekcji">
+  <a href="#definicja">Definicja</a><a href="#krok-po-kroku">Skracanie krok po kroku</a><a href="#nwd">Jednym ruchem</a><a href="#podzielnosc">Przez co dzielić</a><a href="#sprawdz">Sprawdź się</a><a href="#cwiczenia">Ćwiczenia</a>
+</nav>
+
+<h2 id="definicja">Definicja</h2>
+<Definicja
+  formal={[
+    '**Skracanie ułamka** to podzielenie licznika i mianownika przez tę samą liczbę naturalną większą od 1. Wartość ułamka się nie zmienia, zmienia się tylko zapis.',
+    '**Ułamek nieskracalny** to ułamek, którego nie da się już skrócić, np. {{2/3}}. Ułamek {{4/6}} nie jest nieskracalny, bo 4 i 6 dzielą się przez 2.',
+  ]}
+  simple="Łączysz małe kawałki w większe. Kawałków jest mniej, ale pizzy masz tyle samo. Skracanie to odwrotność rozszerzania."
+/>
+<div class="card">
+  <p class="bigline" set:html={t('{{8/12}} = {{8 : 4|12 : 4}} = {{2/3}}')} />
+  <div class="bars">
+    <div><Fragment set:html={fr(8, 12)} /><Fragment set:html={bar(8, 12)} /></div>
+    <div><Fragment set:html={fr(2, 3)} /><Fragment set:html={bar(2, 3)} /></div>
+  </div>
+  <p class="figcap">Zamalowana część jest tak samo długa.</p>
+</div>
+
+<h2 id="krok-po-kroku">Skracanie krok po kroku</h2>
+<p set:html={t('Przykład: skróć {{18/24}} do ułamka nieskracalnego.')} />
+<Recipe steps={[
+  ['Znajdź liczbę, przez którą dzielą się 18 i 24.', 'Obie są parzyste, więc dzielą się przez 2: {{18/24}} = {{9/12}}.'],
+  ['Sprawdź, czy da się dalej.', '9 i 12 dzielą się przez 3: {{9/12}} = {{3/4}}.'],
+  ['Zatrzymaj się, gdy wspólnym dzielnikiem jest już tylko 1.', '3 i 4 dzielą się razem tylko przez 1, więc {{3/4}} jest nieskracalny.'],
+]} />
+
+<h2 id="nwd">Jednym ruchem</h2>
+<p set:html={t('Możesz od razu podzielić przez największą liczbę, przez którą dzielą się licznik i mianownik. Nazywa się ona **największym wspólnym dzielnikiem** (NWD). Dla 18 i 24 to 6: 18 : 6 = 3 i 24 : 6 = 4, więc {{18/24}} = {{3/4}}.')} />
+<p>Wynik jest ten sam co przy skracaniu po kolei. Wybierz sposób, który jest dla Ciebie łatwiejszy.</p>
+<Uwaga><Fragment set:html={t('Skracać możesz tylko dzieląc i licznik, i mianownik. Nie skreślaj takich samych cyfr. Gdy w {{12/24}} skreślisz dwójki, zostanie {{1/4}}, a {{12/24}} to {{1/2}}.')} /></Uwaga>
+
+<h2 id="podzielnosc">Przez co dzielić</h2>
+<p>Te reguły mówią od razu, czy liczba dzieli się bez reszty:</p>
+<table class="read">
+  <thead><tr><th>Dzieli się przez</th><th>Kiedy</th><th>Przykład</th></tr></thead>
+  <tbody>{rules.map(([n, when, example]) => <tr><td>{n}</td><td>{when}</td><td>{example}</td></tr>)}</tbody>
+</table>
+
+<h2 id="sprawdz">Sprawdź się</h2>
+<div class="card"><CheckTask client:visible task={lesson4Check} /></div>

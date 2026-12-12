@@ -1,0 +1,14 @@
+---
+// Ramka „Definicja” i pod nią „Prościej” (schemat każdej lekcji, docs/content.md).
+import { lessonText } from '../../lib/lesson-text';
+interface Props { label?: string; formal: string[]; simple: string }
+const { label = 'Definicja', formal, simple } = Astro.props;
+---
+<div class="def">
+  <span class="lab">{label}</span>
+  {formal.map((text) => <p set:html={lessonText(text)} />)}
+</div>
+<div class="simple">
+  <span class="lab">Prościej</span>
+  <p set:html={lessonText(simple)} />
+</div>

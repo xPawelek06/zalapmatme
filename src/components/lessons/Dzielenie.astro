@@ -1,0 +1,60 @@
+---
+// Lekcja 9 działu Ułamki. Treść: docs/content.md, „Lekcja 9”.
+import CheckTask from '../exercise/CheckTask';
+import Uwaga from '../Uwaga.astro';
+import Definicja from './Definicja.astro';
+import Recipe from './Recipe.astro';
+import { lesson9Check } from '../../generators/ulamki-lekcje/dzielenie';
+import { piesSvg } from '../../lib/fraction-pictures';
+import { lessonText as t } from '../../lib/lesson-text';
+
+const inverses: [string, string, string][] = [
+  ['{{2/3}}', '{{3/2}}', '{{2/3}} · {{3/2}} = {{6/6}} = 1'],
+  ['5', '{{1/5}}', '5 = {{5/1}}, a {{5/1}} · {{1/5}} = {{5/5}} = 1'],
+  ['{{2 1/2}}', '{{2/5}}', '{{2 1/2}} = {{5/2}}, a {{5/2}} · {{2/5}} = {{10/10}} = 1'],
+];
+---
+<nav class="anchors" aria-label="Sekcje lekcji">
+  <a href="#odwrotnosc">Odwrotność</a><a href="#dzielenie">Dzielenie ułamków</a><a href="#dlaczego">Dlaczego tak</a><a href="#calkowite">Liczby całkowite i mieszane</a><a href="#sprawdz">Sprawdź się</a><a href="#cwiczenia">Ćwiczenia</a>
+</nav>
+
+<h2 id="odwrotnosc">Odwrotność</h2>
+<Definicja
+  formal={['**Odwrotność** liczby różnej od zera to liczba, która pomnożona przez nią daje 1. Odwrotność ułamka {{a|b}} to {{b|a}}.']}
+  simple="Odwrotność to ten sam ułamek odwrócony do góry nogami: licznik i mianownik zamieniają się miejscami."
+/>
+<table class="read">
+  <thead><tr><th>Liczba</th><th>Odwrotność</th><th>Sprawdzenie</th></tr></thead>
+  <tbody>{inverses.map((row) => <tr>{row.map((cell) => <td><Fragment set:html={t(cell)} /></td>)}</tr>)}</tbody>
+</table>
+<p set:html={t('Zero nie ma odwrotności, bo zero razy każda liczba daje 0, a nie 1.')} />
+
+<h2 id="dzielenie">Dzielenie ułamków</h2>
+<Definicja
+  formal={['**Dzielenie przez ułamek** to mnożenie przez jego odwrotność: {{a|b}} : {{c|d}} = {{a|b}} · {{d|c}}. Liczby b, c i d są różne od zera.']}
+  simple="Pierwsza liczba zostaje, znak dzielenia zmieniasz na mnożenie, drugą liczbę odwracasz."
+/>
+<p set:html={t('Przykład: {{3/4}} : {{9/10}}.')} />
+<Recipe steps={[
+  ['Zamień dzielenie na mnożenie.', '{{3/4}} : {{9/10}} = {{3/4}} · {{10/9}}.'],
+  ['Skróć na krzyż.', '3 i 9 dzielisz przez 3: zostaje 1 i 3. 10 i 4 dzielisz przez 2: zostaje 5 i 2.'],
+  ['Pomnóż.', '{{1/2}} · {{5/3}} = {{5/6}}.'],
+]} />
+<Uwaga><Fragment set:html={t('Odwracasz tylko drugą liczbę, tę po znaku dzielenia. Na krzyż skracasz dopiero, gdy masz już mnożenie.')} /></Uwaga>
+
+<h2 id="dlaczego">Dlaczego tak</h2>
+<div class="card">
+  <p class="bigline" set:html={t('2 : {{1/4}} = 2 · 4 = 8')} />
+  <div class="row-pics">
+    <Fragment set:html={piesSvg(2, 0, 4, 100)} />
+    <p style="flex:1 1 220px" set:html={t('2 : {{1/4}} to pytanie: ile ćwiartek mieści się w 2 pizzach? W jednej pizzy są 4 ćwiartki, więc w dwóch 2 · 4 = 8. Dzielenie przez {{1/4}} dało to samo co mnożenie przez 4.')} />
+  </div>
+</div>
+<p set:html={t('Dlatego wynik może być większy niż liczba, którą dzielisz: 8 > 2. Małych kawałków mieści się dużo.')} />
+
+<h2 id="calkowite">Liczby całkowite i mieszane</h2>
+<p set:html={t('Liczbę całkowitą zapisz z mianownikiem 1: {{3/4}} : 2 = {{3/4}} : {{2/1}} = {{3/4}} · {{1/2}} = {{3/8}}.')} />
+<p set:html={t('Liczbę mieszaną najpierw zamień na ułamek niewłaściwy: {{2 1/2}} : {{3/4}} = {{5/2}} · {{4/3}}. Skracasz 4 i 2 przez 2, więc wychodzi {{5/1}} · {{2/3}} = {{10/3}} = {{3 1/3}}.')} />
+
+<h2 id="sprawdz">Sprawdź się</h2>
+<div class="card"><CheckTask client:visible task={lesson9Check} /></div>

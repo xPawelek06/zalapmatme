@@ -6,6 +6,15 @@ import LessonExercise from '../../../components/exercise/LessonExercise';
 import TopicPath from '../../../components/TopicPath.astro';
 import CzymJestUlamek from '../../../components/lessons/CzymJestUlamek.astro';
 import WlasciweNiewlasciweMieszane from '../../../components/lessons/WlasciweNiewlasciweMieszane.astro';
+import Rozszerzanie from '../../../components/lessons/Rozszerzanie.astro';
+import Skracanie from '../../../components/lessons/Skracanie.astro';
+import Porownywanie from '../../../components/lessons/Porownywanie.astro';
+import UlamkiDziesietne from '../../../components/lessons/UlamkiDziesietne.astro';
+import DodawanieOdejmowanie from '../../../components/lessons/DodawanieOdejmowanie.astro';
+import Mnozenie from '../../../components/lessons/Mnozenie.astro';
+import Dzielenie from '../../../components/lessons/Dzielenie.astro';
+import DzialaniaDziesietne from '../../../components/lessons/DzialaniaDziesietne.astro';
+import WszystkoNaraz from '../../../components/lessons/WszystkoNaraz.astro';
 import '../../../styles/lesson.css';
 
 export function getStaticPaths() {
@@ -19,6 +28,21 @@ const lessons = topic.lessons!;
 const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
 const prev = lessons.find((item) => item.number === lesson.number - 1);
 const next = lessons.find((item) => item.number === lesson.number + 1);
+/** Treść lekcji według adresu. Lekcja 11 ma zamiast niej ścieżkę tematu (niżej). */
+const contents: Record<string, typeof CzymJestUlamek> = {
+  'czym-jest-ulamek': CzymJestUlamek,
+  'wlasciwe-niewlasciwe-mieszane': WlasciweNiewlasciweMieszane,
+  'rozszerzanie': Rozszerzanie,
+  'skracanie': Skracanie,
+  'porownywanie': Porownywanie,
+  'ulamki-dziesietne': UlamkiDziesietne,
+  'dodawanie-odejmowanie': DodawanieOdejmowanie,
+  'mnozenie': Mnozenie,
+  'dzielenie': Dzielenie,
+  'dzialania-dziesietne': DzialaniaDziesietne,
+  'wszystko-naraz': WszystkoNaraz,
+};
+const Content = contents[lesson.slug];
 const link = (item: Lesson) => `${base}tematy/${topic.slug}/${item.slug}/`;
 ---
 
@@ -27,8 +51,7 @@ const link = (item: Lesson) => `${base}tematy/${topic.slug}/${item.slug}/`;
     <p class="crumbs"><a href={base}>Tematy</a> / Klasa {topic.grade} / <a href={`${base}tematy/${topic.slug}/`}>{topic.title}</a> / {lesson.title}</p>
     <p class="lesson-meta">{topic.title}, lekcja {lesson.number} z {lessons.length}</p>
     <h1>{lesson.title}</h1>
-    {lesson.slug === 'czym-jest-ulamek' && <CzymJestUlamek />}
-    {lesson.slug === 'wlasciwe-niewlasciwe-mieszane' && <WlasciweNiewlasciweMieszane />}
+    {Content && <Content />}
     {lesson.slug === 'dzialania-laczne' && <>
       <nav class="anchors" aria-label="Sekcje lekcji"><a href="#wyjasnienie">Wyjaśnienie</a><a href="#cwiczenia">Ćwiczenia</a></nav>
       <section id="wyjasnienie"><h2>Wyjaśnienie</h2><TopicPath slug="ulamki" /></section>

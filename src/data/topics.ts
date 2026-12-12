@@ -25,16 +25,16 @@ export interface Lesson {
 export const fractionLessons: Lesson[] = [
   { number: 1, slug: 'czym-jest-ulamek', title: 'Czym jest ułamek', description: 'licznik, mianownik, kreska ułamkowa, jak czytać', ready: true, inputLevels: ['ulamki-l1-1', 'ulamki-l1-2', 'ulamki-l1-3'] },
   { number: 2, slug: 'wlasciwe-niewlasciwe-mieszane', title: 'Ułamki właściwe, niewłaściwe i liczby mieszane', description: 'zamiana w obie strony', ready: true, inputLevels: ['ulamki-l2-1', 'ulamki-l2-2', 'ulamki-l2-3'] },
-  { number: 3, slug: 'rozszerzanie', title: 'Rozszerzanie ułamków', description: 'ten sam ułamek, inny zapis', ready: false },
-  { number: 4, slug: 'skracanie', title: 'Skracanie ułamków', description: 'najprostszy zapis ułamka', ready: false },
-  { number: 5, slug: 'porownywanie', title: 'Porównywanie ułamków', description: 'który większy i dlaczego', ready: false },
-  { number: 6, slug: 'ulamki-dziesietne', title: 'Ułamki dziesiętne', description: 'zapis, czytanie, zamiana na zwykłe i odwrotnie', ready: false },
-  { number: 7, slug: 'dodawanie-odejmowanie', title: 'Dodawanie i odejmowanie', description: 'ten sam i różne mianowniki', ready: false },
-  { number: 8, slug: 'mnozenie', title: 'Mnożenie', description: 'skracanie na krzyż, ułamek z liczby', ready: false },
-  { number: 9, slug: 'dzielenie', title: 'Dzielenie', description: 'mnożenie przez odwrotność', ready: false },
-  { number: 10, slug: 'dzialania-dziesietne', title: 'Działania na ułamkach dziesiętnych', description: 'dodawanie, odejmowanie, mnożenie, dzielenie', ready: false },
+  { number: 3, slug: 'rozszerzanie', title: 'Rozszerzanie ułamków', description: 'ten sam ułamek, inny zapis', ready: true, inputLevels: ['ulamki-l3-1', 'ulamki-l3-2', 'ulamki-l3-3'] },
+  { number: 4, slug: 'skracanie', title: 'Skracanie ułamków', description: 'najprostszy zapis ułamka', ready: true, inputLevels: ['ulamki-l4-1', 'ulamki-l4-2', 'ulamki-l4-3'] },
+  { number: 5, slug: 'porownywanie', title: 'Porównywanie ułamków', description: 'który większy i dlaczego', ready: true, inputLevels: ['ulamki-l5-1', 'ulamki-l5-2', 'ulamki-l5-3'] },
+  { number: 6, slug: 'ulamki-dziesietne', title: 'Ułamki dziesiętne', description: 'zapis, czytanie, zamiana na zwykłe i odwrotnie', ready: true, inputLevels: ['ulamki-l6-1', 'ulamki-l6-2', 'ulamki-l6-3'] },
+  { number: 7, slug: 'dodawanie-odejmowanie', title: 'Dodawanie i odejmowanie', description: 'ten sam i różne mianowniki', ready: true, inputLevels: ['ulamki-l7-1', 'ulamki-l7-2', 'ulamki-l7-3'] },
+  { number: 8, slug: 'mnozenie', title: 'Mnożenie', description: 'skracanie na krzyż, ułamek z liczby', ready: true, inputLevels: ['ulamki-l8-1', 'ulamki-l8-2', 'ulamki-l8-3'] },
+  { number: 9, slug: 'dzielenie', title: 'Dzielenie', description: 'mnożenie przez odwrotność', ready: true, inputLevels: ['ulamki-l9-1', 'ulamki-l9-2', 'ulamki-l9-3'] },
+  { number: 10, slug: 'dzialania-dziesietne', title: 'Działania na ułamkach dziesiętnych', description: 'dodawanie, odejmowanie, mnożenie, dzielenie', ready: true, inputLevels: ['ulamki-l10-1', 'ulamki-l10-2', 'ulamki-l10-3'] },
   { number: 11, slug: 'dzialania-laczne', title: 'Działania łączne', description: 'długie działania krok po kroku', ready: true },
-  { number: 12, slug: 'wszystko-naraz', title: 'Wszystko naraz', description: 'zadania mieszane ze wszystkich lekcji', ready: false },
+  { number: 12, slug: 'wszystko-naraz', title: 'Wszystko naraz', description: 'zadania mieszane ze wszystkich lekcji', ready: true, inputLevels: ['ulamki-l12-1', 'ulamki-l12-2', 'ulamki-l12-3'] },
 ];
 
 export const topics: Topic[] = [
