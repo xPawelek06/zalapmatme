@@ -79,7 +79,7 @@ describe('lekcja 2: pola i zadania', () => {
         const [, w, r, d] = task.prompt.match(MIXED)!.map(Number) as [number, number, number, number];
         expect(r).toBeLessThan(d);
         let n = r; for (let k = 0; k < w; k++) n += d;
-        expect(a).toEqual([n - r, n, [n, d]]);
+        expect(a).toEqual([[n, d]]); // samo pole na ułamek (Paweł 2026-12-12)
       }
     }
     expect(Object.values(seen).every((value) => value > 50)).toBe(true);

@@ -1,6 +1,6 @@
 // Lekcja 2 działu Ułamki: „Ułamki właściwe, niewłaściwe i liczby mieszane”.
 // Specyfikacja: docs/content.md („Lekcja 2”), wygląd: docs/mockups/ulamki-lekcja-2.html.
-import { denominatorWord, fractionWords, plural } from '../../lib/fraction-words';
+import { fractionWords, plural } from '../../lib/fraction-words';
 import { gcd } from '../../lib/fraction';
 import { createRandom, type RandomSource } from '../../lib/random';
 
@@ -76,8 +76,6 @@ export function generateLesson2Level2(seed: number): InputTask {
     type: 'ulamki-l2-2', seed,
     prompt: `Zamień na ułamek niewłaściwy: {{${w} ${r}/${d}}}`,
     fields: [
-      { kind: 'num', label: `Ile ${denominatorWord(d, 'gen')} jest w ${w} ${w === 1 ? 'całości' : 'całościach'}?`, answer: w * d, step: 0 },
-      { kind: 'num', label: 'Licznik', answer: n, step: 1 },
       { kind: 'frac', label: 'Ułamek', answer: [n, d], step: 2 },
     ],
     steps: [
