@@ -50,25 +50,24 @@ export function generateLesson2Level1(seed: number): InputTask {
   };
 }
 
-/** Poziom 2: ułamek niewłaściwy na liczbę mieszaną (czasem z resztą 0) i odwrotnie. */
+/** Poziom 2: ułamek niewłaściwy na liczbę mieszaną (zawsze z resztą, bez wyniku całkowitego) i odwrotnie. */
 export function generateLesson2Level2(seed: number): InputTask {
   const random = createRandom(seed);
   if (random.int(0, 1) === 0) {
     const d = random.int(2, 12), w = random.int(1, 9);
-    const r = random.int(1, 5) === 1 ? 0 : random.int(1, d - 1);
+    // Bez reszty 0: przy wyniku całkowitym same pola zdradzałyby odpowiedź (uwaga Pawła 2026-12-11).
+    const r = coprimeBelow(random, d);
     const n = w * d + r;
     return {
       type: 'ulamki-l2-2', seed,
-      prompt: `Zamień na liczbę mieszaną albo całkowitą: {{${n}/${d}}}`,
+      prompt: `Zamień na liczbę mieszaną: {{${n}/${d}}}`,
       fields: [
         { kind: 'num', label: 'Wynik dzielenia', answer: w, step: 0 },
         { kind: 'num', label: 'Reszta', answer: r, step: 0 },
-        r === 0 ? { kind: 'num', label: 'Wynik', answer: w, step: 1 } : { kind: 'mixed', label: 'Wynik', answer: [w, r, d], step: 1 },
+        { kind: 'mixed', label: 'Liczba mieszana', answer: [w, r, d], step: 1 },
       ],
       steps: improperToMixedSteps(n, d),
-      hint: r === 0
-        ? `Gdy reszta to 0, wynik jest liczbą całkowitą. Nie piszesz {{${w} 0/${d}}}.`
-        : `Mianownik się nie zmienia: w {{${n}/${d}}} i w {{${w} ${r}/${d}}} jest ten sam mianownik ${d}.`,
+      hint: `Mianownik się nie zmienia: w {{${n}/${d}}} i w {{${w} ${r}/${d}}} jest ten sam mianownik ${d}.`,
     };
   }
   const d = random.int(3, 12), w = random.int(1, 9), r = coprimeBelow(random, d);

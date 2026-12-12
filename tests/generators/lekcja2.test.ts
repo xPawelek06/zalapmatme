@@ -62,15 +62,17 @@ describe('lekcja 2: pola i zadania', () => {
   });
 
   it('poziom 2: zamiany w obie strony, liczone z treści zadania', () => {
-    const seen = { toMixed: 0, zero: 0, toImproper: 0 };
+    const seen = { toMixed: 0, toImproper: 0 };
     for (const task of tasks('ulamki-l2-2')) {
       const a = answers(task);
       if (/^Zamień na liczbę mieszaną/.test(task.prompt)) {
         seen.toMixed++;
+        expect(task.prompt).not.toMatch(/całkowitą/);
         const [, n, d] = task.prompt.match(FRACTION)!.map(Number) as [number, number, number];
         const [w, r] = toMixed(n, d);
         expect(a[0]).toBe(w); expect(a[1]).toBe(r);
-        if (r === 0) { seen.zero++; expect(a[2]).toBe(w); } else expect(a[2]).toEqual([w, r, d]);
+        expect(r).toBeGreaterThan(0); // bez wyniku całkowitego
+        expect(a[2]).toEqual([w, r, d]);
       } else {
         expect(task.prompt).toMatch(/^Zamień na ułamek niewłaściwy/);
         seen.toImproper++;
