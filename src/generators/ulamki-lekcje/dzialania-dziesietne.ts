@@ -41,7 +41,7 @@ export function generateLesson10Level1(seed: number): InputTask {
       { label: plus ? 'Dodaj' : 'Odejmij', text: `Zapisz przecinek pod przecinkiem: ${decimalText(x)} ${op} ${decimalText(y)} = ${withoutZeros(raw)}.` },
     ],
     hint: samePlaces
-      ? 'Przecinek w wyniku stoi dokładnie pod przecinkami obu liczb.'
+      ? `Przecinek w wyniku ${decimalText(raw)} stoi dokładnie pod przecinkami liczb ${decimalText(a)} i ${decimalText(b)}.`
       : `Nie wyrównuj liczb do prawej strony. Przecinek stoi pod przecinkiem, dlatego dopisujesz zera: ${padded}.`,
   };
 }
@@ -51,6 +51,7 @@ function multiplyTask(seed: number, random: RandomSource): InputTask {
     (v) => v.a.units % 10 !== 0 && v.b.units % 10 !== 0 && v.a.places + v.b.places <= 3 && !isWhole({ units: v.a.units * v.b.units, places: v.a.places + v.b.places }),
     { a: { units: 12, places: 1 }, b: { units: 3, places: 1 } });
   const raw: Decimal = { units: a.units * b.units, places: a.places + b.places };
+  const tooShort = String(raw.units).length < raw.places;
   return {
     type: 'ulamki-l10-2', seed,
     prompt: `Oblicz: ${decimalText(a)} · ${decimalText(b)}`,
@@ -58,9 +59,9 @@ function multiplyTask(seed: number, random: RandomSource): InputTask {
     steps: [
       { label: 'Pomnóż bez przecinków', text: `${a.units} · ${b.units} = ${raw.units}.` },
       { label: 'Policz cyfry po przecinku', text: `W obu liczbach razem: ${a.places} + ${b.places} = ${raw.places}.` },
-      { label: 'Postaw przecinek', text: `W wyniku po przecinku ${plural(raw.places, 'stoi', 'stoją', 'stoi')} ${digitsWord(raw.places)}: ${withoutZeros(raw)}.` },
+      { label: 'Postaw przecinek', text: `W wyniku po przecinku ${plural(raw.places, 'stoi', 'stoją', 'stoi')} ${digitsWord(raw.places)}${tooShort ? `. Liczba ${raw.units} ma za mało cyfr, więc z przodu dopisujesz zera` : ''}: ${withoutZeros(raw)}.` },
     ],
-    hint: `Cyfry po przecinku liczysz w obu liczbach razem, tutaj ${raw.places}. Przy mnożeniu nie dopisujesz zer i nie wyrównujesz przecinków.`,
+    hint: `Cyfry po przecinku liczysz w obu liczbach razem, tutaj ${raw.places}. Przed mnożeniem nie wyrównujesz liczby cyfr po przecinku. To robisz tylko przy dodawaniu i odejmowaniu.`,
   };
 }
 
@@ -125,10 +126,7 @@ function shoppingTask(seed: number, random: RandomSource): InputTask {
   return {
     type: 'ulamki-l10-3', seed,
     prompt: `${one} kosztuje ${money(price)} zł. ${name} kupuje ${count} ${plural(count, one, few, many)} i płaci banknotem ${banknote} zł. Ile reszty dostanie?`,
-    fields: [
-      { kind: 'dec', label: 'Cena zakupów (zł)', answer: money(total), step: 0 },
-      { kind: 'dec', label: 'Reszta (zł)', answer: money(change), step: 1 },
-    ],
+    fields: [{ kind: 'dec', label: 'Reszta (zł)', answer: money(change), step: 1 }],
     steps: [
       { label: 'Policz cenę zakupów', text: `${count} · ${money(price)} = ${money(total)}.` },
       { label: 'Odejmij od banknotu', text: `${banknote},00 − ${money(total)} = ${money(change)}.` },

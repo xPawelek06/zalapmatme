@@ -20,9 +20,15 @@ export function padDecimal(value: Decimal, places: number): Decimal {
   return { units: value.units * 10 ** (places - value.places), places };
 }
 
+/** Usuwa spacje z brzegów i spacje oddzielające tysiące: „19 500” → „19500”. „1 2” zostaje bez zmian. */
+export function joinThousands(text: string): string {
+  const trimmed = text.trim();
+  return /^\d{1,3}(?:\s\d{3})+(?![\d\s])/.test(trimmed) ? trimmed.replace(/\s/g, '') : trimmed;
+}
+
 /** „0,75”, „0.75”, „3” → Decimal bez zer na końcu. Inny zapis → null. */
 export function parseDecimal(text: string): Decimal | null {
-  const match = text.trim().match(/^(\d{1,6})(?:[,.](\d{1,6}))?$/);
+  const match = joinThousands(text).match(/^(\d{1,6})(?:[,.](\d{1,6}))?$/);
   if (!match) return null;
   const after = match[2] ?? '';
   return normalizeDecimal({ units: Number(match[1]! + after), places: after.length });

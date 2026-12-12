@@ -47,9 +47,9 @@ export function generateLesson8Level2(seed: number): InputTask {
   return {
     type: 'ulamki-l8-2', seed,
     prompt: `Oblicz: ${fr(a, b)} · ${fr(c, d)}. ${SIMPLEST}`,
-    fields: [{ kind: 'frac', label: 'Wynik', answer: result, step: 1 }],
+    fields: [resultField('Wynik', ...result, 1)],
     steps,
-    hint: `Na krzyż skracasz licznik jednego ułamka z mianownikiem drugiego: ${a} z ${d} oraz ${c} z ${b}. Liczników ${a} i ${c} nie skracasz ze sobą.`,
+    hint: `Na krzyż sprawdzasz pary licznik i mianownik: ${a} i ${d} oraz ${c} i ${b}. Skracasz tę, która ma wspólny dzielnik większy od 1. Liczników ${a} i ${c} nie skracasz ze sobą.`,
   };
 }
 
@@ -107,11 +107,11 @@ export const lesson8Check: InputTask = {
   type: 'ulamki-l8-sprawdz', seed: 0,
   prompt: 'Oblicz {{5/6}} · {{3/10}} w najprostszej postaci oraz {{2/3}} z liczby 24.',
   fields: [
-    { kind: 'frac', label: 'Iloczyn', answer: [1, 4], step: 0 },
+    resultField('Iloczyn', 1, 4, 0),
     { kind: 'num', label: 'Ułamek z liczby', answer: 16, step: 1 },
   ],
   steps: [
-    { label: 'Skróć na krzyż i pomnóż', text: '5 i 10 dzielisz przez 5: zostaje 1 i 2. 3 i 6 dzielisz przez 3: zostaje 1 i 2. {{1/2}} · {{1/2}} = {{1/4}}.' },
+    { label: 'Skróć na krzyż i pomnóż', text: '5 i 10 dzielisz przez 5: 5 : 5 = 1 i 10 : 5 = 2. 3 i 6 dzielisz przez 3: 3 : 3 = 1 i 6 : 3 = 2. {{1/2}} · {{1/2}} = {{1/4}}.' },
     { label: 'Policz ułamek z liczby', text: '24 : 3 = 8, potem 2 · 8 = 16.' },
   ],
   hint: 'Gdy wyszło {{15/60}}, wartość jest dobra, tylko trzeba ją jeszcze skrócić. Po skróceniu na krzyż liczysz na mniejszych liczbach.',

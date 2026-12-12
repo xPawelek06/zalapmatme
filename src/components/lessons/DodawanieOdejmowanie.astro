@@ -17,7 +17,7 @@ const pie = (shaded: number[]) => pieSvg(8, { shaded, size: 110, label: `koło, 
 
 <h2 id="definicja">Ten sam mianownik</h2>
 <Definicja
-  formal={['Aby **dodać** ułamki o tym samym mianowniku, dodajesz liczniki, a mianownik zostaje bez zmian: {{a|c}} + {{b|c}} = {{a + b|c}}. Aby **odjąć**, odejmujesz liczniki: {{a|c}} − {{b|c}} = {{a − b|c}}.']}
+  formal={['Aby **dodać** ułamki o tym samym mianowniku, dodajesz liczniki, a mianownik zostaje bez zmian: {{a|c}} + {{b|c}} = {{a + b|c}}. Aby **odjąć**, odejmujesz liczniki: {{a|c}} − {{b|c}} = {{a − b|c}}. Liczba c jest różna od zera.']}
   simple="Dodajesz kawałki tej samej wielkości. 3 ósme i jeszcze 2 ósme to razem 5 ósmych."
 />
 <div class="card sum">
@@ -40,8 +40,8 @@ const pie = (shaded: number[]) => pieSvg(8, { shaded, size: 110, label: `koło, 
 <p set:html={t('Przy odejmowaniu robisz to samo, tylko na końcu odejmujesz: {{3/4}} − {{1/6}} = {{9/12}} − {{2/12}} = {{7/12}}.')} />
 
 <h2 id="wynik">Wynik w najprostszej postaci</h2>
-<p set:html={t('**Najprostsza postać** to ułamek skrócony do nieskracalnego. Gdy jest większy od 1, zapisujesz go jako liczbę mieszaną.')} />
-<p set:html={t('Przykład: {{5/6}} + {{1/2}} = {{5/6}} + {{3/6}} = {{8/6}}. Skracasz przez 2: {{8/6}} = {{4/3}}. Wyłączasz całości: 4 : 3 = 1 reszta 1, więc {{4/3}} = {{1 1/3}}.')} />
+<p set:html={t('**Najprostsza postać** to ułamek skrócony do nieskracalnego. Gdy jest większy od 1, zapisujesz go jako liczbę mieszaną. Gdy licznik dzieli się przez mianownik bez reszty, wynik to liczba całkowita: {{6/3}} = 2.')} />
+<p set:html={t('Przykład: {{5/6}} + {{1/2}} = {{5/6}} + {{3/6}} = {{8/6}}. Skracasz przez 2: {{8/6}} = {{4/3}}. Zamieniasz na liczbę mieszaną: 4 : 3 = 1 reszta 1, więc {{4/3}} = {{1 1/3}}. Taka zamiana nazywa się też wyłączaniem całości.')} />
 
 <h2 id="mieszane">Liczby mieszane</h2>
 <h3>Dodawanie</h3>
@@ -49,10 +49,10 @@ const pie = (shaded: number[]) => pieSvg(8, { shaded, size: 110, label: `koło, 
 <Recipe steps={[
   ['Rozszerz części ułamkowe.', '{{1/2}} = {{2/4}}, a {{3/4}} zostaje.'],
   ['Dodaj całości i ułamki osobno.', '2 + 1 = 3 oraz {{2/4}} + {{3/4}} = {{5/4}}.'],
-  ['Wyłącz całość z ułamka.', '{{5/4}} = {{1 1/4}}, więc 3 + {{1 1/4}} = {{4 1/4}}.'],
+  ['Zamień ułamek na liczbę mieszaną.', '{{5/4}} = {{1 1/4}}, więc 3 + {{1 1/4}} = {{4 1/4}}.'],
 ]} />
 <h3>Odejmowanie, gdy brakuje ułamka</h3>
-<p set:html={t('Przykład: {{3 1/4}} − {{1 3/4}}. Od {{1/4}} nie odejmiesz {{3/4}}, więc rozmieniasz jedną całość, tak jak rozmieniasz banknot na monety.')} />
+<p set:html={t('Przykład: {{3 1/4}} − {{1 3/4}}. {{1/4}} to mniej niż {{3/4}}, więc rozmieniasz jedną całość, tak jak rozmieniasz banknot na monety.')} />
 <Recipe steps={[
   ['Rozmień jedną całość.', 'Jedna całość to {{4/4}}, więc {{3 1/4}} = 2 + {{5/4}}.'],
   ['Odejmij całości i ułamki osobno.', '2 − 1 = 1 oraz {{5/4}} − {{3/4}} = {{2/4}}.'],

@@ -101,10 +101,7 @@ function twoPurchases(seed: number, random: RandomSource): InputTask {
   return {
     type: 'ulamki-l12-3', seed,
     prompt: `${name} ${she ? 'miała' : 'miał'} ${sum} zł. Na książkę ${spent} ${fr(p, d)} tej kwoty, a na prezent ${share} tego, co zostało. Ile złotych ma teraz?`,
-    fields: [
-      { kind: 'num', label: 'Zostało po książce (zł)', answer: left, step: 0 },
-      { kind: 'num', label: 'Zostało na końcu (zł)', answer: end, step: 2 },
-    ],
+    fields: [{ kind: 'num', label: 'Zostało (zł)', answer: end, step: 2 }],
     steps: [
       { label: 'Policz cenę książki', text: `${fr(p, d)} · ${sum} = ${book}. Zostaje ${sum} − ${book} = ${left}.` },
       { label: 'Policz cenę prezentu', text: `${share} · ${left} = ${gift}.` },

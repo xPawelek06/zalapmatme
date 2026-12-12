@@ -21,7 +21,7 @@ const common: [string, string][] = [['{{1/2}}', '0,5'], ['{{1/4}}', '0,25'], ['{
 
 <h2 id="definicja">Definicja</h2>
 <Definicja
-  formal={['**Ułamek dziesiętny** to ułamek o mianowniku 10, 100, 1000 i tak dalej, zapisany z przecinkiem zamiast kreski ułamkowej, np. {{37/100}} = 0,37. Cyfry przed przecinkiem to część całkowita, a cyfry po przecinku to część ułamkowa.']}
+  formal={['**Ułamek dziesiętny** to ułamek o mianowniku 10, 100, 1000 i tak dalej. Możesz go zapisać z przecinkiem, bez kreski i mianownika: {{37/100}} = 0,37. Cyfry przed przecinkiem to część całkowita, a cyfry po przecinku to część ułamkowa.']}
   simple="Pierwsza cyfra po przecinku to części dziesiąte, druga to setne, trzecia to tysięczne. Ile cyfr stoi po przecinku, tyle zer ma mianownik."
 />
 <div class="card">
@@ -64,7 +64,7 @@ const common: [string, string][] = [['{{1/2}}', '0,5'], ['{{1/4}}', '0,25'], ['{
 <table class="read">
   <tbody>{[common.slice(0, 3), common.slice(3)].map((row) => <tr>{row.map(([frac, dec]) => <td><Fragment set:html={t(`${frac} = ${dec}`)} /></td>)}</tr>)}</tbody>
 </table>
-<Uwaga><Fragment set:html={t('Przecinek nie zastępuje kreski ułamkowej: {{3/4}} to nie 3,4. Liczba 3,4 to więcej niż 3, a {{3/4}} to mniej niż 1.')} /></Uwaga>
+<Uwaga><Fragment set:html={t('Nie wstawiaj przecinka między licznik a mianownik: {{3/4}} to nie 3,4. Liczba 3,4 to więcej niż 3, a {{3/4}} to mniej niż 1.')} /></Uwaga>
 
 <h2 id="porownywanie">Porównywanie ułamków dziesiętnych</h2>
 <p set:html={t('Przykład: 0,5 i 0,45. Dopisz zero, żeby po przecinku było tyle samo cyfr: 0,50 i 0,45. Teraz porównujesz setne: 50 > 45, więc 0,5 > 0,45.')} />

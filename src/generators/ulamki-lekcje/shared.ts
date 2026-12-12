@@ -66,22 +66,21 @@ export function simplestText(n: number, d: number): string {
   return mx(w, r, b);
 }
 
-/** Pole na wynik w najprostszej postaci: ułamek albo liczba mieszana. */
+/** Pole na wynik w najprostszej postaci. Zawsze trzy okienka, bo sam kształt pola zdradzałby, czy wynik jest większy od 1. */
 export function resultField(label: string, n: number, d: number, step: number): InputField {
   const [a, b] = reduce(n, d);
-  if (a < b) return { kind: 'frac', label, answer: [a, b], step };
   const [w, r] = wholeAndRest(a, b);
-  return { kind: 'mixed', label, answer: [w, r, b], step };
+  return { kind: 'mixed', label, answer: [w, r, b], step, maybeWhole: true };
 }
 
-/** „Skróć ułamek” i „Wyłącz całości”: tylko te kroki, które są potrzebne. */
+/** „Skróć ułamek” i „Zamień na liczbę mieszaną”: tylko te kroki, które są potrzebne. */
 export function simplifySteps(n: number, d: number): InputStep[] {
   const steps: InputStep[] = [];
   const g = gcd(n, d), [a, b] = reduce(n, d);
   if (g > 1) steps.push({ label: 'Skróć ułamek', text: `${n} i ${d} dzielisz przez ${g}: ${fr(n, d)} = ${fr(a, b)}.` });
   if (a > b) {
     const [w, r] = wholeAndRest(a, b);
-    steps.push({ label: 'Wyłącz całości', text: `${a} : ${b} = ${w} reszta ${r}, więc ${fr(a, b)} = ${mx(w, r, b)}.` });
+    steps.push({ label: 'Zamień na liczbę mieszaną', text: `${a} : ${b} = ${w} reszta ${r}, więc ${fr(a, b)} = ${mx(w, r, b)}.` });
   }
   return steps;
 }
@@ -105,7 +104,7 @@ export function expandText(n: number, d: number, common: number): string {
 export function multiplySteps([a, b]: Pair, [c, d]: Pair): { steps: InputStep[]; result: Pair } {
   const g1 = gcd(a, d), g2 = gcd(c, b);
   const pair = (x: number, y: number, g: number) => g > 1
-    ? `${x} i ${y} dzielisz przez ${g}: zostaje ${x / g} i ${y / g}.`
+    ? `${x} i ${y} dzielisz przez ${g}: ${x} : ${g} = ${x / g} i ${y} : ${g} = ${y / g}.`
     : `${x} i ${y} nie mają wspólnego dzielnika większego od 1, zostają bez zmian.`;
   const crossText = g1 === 1 && g2 === 1
     ? `Ani ${a} i ${d}, ani ${c} i ${b} nie mają wspólnego dzielnika większego od 1. Tu nic nie skrócisz.`

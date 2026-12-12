@@ -1,14 +1,15 @@
 // Zadanie z polami do wpisania (od lekcji 1 działu Ułamki, makieta docs/mockups/ulamki-lekcja-1.html).
 // Teksty (prompt, steps, hint) mogą zawierać ułamki w zapisie „{{3/8}}” (patrz richText).
 
-import { normalizeDecimal, parseDecimal } from '../lib/decimal';
+import { joinThousands, normalizeDecimal, parseDecimal } from '../lib/decimal';
 
 export type InputField =
   | { kind: 'num'; label: string; answer: number; step: number }
-  | { kind: 'frac'; label: string; answer: [number, number]; step: number }
+  /** denominators: przy dobrej wartości uznany każdy z tych mianowników, np. 9/10 i 90/100 */
+  | { kind: 'frac'; label: string; answer: [number, number]; step: number; denominators?: number[] }
   | { kind: 'text'; label: string; answer: string; step: number }
-  /** liczba mieszana: [część całkowita, licznik, mianownik] */
-  | { kind: 'mixed'; label: string; answer: [number, number, number]; step: number }
+  /** liczba mieszana: [część całkowita, licznik, mianownik]; maybeWhole: wynik może nie mieć całości (wtedy 0) */
+  | { kind: 'mixed'; label: string; answer: [number, number, number]; step: number; maybeWhole?: true }
   /** ułamek dziesiętny, odpowiedź z przecinkiem, np. „0,75” (0,750 i 0.75 też uznane) */
   | { kind: 'dec'; label: string; answer: string; step: number }
   /** wybór jednej z odpowiedzi przyciskiem */
@@ -37,7 +38,7 @@ export function normalizeWords(value: string): string {
 }
 
 export function parseWholeNumber(value: string): number | null {
-  const trimmed = value.trim();
+  const trimmed = joinThousands(value);
   return /^\d{1,6}$/.test(trimmed) ? Number(trimmed) : null;
 }
 
@@ -46,8 +47,7 @@ export interface FieldResult { ok: boolean; parts: boolean[]; missingDiacritics:
   sameValue?: true }
 
 /** Czy wpisany ułamek albo liczba mieszana ma tę samą wartość co odpowiedź (mnożenie na krzyż, bez floatów). */
-function hasSameValue(answer: number[], values: string[]): boolean {
-  const given = answer.map((_, index) => parseWholeNumber(values[index] ?? ''));
+function hasSameValue(answer: number[], given: (number | null)[]): boolean {
   if (given.some((value) => value === null)) return false;
   const improper = (parts: number[]) => parts.length === 2 ? [parts[0]!, parts[1]!] : [parts[0]! * parts[2]! + parts[1]!, parts[2]!];
   const [n, d] = improper(given as number[]), [a, b] = improper(answer);
@@ -62,10 +62,16 @@ export function fieldParts(field: InputField): number {
 /** Sprawdza jedno pole. values: wartości kolejnych okienek pola. */
 export function checkField(field: InputField, values: string[]): FieldResult {
   if (field.kind === 'frac' || field.kind === 'mixed') {
-    const parts = (field.answer as number[]).map((expected, index) => parseWholeNumber(values[index] ?? '') === expected);
-    const ok = parts.every(Boolean);
+    const given = field.answer.map((_, index) => {
+      const text = values[index] ?? '';
+      // Puste okienko całości w liczbie mieszanej znaczy 0.
+      return field.kind === 'mixed' && index === 0 && text.trim() === '' ? 0 : parseWholeNumber(text);
+    });
+    const parts = field.answer.map((expected, index) => given[index] === expected);
+    const ok = parts.every(Boolean), sameValue = !ok && hasSameValue(field.answer, given);
+    if (sameValue && field.kind === 'frac' && field.denominators?.includes(given[1]!)) return { ok: true, parts: [true, true], missingDiacritics: false };
     const result: FieldResult = { ok, parts, missingDiacritics: false };
-    if (!ok && hasSameValue(field.answer, values)) result.sameValue = true;
+    if (sameValue) result.sameValue = true;
     return result;
   }
   if (field.kind === 'dec') {

@@ -27,7 +27,7 @@ export function generateLesson9Level1(seed: number): InputTask {
   }
   return {
     type: 'ulamki-l9-1', seed,
-    prompt: `Podaj odwrotność liczby ${shown}. Zapisz ją jako ułamek, bez wyłączania całości.`,
+    prompt: `Podaj odwrotność liczby ${shown}. Zapisz ją jako ułamek, nie jako liczbę mieszaną.`,
     fields: [{ kind: 'frac', label: 'Odwrotność', answer: [d, n], step: before.length }],
     steps: [
       ...before,
@@ -127,12 +127,12 @@ export const lesson9Check: InputTask = {
   prompt: 'Podaj odwrotność liczby {{4/7}}, a potem oblicz {{2/3}} : {{4/7}} w najprostszej postaci.',
   fields: [
     { kind: 'frac', label: 'Odwrotność', answer: [7, 4], step: 0 },
-    { kind: 'mixed', label: 'Wynik dzielenia', answer: [1, 1, 6], step: 2 },
+    resultField('Wynik dzielenia', 7, 6, 2),
   ],
   steps: [
     { label: 'Odwróć drugą liczbę', text: 'Odwrotność {{4/7}} to {{7/4}}.' },
-    { label: 'Zamień na mnożenie i skróć', text: '{{2/3}} : {{4/7}} = {{2/3}} · {{7/4}}. 2 i 4 dzielisz przez 2: zostaje 1 i 2.' },
-    { label: 'Pomnóż i wyłącz całości', text: '{{1/3}} · {{7/2}} = {{7/6}} = {{1 1/6}}.' },
+    { label: 'Zamień na mnożenie i skróć', text: '{{2/3}} : {{4/7}} = {{2/3}} · {{7/4}}. 2 i 4 dzielisz przez 2: 2 : 2 = 1 i 4 : 2 = 2.' },
+    { label: 'Pomnóż i zamień na liczbę mieszaną', text: '{{1/3}} · {{7/2}} = {{7/6}} = {{1 1/6}}.' },
   ],
   hint: 'Odwracasz tylko drugą liczbę. {{2/3}} zostaje bez zmian.',
 };

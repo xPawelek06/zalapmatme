@@ -9,7 +9,7 @@ interface Props {
   onNext?: () => void;
 }
 
-type Verdict = { kind: 'empty' } | { kind: 'form' } | { kind: 'all' } | { kind: 'none' } | { kind: 'some'; good: number; total: number };
+type Verdict = { kind: 'empty' } | { kind: 'form' } | { kind: 'partForm' } | { kind: 'all' } | { kind: 'none' } | { kind: 'some'; good: number; total: number };
 type Solution = 'none' | 'errors' | 'full';
 
 /** Każde „Sprawdź” ustawia widok kroków od nowa: część dobrze → kroki z błędem, inaczej bez kroków. */
@@ -22,6 +22,26 @@ export function verdictFor(results: boolean[]): Verdict {
   if (good === results.length) return { kind: 'all' };
   if (good === 0) return { kind: 'none' };
   return { kind: 'some', good, total: results.length };
+}
+
+/** Dobra wartość w innej postaci (np. 6/8 zamiast 3/4) to nie „wszystko źle”. */
+export function verdictForFields(results: FieldResult[]): Verdict {
+  const form = results.some((result) => result.sameValue);
+  if (form && results.every((result) => result.ok || result.sameValue)) return { kind: 'form' };
+  const verdict = verdictFor(results.map((result) => result.ok));
+  return form && verdict.kind === 'none' ? { kind: 'partForm' } : verdict;
+}
+
+export function VerdictView({ verdict }: { verdict: Verdict }) {
+  const bad = (text: string) => <div className="verdict"><span className="mark r">✗</span>{text}</div>;
+  switch (verdict.kind) {
+    case 'empty': return <p className="note">Najpierw wpisz odpowiedź w pola.</p>;
+    case 'all': return <div className="verdict"><span className="mark g">✓</span>Dobrze!</div>;
+    case 'form': return bad('Wartość jest dobra, ale zapis nie jest taki, jak w poleceniu. Popraw go i kliknij „Sprawdź”.');
+    case 'partForm': return bad('Jeszcze nie. Część odpowiedzi ma dobrą wartość, ale zły zapis. Popraw i kliknij „Sprawdź” albo zobacz rozwiązanie.');
+    case 'none': return bad('Wszystko źle. Popraw i kliknij „Sprawdź” albo zobacz rozwiązanie.');
+    case 'some': return bad(`${verdict.good} z ${verdict.total} dobrze. Zobacz, gdzie jest błąd:`);
+  }
 }
 
 /** Znaki porównania czytane przez czytnik ekranu. */
@@ -48,9 +68,7 @@ export default function CheckTask({ task, onNext }: Props) {
       setVerdict({ kind: 'empty' }); setResults(null); setSolution('none'); return;
     }
     const next = task.fields.map((field, index) => checkField(field, values[index] ?? []));
-    // Dobra wartość w innej postaci (np. 6/8 zamiast 3/4) to nie „wszystko źle”.
-    const onlyForm = next.some((result) => !result.ok) && next.every((result) => result.ok || result.sameValue);
-    const verdictNow: Verdict = onlyForm ? { kind: 'form' } : verdictFor(next.map((result) => result.ok));
+    const verdictNow = verdictForFields(next);
     setResults(next);
     setVerdict(verdictNow);
     setSolution(solutionAfterCheck(verdictNow));
@@ -93,6 +111,7 @@ export default function CheckTask({ task, onNext }: Props) {
             : input(index, 0, field.label, field.kind === 'text')}
       {mark(index)}
     </span>
+    {results?.[index]?.sameValue && results.length > 1 && <span className="field-note">Dobra wartość, popraw zapis.</span>}
   </div>;
 
   return <div className="check-task">
@@ -102,12 +121,9 @@ export default function CheckTask({ task, onNext }: Props) {
     {task.layout === 'division'
       ? <div className="fields division">{fieldView(task.fields[0]!, 0)}<span className="divsign">:</span>{fieldView(task.fields[1]!, 1)}</div>
       : <div className="fields">{task.fields.map(fieldView)}</div>}
+    {task.fields.some((field) => field.kind === 'mixed' && field.maybeWhole) && <p className="note">Gdy wynik nie ma całości, zostaw pierwsze okienko puste.</p>}
     <div aria-live="polite">
-      {verdict?.kind === 'empty' && <p className="note">Najpierw wpisz odpowiedź w pola.</p>}
-      {verdict?.kind === 'all' && <div className="verdict"><span className="mark g">✓</span>Dobrze!</div>}
-      {verdict?.kind === 'form' && <div className="verdict"><span className="mark r">✗</span>Wartość jest dobra, ale zapis nie jest taki, jak w poleceniu. Popraw go i kliknij „Sprawdź”.</div>}
-      {verdict?.kind === 'none' && <div className="verdict"><span className="mark r">✗</span>Wszystko źle. Popraw i kliknij „Sprawdź” albo zobacz rozwiązanie.</div>}
-      {verdict?.kind === 'some' && <div className="verdict"><span className="mark r">✗</span>{verdict.good} z {verdict.total} dobrze. Zobacz, gdzie jest błąd:</div>}
+      {verdict && <VerdictView verdict={verdict} />}
       {typo && <p className="note">Uznane. Pamiętaj o polskich literach: {task.fields.filter((f) => f.kind === 'text').map((f) => f.answer).join(' ')}.</p>}
       {solution !== 'none' && <>
         <ol className="steps">{task.steps.map((step, index) => {

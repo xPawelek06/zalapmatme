@@ -16,7 +16,7 @@ const area = gridSvg(3, 5, (row, col) => (col < 4 ? (row < 2 ? 0.85 : 0.2) : 0),
 
 <h2 id="definicja">Definicja</h2>
 <Definicja
-  formal={['**Iloczyn dwóch ułamków** to ułamek, którego licznik jest iloczynem liczników, a mianownik iloczynem mianowników: {{a|b}} · {{c|d}} = {{a · c|b · d}}. Iloczyn to wynik mnożenia.']}
+  formal={['**Iloczyn dwóch ułamków** to ułamek, którego licznik jest iloczynem liczników, a mianownik iloczynem mianowników: {{a|b}} · {{c|d}} = {{a · c|b · d}}. Liczby b i d są różne od zera. Iloczyn to wynik mnożenia.']}
   simple="Mnożysz górę przez górę i dół przez dół. Wspólnego mianownika nie szukasz."
 />
 <div class="card">
@@ -34,8 +34,8 @@ const area = gridSvg(3, 5, (row, col) => (col < 4 ? (row < 2 ? 0.85 : 0.2) : 0),
 <h2 id="na-krzyz">Skracanie na krzyż</h2>
 <p set:html={t('Licznik jednego ułamka możesz skrócić z mianownikiem drugiego, jeszcze przed mnożeniem. Liczysz wtedy na mniejszych liczbach. Przykład: {{4/9}} · {{3/8}}.')} />
 <Recipe steps={[
-  ['Skróć 4 i 8.', 'Dzielisz przez 4: zostaje 1 i 2.'],
-  ['Skróć 3 i 9.', 'Dzielisz przez 3: zostaje 1 i 3.'],
+  ['Skróć 4 i 8.', 'Dzielisz przez 4: 4 : 4 = 1 i 8 : 4 = 2.'],
+  ['Skróć 3 i 9.', 'Dzielisz przez 3: 3 : 3 = 1 i 9 : 3 = 3.'],
   ['Pomnóż to, co zostało.', '{{1/3}} · {{1/2}} = {{1/6}}.'],
 ]} />
 <p set:html={t('Dlaczego wolno? Bez skracania wychodzi {{12/72}}, a po skróceniu przez 12 też {{1/6}}. Skracasz ten sam ułamek, tylko wcześniej.')} />
@@ -45,9 +45,9 @@ const area = gridSvg(3, 5, (row, col) => (col < 4 ? (row < 2 ? 0.85 : 0.2) : 0),
 <p set:html={t('Przykład: {{2 1/4}} · {{2/3}}. Najpierw zamień liczbę mieszaną na ułamek niewłaściwy (lekcja 2).')} />
 <Recipe steps={[
   ['Zamień na ułamek niewłaściwy.', '{{2 1/4}} = {{9/4}}, bo 2 · 4 + 1 = 9.'],
-  ['Skróć na krzyż.', '9 i 3 dzielisz przez 3: zostaje 3 i 1. 2 i 4 dzielisz przez 2: zostaje 1 i 2.'],
+  ['Skróć na krzyż.', '9 i 3 dzielisz przez 3: 9 : 3 = 3 i 3 : 3 = 1. 2 i 4 dzielisz przez 2: 2 : 2 = 1 i 4 : 2 = 2.'],
   ['Pomnóż.', '{{3/2}} · {{1/1}} = {{3/2}}.'],
-  ['Wyłącz całości.', '3 : 2 = 1 reszta 1, więc wynik to {{1 1/2}}.'],
+  ['Zamień na liczbę mieszaną.', '3 : 2 = 1 reszta 1, więc wynik to {{1 1/2}}.'],
 ]} />
 
 <h2 id="z-liczby">Ułamek z liczby</h2>

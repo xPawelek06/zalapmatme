@@ -64,7 +64,7 @@ export function generateLesson6Level1(seed: number): InputTask {
   return {
     type: 'ulamki-l6-1', seed,
     prompt: `Zapisz jako ułamek o mianowniku 10, 100 albo 1000: ${text}`,
-    fields: [{ kind: 'frac', label: 'Ułamek zwykły', answer: [n, d], step: 1 }],
+    fields: [{ kind: 'frac', label: 'Ułamek zwykły', answer: [n, d], step: 1, denominators: [10, 100, 1000] }],
     steps: [
       { label: 'Policz cyfry po przecinku', text: `Po przecinku ${standsWord(places)}, więc mianownik ma ${zerosWord(places)}: ${d}.` },
       { label: 'Zapisz ułamek', text: `Licznik to liczba po przecinku${missing > 0 ? ' bez zer z przodu' : ''}: ${n}. Wychodzi ${text} = ${fr(n, d)}.` },
@@ -88,7 +88,7 @@ export function generateLesson6Level2(seed: number): InputTask {
       prompt: `Zamień na ułamek dziesiętny: ${fr(n, d)}`,
       fields: [{ kind: 'dec', label: 'Ułamek dziesiętny', answer: text, step: 1 }],
       steps: toDecimalSteps(n, d),
-      hint: `${fr(n, d)} to nie ${n},${d}. Przecinek nie zastępuje kreski ułamkowej. Najpierw potrzebujesz mianownika ${target}.`,
+      hint: `${fr(n, d)} to nie ${n},${d}. Nie wstawiaj przecinka między licznik a mianownik. Najpierw potrzebujesz mianownika ${target}.`,
     };
   }
   return {
@@ -172,12 +172,12 @@ function whoHasMore(seed: number, random: RandomSource): InputTask {
   ] as const);
   return {
     type: 'ulamki-l6-3', seed,
-    prompt: `${name1} ${verb} ${fr(n, d)} ${unit}, a ${name2} ${decimalText(other)} ${unit}. ${question}`,
+    prompt: `${name1} ${verb} ${fr(n, d)} ${unit}, a ${name2} ${decimalText(other)} ${unit}. ${question} Zapisz ${fr(n, d)} z przecinkiem i porównaj.`,
     fields: [
-      { kind: 'dec', label: `${name1}, zapis z przecinkiem`, answer: decimalText(value), step: 1 },
+      { kind: 'dec', label: `${name1} (z przecinkiem)`, answer: decimalText(value), step: 1 },
       { kind: 'choice', label: 'Więcej', options: [name1, name2], answer: more, step: 2 },
     ],
-    steps: [...toDecimalSteps(n, d), { label: 'Porównaj', text: `${decimalText(x)} ${x.units > y.units ? '>' : '<'} ${decimalText(y)}, więc więcej: ${more}.` }],
+    steps: [...toDecimalSteps(n, d), { label: 'Porównaj', text: `${decimalText(x)} ${x.units > y.units ? '>' : '<'} ${decimalText(y)}, więc większą liczbę ma ${more}.` }],
     hint: `Porównujesz dopiero, gdy obie liczby są zapisane w ten sam sposób: ${decimalText(x)} i ${decimalText(y)}.`,
   };
 }

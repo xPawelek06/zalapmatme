@@ -37,11 +37,11 @@ export function generateLesson3Level2(seed: number): InputTask {
       : `Rozszerz ${fr(p, d)} tak, żeby licznik był równy ${n2}.`,
     fields: [{ kind: 'frac', label: 'Ułamek', answer: [n2, d2], step: 2 }],
     steps: toDenominator ? [
-      { label: 'Znajdź mnożnik', text: `${d2} : ${d} = ${k}, więc mnożysz przez ${k}.` },
+      { label: 'Sprawdź, przez ile mnożysz', text: `${d2} : ${d} = ${k}, więc mnożysz przez ${k}.` },
       { label: 'Pomnóż licznik', text: `${p} · ${k} = ${n2}.` },
       { label: 'Zapisz ułamek', text: `${fr(p, d)} = ${fr(n2, d2)}.` },
     ] : [
-      { label: 'Znajdź mnożnik', text: `${n2} : ${p} = ${k}, więc mnożysz przez ${k}.` },
+      { label: 'Sprawdź, przez ile mnożysz', text: `${n2} : ${p} = ${k}, więc mnożysz przez ${k}.` },
       { label: 'Pomnóż mianownik', text: `${d} · ${k} = ${d2}.` },
       { label: 'Zapisz ułamek', text: `${fr(p, d)} = ${fr(n2, d2)}.` },
     ],
@@ -71,12 +71,9 @@ export function generateLesson3Level3(seed: number): InputTask {
     const [prompt, label] = scenes[scene]!;
     return {
       type: 'ulamki-l3-3', seed, prompt,
-      fields: [
-        { kind: 'frac', label: `Ułamek o mianowniku ${total}`, answer: [count, total], step: 1 },
-        { kind: 'num', label, answer: count, step: 2 },
-      ],
+      fields: [{ kind: 'num', label, answer: count, step: 2 }],
       steps: [
-        { label: 'Znajdź mnożnik', text: `Wszystkich części jest ${total}. ${total} : ${d} = ${k}, więc mnożysz przez ${k}.` },
+        { label: 'Sprawdź, przez ile mnożysz', text: `Wszystkich części jest ${total}. ${total} : ${d} = ${k}, więc mnożysz przez ${k}.` },
         { label: 'Rozszerz ułamek', text: `${p} · ${k} = ${count}, więc ${fr(p, d)} = ${fr(count, total)}.` },
         { label: 'Odczytaj licznik', text: `Licznik mówi, ile części bierzesz: ${count} z ${total}.` },
       ],

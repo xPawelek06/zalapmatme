@@ -12,7 +12,7 @@ const addition = '    3,5<b>0</b>\n +  1,27\n ───────\n    4,77';
 const subtraction = '    6,<b>00</b>\n −  2,35\n ───────\n    3,65';
 ---
 <nav class="anchors" aria-label="Sekcje lekcji">
-  <a href="#zasada">Zasada</a><a href="#dodawanie">Dodawanie i odejmowanie</a><a href="#mnozenie">Mnożenie</a><a href="#dzielenie">Dzielenie</a><a href="#potegi-dziesieciu">Razy i przez 10, 100, 1000</a><a href="#sprawdz">Sprawdź się</a><a href="#cwiczenia">Ćwiczenia</a>
+  <a href="#zasada">Zasada</a><a href="#dodawanie">Dodawanie i odejmowanie</a><a href="#potegi-dziesieciu">Razy i przez 10, 100, 1000</a><a href="#mnozenie">Mnożenie</a><a href="#dzielenie">Dzielenie</a><a href="#sprawdz">Sprawdź się</a><a href="#cwiczenia">Ćwiczenia</a>
 </nav>
 
 <h2 id="zasada">Zasada</h2>
@@ -31,6 +31,16 @@ const subtraction = '    6,<b>00</b>\n −  2,35\n ───────\n    3,
 <p set:html={t('Liczba całkowita też ma przecinek, tylko go nie piszemy: 6 = 6,00.')} />
 <Uwaga><Fragment set:html={t('Nie wyrównuj liczb do prawej strony. W 3,5 + 1,27 piątka to części dziesiąte, a siódemka setne, więc nie mogą stać w jednej kolumnie.')} /></Uwaga>
 
+<h2 id="potegi-dziesieciu">Razy i przez 10, 100, 1000</h2>
+<table class="read">
+  <thead><tr><th>Działanie</th><th>Przecinek</th><th>Przykład</th></tr></thead>
+  <tbody>
+    <tr><td>· 10, 100, 1000</td><td>w prawo o tyle miejsc, ile jest zer</td><td>0,45 · 100 = 45</td></tr>
+    <tr><td>: 10, 100, 1000</td><td>w lewo o tyle miejsc, ile jest zer</td><td>3,5 : 100 = 0,035</td></tr>
+  </tbody>
+</table>
+<p set:html={t('Gdy brakuje cyfr, dopisujesz zera: 4,2 · 100 = 420 i 3,5 : 100 = 0,035.')} />
+
 <h2 id="mnozenie">Mnożenie</h2>
 <p set:html={t('Przykład: 1,2 · 0,03.')} />
 <Recipe steps={[
@@ -42,23 +52,22 @@ const subtraction = '    6,<b>00</b>\n −  2,35\n ───────\n    3,
 <Uwaga><Fragment set:html={t('0,2 · 0,3 to nie 0,6, tylko 0,06. W obu liczbach razem po przecinku stoją 2 cyfry.')} /></Uwaga>
 
 <h2 id="dzielenie">Dzielenie</h2>
-<p set:html={t('Przez liczbę całkowitą dzielisz jak zwykle. Przecinek w wyniku stawiasz wtedy, gdy mijasz go w dzielonej liczbie: 7,5 : 3 = 2,5.')} />
-<p set:html={t('Przez ułamek dziesiętny: najpierw usuwasz przecinek z drugiej liczby. Przykład: 4,2 : 0,03.')} />
+<h3>Przez liczbę całkowitą</h3>
+<p set:html={t('Przykład: 7,5 : 3. Najpierw dzielisz całości, potem części dziesiąte.')} />
+<Recipe steps={[
+  ['Podziel całości.', '7 : 3 = 2 reszta 1. Przed przecinkiem stoi 2.'],
+  ['Postaw przecinek w wyniku.', 'Całości już podzielone, więc teraz dzielisz części dziesiąte.'],
+  ['Podziel części dziesiąte.', 'Reszta 1 to 10 części dziesiątych. Razem z piątką jest ich 15, a 15 : 3 = 5.'],
+  ['Zapisz wynik.', '7,5 : 3 = 2,5. Sprawdź: 2,5 · 3 = 7,5.'],
+]} />
+<h3>Przez ułamek dziesiętny</h3>
+<p set:html={t('Najpierw usuwasz przecinek z drugiej liczby. Przykład: 4,2 : 0,03.')} />
 <Recipe steps={[
   ['Policz cyfry po przecinku w drugiej liczbie.', 'W 0,03 są 2, więc obie liczby mnożysz przez 100.'],
-  ['Zapisz nowe działanie.', '4,2 : 0,03 = 420 : 3.'],
+  ['Zapisz nowe działanie.', '4,2 · 100 = 420 i 0,03 · 100 = 3, więc 4,2 : 0,03 = 420 : 3.'],
   ['Podziel.', '420 : 3 = 140. Sprawdź: 140 · 0,03 = 4,2.'],
 ]} />
 <p set:html={t('Dlaczego wolno? Dzielenie to ułamek: 4,2 : 0,03 = {{4,2|0,03}}. Mnożysz licznik i mianownik przez 100, czyli rozszerzasz, a wartość się nie zmienia.')} />
-
-<h2 id="potegi-dziesieciu">Razy i przez 10, 100, 1000</h2>
-<table class="read">
-  <thead><tr><th>Działanie</th><th>Przecinek</th><th>Przykład</th></tr></thead>
-  <tbody>
-    <tr><td>· 10, 100, 1000</td><td>w prawo o tyle miejsc, ile jest zer</td><td>0,45 · 100 = 45</td></tr>
-    <tr><td>: 10, 100, 1000</td><td>w lewo o tyle miejsc, ile jest zer</td><td>3,5 : 100 = 0,035</td></tr>
-  </tbody>
-</table>
 
 <h2 id="sprawdz">Sprawdź się</h2>
 <div class="card"><CheckTask client:visible task={lesson10Check} /></div>

@@ -3,7 +3,7 @@
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import CheckTask from '../../src/components/exercise/CheckTask';
+import CheckTask, { verdictForFields, VerdictView } from '../../src/components/exercise/CheckTask';
 import { generateInputTask } from '../../src/generators';
 import { checkField, type InputField, type InputTask } from '../../src/generators/input-task';
 import { lesson3Check } from '../../src/generators/ulamki-lekcje/rozszerzanie';
@@ -77,6 +77,40 @@ function checkRelations(text: string, context: string): number {
   return count;
 }
 
+/** Zdania o stałym wzorze, których nie widać w równościach. Zwraca liczbę sprawdzonych zdań. */
+function checkSentences(text: string, context: string): number {
+  let count = 0;
+  const check = (pattern: RegExp, verify: (groups: string[]) => [unknown, unknown]) => {
+    for (const match of text.matchAll(pattern)) {
+      count++;
+      const [actual, expected] = verify(match.slice(1));
+      expect({ context, sentence: match[0], value: actual }).toEqual({ context, sentence: match[0], value: expected });
+    }
+  };
+  check(/(\d+) i (\d+) dzielisz przez (\d+): \{\{(\d+)\/(\d+)\}\} = \{\{(\d+)\/(\d+)\}\}/g, (v) => { const [a, b, g, n, d, x, y] = v.map(Number) as [number, number, number, number, number, number, number]; return [[n, d, x * g, y * g], [a, b, a, b]]; });
+  check(/(\d+) i (\d+) dzielisz przez (\d+): (\d+) : (\d+) = \d+ i (\d+) : (\d+) = \d+/g, ([a, b, g, c, g1, d, g2]) => [[c, g1, d, g2], [a, g, b, g]]);
+  check(/(\d+) i (\d+) nie mają wspólnego dzielnika większego od 1/g, ([a, b]) => [gcd(BigInt(a!), BigInt(b!)), 1n]);
+  check(/Najmniejsza liczba, która dzieli się ((?:przez \d+(?:, | i )?)+), to (\d+)/g, ([list, found]) => {
+    const divisors = list!.match(/\d+/g)!.map(Number); let common = 1; while (divisors.some((d) => common % d !== 0)) common++;
+    return [Number(found), common];
+  });
+  check(/(?<!\d)(10+) ma (\d+) (?:zero|zera|zer)(?!\p{L})/gu, ([power, zeros]) => [Number(zeros), power!.length - 1]);
+  check(/mianownik ma (\d+) (?:zero|zera|zer): (10+)/g, ([zeros, power]) => [Number(zeros), power!.length - 1]);
+  check(/W (\d+(?:,\d+)?) po przecinku (?:stoi|stoją) (\d+)/g, ([value, digits]) => [Number(digits), (value!.split(',')[1] ?? '').length]);
+  check(/[Oo]bie liczby mnożysz przez (\d+): (\d+(?:,\d+)?) : (\d+(?:,\d+)?) = (\d+(?:,\d+)?) : (\d+(?:,\d+)?)/g, ([k, a, b, c, d]) => {
+    const times = (x: string) => OPS['·']!(parseNumber(x), parseNumber(k!));
+    return [[compare(times(a!), parseNumber(c!)), compare(times(b!), parseNumber(d!))], [0, 0]];
+  });
+  return count;
+}
+
+/** Odpowiedź tak, jak stoi w tekście kroku. */
+function answerText(field: InputField): string {
+  if (field.kind === 'frac') return `{{${field.answer[0]}/${field.answer[1]}}}`;
+  if (field.kind === 'mixed') return field.answer[0] === 0 ? `{{${field.answer[1]}/${field.answer[2]}}}` : `{{${field.answer[0]} ${field.answer[1]}/${field.answer[2]}}}`;
+  return String(field.answer);
+}
+
 function fieldValue(field: InputField): Q {
   if (field.kind === 'frac') return [BigInt(field.answer[0]), BigInt(field.answer[1])];
   if (field.kind === 'mixed') return [BigInt(field.answer[0] * field.answer[2] + field.answer[1]), BigInt(field.answer[2])];
@@ -101,14 +135,16 @@ describe('lekcje 3–12: każde zadanie', () => {
       expect(JSON.stringify(task), context).not.toMatch(/undefined|NaN|null|Infinity/);
       for (const step of task.steps) {
         relations += checkRelations(step.text, context);
+        checkSentences(step.text, context);
         if (!type.startsWith('ulamki-l12')) expect(step.text, context).toMatch(/\d/);
       }
       checkRelations(task.hint, context);
+      checkSentences(task.hint, context);
       for (const field of task.fields) {
         expect(field.step, context).toBeLessThan(task.steps.length);
         expect(checkField(field, typed(field)).ok, context).toBe(true);
         if (field.kind === 'choice') expect(field.options, context).toContain(field.answer);
-        if (field.kind === 'mixed') { expect(field.answer[0], context).toBeGreaterThan(0); expect(field.answer[1], context).toBeLessThan(field.answer[2]); }
+        if (field.kind === 'mixed') { if (!field.maybeWhole) expect(field.answer[0], context).toBeGreaterThan(0); expect(field.answer[1], context).toBeGreaterThan(0); expect(field.answer[1], context).toBeLessThan(field.answer[2]); }
         if (field.kind === 'frac') { expect(field.answer[0], context).toBeGreaterThan(0); expect(field.answer[1], context).toBeGreaterThan(1 - (task.prompt.includes('odwrotność') ? 1 : 0)); }
       }
       const all = [task.prompt, task.hint, ...task.steps.flatMap((step) => [step.label, step.text])].join(' ');
@@ -120,6 +156,26 @@ describe('lekcje 3–12: każde zadanie', () => {
     expect(relations, 'test ma co sprawdzać').toBeGreaterThan(500);
   });
 
+  it('„Tu jest błąd” wskazuje krok, w którym stoi odpowiedź', () => {
+    for (const type of TYPES.filter((name) => !name.startsWith('ulamki-l12'))) for (const task of tasks(type)) for (const field of task.fields) {
+      expect(task.steps[field.step]!.text, `${type}: ${task.prompt}, pole ${field.label}`).toContain(answerText(field));
+    }
+  });
+
+  it('razy i przez 10, 100, 1000: liczba miejsc i kierunek przesunięcia przecinka', () => {
+    let count = 0;
+    for (const task of tasks('ulamki-l10-2')) {
+      const match = task.prompt.match(/ ([·:]) (10+)$/), moved = task.steps[0]!.text.match(/przesuwasz o (\d) \S+ w (prawo|lewo)/);
+      expect(!!match, task.prompt).toBe(!!moved);
+      if (!match || !moved) continue;
+      count++;
+      expect(Number(moved[1]), task.prompt).toBe(match[2]!.length - 1);
+      expect(moved[2], task.prompt).toBe(match[1] === '·' ? 'prawo' : 'lewo');
+      expect(task.hint, task.prompt).toContain(`w ${moved[2]}`);
+    }
+    expect(count).toBeGreaterThan(200);
+  });
+
   it('wynik w najprostszej postaci jest nieskracalny', () => {
     let count = 0;
     for (const type of TYPES) for (const task of tasks(type)) {
@@ -129,7 +185,8 @@ describe('lekcje 3–12: każde zadanie', () => {
       count++;
       const [n, d] = field.kind === 'frac' ? field.answer : [field.answer[1], field.answer[2]];
       expect(gcd(BigInt(n), BigInt(d)), task.prompt).toBe(1n);
-      if (/najprostszej postaci/.test(task.prompt) && field.kind === 'frac') expect(n, task.prompt).toBeLessThan(d);
+      // Kształt pola nie może zdradzać, czy wynik jest większy od 1.
+      if (/najprostszej postaci/.test(task.prompt)) expect(field, task.prompt).toMatchObject({ kind: 'mixed', maybeWhole: true });
     }
     expect(count).toBeGreaterThan(5000);
   });
@@ -194,19 +251,18 @@ describe('lekcje 3–10: zadania liczone z treści polecenia', () => {
         same(f, x, task.prompt); same(g, y, task.prompt);
       } else {
         const total = BigInt(task.prompt.match(/(?:na|ma) (\d+) /)![1]!), part = parseNumber(task.prompt.match(/\{\{\d+\/\d+\}\}/)![0]);
-        same(fieldValue(task.fields[1]!), [total * part[0], part[1]], task.prompt);
-        expect(fieldValue(task.fields[0]!)[1]).toBe(total);
+        expect(task.fields).toHaveLength(1);
+        same(fieldValue(task.fields[0]!), [total * part[0], part[1]], task.prompt);
       }
     }
   });
 
   it('lekcja 4, poziom 3: część całości i liczba mieszana', () => {
     for (const task of tasks('ulamki-l4-3')) {
-      const [x, y] = task.fields.map(fieldValue) as [Q, Q];
-      same(x, y, task.prompt);
-      const given = numbers(task.prompt);
-      if (task.prompt.startsWith('Skróć')) same(x, parseNumber(given[0]!), task.prompt);
-      else expect(x, task.prompt).toEqual([BigInt(given[1]!), BigInt(given[0]!)]);
+      const given = numbers(task.prompt), story = !task.prompt.startsWith('Skróć');
+      const expected: Q = story ? [BigInt(given[1]!), BigInt(given[0]!)] : parseNumber(given[0]!);
+      expect(task.fields).toHaveLength(story ? 1 : 2);
+      for (const field of task.fields) same(fieldValue(field), expected, task.prompt);
     }
   });
 
@@ -227,7 +283,12 @@ describe('lekcje 3–10: zadania liczone z treści polecenia', () => {
   it('lekcja 6: zamiany nie zmieniają wartości', () => {
     for (const type of ['ulamki-l6-1', 'ulamki-l6-2', 'ulamki-l6-3']) for (const task of tasks(type)) {
       if (!task.prompt.startsWith('Za')) continue;
-      same(fieldValue(task.fields[0]!), parseNumber(task.prompt.split(': ')[1]!), task.prompt);
+      const source = task.prompt.split(': ')[1]!, field = task.fields[0]!;
+      same(fieldValue(field), parseNumber(source), task.prompt);
+      if (type === 'ulamki-l6-1' && field.kind === 'frac') {
+        expect(field.answer[1], task.prompt).toBe(10 ** source.split(',')[1]!.length);
+        expect(checkField(field, field.answer.map((value) => String(value * 10))).ok, task.prompt).toBe(field.answer[1] < 1000);
+      }
     }
   });
 
@@ -235,6 +296,7 @@ describe('lekcje 3–10: zadania liczone z treści polecenia', () => {
     for (const task of tasks('ulamki-l7-3')) {
       if (task.prompt.startsWith('Oblicz')) continue;
       const [x, y] = numbers(task.prompt).map(parseNumber) as [Q, Q];
+      for (const [, d] of [x, y]) expect([2n, 4n, 5n, 8n, 10n], task.prompt).toContain(d);
       same(fieldValue(task.fields[0]!), OPS[/to razem/.test(task.prompt) ? '+' : '−']!(x, y), task.prompt);
     }
   });
@@ -263,8 +325,8 @@ describe('lekcje 3–10: zadania liczone z treści polecenia', () => {
       if (task.prompt.includes('banknotem')) {
         seen.shopping++;
         const total = OPS['·']!(v[0]!, v[1]!);
-        same(fieldValue(task.fields[0]!), total, task.prompt);
-        same(fieldValue(task.fields[1]!), OPS['−']!(v[2]!, total), task.prompt);
+        expect(task.fields).toHaveLength(1);
+        same(fieldValue(task.fields[0]!), OPS['−']!(v[2]!, total), task.prompt);
         expect(task.prompt).not.toMatch(/ [234] (zeszytów|soków|długopisów|bułek)| [56] (zeszyty|soki|długopisy|bułki)/);
       } else if (task.prompt.includes('za kilogram')) { seen.weight++; same(fieldValue(task.fields[0]!), OPS['·']!(v[0]!, v[1]!), task.prompt); }
       else { seen.portions++; same(fieldValue(task.fields[0]!), OPS[':']!(v[0]!, v[1]!), task.prompt); }
@@ -279,8 +341,8 @@ describe('lekcje 3–10: zadania liczone z treści polecenia', () => {
       count++;
       const [sum, first, second] = numbers(task.prompt).map(parseNumber) as [Q, Q, Q];
       const left = OPS['−']!(sum, OPS['·']!(sum, first));
-      same(fieldValue(task.fields[0]!), left, task.prompt);
-      same(fieldValue(task.fields[1]!), OPS['−']!(left, OPS['·']!(left, second)), task.prompt);
+      expect(task.fields).toHaveLength(1);
+      same(fieldValue(task.fields[0]!), OPS['−']!(left, OPS['·']!(left, second)), task.prompt);
     }
     expect(count).toBeGreaterThan(100);
   });
@@ -317,10 +379,45 @@ describe('pola', () => {
     const mixed = { kind: 'mixed' as const, label: 'x', answer: [1, 1, 2] as [number, number, number], step: 0 };
     expect(checkField(mixed, ['1', '2', '4']).sameValue).toBe(true);
   });
+  it('puste okienko całości znaczy 0', () => {
+    const below = { kind: 'mixed' as const, label: 'x', answer: [0, 3, 4] as [number, number, number], step: 0, maybeWhole: true as const };
+    for (const good of [['', '3', '4'], ['0', '3', '4']]) expect(checkField(below, good).ok).toBe(true);
+    expect(checkField(below, ['', '6', '8'])).toMatchObject({ ok: false, sameValue: true });
+    expect(checkField(below, ['1', '3', '4'])).toMatchObject({ ok: false, parts: [false, true, true] });
+    const above = { ...below, answer: [1, 3, 4] as [number, number, number] };
+    expect(checkField(above, ['', '7', '4'])).toMatchObject({ ok: false, sameValue: true });
+    expect(checkField(above, ['', '3', '4']).sameValue).toBeUndefined();
+    expect(checkField(above, ['', '', '']).ok).toBe(false);
+  });
+  it('mianownik 10, 100 albo 1000: uznany każdy przy dobrej wartości', () => {
+    const field = { kind: 'frac' as const, label: 'x', answer: [9, 10] as [number, number], step: 0, denominators: [10, 100, 1000] };
+    for (const good of [['9', '10'], ['90', '100'], ['900', '1000']]) expect(checkField(field, good)).toMatchObject({ ok: true, parts: [true, true] });
+    expect(checkField(field, ['18', '20'])).toMatchObject({ ok: false, sameValue: true });
+    expect(checkField(field, ['9', '100']).ok).toBe(false);
+  });
+  it('spacja oddzielająca tysiące jest uznana, spacja w środku liczby nie', () => {
+    const dec = { kind: 'dec' as const, label: 'x', answer: '19500', step: 0 }, num = { kind: 'num' as const, label: 'x', answer: 1200, step: 0 };
+    for (const good of ['19500', '19 500', '19\u00a0500', '19 500,0']) expect(checkField(dec, [good]).ok, good).toBe(true);
+    for (const bad of ['1 9500', '195 00', '19 5000']) expect(checkField(dec, [bad]).ok, bad).toBe(false);
+    expect(checkField(num, ['1 200']).ok).toBe(true);
+    expect(checkField({ ...num, answer: 12 }, ['1 2']).ok).toBe(false);
+  });
+  it('komunikat: dobra wartość w złym zapisie to nie „Wszystko źle”, a zła wartość tak', () => {
+    const three = { kind: 'frac' as const, label: 'x', answer: [3, 4] as [number, number], step: 0 };
+    const message = (...answers: string[][]) => renderToStaticMarkup(createElement(VerdictView, { verdict: verdictForFields(answers.map((values) => checkField(three, values))) }));
+    expect(message(['3', '4'])).toContain('Dobrze!');
+    expect(message(['6', '8'])).toContain('Wartość jest dobra');
+    expect(message(['6', '8'], ['3', '4'])).toContain('Wartość jest dobra');
+    expect(message(['2', '4'])).toContain('Wszystko źle');
+    expect(message(['2', '4'], ['1', '4'])).toContain('Wszystko źle');
+    expect(message(['6', '8'], ['1', '4'])).toContain('Część odpowiedzi ma dobrą wartość');
+    expect(message(['3', '4'], ['1', '4'])).toContain('1 z 2 dobrze');
+  });
   it('„Sprawdź się” każdej lekcji: równości prawdziwe, odpowiedzi uznane, pola się rysują', () => {
     for (const task of CHECKS) {
-      for (const step of task.steps) checkRelations(step.text, task.type);
+      for (const step of task.steps) { checkRelations(step.text, task.type); checkSentences(step.text, task.type); }
       checkRelations(task.hint, task.type);
+      for (const field of task.fields) if (field.kind !== 'choice') expect(task.steps[field.step]!.text, field.label).toContain(answerText(field));
       for (const field of task.fields) expect(checkField(field, typed(field)).ok).toBe(true);
       const html = renderToStaticMarkup(createElement(CheckTask, { task }));
       expect(html).toContain('Sprawdź rozwiązanie');
@@ -341,5 +438,16 @@ describe('treść lekcji', () => {
       return `{{${a * e}/${b * c}}}`;
     });
     expect(checkRelations(text, name)).toBeGreaterThan(5);
+    checkSentences(source, name);
+  });
+
+  it('lekcja 10: rachunki w słupkach są prawdziwe', () => {
+    const source = SOURCES['../../src/components/lessons/DzialaniaDziesietne.astro']!;
+    const columns = [...source.matchAll(/^const \w+ = '(.*─.*)';/gm)].map((match) => match[1]!.replace(/<\/?b>/g, '').replace(/\\n/g, ' '));
+    expect(columns).toHaveLength(2);
+    for (const column of columns) {
+      const [, a, op, b, result] = column.match(/^\s*([\d,]+)\s+([+−])\s+([\d,]+)\s+─+\s+([\d,]+)$/)!;
+      same(OPS[op!]!(parseNumber(a!), parseNumber(b!)), parseNumber(result!), column);
+    }
   });
 });

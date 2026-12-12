@@ -66,7 +66,7 @@ export function generateLesson4Level2(seed: number): InputTask {
 /** Liczby, przy których „przyjechało 18 z nich” i „zielonych jest 8” brzmią poprawnie (nie 2, 3, 4, 22…). */
 const soundsRight = (count: number) => plural(count, 'one', 'few', 'many') === 'many';
 
-/** Poziom 3: jaka to część (z treścią) oraz skracanie z wyłączeniem całości. */
+/** Poziom 3: jaka to część (z treścią) oraz skracanie z zamianą na liczbę mieszaną. */
 export function generateLesson4Level3(seed: number): InputTask {
   const random = createRandom(seed);
   if (random.int(0, 2) > 0) {
@@ -85,12 +85,9 @@ export function generateLesson4Level3(seed: number): InputTask {
     return {
       type: 'ulamki-l4-3', seed,
       prompt: `${scenes[scene]!} Skróć ułamek do nieskracalnego.`,
-      fields: [
-        { kind: 'frac', label: 'Przed skróceniem', answer: [count, total], step: 0 },
-        { kind: 'frac', label: 'Po skróceniu', answer: [a, b], step: 1 },
-      ],
+      fields: [{ kind: 'frac', label: 'Ułamek', answer: [a, b], step: 1 }],
       steps: [
-        { label: 'Zapisz, jaka to część', text: `Wszystkich jest ${total}, to mianownik. Pytanie jest o ${count}, to licznik: ${fr(count, total)}.` },
+        { label: 'Zapisz, jaka to część', text: `Wszystkich jest ${total}, to mianownik. Pytanie dotyczy ${count} z nich, więc ${count} to licznik: ${fr(count, total)}.` },
         { label: 'Skróć ułamek', text: `${count} i ${total} dzielisz przez ${g}: ${fr(count, total)} = ${fr(a, b)}.` },
       ],
       hint: `W mianowniku stoi liczba wszystkich, czyli ${total}, a nie to, co zostaje po odjęciu (${total} − ${count} = ${total - count}).`,

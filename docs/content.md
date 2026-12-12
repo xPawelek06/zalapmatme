@@ -65,7 +65,7 @@ Format: **pojęcie**: definicja. Przykład. Nie-przykład.
 - **Ułamek właściwy**: licznik mniejszy od mianownika, np. 3/4 (mniej niż całość). Nie: 5/4.
 - **Ułamek niewłaściwy**: licznik większy od mianownika albo równy, np. 5/4 (więcej niż całość albo dokładnie całość).
 - **Liczba mieszana**: całości i ułamek właściwy razem, np. 1¼ = 1 + 1/4.
-- **Skracanie ułamka**: dzielenie licznika i mianownika przez tę samą liczbę. **Wartość się nie zmienia**, zmienia się tylko zapis: 2/4 = 1/2 (połowa pizzy to wciąż połowa).
+- **Skracanie ułamka**: dzielenie licznika i mianownika przez tę samą liczbę naturalną większą od 1, przez którą obie dzielą się bez reszty. **Wartość się nie zmienia**, zmienia się tylko zapis: 2/4 = 1/2 (połowa pizzy to wciąż połowa).
 - **Rozszerzanie ułamka**: mnożenie licznika i mianownika przez tę samą liczbę; wartość też się nie zmienia: 1/2 = 3/6.
 - **Wspólny mianownik**: taki sam mianownik dwóch ułamków, otrzymany przez rozszerzanie. Np. 1/2 i 1/3 → 3/6 i 2/6.
 - **NWW (najmniejsza wspólna wielokrotność)**: najmniejsza liczba, która dzieli się bez reszty przez obie liczby. NWW(4, 6) = 12. Nie 24: ona też się dzieli, ale nie jest najmniejsza.
@@ -219,8 +219,11 @@ Treść lekcji: dosłownie z zatwierdzonej makiety `docs/mockups/ulamki-lekcja-2
 Paweł zlecił resztę działu naraz, bez makiet po kolei („Wiesz już, jaki schemat mamy”). Treść stron: `src/components/lessons/<Nazwa>.astro`, układ według „Schemat każdej lekcji” wyżej. Generatory: `src/generators/ulamki-lekcje/<slug>.ts`.
 
 **Zasady wspólne ćwiczeń:**
-- Pola: na poziomach 1 i 2 tylko wynik. Pola pośrednie tylko tam, gdzie polecenie o nie prosi (Paweł 2026-12-12 o lekcji 2: „daj samo miejsce na wpisanie ułamka”).
-- „Wynik zapisz w najprostszej postaci” = ułamek nieskracalny, a większy od 1 jako liczba mieszana. Definicja jest w lekcji 7.
+- Pola: zwykle tylko wynik. Pola pośrednie tylko tam, gdzie polecenie o nie prosi (Paweł 2026-12-12 o lekcji 2: „daj samo miejsce na wpisanie ułamka”).
+- „Wynik zapisz w najprostszej postaci” = ułamek nieskracalny, a większy od 1 jako liczba mieszana. Definicja jest w lekcji 7. Pole ma wtedy zawsze trzy okienka (puste pierwsze = 0), bo sam kształt pola zdradzałby, czy wynik jest większy od 1 (review 4f).
+- Przy „zapisz jako ułamek o mianowniku 10, 100 albo 1000” uznany jest każdy z tych mianowników, który daje dobrą wartość.
+- Skracanie w krokach zapisujesz działaniami („9 : 3 = 3 i 3 : 3 = 1”), nie słowem „zostaje”, bo kojarzy się z resztą. „Zamień na liczbę mieszaną” zamiast „wyłącz całości” (drugą nazwę podaje lekcja 7).
+- W zadaniach z miarami (m, km, kg, l) w lekcji 7 mianowniki 2, 4, 5, 8, 10.
 - Dobra wartość w innej postaci (6/8 zamiast 3/4) nie jest uznana, ale uczeń dostaje osobny komunikat: „Wartość jest dobra, ale zapis nie jest taki, jak w poleceniu.”
 - Ułamek dziesiętny: przecinek albo kropka, zera na końcu bez znaczenia (0,5 = 0.5 = 0,50).
 - Mianowniki w lekcjach 5, 7, 8, 9 do 36.

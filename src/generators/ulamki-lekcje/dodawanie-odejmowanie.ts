@@ -2,7 +2,7 @@
 import { lcm } from '../../lib/fraction';
 import { createRandom, type RandomSource } from '../../lib/random';
 import type { InputStep, InputTask } from '../input-task';
-import { commonDenominatorStep, drawUntil, expandText, fr, MAX_DENOMINATOR, mx, type Pair, pick, pickPerson, properFraction, reduce, resultField, simplifySteps, SIMPLEST } from './shared';
+import { commonDenominatorStep, coprimeBelow, drawUntil, expandText, fr, MAX_DENOMINATOR, mx, type Pair, pick, pickPerson, properFraction, reduce, resultField, simplifySteps, SIMPLEST } from './shared';
 
 /** Poziom 1: ten sam mianownik, wynik mniejszy od 1. */
 export function generateLesson7Level1(seed: number): InputTask {
@@ -78,7 +78,7 @@ function mixedSteps(x: Mixed, y: Mixed, plus: boolean): { steps: InputStep[]; n:
     steps.push({ label: 'Dodaj całości i ułamki osobno', text: `Całości: ${x.w} + ${y.w} = ${w}. Ułamki: ${fr(a, common)} + ${fr(b, common)} = ${fr(r, common)}.` });
     if (r > common) {
       r -= common;
-      steps.push({ label: 'Wyłącz całość z ułamka', text: `${fr(r + common, common)} = ${mx(1, r, common)}, więc ${w} + ${mx(1, r, common)} = ${mx(w + 1, r, common)}.` });
+      steps.push({ label: 'Zamień ułamek na liczbę mieszaną', text: `${fr(r + common, common)} = ${mx(1, r, common)}, więc ${w} + ${mx(1, r, common)} = ${mx(w + 1, r, common)}.` });
       w += 1;
     }
     steps.push(finalStep(w, r, common));
@@ -96,12 +96,18 @@ function mixedSteps(x: Mixed, y: Mixed, plus: boolean): { steps: InputStep[]; n:
   return { steps, n: rest * common + r, common };
 }
 
-function drawMixed(random: RandomSource, plus: boolean): [Mixed, Mixed] {
-  const one = (): Mixed => { const [r, d] = properFraction(random, 2, 12); return { w: random.int(1, 5), r, d }; };
+/** Mianowniki, które zdarzają się przy metrach, kilogramach i litrach (bez siódmych czy jedenastych części). */
+const MEASURE_DENOMINATORS = [2, 4, 5, 8, 10];
+
+function drawMixed(random: RandomSource, plus: boolean, story: boolean): [Mixed, Mixed] {
+  const one = (): Mixed => {
+    const d = story ? pick(random, MEASURE_DENOMINATORS) : random.int(2, 12);
+    return { w: random.int(1, 5), r: coprimeBelow(random, d), d };
+  };
   return drawUntil<[Mixed, Mixed]>(() => [one(), one()], ([x, y]) => {
     const common = lcm(x.d, y.d), a = (x.w * x.d + x.r) * common / x.d, b = (y.w * y.d + y.r) * common / y.d;
     const n = plus ? a + b : a - b;
-    return common <= 24 && n > 0 && n % common !== 0;
+    return common <= (story ? 20 : 24) && n > 0 && n % common !== 0;
   }, plus ? [{ w: 2, r: 1, d: 2 }, { w: 1, r: 3, d: 4 }] : [{ w: 3, r: 1, d: 4 }, { w: 1, r: 1, d: 2 }]);
 }
 
@@ -109,15 +115,15 @@ function drawMixed(random: RandomSource, plus: boolean): [Mixed, Mixed] {
 export function generateLesson7Level3(seed: number): InputTask {
   const random = createRandom(seed);
   const plus = random.int(0, 1) === 0, story = random.int(0, 1) === 0;
-  const [x, y] = drawMixed(random, plus);
+  const [x, y] = drawMixed(random, plus, story);
   const { steps, n, common } = mixedSteps(x, y, plus);
   const A = mx(x.w, x.r, x.d), B = mx(y.w, y.r, y.d);
   const { name, she } = pickPerson(random);
   const walked = she ? 'przeszła' : 'przeszedł';
   const prompt = !story ? `Oblicz: ${A} ${plus ? '+' : '−'} ${B}.` : pick(random, plus ? [
-    `Mama kupiła ${A} kg jabłek i ${B} kg gruszek. Ile kilogramów owoców to razem?`,
-    `${name} ${walked} rano ${A} km, a po południu ${B} km. Ile kilometrów to razem?`,
-    `W jednym dzbanku jest ${A} litra soku, a w drugim ${B} litra. Ile litrów to razem?`,
+    `Mama kupiła ${A} kg jabłek i ${B} kg gruszek. Ile to razem kilogramów owoców?`,
+    `${name} ${walked} rano ${A} km, a po południu ${B} km. Ile to razem kilometrów?`,
+    `W jednym dzbanku jest ${A} litra soku, a w drugim ${B} litra. Ile to razem litrów?`,
   ] : [
     `Deska ma ${A} m długości. Odcięto z niej ${B} m. Ile metrów zostało?`,
     `Trasa ma ${A} km. ${name} ${walked} już ${B} km. Ile kilometrów zostało?`,
@@ -129,7 +135,7 @@ export function generateLesson7Level3(seed: number): InputTask {
     fields: [resultField('Wynik', n, common, steps.length - 1)],
     steps,
     hint: plus
-      ? `Całości dodajesz do całości: ${x.w} + ${y.w} = ${x.w + y.w}, a ułamki do ułamków. Gdy ułamek wyjdzie większy od 1, wyłączasz z niego jeszcze jedną całość.`
+      ? `Całości dodajesz do całości: ${x.w} + ${y.w} = ${x.w + y.w}, a ułamki do ułamków. Gdy ułamek wyjdzie większy od 1, zamieniasz go na liczbę mieszaną i dodajesz do całości.`
       : `Od ${A} odejmujesz i całości, i ułamek, czyli ${y.w} oraz ${fr(y.r, y.d)}. Gdy ułamka jest za mało, rozmieniasz jedną całość.`,
   };
 }
@@ -139,8 +145,8 @@ export const lesson7Check: InputTask = {
   type: 'ulamki-l7-sprawdz', seed: 0,
   prompt: 'Oblicz {{1/2}} + {{1/3}} oraz {{5/6}} − {{1/3}}. Wyniki zapisz w najprostszej postaci.',
   fields: [
-    { kind: 'frac', label: 'Suma', answer: [5, 6], step: 0 },
-    { kind: 'frac', label: 'Różnica', answer: [1, 2], step: 1 },
+    resultField('Suma', 5, 6, 0),
+    resultField('Różnica', 1, 2, 1),
   ],
   steps: [
     { label: 'Dodaj', text: 'Wspólny mianownik to 6: {{1/2}} + {{1/3}} = {{3/6}} + {{2/6}} = {{5/6}}.' },

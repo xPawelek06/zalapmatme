@@ -113,7 +113,7 @@ Odbiór Pawła 2026-12-11: 4c i 5 nieodebrane. Decyzje Pawła:
 - [x] Po 3 poziomy ćwiczeń, każdy z innym rodzajem zadań.
 - [x] Pole na ułamek dziesiętny, komunikat „Wartość jest dobra…”.
 - [x] `npm run check` przechodzi.
-- [ ] Review (Codex, `docs/goals.md`, „Review 4f”).
+- [x] Review (Claude Code w osobnej sesji, `docs/raporty/review-4f.md`): 6 poważnych i 15 drobnych uwag, wszystkie poprawione 2026-12-12.
 - [ ] Odbiór Pawła, merge `etap-4e` i `etap-4f` do `main`.
 
 ### Etap 5: Potęgi

@@ -95,7 +95,7 @@ function whoHasMore(seed: number, random: RandomSource): InputTask {
     steps: [
       commonDenominatorStep([d1, d2]),
       { label: 'Rozszerz ułamki', text: `${expandText(p, d1, common)} ${expandText(q, d2, common)}` },
-      { label: 'Porównaj liczniki', text: `${a} ${sign(a, b)} ${b}, więc więcej: ${more}.` },
+      { label: 'Porównaj liczniki', text: `${a} ${sign(a, b)} ${b}, więc większy ułamek ma ${more}.` },
     ],
     hint: `Liczniki porównujesz dopiero przy wspólnym mianowniku ${common}. Same ${p} i ${q} nic nie mówią, bo kawałki mają różną wielkość.`,
   };
