@@ -1,16 +1,9 @@
 // Lekcja 2 działu Ułamki: „Ułamki właściwe, niewłaściwe i liczby mieszane”.
 // Specyfikacja: docs/content.md („Lekcja 2”), wygląd: docs/mockups/ulamki-lekcja-2.html.
 import { fractionWords, plural } from '../../lib/fraction-words';
-import { gcd } from '../../lib/fraction';
-import { createRandom, type RandomSource } from '../../lib/random';
-
-/** Licznik części ułamkowej nieskracalny z mianownikiem (skracanie jest dopiero w lekcji 4). */
-function coprimeBelow(random: RandomSource, d: number): number {
-  let r: number;
-  do { r = random.int(1, d - 1); } while (gcd(r, d) !== 1);
-  return r;
-}
+import { createRandom } from '../../lib/random';
 import type { InputTask } from '../input-task';
+import { coprimeBelow, PEOPLE } from './shared';
 
 /** Liczba mieszana słowami, np. „dwa i trzy czwarte” (część całkowita do 12). */
 const WHOLE_WORDS = ['zero', 'jeden', 'dwa', 'trzy', 'cztery', 'pięć', 'sześć', 'siedem', 'osiem', 'dziewięć', 'dziesięć', 'jedenaście', 'dwanaście'];
@@ -87,7 +80,6 @@ export function generateLesson2Level2(seed: number): InputTask {
   };
 }
 
-const PEOPLE: [string, 'm' | 'f'][] = [['Tomek', 'm'], ['Ola', 'f'], ['Kuba', 'm'], ['Zosia', 'f'], ['Bartek', 'm'], ['Kasia', 'f']];
 const pieces = (count: number) => `${count} ${plural(count, 'kawałek', 'kawałki', 'kawałków')}`;
 const PIZZA_PARTS = [4, 6, 8, 10, 12];
 

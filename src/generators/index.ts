@@ -9,6 +9,15 @@ import { generateLevel2 as generatePowersLevel2 } from './potegi/level2';
 import { generateLevel3 as generatePowersLevel3 } from './potegi/level3';
 import { generateLesson1Level1, generateLesson1Level2, generateLesson1Level3 } from './ulamki-lekcje/czym-jest-ulamek';
 import { generateLesson2Level1, generateLesson2Level2, generateLesson2Level3 } from './ulamki-lekcje/wlasciwe-niewlasciwe-mieszane';
+import { generateLesson3Level1, generateLesson3Level2, generateLesson3Level3 } from './ulamki-lekcje/rozszerzanie';
+import { generateLesson4Level1, generateLesson4Level2, generateLesson4Level3 } from './ulamki-lekcje/skracanie';
+import { generateLesson5Level1, generateLesson5Level2, generateLesson5Level3 } from './ulamki-lekcje/porownywanie';
+import { generateLesson6Level1, generateLesson6Level2, generateLesson6Level3 } from './ulamki-lekcje/ulamki-dziesietne';
+import { generateLesson7Level1, generateLesson7Level2, generateLesson7Level3 } from './ulamki-lekcje/dodawanie-odejmowanie';
+import { generateLesson8Level1, generateLesson8Level2, generateLesson8Level3 } from './ulamki-lekcje/mnozenie';
+import { generateLesson9Level1, generateLesson9Level2, generateLesson9Level3 } from './ulamki-lekcje/dzielenie';
+import { generateLesson10Level1, generateLesson10Level2, generateLesson10Level3 } from './ulamki-lekcje/dzialania-dziesietne';
+import { generateLesson12Level1, generateLesson12Level2, generateLesson12Level3 } from './ulamki-lekcje/wszystko-naraz';
 import type { InputGenerator, InputTask } from './input-task';
 import type { Answer } from '../lib/answers';
 import type { StepVisual } from './visual';
@@ -56,6 +65,33 @@ export const inputGenerators: Record<string, InputGenerator> = {
   'ulamki-l2-1': generateLesson2Level1,
   'ulamki-l2-2': generateLesson2Level2,
   'ulamki-l2-3': generateLesson2Level3,
+  'ulamki-l3-1': generateLesson3Level1,
+  'ulamki-l3-2': generateLesson3Level2,
+  'ulamki-l3-3': generateLesson3Level3,
+  'ulamki-l4-1': generateLesson4Level1,
+  'ulamki-l4-2': generateLesson4Level2,
+  'ulamki-l4-3': generateLesson4Level3,
+  'ulamki-l5-1': generateLesson5Level1,
+  'ulamki-l5-2': generateLesson5Level2,
+  'ulamki-l5-3': generateLesson5Level3,
+  'ulamki-l6-1': generateLesson6Level1,
+  'ulamki-l6-2': generateLesson6Level2,
+  'ulamki-l6-3': generateLesson6Level3,
+  'ulamki-l7-1': generateLesson7Level1,
+  'ulamki-l7-2': generateLesson7Level2,
+  'ulamki-l7-3': generateLesson7Level3,
+  'ulamki-l8-1': generateLesson8Level1,
+  'ulamki-l8-2': generateLesson8Level2,
+  'ulamki-l8-3': generateLesson8Level3,
+  'ulamki-l9-1': generateLesson9Level1,
+  'ulamki-l9-2': generateLesson9Level2,
+  'ulamki-l9-3': generateLesson9Level3,
+  'ulamki-l10-1': generateLesson10Level1,
+  'ulamki-l10-2': generateLesson10Level2,
+  'ulamki-l10-3': generateLesson10Level3,
+  'ulamki-l12-1': generateLesson12Level1,
+  'ulamki-l12-2': generateLesson12Level2,
+  'ulamki-l12-3': generateLesson12Level3,
 };
 
 export function generateInputTask(type: string, seed: number): InputTask {
