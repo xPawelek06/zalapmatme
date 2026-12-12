@@ -215,6 +215,30 @@ Treść lekcji: dosłownie z zatwierdzonej makiety `docs/mockups/ulamki-lekcja-2
 - Liczby mieszane w treści zadań mają nieskracalną część ułamkową (np. bez „1 6/8”), bo skracanie jest w lekcji 4. Wyniki mogą być nieskrócone (np. zostało 24/12 pizzy), bo to liczba kawałków.
 - Odmiana po liczbie przez `plural` (`src/lib/fraction-words.ts`): „4 kawałki”, „5 kawałków”. Przy okazji poprawione w lekcji 1: „na 4 równe kawałki” zamiast „na 4 równych kawałków”.
 
+### Lekcje 3–10 i 12 (Etap 4f, 2026-12-12)
+Paweł zlecił resztę działu naraz, bez makiet po kolei („Wiesz już, jaki schemat mamy”). Treść stron: `src/components/lessons/<Nazwa>.astro`, układ według „Schemat każdej lekcji” wyżej. Generatory: `src/generators/ulamki-lekcje/<slug>.ts`.
+
+**Zasady wspólne ćwiczeń:**
+- Pola: na poziomach 1 i 2 tylko wynik. Pola pośrednie tylko tam, gdzie polecenie o nie prosi (Paweł 2026-12-12 o lekcji 2: „daj samo miejsce na wpisanie ułamka”).
+- „Wynik zapisz w najprostszej postaci” = ułamek nieskracalny, a większy od 1 jako liczba mieszana. Definicja jest w lekcji 7.
+- Dobra wartość w innej postaci (6/8 zamiast 3/4) nie jest uznana, ale uczeń dostaje osobny komunikat: „Wartość jest dobra, ale zapis nie jest taki, jak w poleceniu.”
+- Ułamek dziesiętny: przecinek albo kropka, zera na końcu bez znaczenia (0,5 = 0.5 = 0,50).
+- Mianowniki w lekcjach 5, 7, 8, 9 do 36.
+
+| Lekcja | Poziom 1 | Poziom 2 | Poziom 3 |
+|---|---|---|---|
+| 3 `rozszerzanie` | rozszerz przez podaną liczbę | rozszerz do podanego mianownika albo licznika | dwa ułamki do najmniejszego wspólnego mianownika; z treścią (czekolada, pizza, parking) |
+| 4 `skracanie` | skróć przez podaną liczbę | skróć do nieskracalnego | z treścią „jaka to część” (klasa, książka, jabłka); niewłaściwy: skróć i zamień na liczbę mieszaną |
+| 5 `porownywanie` | ten sam mianownik albo ten sam licznik | różne mianowniki (też równe ułamki) | ustaw trzy ułamki; liczba mieszana i ułamek niewłaściwy; z treścią „kto więcej” |
+| 6 `ulamki-dziesietne` | zapis z kreską ↔ z przecinkiem przy mianowniku 10, 100, 1000 | zamiany z rozszerzaniem i skracaniem | liczby mieszane; ustaw trzy liczby; z treścią zwykły kontra dziesiętny |
+| 7 `dodawanie-odejmowanie` | ten sam mianownik | różne mianowniki | liczby mieszane, rozmienianie całości, z treścią |
+| 8 `mnozenie` | ułamek razy ułamek bez skracania, liczba razy ułamek | skracanie na krzyż | liczby mieszane; ułamek z liczby, też z treścią |
+| 9 `dzielenie` | odwrotność | ułamek : ułamek, ułamek : liczba, liczba : ułamek | liczby mieszane; z treścią „ile razy się mieści” |
+| 10 `dzialania-dziesietne` | dodawanie i odejmowanie | mnożenie, dzielenie, razy i przez 10, 100, 1000 | z treścią: zakupy na wagę, reszta, „ile razy się mieści” |
+| 12 `wszystko-naraz` | poziom 1 z lekcji 1–10 | poziom 2 z lekcji 1–10 | poziom 3 z lekcji 1–10 oraz zwykłe i dziesiętne w jednym zadaniu |
+
+Lekcja 12 nie losuje zadań z lekcji 11, bo tamte mają inny wygląd (ścieżka z wyborem działania).
+
 ## Temat: Ułamki (`ulamki`, klasa 7, dział „Liczby i działania”)
 
 **Wszystkie poziomy:** ścieżka 6 stopni: 1 liczby mieszane → ułamki niewłaściwe, 2 potęgi, 3 dzielenie → mnożenie przez odwrotność, 4 mnożenie (najpierw na krzyż), 5 dodawanie i odejmowanie od lewej (wspólny mianownik), 6 wynik (skróć, wyłącz całości). Kroki idą po ścieżce, stopnie, których w zadaniu nie ma, pomijasz. Zdania i adnotacje każdego rodzaju kroku dosłownie według mockupu `ulamki-sciezka.html` (liczby z zadania):
