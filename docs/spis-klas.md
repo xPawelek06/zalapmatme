@@ -31,5 +31,5 @@ Klasy 4–8 porównane z programami innych wydawnictw (podstawa 2017):
 - Pole powierzchni i objętość graniastosłupa: 7–8 (podstawa), choć część podręczników zaczyna w klasie 6. W 4–6 jest tylko prostopadłościan.
 - Układ współrzędnych i średnia: na razie 7–8. Nowa podstawa (2026) daje zaznaczanie punktów i średnią do bloku 4–6. Przenieść, gdy wejdzie do klas 5 i 6.
 
-## Do uzupełnienia
-- Zerówka: nowa podstawa wymaga też nazw pór roku, dni tygodnia i miesięcy, ważenia, powtarzalnych wzorów i symetrii. W programie GWO z 2017 nie ma tego w części matematycznej.
+## Zerówka
+Program GWO jest do podstawy z 2017. Według podstawy z 2026 (obszar matematyczny) dopisane 2026-12-13, tytuły nasze: dział „Kalendarz i czas”, ważenie, sortowanie według dwóch cech, koło, powtarzalne wzory, symetria, liczby wokół nas.
