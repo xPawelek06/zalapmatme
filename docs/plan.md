@@ -98,21 +98,47 @@ Odbiór Pawła 2026-12-11: 4c i 5 nieodebrane. Decyzje Pawła:
 - [ ] Review Codexa (`docs/goals.md`, „Review 4d”)
 - [ ] Odbiór Pawła w przeglądarce (dopiero potem lekcja 2)
 
+### Etap 4e: Ułamki, lekcja 2 (2026-12-11, zrobił Claude Code, raport `docs/raporty/etap-4e.md`)
+- [x] Makieta `docs/mockups/ulamki-lekcja-2.html` zatwierdzona przez Pawła (poprawki: „Na co uważać” z łapką, jaśniejsza uwaga o mianowniku)
+- [x] Lekcja 2 „Ułamki właściwe, niewłaściwe i liczby mieszane”, ćwiczenia `ulamki-l2-1…3`, nowe pola: liczba mieszana i wybór
+- [x] Ramka „Na co uważać” z łapką wszędzie (lekcje, zadania z polami, ćwiczenia tematów)
+- [x] Testy niezależne `tests/generators/lekcja2.test.ts`
+- [x] **Zrobione 2026-12-12 (uwaga Pawła 2026-12-11):** poziom 2 ma mieć same zadania „Zamień na liczbę mieszaną” (bez „albo całkowitą” i bez przypadku z resztą 0). Powód: przy reszcie 0 po samych polach (bez okienek ułamka) widać, że wynik będzie całkowity, więc zadanie podpowiada odpowiedź. Polecenie zawsze „Zamień na liczbę mieszaną: n/d”, pola zawsze „Wynik dzielenia”, „Reszta”, „Liczba mieszana”. Druga połowa poziomu 2 („Zamień na ułamek niewłaściwy”) zostaje. Poprawić też `docs/content.md` (Ćwiczenia lekcji 2) i test poziomu 2.
+- [ ] Odbiór Pawła w przeglądarce (reszta lekcji 2 odebrana 2026-12-11: OK)
+- [ ] Review Codexa (wąski goal, tylko czytanie plików)
+
+### Etap 4f: Ułamki, lekcje 3–10 i 12 (2026-12-12, zrobił Claude Code, raport `docs/raporty/etap-4f.md`)
+- [x] Lekcja 2, poziom 2: przy zamianie na ułamek niewłaściwy tylko pole na ułamek.
+- [x] Strony lekcji 3, 4, 5, 6, 7, 8, 9, 10, 12 według schematu lekcji.
+- [x] Po 3 poziomy ćwiczeń, każdy z innym rodzajem zadań.
+- [x] Pole na ułamek dziesiętny, komunikat „Wartość jest dobra…”.
+- [x] `npm run check` przechodzi.
+- [x] Review (Claude Code w osobnej sesji, `docs/raporty/review-4f.md`): 6 poważnych i 15 drobnych uwag, wszystkie poprawione 2026-12-12.
+- [ ] Odbiór Pawła, merge `etap-4e` i `etap-4f` do `main`.
+
 ### Etap 5: Potęgi
-Stan: zrobiony przez Claude Code 2026-12-10, **nieodebrany 2026-12-11, wstrzymany do końca działu Ułamki** (raport `docs/raporty/etap-5.md`). Potem potęgi przerabiamy schematem z ułamków (dział z lekcjami). Uwagi Pawła z odbioru:
+Stan: zrobiony przez Claude Code 2026-12-10, nieodebrany 2026-12-11 (raport `docs/raporty/etap-5.md`), przerobiony w Etapie 5b. Uwagi Pawła z odbioru:
 - Na górze wstęp: definicja formalna potęgi, pod nią prostym językiem, rysunek z nazwami „podstawa” i „wykładnik”. Teraz „czym jest potęga” wyjaśnia tylko zakładka przykładu „Wartość potęgi”.
 - −3² i (−3)²: tłumaczyć przez to, przy czym stoi wykładnik: w −3² przy samej trójce, więc potęgujesz 3, a minus zostaje przed wynikiem; w (−3)² przy nawiasie, w którym jest −3, więc potęgujesz −3. Zdanie „różnią się tylko nawiasem” niejasne.
 - Ćwiczenia za łatwe: obecny poziom 3 → poziom 2, obecny 2 → poziom 1, nowy poziom 3 do zaprojektowania (kilka reguł naraz, ułamek i liczba dziesiętna do potęgi, minus z nawiasem w długim działaniu; formy do akceptacji Pawła).
 - Przykłady liczone do końca (2⁵ = 32), gdy wynik ma najwyżej 4 cyfry; większe (3¹²) zostają potęgą. W ćwiczeniach różne polecenia: „Oblicz” albo „Zapisz w postaci jednej potęgi”.
 - Pytania z `docs/pytania.md` (ścieżka potęg, a¹, przekreślanie przy dzieleniu potęg) wracają przy przeróbce.
-- [x] Generatory „Potęgi” poziomy 1–3 wg `docs/content.md` + testy (niezależne liczenie na BigInt)
-- [x] Ścieżka tematu (4 stopnie) i 7 przykładów krok po kroku na stronie `/tematy/potegi/`
-- [ ] Review drugiej sesji i odbiór Pawła
 
-### Etap 6: Pierwiastki
-Stan: do zrobienia
-- [ ] Generatory „Pierwiastki” poziomy 1–3 wg `docs/content.md` + testy
-      (sprawdzenie odwrotne: wynik podniesiony do potęgi daje liczbę spod pierwiastka).
+- [x] Generatory „Potęgi” poziomy 1–3 wg `docs/content.md` + testy (niezależne liczenie na BigInt)
+- [x] Ścieżka tematu (4 stopnie) i 7 przykładów krok po kroku (od Etapu 5b w lekcji „Działania na potęgach”)
+
+### Etap 5b: Potęgi i pierwiastki jako dział z lekcjami (2026-12-13, zrobił Claude Code)
+Zastępuje szkic 12 lekcji z 2026-12-12 i osobny Etap 6 (Pierwiastki). Lista to 10 lekcji ze spisu na stronie głównej.
+- [x] Zapis potęg i pierwiastków w tekstach, pola na potęgę, pierwiastek, notację wykładniczą i liczbę całkowitą.
+- [x] 10 stron lekcji, po 3 poziomy ćwiczeń i „Sprawdź się”.
+- [x] Uwagi Pawła z odbioru Etapu 5 (wyżej) uwzględnione.
+- [x] Playwright (`npm run e2e`) sprawdza sam każdą gotową lekcję z `src/data/topics.ts`, także wszystkie ułamki.
+- [ ] Odbiór Pawła, potem merge do `main`.
+
+### Etap 5c: Zerówka (2026-12-13, zrobił Claude Code)
+- [x] 8 działów i 43 lekcje ze spisu, każda z wyjaśnieniem, zabawą bez ekranu i 3 poziomami zadań obrazkowych.
+- [x] Testy liczące odpowiedzi z rysunku i Playwright dla każdej lekcji (komputer i telefon 360 px).
+- [ ] Odbiór Pawła, potem merge do `main`.
 
 ### Etap 7: Wyjaśnienia (szkice)
 Stan: do zrobienia
@@ -129,7 +155,7 @@ Stan: do zrobienia
 
 ### Etap 8: Publikacja
 Stan: do zrobienia
-- [ ] Workflow GitHub Actions wdrażający build na GitHub Pages (oficjalna metoda z dokumentacji Astro).
+- [x] Workflow GitHub Actions wdrażający build na GitHub Pages (oficjalna metoda z dokumentacji Astro).
 - [ ] Przegląd przed publikacją: brak sekretów i danych osobowych, README aktualne,
       dokumentacja zgodna z kodem, dostępność wg listy z `docs/ui-design.md`.
 - [ ] Raport z listą rzeczy do zrobienia przez Pawła (utworzenie repo na GitHubie, push, włączenie Pages).
@@ -143,6 +169,8 @@ Stan: do zrobienia
 10. „Masz pytanie?”: AI wyjaśnia krok rozwiązania (koszt, limity, osobny backend, moderacja).
 11. Liceum i matura, później studia.
 12. Aplikacja mobilna, uczeń wpisuje własne rozwiązanie, AI wskazuje błąd.
+13. Pasek postępu nauki: osobno dla każdego działu i jeden ogólny dla całej strony (pomysł Pawła, 2026-12-13). Zapis jak w punkcie 9.
+14. Wyszukiwarka na górze strony: wpisujesz temat albo dział i od razu do niego przechodzisz, bez klikania po klasach (pomysł Pawła, 2026-12-13).
 
 ## Otwarte (decyduje Paweł przed etapem 8)
 - Domena (nazwa ustalona 2026-12-09: Załap Matmę, repo `zalapmatme`).

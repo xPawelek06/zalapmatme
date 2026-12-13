@@ -1,7 +1,7 @@
 // Lekcja 1 działu Ułamki: „Czym jest ułamek”. Specyfikacja: docs/content.md, „Ćwiczenia lekcji 1”.
 import { gcd } from '../../lib/fraction';
 import { barSvg, pieSvg } from '../../lib/fraction-pictures';
-import { denominatorForm, denominatorWord, fractionWords, numeratorWords } from '../../lib/fraction-words';
+import { denominatorForm, denominatorWord, equalPieces, fractionWords, numeratorWords } from '../../lib/fraction-words';
 import { createRandom, type RandomSource } from '../../lib/random';
 import type { InputTask } from '../input-task';
 
@@ -157,7 +157,7 @@ export function generateLesson1Level3(seed: number): InputTask {
   const [thing, thingGen] = [['tort', 'tortu'], ['pizzę', 'pizzy'], ['czekoladę', 'czekolady']][random.int(0, 2)]!;
   return {
     type: 'ulamki-l1-3', seed,
-    prompt: `${capitalize(thing)} podzielono na ${d} równych kawałków. Zjedzono ${p}. Jaka część ${thingGen} została?`,
+    prompt: `${capitalize(thing)} podzielono na ${equalPieces(d)}. Zjedzono ${p}. Jaka część ${thingGen} została?`,
     fields: [
       { kind: 'num', label: 'Wszystkich kawałków', answer: d, step: 0 },
       { kind: 'num', label: 'Zostało kawałków', answer: q, step: 1 },

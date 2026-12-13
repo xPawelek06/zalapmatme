@@ -47,9 +47,67 @@ export function barSvg(parts: number, options: PictureOptions = {}): string {
   return `${svg}</svg>`;
 }
 
-/** Ułamek w tekście: „{{3/8}}” zamienia na pionowy ułamek HTML. Reszta tekstu jest escapowana. */
+/** Ułamek HTML (pionowy). */
+export function fractionHtml(n: number | string, d: number | string): string {
+  const plain = (part: number | string) => String(part).replace(/<[^>]+>/g, '');
+  return `<span class="fr" role="math" aria-label="${plain(n)} przez ${plain(d)}"><span>${n}</span><span>${d}</span></span>`;
+}
+
+/** Liczba mieszana HTML, np. 2 i 3/4. */
+export function mixedHtml(whole: number | string, n: number | string, d: number | string): string {
+  return `<span class="mx" role="math" aria-label="${whole} i ${n} przez ${d}">${whole}${fractionHtml(n, d)}</span>`;
+}
+
+// Działanie nie łamie się w połowie: „24 : 8” i „= 3” zostają w jednym wierszu. Tak samo „i 5”, „w 0,4”.
+// Liczbą jest też potęga (3^4, (−2)^3, 10^−4) i pierwiastek (√72, 6√2, √[36 · 2]).
+const NUMBER = String.raw`\d+(?:\u00A0\d{3})*(?:,\d+)?`;
+const OPERAND = String.raw`(?:\(?(?:\{\{[^{}]+\}\}|−?(?:${NUMBER})?[√∛](?:\[[^\]]+\]|${NUMBER})|−?${NUMBER})(?:\^−?[\da-z□]+)?\)?(?:\^−?[\da-z□]+)?)`;
+const EXPRESSION = new RegExp(String.raw`(?:[=<>] )?${OPERAND}(?: [·:+−…] ${OPERAND})*[.,;]?`, 'g');
+const OPEN = '\uE000', CLOSE = '\uE001';
+
+function keepTogether(source: string): string {
+  return source
+    .replace(EXPRESSION, (match) => (/ [·:+−…] |^[=<>] |^[.,;]$/.test(match.replace(/\{\{[^{}]+\}\}/g, '')) ? OPEN + match + CLOSE : match))
+    .replace(/(^|[\s(„])([aiouwz]) (?=\S)/gi, '$1$2\u00A0');
+}
+
+/** Potęgi „3^4”, „10^−4”, „2^{m + n}” i pierwiastki „√72”, „∛[−27]”, „√[36 · 2]” na HTML. */
+function powersAndRoots(html: string): string {
+  const spoken = (inside: string) => inside
+    .replace(/<sup[^>]*aria-label="([^"]+)">.*?<\/sup>/g, ' $1')
+    .replace(/<span class="fr"[^>]*aria-label="([^"]+)"><span>.*?<\/span><span>.*?<\/span><\/span>/g, '$1')
+    .replace(/<[^>]+>/g, '');
+  const root = (sign: string, inside: string) =>
+    `<span class="rt" role="math" aria-label="${sign === '√' ? 'pierwiastek z' : 'pierwiastek sześcienny z'} ${spoken(inside)}"><span class="sg">${sign}</span><span class="rad">${inside}</span></span>`;
+  return html
+    .replace(/\^(?:\{([^{}]+)\}|(−?[\da-z□]+))/g, (_, group: string | undefined, single: string) => `<sup role="math" aria-label="do potęgi ${group ?? single}">${group ?? single}</sup>`)
+    .replace(/([√∛])\[([^\]]+)\]/g, (_, sign: string, inside: string) => root(sign, inside))
+    .replace(/([√∛])(\d+(?:,\d+)?|[a-z])/g, (_, sign: string, inside: string) => root(sign, inside));
+}
+
+/** Ułamek w tekście: „{{3/8}}” zamienia na pionowy ułamek HTML, „{{2 3/8}}” na liczbę mieszaną. Reszta tekstu jest escapowana. */
 export function richText(source: string): string {
-  const escaped = source.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-  return escaped.replace(/\{\{(\d+)\/(\d+)\}\}/g, (_, n: string, d: string) =>
-    `<span class="fr" role="math" aria-label="${n} przez ${d}"><span>${n}</span><span>${d}</span></span>`);
+  const escaped = keepTogether(source).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  return powersAndRoots(escaped.replace(/\{\{(?:(\d+) )?(\d+)\/(\d+)\}\}/g, (_, whole: string | undefined, n: string, d: string) =>
+    whole === undefined ? fractionHtml(n, d) : mixedHtml(whole, n, d)))
+    .replaceAll(OPEN, '<span class="nw">').replaceAll(CLOSE, '</span>');
+}
+
+/** Kilka kół obok siebie: całe koła i jedno z zamalowanymi pierwszymi częściami. */
+export function piesSvg(whole: number, part: number, parts: number, size = 80): string {
+  const full = Array.from({ length: parts }, (_, index) => index);
+  const pies = Array.from({ length: whole }, () => pieSvg(parts, { shaded: full, size, label: 'całe koło zamalowane' }));
+  if (part > 0) pies.push(pieSvg(parts, { shaded: full.slice(0, part), size, label: `koło, zamalowane ${part} z ${parts} równych części` }));
+  return `<div class="pies">${pies.join('')}</div>`;
+}
+
+/** Prostokąt podzielony na rows × cols równych pól; shade mówi, które pole jest zamalowane i jak mocno (0–1). */
+export function gridSvg(rows: number, cols: number, shade: (row: number, col: number) => number, label: string, cell = 18): string {
+  const width = cols * cell, height = rows * cell;
+  let svg = `<svg class="fraction-picture" width="${width + 4}" height="${height + 4}" viewBox="-2 -2 ${width + 4} ${height + 4}" role="img" aria-label="${label}">`;
+  for (let row = 0; row < rows; row++) for (let col = 0; col < cols; col++) {
+    const opacity = shade(row, col);
+    svg += `<rect x="${col * cell}" y="${row * cell}" width="${cell}" height="${cell}" fill="${opacity > 0 ? '#6D28D9' : '#fff'}" fill-opacity="${opacity > 0 ? opacity : 1}" stroke="${INK}" stroke-width="1.5"/>`;
+  }
+  return `${svg}</svg>`;
 }

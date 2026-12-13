@@ -39,12 +39,17 @@ Postęp: `/status`.
 /goal Zrób review Etapu 4d w gałęzi etap-4 (commity od „Szkic Etapu 4d”). NIE poprawiaj kodu i NIE commituj: tylko raport docs/raporty/review-4d.md. Przeczytaj AGENTS.md, docs/plan.md (Etap 4d), docs/content.md (Dział: Ułamki, Lekcja 1 z tabelą odmiany i ćwiczeniami), docs/ui-design.md (Ścieżka tematu, Zadanie z polami, Strona lekcji, Strona główna) i makiety docs/mockups/ulamki-lekcja-1.html, kolejnosc-graf.html, ulamki-sciezka.html. Sprawdź i dla każdego punktu napisz OK albo błąd z plikiem, linią i sposobem odtworzenia: (1) npm run check przechodzi; (2) spec kontra kod: każde zdanie z docs/content.md lekcji 1 jest na stronie dosłownie, pola i formy zadań zgodne ze specem, tabela odmiany w src/lib/fraction-words.ts zgodna z docs/content.md; (3) polszczyzna: wygeneruj po 200 zadań każdego poziomu (generateInputTask) i wypisz zdania z błędną odmianą albo dziwnym szykiem; (4) testy w tests/generators/lekcja1.test.ts i tests/lib/path-state.test.ts liczą wartości niezależnie, a nie przepisują pól z generatora; wskaż testy, które przeszłyby przy błędnym kodzie; (5) CheckTask: przypadki puste pola, wszystko dobrze, wszystko źle, część dobrze, poprawka po błędzie, brak ogonków, Enter; przyciski „Sprawdź” i „Sprawdź rozwiązanie” zawsze widoczne; (6) zrzuty Edge headless (komenda z goalu 4c) stron /tematy/ulamki/czym-jest-ulamek/, /tematy/ulamki/, /tematy/ulamki/dzialania-laczne/#t=5&s=4, /tematy/kolejnosc-dzialan/#t=1&s=3, /tematy/potegi/, strony głównej z #ulamki, w 1280 px i w ramce iframe 390 px (headless nie schodzi poniżej ~490 px), porównaj z makietami; zrzuty w docs/raporty/zrzuty-review-4d/; (7) dostępność: etykiety pól, aria-live, aria-current="step", klawiatura w <details>; (8) kodowanie: brak „Ĺ”, „Ä”, „Â” w src. Na końcu lista błędów od najpoważniejszego.
 ```
 
+## Review 4f (Codex jako recenzent, 2026-12-12; kod napisał Claude Code; wąski zakres, żeby zmieścić się w limicie)
+```
+/goal Zrób review treści lekcji 3–10 i 12 działu Ułamki w gałęzi etap-4f. NIE poprawiaj kodu i NIE commituj: jedyny plik, który tworzysz, to docs/raporty/review-4f.md. Nie uruchamiaj serwera, builda ani testów, czytaj tylko pliki: docs/content.md (sekcje „Styl tłumaczenia” i „Lekcje 3–10 i 12”), src/components/lessons/ (Rozszerzanie, Skracanie, Porownywanie, UlamkiDziesietne, DodawanieOdejmowanie, Mnozenie, Dzielenie, DzialaniaDziesietne, WszystkoNaraz) oraz src/generators/ulamki-lekcje/ (te same lekcje i shared.ts). Sprawdź: (1) matematyka: definicje pełne i poprawne na poziomie klasy 7, każdy przykład policzony dobrze; (2) zrozumiałość: zdanie, którego siódmoklasista nie zrozumie, albo pojęcie użyte przed wyjaśnieniem; (3) zadania: czy polecenie jednoznacznie mówi, co wpisać, i czy jakieś pole zdradza odpowiedź; (4) polszczyzna: odmiana po liczbach i sztuczne zdania. Każdy błąd: plik, linia, cytat, dlaczego źle, propozycja poprawki. Uwagi ustaw od najważniejszej, bez pochwał i bez listy rzeczy poprawnych.
+```
+
 ## Etap 5
 ```
 /goal Zrealizuj Etap 5 z docs/plan.md (potęgi). Przeczytaj AGENTS.md i docs/content.md (temat Potęgi). Gotowe, gdy kryteria Etapu 5 są odhaczone, npm run check przechodzi, raport w docs/raporty/etap-5.md. Nie zaczynaj Etapu 6.
 ```
 
-## Etap 6
+## Etap 6 (nieaktualny, pierwiastki zrobione w Etapie 5b)
 ```
 /goal Zrealizuj Etap 6 z docs/plan.md (pierwiastki). Przeczytaj AGENTS.md i docs/content.md (temat Pierwiastki). Testy ze sprawdzeniem odwrotnym. Gotowe, gdy kryteria Etapu 6 są odhaczone, npm run check przechodzi, raport w docs/raporty/etap-6.md. Nie zaczynaj Etapu 7.
 ```

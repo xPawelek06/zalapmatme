@@ -1,0 +1,26 @@
+/* Zerówka: zadania obrazkowe i strona lekcji. */
+.kid-picture { max-width: 100%; height: auto; }
+.kid-pair { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 28px; }
+.kid-strip { display: flex; flex-wrap: wrap; gap: 8px; }
+.picture-task .q { font-size: 24px; line-height: 1.35; }
+.picture-task .answers { display: flex; flex-wrap: wrap; gap: 12px; margin: 18px 0 4px; }
+.picture-task .answers.stacked { flex-direction: column; align-items: flex-start; }
+.picture-task .answers button { display: grid; place-items: center; align-content: center; gap: 4px; min-width: 72px; max-width: 100%; min-height: 72px; padding: 10px 16px; border: 3px solid var(--color-grid); border-radius: 14px; background: #fff; color: var(--color-ink); font: 700 26px var(--font-heading); cursor: pointer; }
+.picture-task .answers button:has(svg) { padding: 10px; }
+.picture-task .answers button > span { display: grid; place-items: center; max-width: 100%; }
+.picture-task .answers .caption { font-size: 18px; }
+.picture-task .answers button:hover { border-color: #C4B5FD; }
+.picture-task .answers button:focus-visible { outline: 3px solid var(--color-accent); outline-offset: 3px; }
+.picture-task .answers button[aria-pressed='true'] { border-color: var(--color-accent); background: var(--color-accent-soft); }
+.picture-task .answers button.bad { border-color: var(--color-mark-cut); background: #FEF2F2; }
+.picture-task .answers button.ok { border-color: var(--color-mark-2); background: #F0FDF4; }
+.picture-task .mark.again { background: var(--color-accent); }
+.picture-task .explain { margin-top: 14px; padding: 14px 18px; border-radius: 12px; background: var(--color-accent-soft); font-size: 20px; }
+.picture-task .explain p { margin: 0 0 10px; }
+.picture-task .explain p:last-child { margin: 0; }
+.kid-lesson .adult { margin-top: 12px; padding: 12px 18px; border: 1px dashed var(--color-ink-muted); border-radius: var(--radius-m); }
+.kid-lesson .block h3 { margin-top: 0; }
+.kid-lesson .block p { font-size: 20px; }
+.kid-lesson .pics { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 16px 28px; margin: 14px 0 4px; }
+.kid-lesson .pics figure { max-width: 100%; margin: 0; text-align: center; }
+.kid-lesson .pics figcaption { margin-top: 6px; font-weight: 700; }

@@ -140,21 +140,21 @@ export default function Exercise({ levels }: Props) {
             <strong>Krok {index + 1}. {step.label}</strong><p>{step.text}</p>
             {step.visual && <StepVisual visual={step.visual} />}
           </li>)}</ol>}
-          {task.hint && <p className="hint"><img src={`${import.meta.env.BASE_URL.replace(/\/$/, '')}/logo/lapka.svg`} alt="" /><span><strong>Uważaj:</strong> {task.hint}</span></p>}
+          {task.hint && <p className="hint"><img src={`${import.meta.env.BASE_URL.replace(/\/$/, '')}/logo/lapka.svg`} alt="" /><strong className="uw-lab">Na co<br />uważać</strong><span>{task.hint}</span></p>}
         </section>}
       </div>
       <button className="copy" type="button" onClick={copyLink}>{copied ? 'Skopiowano' : 'Skopiuj link do tego zadania'}</button>
     </>}
     <style>{`
       .exercise{display:grid;gap:var(--space-4)} .levels{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--color-grid);border-radius:var(--radius-s);overflow:hidden}
-      button{font:inherit;cursor:pointer;min-height:44px;border:0;color:var(--color-ink);background:var(--color-surface)} .levels button+button{border-left:1px solid var(--color-grid)}
-      .levels button[aria-pressed=true],.tabs button[aria-selected=true]{color:var(--color-accent);font-weight:700} small{display:block;color:var(--color-ink-muted);font-size:15px}
+      :where(.exercise) button{font:inherit;cursor:pointer;min-height:44px;border:0;color:var(--color-ink);background:var(--color-surface)} .levels button+button{border-left:1px solid var(--color-grid)}
+      .levels button[aria-pressed=true],.tabs button[aria-selected=true]{color:var(--color-accent);font-weight:700} :where(.exercise) small{display:block;color:var(--color-ink-muted);font-size:15px}
       .primary,.secondary{padding:var(--space-3) var(--space-4);border:1px solid var(--color-grid);border-radius:var(--radius-s)} .primary{background:var(--color-accent);color:var(--color-accent-ink);font-weight:700;min-height:48px}
       .empty,.meta{color:var(--color-ink-muted)} .task-card{background:var(--color-surface);border:1px solid var(--color-grid);border-radius:var(--radius-m);padding:var(--space-5)} .task-card p{margin:0 0 var(--space-2)} .meta{font-size:15px}
       .task-header{display:flex;align-items:start;justify-content:space-between;gap:var(--space-3)}.other-task{min-height:32px;padding:0;background:transparent;color:var(--color-ink-muted);font-size:15px;text-decoration:underline}
       .math{font-size:30px;overflow-x:auto;overflow-y:hidden}.math .katex-display{overflow-x:auto;overflow-y:hidden}.result{font-size:22px}.actions{display:flex;gap:var(--space-3);flex-wrap:wrap}.solution{background:var(--color-surface);border:1px solid var(--color-grid);border-radius:var(--radius-m);padding:var(--space-5)}
       .step-history{margin:0;color:var(--color-ink-muted);font-size:20px}.current-step{border-left:4px solid var(--color-accent);padding:var(--space-3) var(--space-4);background:var(--color-paper)}.current-step p{margin:var(--space-2) 0}.stage-badge{display:inline-block;margin-left:var(--space-2);padding:0 var(--space-2);border-radius:var(--radius-s);background:var(--color-accent-soft);color:var(--color-ink-muted);font-size:14px}.step-count{text-align:right;color:var(--color-ink-muted);font-size:15px}.step-controls{display:flex;justify-content:space-between;gap:var(--space-3);margin-top:var(--space-3)}.show-all{justify-self:start;padding:0;background:transparent;text-decoration:underline;color:var(--color-ink-muted)}
-      ol{padding-left:var(--space-5)} li{padding:0 0 var(--space-4);border-bottom:1px solid var(--color-grid);margin-bottom:var(--space-4)} li p{margin:var(--space-2) 0}.hint{display:flex;align-items:flex-start;gap:var(--space-3);background:var(--color-accent-soft);padding:var(--space-3);border-radius:var(--radius-s)}.hint img{width:40px;height:40px;flex:none}
+      :where(.exercise) ol{padding-left:var(--space-5)} :where(.exercise) li{padding:0 0 var(--space-4);border-bottom:1px solid var(--color-grid);margin-bottom:var(--space-4)} :where(.exercise) li p{margin:var(--space-2) 0}.hint{display:flex;align-items:center;gap:var(--space-3);background:var(--color-accent-soft);padding:var(--space-3);border-radius:var(--radius-s)}.hint img{width:34px;height:34px;flex:none}.hint .uw-lab{flex:none;padding-right:12px;border-right:2px solid #C4B5FD;line-height:1.2}@media (max-width:640px){.hint{flex-wrap:wrap}.hint>span{flex-basis:100%}.hint .uw-lab{border-right:0}}
       .tabs{display:flex;gap:var(--space-2);flex-wrap:wrap}.tabs button{padding:var(--space-2);border-bottom:2px solid var(--color-grid)}.copy{justify-self:start;background:transparent;color:var(--color-ink-muted);text-decoration:underline}
       @media(max-width:640px){.primary{width:100%}.task-card{padding:var(--space-4)}}
     `}</style>

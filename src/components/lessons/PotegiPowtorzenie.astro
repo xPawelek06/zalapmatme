@@ -1,0 +1,52 @@
+---
+// Lekcja 10 działu „Potęgi i pierwiastki”. Treść: docs/content.md. Powtórka, bez nowych pojęć.
+import CheckTask from '../exercise/CheckTask';
+import Uwaga from '../Uwaga.astro';
+import Recipe from './Recipe.astro';
+import { powerLessons } from '../../data/topics';
+import { check } from '../../generators/potegi-lekcje/powtorzenie';
+import { lessonText as t } from '../../lib/lesson-text';
+
+const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
+const rules: [number, string, string][] = [
+  [1, 'Wykładnik mówi, ile jest czynników. Potęgujesz to, przy czym stoi', '(−3)^2 = 9, a −3^2 = −9'],
+  [2, 'Ta sama podstawa: przy mnożeniu dodajesz wykładniki, przy dzieleniu odejmujesz', '2^5 · 2^3 = 2^8 i 2^5 : 2^3 = 2^2'],
+  [3, 'Potęga potęgi: wykładniki mnożysz', '(2^5)^3 = 2^15'],
+  [4, 'Ten sam wykładnik: mnożysz albo dzielisz podstawy', '2^4 · 5^4 = 10^4'],
+  [5, 'Przy dodawaniu i odejmowaniu liczysz wartości potęg', '2^3 + 2^4 = 8 + 16 = 24'],
+  [6, 'Pierwsza liczba od 1 do 10 (ale nie 10), potem potęga liczby 10', '0,0045 = 4,5 · 10^−3'],
+  [7, 'Szukasz liczby, której kwadrat albo sześcian znasz', '√49 = 7 i ∛[−27] = −3'],
+  [8, 'Przy mnożeniu jeden wspólny pierwiastek, przy dodawaniu tylko takie same pierwiastki', '√18 = 3√2 i 3√2 + √2 = 4√2'],
+  [9, 'Pierwiastek cofa potęgę tego samego stopnia', '(√7)^2 = 7'],
+];
+const lesson = (number: number) => powerLessons.find((item) => item.number === number)!;
+---
+<nav class="anchors" aria-label="Sekcje lekcji">
+  <a href="#sciaga">Ściąga</a><a href="#od-czego">Od czego zacząć</a><a href="#pulapki">Najczęstsze pomyłki</a><a href="#sprawdz">Sprawdź się</a><a href="#cwiczenia">Ćwiczenia</a>
+</nav>
+
+<h2 id="sciaga">Ściąga</h2>
+<p>Zanim przeczytasz regułę, spróbuj przypomnieć ją sobie z pamięci. Gdy któraś Ci ucieka, wróć do lekcji.</p>
+<table class="rules">
+  <thead><tr><th>Lekcja</th><th>Reguła</th><th>Przykład</th></tr></thead>
+  <tbody>{rules.map(([number, rule, example]) => <tr>
+    <td><a href={`${base}tematy/potegi/${lesson(number).slug}/`}>{number}. {lesson(number).title}</a></td>
+    <td><Fragment set:html={t(rule)} /></td>
+    <td><Fragment set:html={t(example)} /></td>
+  </tr>)}</tbody>
+</table>
+
+<h2 id="od-czego">Od czego zacząć</h2>
+<p>Zadania niżej są wymieszane, więc najpierw ustalasz, co to za zadanie.</p>
+<Recipe steps={[
+  ['Sprawdź, jakie działanie stoi między liczbami.', 'Reguły na wykładniki i na wspólny pierwiastek działają przy mnożeniu i dzieleniu, a nie przy dodawaniu.'],
+  ['Sprawdź, co jest takie samo.', 'Przy takiej samej podstawie zmieniają się wykładniki. Przy takim samym wykładniku zmieniają się podstawy.'],
+  ['Przeczytaj, jakiej postaci wyniku chce polecenie.', '„Oblicz” znaczy, że podajesz liczbę. „Zapisz w postaci potęgi” znaczy, że zostawiasz potęgę.'],
+]} />
+
+<h2 id="pulapki">Najczęstsze pomyłki</h2>
+<Uwaga><Fragment set:html={t('Dodawanie to nie mnożenie. 2^3 + 2^4 to nie 2^7, a √9 + √16 to nie √25.')} /></Uwaga>
+<Uwaga><Fragment set:html={t('Potęga to nie mnożenie przez wykładnik, a pierwiastek to nie połowa. 6^2 = 36, a nie 12. √36 = 6, a nie 18.')} /></Uwaga>
+
+<h2 id="sprawdz">Sprawdź się</h2>
+<div class="card"><CheckTask client:visible task={check} /></div>

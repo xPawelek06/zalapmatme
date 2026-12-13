@@ -1,0 +1,74 @@
+---
+// Lekcja 6 działu Ułamki. Treść: docs/content.md, „Lekcja 6”.
+import CheckTask from '../exercise/CheckTask';
+import Uwaga from '../Uwaga.astro';
+import Definicja from './Definicja.astro';
+import Recipe from './Recipe.astro';
+import { lesson6Check } from '../../generators/ulamki-lekcje/ulamki-dziesietne';
+import { fractionHtml as fr, gridSvg } from '../../lib/fraction-pictures';
+import { lessonText as t } from '../../lib/lesson-text';
+
+const grid = gridSvg(10, 10, (row, col) => (col * 10 + row < 37 ? 0.85 : 0), 'kwadrat podzielony na 100 równych pól, zamalowanych 37', 16);
+const reading: [string, string, string][] = [
+  ['0,7', fr(7, 10), 'siedem dziesiątych'], ['0,25', fr(25, 100), 'dwadzieścia pięć setnych'], ['0,03', fr(3, 100), 'trzy setne'],
+  ['0,125', fr(125, 1000), 'sto dwadzieścia pięć tysięcznych'], ['2,4', t('{{2 4/10}}'), 'dwa i cztery dziesiąte'],
+];
+const common: [string, string][] = [['{{1/2}}', '0,5'], ['{{1/4}}', '0,25'], ['{{3/4}}', '0,75'], ['{{1/5}}', '0,2'], ['{{1/10}}', '0,1'], ['{{1/8}}', '0,125']];
+---
+<nav class="anchors" aria-label="Sekcje lekcji">
+  <a href="#definicja">Definicja</a><a href="#czytanie">Jak czytać</a><a href="#na-zwykly">Na ułamek zwykły</a><a href="#na-dziesietny">Na dziesiętny</a><a href="#porownywanie">Porównywanie</a><a href="#sprawdz">Sprawdź się</a><a href="#cwiczenia">Ćwiczenia</a>
+</nav>
+
+<h2 id="definicja">Definicja</h2>
+<Definicja
+  formal={['**Ułamek dziesiętny** to ułamek o mianowniku 10, 100, 1000 i tak dalej. Możesz go zapisać z przecinkiem, bez kreski i mianownika: {{37/100}} = 0,37. Cyfry przed przecinkiem to część całkowita, a cyfry po przecinku to część ułamkowa.']}
+  simple="Pierwsza cyfra po przecinku to części dziesiąte, druga to setne, trzecia to tysięczne. Ile cyfr stoi po przecinku, tyle zer ma mianownik."
+/>
+<div class="card">
+  <div class="table-wrap"><table class="places">
+    <thead><tr><th scope="col">jedności</th><th scope="col"><span aria-hidden="true">,</span></th><th scope="col">części<br />dziesiąte</th><th scope="col">części<br />setne</th><th scope="col">części<br />tysięczne</th></tr></thead>
+    <tbody><tr><td>3</td><td>,</td><td class="after">4</td><td class="after">7</td><td class="after">5</td></tr></tbody>
+  </table></div>
+  <p set:html={t('3,475 = 3 + {{4/10}} + {{7/100}} + {{5/1000}}')} />
+</div>
+<div class="row-pics">
+  <Fragment set:html={grid} />
+  <p style="flex:1 1 220px" set:html={t('Kwadrat ma 100 równych pól, zamalowanych jest 37. To {{37/100}} kwadratu, czyli 0,37. Pełne trzy kolumny to 3 części dziesiąte, a 7 pól z czwartej kolumny to 7 części setnych.')} />
+</div>
+
+<h2 id="czytanie">Jak czytać</h2>
+<table class="read">
+  <thead><tr><th>Z przecinkiem</th><th>Z kreską</th><th>Czytasz</th></tr></thead>
+  <tbody>{reading.map(([dec, frac, text]) => <tr><td>{dec}</td><td><Fragment set:html={frac} /></td><td>{text}</td></tr>)}</tbody>
+</table>
+<p set:html={t('Zera dopisane **na końcu** po przecinku nic nie zmieniają: 0,5 = 0,50, bo {{5/10}} = {{50/100}}. To zwykłe rozszerzanie. Zero **zaraz po przecinku** zmienia liczbę: 0,05 to {{5/100}}, a 0,5 to {{5/10}}.')} />
+
+<h2 id="na-zwykly">Dziesiętny na zwykły</h2>
+<p set:html={t('Przykład: 0,35.')} />
+<Recipe steps={[
+  ['Policz cyfry po przecinku.', 'Są 2, więc mianownik ma 2 zera: 100.'],
+  ['Zapisz ułamek.', '0,35 = {{35/100}}.'],
+  ['Skróć.', '35 i 100 dzielisz przez 5, czyli {{35/100}} = {{7/20}}.'],
+]} />
+
+<h2 id="na-dziesietny">Zwykły na dziesiętny</h2>
+<p set:html={t('Przykład: {{3/4}}. Szukasz ułamka z mianownikiem 10, 100 albo 1000.')} />
+<Recipe steps={[
+  ['Sprawdź, która z liczb 10, 100, 1000 dzieli się przez 4.', '10 nie, ale 100 tak: 100 : 4 = 25.'],
+  ['Rozszerz ułamek przez 25.', '{{3/4}} = {{75/100}}.'],
+  ['Zapisz z przecinkiem.', '{{75/100}} = 0,75.'],
+]} />
+<p set:html={t('Możesz też podzielić licznik przez mianownik, bo kreska ułamkowa to dzielenie: 3 : 4 = 0,75.')} />
+<p set:html={t('Nie każdy ułamek da się tak zapisać dokładnie. Mianownika 3 nie rozszerzysz do 10, 100 ani 1000, a dzielenie 1 : 3 nigdy się nie kończy: 0,333… Taki ułamek zostaw jako {{1/3}}.')} />
+<h3>Warto pamiętać</h3>
+<table class="read">
+  <tbody>{[common.slice(0, 3), common.slice(3)].map((row) => <tr>{row.map(([frac, dec]) => <td><Fragment set:html={t(`${frac} = ${dec}`)} /></td>)}</tr>)}</tbody>
+</table>
+<Uwaga><Fragment set:html={t('Nie wstawiaj przecinka między licznik a mianownik: {{3/4}} to nie 3,4. Liczba 3,4 to więcej niż 3, a {{3/4}} to mniej niż 1.')} /></Uwaga>
+
+<h2 id="porownywanie">Porównywanie ułamków dziesiętnych</h2>
+<p set:html={t('Przykład: 0,5 i 0,45. Dopisz zero, żeby po przecinku było tyle samo cyfr: 0,50 i 0,45. Teraz porównujesz setne: 50 > 45, więc 0,5 > 0,45.')} />
+<Uwaga><Fragment set:html={t('Dłuższy zapis nie znaczy, że liczba jest większa. 0,45 ma więcej cyfr niż 0,5, a jest mniejsze.')} /></Uwaga>
+
+<h2 id="sprawdz">Sprawdź się</h2>
+<div class="card"><CheckTask client:visible task={lesson6Check} /></div>

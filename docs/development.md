@@ -12,6 +12,7 @@
 | `npm run build` | build produkcyjny do `dist/` |
 | `npm run preview` | podgląd buildu |
 | `npm test` | testy Vitest |
+| `npm run e2e` | testy klikające w prawdziwej przeglądarce (Playwright, folder `e2e/`): budują stronę i przechodzą ćwiczenia jak uczeń. Osobno od `check`. Pierwszy raz na nowym komputerze: `npx playwright install chromium --no-shell` |
 | `npm run check` | `astro check` + lint + testy + build; musi przejść przed każdym commitem |
 
 ## Wersje
@@ -27,6 +28,7 @@ Wersje zainstalowane dla Etapu 1:
 | Vitest | 5.1.2 |
 | TypeScript | 6.0.3 |
 | MDX | 8.1.6 |
+| Playwright | 1.66.0 |
 | @astrojs/react | 7.1.9 |
 | @fontsource/atkinson-hyperlegible | 5.3.1 |
 | @fontsource/bricolage-grotesque | 5.3.1 |

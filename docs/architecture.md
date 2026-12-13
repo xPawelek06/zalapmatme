@@ -30,7 +30,7 @@
 export interface Topic {
   slug: string;            // np. "pierwiastki", używany w URL
   title: string;           // "Pierwiastki"
-  grade: number;           // klasa, np. 7
+  grades: '4–6' | '7–8';   // blok klas, jak w curriculum.ts
   section: string;         // dział, np. "Liczby i działania"
   order: number;           // kolejność na liście
   levels: [string, string, string]; // typy zadań poziomów 1–3, np. "pierwiastki-1"

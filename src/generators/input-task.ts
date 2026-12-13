@@ -1,10 +1,27 @@
 // Zadanie z polami do wpisania (od lekcji 1 działu Ułamki, makieta docs/mockups/ulamki-lekcja-1.html).
 // Teksty (prompt, steps, hint) mogą zawierać ułamki w zapisie „{{3/8}}” (patrz richText).
 
+import { joinThousands, normalizeDecimal, parseDecimal } from '../lib/decimal';
+
 export type InputField =
   | { kind: 'num'; label: string; answer: number; step: number }
-  | { kind: 'frac'; label: string; answer: [number, number]; step: number }
-  | { kind: 'text'; label: string; answer: string; step: number };
+  /** denominators: przy dobrej wartości uznany każdy z tych mianowników, np. 9/10 i 90/100 */
+  | { kind: 'frac'; label: string; answer: [number, number]; step: number; denominators?: number[] }
+  /** liczba całkowita, która może być ujemna */
+  | { kind: 'int'; label: string; answer: number; step: number }
+  /** potęga: [podstawa, wykładnik]; baseFixed: polecenie podaje podstawę, bez tego 4^3 i 2^6 są tak samo dobre */
+  | { kind: 'power'; label: string; answer: [number, number]; step: number; baseFixed?: true }
+  /** pierwiastek: [liczba przed znakiem, liczba pod znakiem]; cube: pierwiastek sześcienny */
+  | { kind: 'root'; label: string; answer: [number, number]; step: number; cube?: true }
+  /** notacja wykładnicza a · 10^k: [a z przecinkiem, k] */
+  | { kind: 'sci'; label: string; answer: [string, number]; step: number }
+  | { kind: 'text'; label: string; answer: string; step: number }
+  /** liczba mieszana: [część całkowita, licznik, mianownik]; maybeWhole: wynik może nie mieć całości (wtedy 0) */
+  | { kind: 'mixed'; label: string; answer: [number, number, number]; step: number; maybeWhole?: true }
+  /** ułamek dziesiętny, odpowiedź z przecinkiem, np. „0,75” (0,750 i 0.75 też uznane) */
+  | { kind: 'dec'; label: string; answer: string; step: number }
+  /** wybór jednej z odpowiedzi przyciskiem */
+  | { kind: 'choice'; label: string; options: string[]; answer: string; step: number };
 
 export interface InputStep { label: string; text: string }
 
@@ -29,17 +46,102 @@ export function normalizeWords(value: string): string {
 }
 
 export function parseWholeNumber(value: string): number | null {
-  const trimmed = value.trim();
-  return /^\d{1,6}$/.test(trimmed) ? Number(trimmed) : null;
+  const trimmed = joinThousands(value);
+  return /^\d{1,9}$/.test(trimmed) ? Number(trimmed) : null;
 }
 
-export interface FieldResult { ok: boolean; parts: boolean[]; missingDiacritics: boolean }
+/** Liczba całkowita z minusem w dowolnym zapisie: „−8”, „-8”, „– 8”. */
+export function parseInteger(value: string): number | null {
+  const match = value.trim().match(/^([-−–]?)\s*(.+)$/), whole = match && parseWholeNumber(match[2]!);
+  return whole === null ? null : match![1] && whole !== 0 ? -whole : whole;
+}
 
-/** Sprawdza jedno pole. values: jedna wartość albo dwie (licznik, mianownik). */
+export interface FieldResult { ok: boolean; parts: boolean[]; missingDiacritics: boolean;
+  /** zła postać, ale dobra wartość, np. 6/8 zamiast 3/4 */
+  sameValue?: true }
+
+/** Czy wpisany ułamek albo liczba mieszana ma tę samą wartość co odpowiedź (mnożenie na krzyż, bez floatów). */
+function hasSameValue(answer: number[], given: (number | null)[]): boolean {
+  if (given.some((value) => value === null)) return false;
+  const improper = (parts: number[]) => parts.length === 2 ? [parts[0]!, parts[1]!] : [parts[0]! * parts[2]! + parts[1]!, parts[2]!];
+  const [n, d] = improper(given as number[]), [a, b] = improper(answer);
+  return d !== 0 && n! * b! === a! * d!;
+}
+
+/** Nazwy okienek pola, gdy ma ich więcej niż jedno. */
+const PART_NAMES: Partial<Record<InputField['kind'], string[]>> = {
+  frac: ['licznik', 'mianownik'],
+  mixed: ['całości', 'licznik', 'mianownik'],
+  power: ['podstawa', 'wykładnik'],
+  root: ['liczba przed pierwiastkiem', 'liczba pod pierwiastkiem'],
+  sci: ['pierwsza liczba', 'wykładnik'],
+};
+export const partNames = (field: InputField): string[] => PART_NAMES[field.kind] ?? [];
+
+/** Ile okienek ma pole: ułamek 2, liczba mieszana 3, potęga 2, zwykła liczba 1. */
+export function fieldParts(field: InputField): number {
+  return partNames(field).length || 1;
+}
+
+/** Liczba a · 10^k bez zer na końcu a, żeby 45 · 10^3 i 4,5 · 10^4 dało się porównać. */
+function scientificValue(text: string, exponent: number | null): string | null {
+  const value = parseDecimal(text);
+  if (value === null || exponent === null || value.units === 0) return null;
+  let { units } = value, power = exponent - value.places;
+  while (units % 10 === 0) { units /= 10; power++; }
+  return `${units}e${power}`;
+}
+
+function checkPair(field: Extract<InputField, { kind: 'power' | 'root' | 'sci' }>, values: string[]): FieldResult {
+  const [first = '', second = ''] = values;
+  let parts: boolean[], sameValue: boolean;
+  if (field.kind === 'sci') {
+    const exponent = parseInteger(second);
+    const expected = scientificValue(...field.answer), given = scientificValue(first, exponent);
+    const a = parseDecimal(first), b = parseDecimal(field.answer[0])!;
+    parts = [a !== null && a.units === b.units && a.places === b.places, exponent === field.answer[1]];
+    sameValue = given !== null && given === expected;
+  } else {
+    // Puste miejsce przed pierwiastkiem znaczy 1: √72 to 1√72.
+    const a = field.kind === 'root' && first.trim() === '' && second.trim() !== '' ? 1 : parseWholeNumber(first), b = parseWholeNumber(second);
+    parts = [a === field.answer[0], b === field.answer[1]];
+    const value = (x: number, y: number) => field.kind === 'power' ? BigInt(x) ** BigInt(y) : BigInt(x) ** (field.cube ? 3n : 2n) * BigInt(y);
+    sameValue = a !== null && b !== null && (field.kind === 'root' || b <= 1000) && value(a, b) === value(...field.answer);
+  }
+  if (field.kind === 'power' && !field.baseFixed && sameValue && parseWholeNumber(second)! > 1) parts = [true, true];
+  const ok = parts.every(Boolean), result: FieldResult = { ok, parts, missingDiacritics: false };
+  if (!ok && sameValue) result.sameValue = true;
+  return result;
+}
+
+/** Sprawdza jedno pole. values: wartości kolejnych okienek pola. */
 export function checkField(field: InputField, values: string[]): FieldResult {
-  if (field.kind === 'frac') {
-    const parts = field.answer.map((expected, index) => parseWholeNumber(values[index] ?? '') === expected);
-    return { ok: parts.every(Boolean), parts, missingDiacritics: false };
+  if (field.kind === 'frac' || field.kind === 'mixed') {
+    const given = field.answer.map((_, index) => {
+      const text = values[index] ?? '';
+      // Puste okienko całości w liczbie mieszanej znaczy 0.
+      return field.kind === 'mixed' && index === 0 && text.trim() === '' ? 0 : parseWholeNumber(text);
+    });
+    const parts = field.answer.map((expected, index) => given[index] === expected);
+    const ok = parts.every(Boolean), sameValue = !ok && hasSameValue(field.answer, given);
+    if (sameValue && field.kind === 'frac' && field.denominators?.includes(given[1]!)) return { ok: true, parts: [true, true], missingDiacritics: false };
+    const result: FieldResult = { ok, parts, missingDiacritics: false };
+    if (sameValue) result.sameValue = true;
+    return result;
+  }
+  if (field.kind === 'power' || field.kind === 'root' || field.kind === 'sci') return checkPair(field, values);
+  if (field.kind === 'int') {
+    const ok = parseInteger(values[0] ?? '') === field.answer;
+    return { ok, parts: [ok], missingDiacritics: false };
+  }
+  if (field.kind === 'dec') {
+    const given = parseDecimal(values[0] ?? ''), expected = normalizeDecimal(parseDecimal(field.answer)!);
+    const ok = given !== null && given.units === expected.units && given.places === expected.places;
+    return { ok, parts: [ok], missingDiacritics: false };
+  }
+  if (field.kind === 'choice') {
+    const ok = values[0] === field.answer;
+    return { ok, parts: [ok], missingDiacritics: false };
   }
   if (field.kind === 'num') {
     const ok = parseWholeNumber(values[0] ?? '') === field.answer;

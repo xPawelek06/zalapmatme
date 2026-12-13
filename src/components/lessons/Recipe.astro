@@ -1,0 +1,9 @@
+---
+// Przepis krok po kroku w treści lekcji: numer, pogrubiona czynność, rachunek.
+import { lessonText } from '../../lib/lesson-text';
+interface Props { steps: [string, string][] }
+const { steps } = Astro.props;
+---
+<ol class="recipe">
+  {steps.map(([title, text]) => <li><div><b>{title}</b> <Fragment set:html={lessonText(text)} /></div></li>)}
+</ol>

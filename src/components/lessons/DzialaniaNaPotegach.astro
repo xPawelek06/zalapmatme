@@ -1,0 +1,48 @@
+---
+// Lekcja 5 działu „Potęgi i pierwiastki”. Treść: docs/content.md, „Dział: Potęgi i pierwiastki”.
+import CheckTask from '../exercise/CheckTask';
+import TopicPath from '../TopicPath.astro';
+import Uwaga from '../Uwaga.astro';
+import Recipe from './Recipe.astro';
+import { check } from '../../generators/potegi-lekcje/dzialania-na-potegach';
+import { lessonText as t } from '../../lib/lesson-text';
+
+const rules: [string, string, string][] = [
+  ['Ta sama podstawa, mnożenie', 'dodajesz wykładniki', '3^5 · 3^2 = 3^7'],
+  ['Ta sama podstawa, dzielenie', 'odejmujesz wykładniki', '3^5 : 3^2 = 3^3'],
+  ['Potęga potęgi', 'mnożysz wykładniki', '(3^5)^2 = 3^10'],
+  ['Ten sam wykładnik, mnożenie', 'mnożysz podstawy', '2^5 · 3^5 = 6^5'],
+  ['Ten sam wykładnik, dzielenie', 'dzielisz podstawy', '6^5 : 3^5 = 2^5'],
+  ['Dodawanie i odejmowanie', 'nie ma skrótu, liczysz wartości', '2^3 + 2^2 = 8 + 4 = 12'],
+];
+---
+<nav class="anchors" aria-label="Sekcje lekcji">
+  <a href="#sciaga">Którą regułę wybrać</a><a href="#sciezka">Kolejność</a><a href="#podstawy">Różne podstawy</a><a href="#dodawanie">Dodawanie potęg</a><a href="#sprawdz">Sprawdź się</a><a href="#cwiczenia">Ćwiczenia</a><a href="#krok-po-kroku">Krok po kroku</a>
+</nav>
+
+<h2 id="sciaga">Którą regułę wybrać</h2>
+<p>Najpierw sprawdź, co jest takie samo, podstawa czy wykładnik. Potem, jakie działanie stoi między potęgami.</p>
+<table class="rules">
+  <thead><tr><th>Sytuacja</th><th>Co robisz</th><th>Przykład</th></tr></thead>
+  <tbody>{rules.map(([when, what, example]) => <tr><td>{when}</td><td>{what}</td><td><Fragment set:html={t(example)} /></td></tr>)}</tbody>
+</table>
+
+<h2 id="sciezka">Kolejność</h2>
+<p>Gdy działań jest kilka, idziesz w tej kolejności. Najpierw sprawdzasz, czy jest nawias.</p>
+<TopicPath slug="potegi" />
+
+<h2 id="podstawy">Różne podstawy</h2>
+<p set:html={t('Przykład: 4^5 · 2^3 : 8^2. Podstawy 4 i 8 to potęgi liczby 2, więc wszędzie może być podstawa 2.')} />
+<Recipe steps={[
+  ['Zamień podstawy.', '4^5 = (2^2)^5 = 2^10 i 8^2 = (2^3)^2 = 2^6.'],
+  ['Pomnóż i podziel.', '2^10 · 2^3 : 2^6 = 2^7, bo 10 + 3 − 6 = 7.'],
+  ['Policz wartość, gdy polecenie o nią prosi.', '2^7 = 128.'],
+]} />
+
+<h2 id="dodawanie">Dodawanie potęg</h2>
+<p set:html={t('Przy dodawaniu i odejmowaniu liczysz wartość każdej potęgi osobno, np. 2^3 + 2^4 = 8 + 16 = 24.')} />
+<Uwaga><Fragment set:html={t('2^3 + 2^4 to nie 2^7, bo 2^7 = 128. Wykładniki dodajesz tylko przy mnożeniu potęg.')} /></Uwaga>
+<p set:html={t('Jest jeden wyjątek, gdy dodajesz takie same potęgi. Suma 2^5 + 2^5 to dwa razy ta sama liczba, czyli 2 · 2^5 = 2^6.')} />
+
+<h2 id="sprawdz">Sprawdź się</h2>
+<div class="card"><CheckTask client:visible task={check} /></div>

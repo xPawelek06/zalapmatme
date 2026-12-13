@@ -1,0 +1,57 @@
+---
+// Lekcja 3 działu Ułamki. Treść: docs/content.md, „Lekcja 3”.
+import CheckTask from '../exercise/CheckTask';
+import Uwaga from '../Uwaga.astro';
+import Definicja from './Definicja.astro';
+import Recipe from './Recipe.astro';
+import { lesson3Check } from '../../generators/ulamki-lekcje/rozszerzanie';
+import { barSvg, fractionHtml as fr } from '../../lib/fraction-pictures';
+import { lessonText as t } from '../../lib/lesson-text';
+
+const bar = (n: number, d: number) => barSvg(d, { shaded: Array.from({ length: n }, (_, i) => i), label: `pasek, zamalowane ${n} z ${d} równych części` });
+---
+<nav class="anchors" aria-label="Sekcje lekcji">
+  <a href="#definicja">Definicja</a><a href="#dlaczego">Dlaczego wartość się nie zmienia</a><a href="#do-mianownika">Do podanego mianownika</a><a href="#wspolny">Wspólny mianownik</a><a href="#sprawdz">Sprawdź się</a><a href="#cwiczenia">Ćwiczenia</a>
+</nav>
+
+<h2 id="definicja">Definicja</h2>
+<Definicja
+  formal={['**Rozszerzanie ułamka** to pomnożenie licznika i mianownika przez tę samą liczbę naturalną większą od 1. Wartość ułamka się nie zmienia, zmienia się tylko zapis.']}
+  simple="Kroisz te same kawałki na mniejsze. Kawałków jest więcej, ale pizzy masz tyle samo."
+/>
+<div class="card">
+  <p class="bigline" set:html={t('{{2/3}} = {{2 · 4|3 · 4}} = {{8/12}}')} />
+  <div class="bars">
+    <div><Fragment set:html={fr(2, 3)} /><Fragment set:html={bar(2, 3)} /></div>
+    <div><Fragment set:html={fr(8, 12)} /><Fragment set:html={bar(8, 12)} /></div>
+  </div>
+  <p class="figcap">Zamalowana część jest tak samo długa.</p>
+</div>
+
+<h2 id="dlaczego">Dlaczego wartość się nie zmienia</h2>
+<p set:html={t('Każdą z 3 części paska dzielisz na 4 mniejsze. Wszystkich części jest teraz 3 · 4 = 12, a zamalowanych 2 · 4 = 8. Nic nie domalowałeś, więc {{2/3}} = {{8/12}}.')} />
+<p set:html={t('Ten sam ułamek możesz rozszerzyć przez różne liczby: {{1/2}} = {{2/4}} = {{3/6}} = {{5/10}} = {{50/100}}. To cały czas połowa.')} />
+
+<h2 id="do-mianownika">Rozszerzanie do podanego mianownika</h2>
+<p set:html={t('Przykład: rozszerz {{3/4}} tak, żeby mianownik był równy 20.')} />
+<Recipe steps={[
+  ['Sprawdź, przez ile mnożysz mianownik.', '20 : 4 = 5, więc mnożysz przez 5.'],
+  ['Pomnóż licznik przez 5.', '3 · 5 = 15.'],
+  ['Zapisz ułamek.', '{{3/4}} = {{15/20}}.'],
+]} />
+<Uwaga><Fragment set:html={t('Przy rozszerzaniu mnożysz, nie dodajesz. Z 4 do 20 brakuje 16, ale {{3 + 16|4 + 16}} = {{19/20}}, a to zupełnie inna liczba niż {{3/4}}.')} /></Uwaga>
+
+<h2 id="wspolny">Wspólny mianownik dwóch ułamków</h2>
+<p set:html={t('**Wspólny mianownik** to taki sam mianownik dwóch ułamków, otrzymany przez rozszerzanie. Przyda się do porównywania i dodawania. Najwygodniejszy jest najmniejszy, czyli najmniejsza liczba, która dzieli się bez reszty przez oba mianowniki.')} />
+<p set:html={t('**Sprowadzić ułamki do wspólnego mianownika** to rozszerzyć je tak, żeby miały taki sam mianownik.')} />
+<p set:html={t('Przykład: {{1/6}} i {{3/4}}.')} />
+<Recipe steps={[
+  ['Wypisz liczby, które dzielą się przez 6.', '6, 12, 18, 24…'],
+  ['Znajdź pierwszą, która dzieli się też przez 4.', '6 nie dzieli się przez 4, ale 12 tak, bo 12 : 4 = 3. Wspólny mianownik to 12.'],
+  ['Rozszerz pierwszy ułamek.', '12 : 6 = 2, więc {{1/6}} = {{2/12}}.'],
+  ['Rozszerz drugi ułamek.', '12 : 4 = 3, więc {{3/4}} = {{9/12}}.'],
+]} />
+<p set:html={t('Mnożenie mianowników, 6 · 4 = 24, też daje wspólny mianownik. Liczysz wtedy jednak na większych liczbach.')} />
+
+<h2 id="sprawdz">Sprawdź się</h2>
+<div class="card"><CheckTask client:visible task={lesson3Check} /></div>

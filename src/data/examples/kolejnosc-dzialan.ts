@@ -271,7 +271,7 @@ export const mockupExamples = {
       "expr": [
         "47"
       ],
-      "say": "<b>Wynik: 47</b>, ten sam, w 7 linijkach zamiast 9. <b>Uważaj:</b> naraz licz tylko części rozdzielone znakiem + lub −, albo osobne nawiasy. Nie licz naraz dwóch rzeczy, z których jedna czeka na wynik drugiej, np. 3 + 8 przed 2 · 4."
+      "say": "<b>Wynik: 47</b>, ten sam, w 7 linijkach zamiast 9. <b>Na co uważać:</b> naraz licz tylko części rozdzielone znakiem + lub −, albo osobne nawiasy. Nie licz naraz dwóch rzeczy, z których jedna czeka na wynik drugiej, np. 3 + 8 przed 2 · 4."
     }
   ]
 } as const;

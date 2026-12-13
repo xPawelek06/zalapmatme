@@ -65,7 +65,7 @@ Format: **pojęcie**: definicja. Przykład. Nie-przykład.
 - **Ułamek właściwy**: licznik mniejszy od mianownika, np. 3/4 (mniej niż całość). Nie: 5/4.
 - **Ułamek niewłaściwy**: licznik większy od mianownika albo równy, np. 5/4 (więcej niż całość albo dokładnie całość).
 - **Liczba mieszana**: całości i ułamek właściwy razem, np. 1¼ = 1 + 1/4.
-- **Skracanie ułamka**: dzielenie licznika i mianownika przez tę samą liczbę. **Wartość się nie zmienia**, zmienia się tylko zapis: 2/4 = 1/2 (połowa pizzy to wciąż połowa).
+- **Skracanie ułamka**: dzielenie licznika i mianownika przez tę samą liczbę naturalną większą od 1, przez którą obie dzielą się bez reszty. **Wartość się nie zmienia**, zmienia się tylko zapis: 2/4 = 1/2 (połowa pizzy to wciąż połowa).
 - **Rozszerzanie ułamka**: mnożenie licznika i mianownika przez tę samą liczbę; wartość też się nie zmienia: 1/2 = 3/6.
 - **Wspólny mianownik**: taki sam mianownik dwóch ułamków, otrzymany przez rozszerzanie. Np. 1/2 i 1/3 → 3/6 i 2/6.
 - **NWW (najmniejsza wspólna wielokrotność)**: najmniejsza liczba, która dzieli się bez reszty przez obie liczby. NWW(4, 6) = 12. Nie 24: ona też się dzieli, ale nie jest najmniejsza.
@@ -111,7 +111,7 @@ Format: **pojęcie**: definicja. Przykład. Nie-przykład.
 
 ---
 
-## Temat: Kolejność działań (`kolejnosc-dzialan`, klasa 7, dział „Liczby i działania”)
+## Temat: Kolejność działań (`kolejnosc-dzialan`, klasy 4–6)
 
 **Wszystkie poziomy:** ścieżka 4 stopni (1 nawiasy, 2 potęgi i pierwiastki, 3 mnożenie i dzielenie od lewej, 4 dodawanie i odejmowanie od lewej). Jeden krok = jedno działanie: `visual.line` to całe wyrażenie, liczona część w `box` z wynikiem, `stage` = stopień tej części. **Zdania kroku zawsze na liczbach**, wzór (z mockupu „Trudny”): label „Stopień 3, od lewej.”, text „Pierwsze od lewej jest dzielenie: 121 : 11 = 11.”; w nawiasie „W nawiasie też obowiązuje kolejność: najpierw mnożenie 2 · 4 = 8, dopiero potem dodawanie.”; potęga „11² = 11 · 11 = 121.”. Ostatni krok (stage 99): „Wynik: 47.” `hint` na liczbach z zadania, np. „Nie licz po kolei od lewej: 6 + 2 · 5 to 6 + 10 = 16, a nie 8 · 5 = 40.”
 
@@ -205,7 +205,47 @@ Przykłady kontrolne (do testu): 1/2 „jedna druga”, 3/4 „trzy czwarte”, 
 
 **Test niezależny:** tabela odmiany w teście wpisana osobno od generatora, wszystkie przykłady kontrolne wyżej; dla każdej pary p 1–99, d 2–10 i 100, p < d: zapis słowny = zapis z tabeli testu; rysunek ma dokładnie d części i dokładnie p zamalowanych (liczone w danych rysunku); poziom 3: NWD(licznik, mianownik) = 1; 1000 ziaren na poziom bez wyjątku.
 
-## Temat: Ułamki (`ulamki`, klasa 7, dział „Liczby i działania”)
+### Lekcja 2: Ułamki właściwe, niewłaściwe i liczby mieszane (`wlasciwe-niewlasciwe-mieszane`)
+Treść lekcji: dosłownie z zatwierdzonej makiety `docs/mockups/ulamki-lekcja-2.html` (Paweł 2026-12-11), kod `src/components/lessons/WlasciweNiewlasciweMieszane.astro`. Kolejno: definicje właściwego i niewłaściwego + „Prościej” + trzy karty (3/4, 4/4 = 1, 5/4); liczba mieszana (definicja z nazwami części: część całkowita, część ułamkowa), duże 2 3/4 z podpisami, czytanie; zamiana na liczbę mieszaną (11/4, przepis w 4 krokach, reszta 0: 8/4 = 2); zamiana na ułamek niewłaściwy (2 3/4, 3 kroki, krótki zapis (2 · 4 + 3)/4); ramka „Na co uważać”; „Sprawdź się”: 7/3 = 2 1/3 (pole liczby mieszanej) i 2 1/5 = 11/5.
+
+**Ćwiczenia lekcji 2** (`ulamki-l2-1…3`, `src/generators/ulamki-lekcje/wlasciwe-niewlasciwe-mieszane.ts`). Zmiana 2026-12-11 po odbiorze (Paweł: „ćwiczenia są praktycznie takie same w każdym poziomie”): każdy poziom to inny rodzaj zadania.
+- **Poziom 1**: tylko „Jaki to ułamek: n/d?”, przyciski „właściwy / niewłaściwy”, d 2–12, licznik mniejszy, równy albo większy (do 2d + 3), po równo.
+- **Poziom 2**: zamiany, po równo: (a) „Zamień na liczbę mieszaną: n/d”, d 2–12, część całkowita 1–9, reszta zawsze różna od 0 i nieskracalna z mianownikiem (przy reszcie 0 same pola zdradzałyby, że wynik jest całkowity; Paweł 2026-12-11), pola „Wynik dzielenia”, „Reszta”, „Liczba mieszana”; (b) „Zamień na ułamek niewłaściwy: w r/d”, d 3–12, w 1–9, jedno pole „Ułamek” (Paweł 2026-12-12: bez pól pośrednich).
+- **Poziom 3**: tylko zadania z treścią, kilka kroków, po równo: (a) „<Imię> ma w r/d pizzy. Każdą pizzę pokrojono na d kawałków. Na kolację zjadł/zjadła e kawałków. Ile kawałków zostało i jaki to ułamek pizzy?”, pola „Kawałków na początku”, „Zostało kawałków”, „Zostało pizzy” (ułamek); (b) „Babcia upiekła w ciasta. Każde pokroiła na d kawałków. Goście zjedli e kawałków. Ile ciasta zostało? Zapisz jako liczbę mieszaną.”, pola „Kawałków na początku”, „Zostało kawałków”, „Zostało ciasta” (liczba mieszana); (c) jak (a), potem „mama przyniosła jeszcze jedną całą pizzę / dwie całe pizze. Ile pizzy ma teraz?”, pola „Kawałków na początku”, „Po kolacji”, „Kawałków teraz”, „Pizzy teraz” (liczba mieszana). Pizza dzielona na 4, 6, 8, 10 albo 12 kawałków. Przykład Pawła „3,5 pizzy” zapisany jako liczba mieszana, bo ułamki dziesiętne są w lekcji 6.
+- Liczby mieszane w treści zadań mają nieskracalną część ułamkową (np. bez „1 6/8”), bo skracanie jest w lekcji 4. Wyniki mogą być nieskrócone (np. zostało 24/12 pizzy), bo to liczba kawałków.
+- Odmiana po liczbie przez `plural` (`src/lib/fraction-words.ts`): „4 kawałki”, „5 kawałków”. Przy okazji poprawione w lekcji 1: „na 4 równe kawałki” zamiast „na 4 równych kawałków”.
+
+### Lekcje 3–10 i 12 (Etap 4f, 2026-12-12)
+Paweł zlecił resztę działu naraz, bez makiet po kolei („Wiesz już, jaki schemat mamy”). Treść stron: `src/components/lessons/<Nazwa>.astro`, układ według „Schemat każdej lekcji” wyżej. Generatory: `src/generators/ulamki-lekcje/<slug>.ts`.
+
+**Zasady wspólne ćwiczeń:**
+- Pola: zwykle tylko wynik. Pola pośrednie tylko tam, gdzie polecenie o nie prosi (Paweł 2026-12-12 o lekcji 2: „daj samo miejsce na wpisanie ułamka”).
+- „Wynik zapisz w najprostszej postaci” = ułamek nieskracalny, a większy od 1 jako liczba mieszana. Definicja jest w lekcji 7. Pole ma wtedy zawsze trzy okienka (puste pierwsze = 0), bo sam kształt pola zdradzałby, czy wynik jest większy od 1 (review 4f).
+- Przy „zapisz jako ułamek o mianowniku 10, 100 albo 1000” uznany jest każdy z tych mianowników, który daje dobrą wartość.
+- Skracanie w krokach zapisujesz działaniami („9 : 3 = 3 i 3 : 3 = 1”), nie słowem „zostaje”, bo kojarzy się z resztą. „Zamień na liczbę mieszaną” zamiast „wyłącz całości” (drugą nazwę podaje lekcja 7).
+- W zadaniach z miarami (m, km, kg, l) w lekcji 7 mianowniki 2, 4, 5, 8, 10.
+- Dobra wartość w innej postaci (6/8 zamiast 3/4) nie jest uznana, ale uczeń dostaje osobny komunikat: „Wartość jest dobra, ale zapis nie jest taki, jak w poleceniu.”
+- Ułamek dziesiętny: przecinek albo kropka, zera na końcu bez znaczenia (0,5 = 0.5 = 0,50).
+- Mianowniki w lekcjach 5, 7, 8, 9 do 36.
+- Po liczbie nie stawiasz dwukropka, gdy dalej w zdaniu jest dzielenie („Dla 18 i 24 to 6: 18 : 6 = 3” wygląda jak dwa dzielenia). Piszesz „czyli”, „więc” albo nowe zdanie. Pilnuje tego test (Paweł 2026-12-12).
+- NWD zapisujesz od razu wzorem: NWD(18, 24) = 6 (Paweł 2026-12-12).
+- Podpowiedź przy rozszerzaniu i skracaniu pokazuje oba błędy: sam licznik i sam mianownik (Paweł 2026-12-12).
+
+| Lekcja | Poziom 1 | Poziom 2 | Poziom 3 |
+|---|---|---|---|
+| 3 `rozszerzanie` | rozszerz przez podaną liczbę | rozszerz do podanego mianownika albo licznika | dwa ułamki do najmniejszego wspólnego mianownika; z treścią (czekolada, pizza, parking) |
+| 4 `skracanie` | skróć przez podaną liczbę (2–10) | podaj NWD licznika i mianownika, potem ułamek nieskracalny | z treścią „jaka to część” (klasa, książka, jabłka): najpierw ułamek z liczb z zadania, potem nieskracalny; niewłaściwy: skróć i zamień na liczbę mieszaną |
+| 5 `porownywanie` | ten sam mianownik albo ten sam licznik | różne mianowniki (też równe ułamki) | ustaw trzy ułamki; liczba mieszana i ułamek niewłaściwy; z treścią „kto więcej” |
+| 6 `ulamki-dziesietne` | zapis z kreską ↔ z przecinkiem przy mianowniku 10, 100, 1000 | zamiany z rozszerzaniem i skracaniem | liczby mieszane; ustaw trzy liczby; z treścią zwykły kontra dziesiętny |
+| 7 `dodawanie-odejmowanie` | ten sam mianownik | różne mianowniki | liczby mieszane, rozmienianie całości, z treścią |
+| 8 `mnozenie` | ułamek razy ułamek bez skracania, liczba razy ułamek | skracanie na krzyż | liczby mieszane; ułamek z liczby, też z treścią |
+| 9 `dzielenie` | odwrotność | ułamek : ułamek, ułamek : liczba, liczba : ułamek | liczby mieszane; z treścią „ile razy się mieści” |
+| 10 `dzialania-dziesietne` | dodawanie i odejmowanie | mnożenie, dzielenie, razy i przez 10, 100, 1000 | z treścią: zakupy na wagę, reszta, „ile razy się mieści” |
+| 12 `wszystko-naraz` | poziom 1 z lekcji 1–10 | poziom 2 z lekcji 1–10 | poziom 3 z lekcji 1–10 oraz zwykłe i dziesiętne w jednym zadaniu |
+
+Lekcja 12 nie losuje zadań z lekcji 11, bo tamte mają inny wygląd (ścieżka z wyborem działania).
+
+## Temat: Ułamki (`ulamki`, klasy 4–6)
 
 **Wszystkie poziomy:** ścieżka 6 stopni: 1 liczby mieszane → ułamki niewłaściwe, 2 potęgi, 3 dzielenie → mnożenie przez odwrotność, 4 mnożenie (najpierw na krzyż), 5 dodawanie i odejmowanie od lewej (wspólny mianownik), 6 wynik (skróć, wyłącz całości). Kroki idą po ścieżce, stopnie, których w zadaniu nie ma, pomijasz. Zdania i adnotacje każdego rodzaju kroku dosłownie według mockupu `ulamki-sciezka.html` (liczby z zadania):
 - *zamiana mieszanej* [stage 1, box mieszana → ułamek]: „2 całe to 8 czwartych (2 · 4 = 8), plus 1 czwarta: 8 + 1 = 9. Czyli 9/4.” Dwie mieszane w zadaniu: jeden krok, dwa `box`, dwa rachunki.
@@ -247,7 +287,108 @@ Formy (zmienione w 4c, czekają na akceptację Pawła, pytanie w `docs/pytania.m
 
 ---
 
-## Temat: Potęgi (`potegi`, klasa 7, dział „Potęgi”)
+## Blok: Zerówka (8 działów, 43 lekcje, Etap 5c, 2026-12-13)
+Lista lekcji: `src/data/zerowka.ts`, treść stron: `src/data/zerowka-tresc.ts` (układ `KidLesson.astro`), generatory: `src/generators/zerowka/<dział>.ts`, rysunki: `src/lib/kid-pictures.ts`. Typy zadań: `zerowka-<dział>-l<lekcja>-<poziom>`.
+
+**Dla kogo:** dziecko 6 lat, które jeszcze nie czyta. Dorosły czyta na głos, dziecko pokazuje i klika. Dlatego nie ma pól do wpisywania ani „Sprawdź się”.
+
+**Zadanie obrazkowe** (`PictureTask`): polecenie, obrazek, 2–6 dużych przycisków.
+- Jedna dobra odpowiedź: klik od razu sprawdza. Źle: „Jeszcze nie. Spróbuj jeszcze raz.”, bez „Wszystko źle”.
+- „Wskaż wszystkie…” (`many`): zaznaczanie i „Sprawdź”.
+- „Pokaż, jak”: wyjaśnienie z obrazkiem, w każdej chwili.
+- Odpowiedzi liczbowe rosnąco, pozostałe wymieszane.
+
+**Strona lekcji:** 1–3 krótkie bloki z rysunkiem (czyta je dorosły dziecku), „Zabawa bez ekranu” i „Na co uważać” dla dorosłego, tylko gdy jest realny błąd dzieci.
+
+**Zasady treści:**
+- Bez reguł, które później przestają działać: kwadrat też jest prostokątem, a sześcian prostopadłościanem, więc nigdy nie stoją jako zła odpowiedź na pytanie o drugie.
+- Polecenia bez odmiany zależnej od rodzaju: „na trzecim miejscu”, a nie „trzeci”.
+- Postać z lewą i prawą ręką stoi tyłem, żeby jej lewa strona była tam, gdzie lewa strona dziecka.
+- Cyfry lekcji 1, 2, 3 i 5: tylko cyfry już poznane. 0 i 8 nie mają wersji odwróconej.
+- Miesiące, w których zmienia się pora roku (marzec, czerwiec, wrzesień, grudzień), nie są w pytaniach o porę roku.
+
+| Dział | Lekcja | Poziom 1 | Poziom 2 | Poziom 3 |
+|---|---|---|---|---|
+| liczenie | 1 do 6 | w rzędzie | rozrzucone | wybierz obrazek z podaną liczbą |
+| | 2 do 10 | w rzędach | rozrzucone | dwa rodzaje, licz jeden |
+| | 3 składniki | ile brakuje do 5 | ile brakuje do 10 | która para to razem 5 albo 10 |
+| | 4 ponad 5 | ile ponad 5 | ile razem | bez obrazka: „8 to 5 i ile?” |
+| | 5 piątkami | pełne pęczki i rzędy | pęczki i pojedyncze | brakująca liczba w ciągu co 5 |
+| | 6 do 20 | ramka 10 i reszta | rzędy | brakująca liczba w ciągu |
+| polozenie | 1 lewa, prawa | co po lewej | strzałki, kierunek jazdy | w której ręce |
+| | 2 kartka | góra, dół, boki, środek | rogi | dwa kroki po kratkach |
+| | 3 obiekty | na, pod, obok stołu | w, na, obok, za, przed pudełkiem | co jest między |
+| | 4 nad, pod, przed, za | półki | kolejka do domu | pod X i nad Y |
+| porownywanie | 1 większy, więcej | największy, najmniejszy | najwięcej, najmniej | małych więcej niż dużych |
+| | 2 tyle samo | równe rzędy | rząd rozsunięty | ile dołożyć |
+| | 3 dwie cechy | jedna cecha | dwie cechy | brakujące pole tabelki |
+| | 4 długość | najdłuższy, najkrótszy | ile klocków | różne początki |
+| | 5 cięższy, lżejszy | co cięższe | co lżejsze albo tyle samo | trzy rzeczy na dwóch huśtawkach |
+| | 6 ważenie | ile klocków waży | co cięższe według klocków | ile ważą razem |
+| figury | 1 kwadraciki | ile | taka sama figura | brakująca część |
+| | 2 figury płaskie | wskaż jedną | wszystkie, także obrócone | zagadki |
+| | 3 układanki | ile figur na obrazku | z których figur | co powstanie po zsunięciu |
+| | 4 przestrzenne | wskaż bryłę | przedmiot a bryła | co się toczy |
+| | 5 wzory | co drugi | kawałek z trzech | luka w środku |
+| | 6 symetria | skrzydła motyla | druga połowa | który da się złożyć |
+| cyfry | 1, 2, 3, 5 cyfry | policz i wskaż cyfrę | talerz do cyfry | dobra strona cyfry, wszystkie cyfry |
+| | 4, 7 porządkowe | co na którym miejscu | na którym miejscu jest | liczone od prawej |
+| | 6 liczba 10 | ile kropek | brakująca liczba, też do tyłu | największa, o jeden więcej i mniej |
+| | 8 wokół nas | numer autobusu | świeczki na torcie | numer domu |
+| dzialania | 1 plus | na obrazku | same liczby | historyjka |
+| | 2 pieniądze | która moneta, banknot | ile razem | czym zapłacić |
+| | 3 minus | na obrazku | same liczby | historyjka |
+| | 4 skreślanie | policz nieskreślone | obrazek do działania | działanie do obrazka |
+| | 5 razem | + i − na obrazku | + i − na liczbach | brakujący znak |
+| kalendarz | 1 pory dnia | kiedy to robimy | kolejność | co najpierw, co na końcu |
+| | 2 wczoraj, jutro | z tygodniem przed oczami | bez obrazka | „jutro będzie piątek, co jest dziś” |
+| | 3 dni | którego brakuje | po i przed | który z kolei, weekend |
+| | 4 pory roku | z drzewa | typowe zjawiska | kolejność |
+| | 5 miesiące | którego brakuje | po i przed | święta, pora roku miesiąca |
+| gry | 1 planszówki | oczka, jedna albo dwie kostki | gdzie stanie pionek | ile do mety |
+| | 2 domino | pasująca kostka | suma oczek | brakująca w środku |
+| | 3 spostrzegawczość | inny obrazek | czego brakuje | taki sam układ |
+
+**Test niezależny** (`tests/generators/zerowka.test.ts`): liczy rzeczy na gotowym rysunku (`data-item` i inne znaczniki) i porównuje z odpowiedzią, nie korzysta z liczb generatora. Sprawdza też, że dobra odpowiedź jest tylko jedna, a zła nie wygląda tak samo. Klikanie: `e2e/zerowka.e2e.ts`.
+
+**Źródła błędów dzieci** („Na co uważać”): stałość liczby około 6 lat ([ORE, zeszyt 6](https://ore.edu.pl/wp-content/uploads/phocadownload/pracownie/zeszyt-6.-rozwj-i-ocena-umiejtnoci-matematycznych-dzieci-szecioletnich.pdf)), ostatnia liczba mówi, ile jest razem ([Stanford](https://prek-math-te.stanford.edu/node/37)), odwrócone cyfry ([understood.org](https://understood.org/en/articles/child-writes-numbers-backwards)), przerwy i początek przy mierzeniu ([Kwon i in. 2024](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC11278360/)). Uwagi o lewej i prawej stronie, kolejce, pieniądzach, kalendarzu i pionku są bez źródła, do sprawdzenia przez nauczyciela.
+
+---
+
+## Dział: Potęgi i pierwiastki (10 lekcji, Etap 5b, 2026-12-13)
+Lekcje według spisu na stronie (`docs/spis-klas.md`), układ według „Schemat każdej lekcji” z działu Ułamki. Treść stron: `src/components/lessons/<Nazwa>.astro`, generatory: `src/generators/potegi-lekcje/<nazwa>.ts`, typy zadań `potegi-l<lekcja>-<poziom>`. Dawny osobny temat „Pierwiastki” to teraz lekcje 7, 8 i 9.
+
+**Zapis w tekstach** (`richText`, `lessonText`): `3^4`, `(−2)^3`, `10^−4`, `a^{m + n}`, `√72`, `∛[−27]`, `√[36 · 2]`, `√[{{9/16}}]`, `3^□`. Liczby od 5 cyfr ze spacją co trzy cyfry.
+
+**Pola:**
+- `power` (podstawa i wykładnik): uznana każda potęga o dobrej wartości z wykładnikiem większym od 1 (4^3 zamiast 2^6). Gdy polecenie podaje podstawę, tylko ta podstawa (`baseFixed`).
+- `root` (liczba przed pierwiastkiem i pod nim): pierwsze okienko puste = 1. Dopisek pod polem stoi przy każdym takim zadaniu, żeby nie zdradzał wyniku.
+- `sci` (liczba · 10 do potęgi): dobra wartość z pierwszą liczbą spoza zakresu dostaje komunikat o zapisie, nie „źle”.
+- `int`: liczba całkowita, także ujemna. Minus z klawiatury i długi minus są równoważne.
+
+**Zasady:**
+- Minus i nawias tłumaczysz przez to, przy czym stoi wykładnik (Paweł 2026-12-11).
+- „Oblicz” = liczba, „Zapisz w postaci jednej potęgi” = potęga. Bez dwukropka po podstawie („Zapisz 3^9 : 27 jako potęgę liczby 3”), bo wygląda jak drugie dzielenie.
+- „Czynniki”, nie „trzy razy przez siebie”. Wykładnik mówi, ile jest czynników, a nie ile jest mnożeń.
+- ∛ przez rozkład na czynniki pierwsze i trzy jednakowe grupy.
+- Wykładnik ujemny tylko w lekcji 6 (i w powtórzeniu jako notacja wykładnicza).
+
+| Lekcja | Poziom 1 | Poziom 2 | Poziom 3 |
+|---|---|---|---|
+| 1 `wykladnik-naturalny` | wartość potęgi, mnożenie jako potęga, wykładnik 0 i 1 | minus i nawias | ułamek zwykły, dziesiętny i liczba mieszana do potęgi |
+| 2 `iloczyn-i-iloraz` | iloczyn dwóch potęg | iloraz; liczba bez wykładnika | trzy potęgi; liczba do zamiany na potęgę; brakujący wykładnik |
+| 3 `potegowanie-potegi` | potęga potęgi | razem z mnożeniem i dzieleniem | zamiana podstawy (8^5 jako potęga liczby 2) |
+| 4 `potegowanie-iloczynu` | jedna potęga z dwóch o tym samym wykładniku | oblicz sprytnie | różne wykładniki (2^6 · 5^4); potęgi w nawiasie |
+| 5 `dzialania-na-potegach` | oblicz wartość | kilka reguł naraz | suma i różnica potęg; różne podstawy; długie działanie |
+| 6 `notacja-wykladnicza` | duże liczby | małe liczby | poprawianie zapisu; mnożenie i dzielenie; z treścią |
+| 7 `pierwiastki` | √ i ∛ z liczby naturalnej | z ułamka, z liczby dziesiętnej, ∛ z liczby ujemnej | szacowanie i porównywanie |
+| 8 `dzialania-na-pierwiastkach` | iloczyn i iloraz z wynikiem całkowitym | wyłączanie czynnika | dodawanie i odejmowanie; iloczyn z wyłączaniem |
+| 9 `potegi-i-pierwiastki` | potęga i pierwiastek się znoszą | kwadrat liczby z pierwiastkiem; suma pod pierwiastkiem | długie działania; pole i objętość |
+| 10 `powtorzenie` | poziom 1 z lekcji 1–9 | poziom 2 z lekcji 1–9 | poziom 3 z lekcji 1–9 |
+
+**Test niezależny** (`tests/generators/lekcje-potegi.test.ts`): własny kalkulator czyta tekst i sprawdza każdą równość i nierówność w krokach, podpowiedziach i treści stron, a wynik liczy osobno z polecenia.
+
+Lekcja 5 ma na dole dodatkową sekcję „Ćwiczenia krok po kroku” z dawnymi poziomami `potegi-1` do `potegi-3`:
 
 ### Poziom 1 (`potegi-1`): wartość potęgi
 Formy: `a²` (a: 2–15), `a³` (a: 2–5), `2ⁿ` (n: 2–10), `(−a)ⁿ` (a: 2–5, n: 2–3), `−aⁿ` (a: 2–5, n: 2–3), `(p/q)²` (p: 1–5, q: 2–6, nieskracalny).
@@ -271,38 +412,6 @@ Formy: `(aᵐ)ⁿ`, `(aᵐ)ⁿ · aᵏ`, `aᵐ · aⁿ : aᵏ`.
 - `hint`: „(2³)² = 2³·2³ = 2⁶, więc w potędze potęgi wykładniki mnożymy. Dodajemy je tylko przy mnożeniu potęg.”
 
 **Test niezależny:** dla małych wartości policz liczbowo obie strony (BigInt) i porównaj; zakresy wykładników.
-
----
-
-## Temat: Pierwiastki (`pierwiastki`, klasa 7, dział „Pierwiastki”)
-
-### Poziom 1 (`pierwiastki-1`): pierwiastek z kwadratu i sześcianu
-Formy: `√(n²)` podane jako liczba (n: 1–20, np. √144), `√(a²/b²)` jako ułamek (a: 1–12, b: 2–12, a/b nieskracalny),
-`√` z dziesiętnej k²/100 (k: 1–20, k niepodzielne przez 10, np. √1,44 = 1,2), `∛(n³)` (n: −10..10, n ≠ 0, np. ∛(−27)).
-- Przykład awaryjny: `√144 = 12`.
-- Kroki: „Szukamy liczby nieujemnej, która pomnożona przez siebie daje 144: 12·12 = 144, więc √144 = 12.” (sześcienny: trzy razy przez siebie).
-- `hint`: „√100 = 10, a nie 50: pierwiastek to nie połowa.”; ∛ ujemnej: „∛(−27) = −3, bo (−3)·(−3)·(−3) = −27. Pierwiastek sześcienny z liczby ujemnej istnieje.”
-
-### Poziom 2 (`pierwiastki-2`): szacowanie
-Forma: „Między jakimi kolejnymi liczbami całkowitymi leży √n?” n: 2–200, n nie jest kwadratem.
-- Answer `between` (k, k+1). Przykład awaryjny: `√50` między 7 a 8.
-- Kroki: znajdź kwadraty sąsiednie: k² < n < (k+1)² (49 < 50 < 64), więc k < √n < k+1.
-- `hint`: „Szukaj najbliższych kwadratów: 1, 4, 9, 16, 25, 36, 49, 64, 81, 100, 121, 144, 169, 196.”
-
-### Poziom 3 (`pierwiastki-3`): własności i działania
-Formy:
-1. `√a · √b`, a ≠ b, a, b ≤ 50, ani a, ani b nie jest kwadratem, a·b jest kwadratem (np. √2·√8 = 4). Wynik całkowity.
-2. `√a : √b`, a ≤ 200, b nie jest kwadratem, a/b jest kwadratem liczby całkowitej większej od 1 (np. √50 : √2 = 5). Wynik całkowity.
-3. Wyłącz czynnik przed pierwiastek: `√(k²·m)`, k: 2–6, m ∈ {2, 3, 5, 6, 7} (np. √72 = 6√2). Answer `root`.
-   **Sposób 1:** szukamy największego kwadratu w rozkładzie (72 = 36·2), √36·√2 = 6√2.
-   **Sposób 2:** rozkład na czynniki pierwsze (72 = 2·2·2·3·3), z każdej pary jedna liczba przed pierwiastek.
-4. `a√m + b√m` albo `a√m − b√m`, a, b: 1–9, m ∈ {2, 3, 5, 7}, współczynnik wyniku ≠ 0 (może być ujemny; 1√m zapisuj jako √m).
-- Przykład awaryjny: `√2 · √8 = 4`.
-- `hint`: formy 1, 2: „√a · √b = √(a·b), ale przy dodawaniu tak nie wolno: √9 + √16 = 7, a √25 = 5.”;
-  forma 4: „Dodajemy tylko pierwiastki z tej samej liczby, jak jabłka: 3√2 + 5√2 = 8√2. √2 + √3 nie da się połączyć.”
-
-**Test niezależny:** sprawdzenie odwrotne (wynik² = liczba spod pierwiastka, wynik³ dla ∛,
-k²·m = liczba w formie 3, k² < n < (k+1)² w poziomie 2).
 
 ---
 

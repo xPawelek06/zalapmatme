@@ -154,10 +154,11 @@ Strona do przeglądu jakości zadań przez Pawła (zastępuje ręczną bazę zad
 ### Strona główna `/`
 - U góry: logo (łapka `logo/lapka.svg` + „Załap Matmę”, jak w nagłówku) i jedno zdanie: „Wyjaśnienia
   i zadania z matematyki, z rozwiązaniem krok po kroku.”
-- Niżej **spis treści jak w zeszycie**: grupy wg klasy, w środku dział, w nim tematy
+- Niżej **spis treści jak w zeszycie**: grupy wg bloku klas, w środku dział, w nim tematy
   jako zwykła lista linków (tytuł + jedna linijka, czego dotyczy, np. „√, szacowanie,
   wyłączanie przed pierwiastek”). Bez kart z ikonami.
 - Jedna główna akcja: wybór tematu.
+- **Spis działów (2026-12-13, dane i źródła: `docs/spis-klas.md`):** Zerówka, Klasy 1–3, 4–6, 7–8. Blok to rozwijany wiersz, otwarty tylko wtedy, gdy ma gotowe ćwiczenia. Każdy dział stoi w bloku raz (decyzja Pawła), bez osobnej listy „Gotowe do ćwiczenia”. Dział z ćwiczeniami ma jedną linijkę opisu, a po rozwinięciu link albo gotowe lekcje i pod nimi „Lekcje w przygotowaniu”. Dział bez ćwiczeń ma dopisek „wkrótce”, a lekcje w nim to zwykły tekst bez linków.
 
 - **Dział z lekcjami (od Etapu 4d, decyzja Pawła 2026-12-11; na razie tylko Ułamki):** wiersz działu na liście to `<details>`/`<summary>` (działa bez JS, klawiatura), a nie link. Kliknięcie rozwija pod nim listę lekcji: numer, tytuł, jedna linijka opisu (dane z `docs/content.md`, „Dział: Ułamki”). Lekcje zrobione to linki, niezrobione wyszarzone z dopiskiem „wkrótce”, bez linku. Domyślnie zwinięte. Znacznik rozwinięcia (strzałka) obraca się przy otwarciu. Wygląd listy lekcji jak obecna lista tematów, wcięta pod tytułem działu.
 
@@ -166,10 +167,16 @@ Komponent `CheckTask` (ćwiczenia lekcji i „Sprawdź się”). Uczeń wpisuje 
 - Przyciski **zawsze widoczne**: „Sprawdź” (główny) i „Sprawdź rozwiązanie” (drugorzędny, pokazuje pełne kroki i „Uważaj”). Po komplecie dobrych odpowiedzi w ćwiczeniach dochodzi „Następne zadanie”. Enter w polu = „Sprawdź”. „Inne zadanie” mały link w rogu.
 - Po „Sprawdź”: przy każdym polu ✓ na zielonym tle albo ✗ na czerwonym, pole z zieloną albo czerwoną ramką. Ocena całości: wszystko dobrze „✓ Dobrze!”; wszystko źle „✗ Wszystko źle. Popraw i kliknij „Sprawdź” albo zobacz rozwiązanie.” (bez kroków); część dobrze „✗ N z M dobrze. Zobacz, gdzie jest błąd:” i od razu rozpisane kroki, krok z błędnym polem na czerwonym tle z dopiskiem „Tu jest błąd.”. Puste pola: „Najpierw wpisz odpowiedź w pola.” (nie „wszystko źle”).
 - Słowa: bez rozróżniania wielkości liter, spacji i polskich znaków; bez ogonków uznane z przypomnieniem „Pamiętaj o polskich literach: …”.
+- Rodzaje pól (od lekcji 2): liczba (jedno okienko), ułamek (licznik nad kreską, mianownik pod), **liczba mieszana** (okienko na część całkowitą, obok ułamek), **wybór** (przyciski, np. „właściwy / niewłaściwy”; wybrany fioletowy, po sprawdzeniu zielony albo czerwony), słowa.
+
+**Dodane w Etapie 4f:** pole `dec` (ułamek dziesiętny, klawiatura z przecinkiem na telefonie). Gdy wszystkie złe pola mają dobrą wartość w innej postaci, zamiast „Wszystko źle” jest „Wartość jest dobra, ale zapis nie jest taki, jak w poleceniu. Popraw go i kliknij „Sprawdź”.” Gdy dobrą wartość ma tylko część pól, stoi przy nich „Dobra wartość, popraw zapis.” Gdy w ułamku dobre jest tylko jedno okienko, stoi przy nim „Licznik dobrze, mianownik źle.” (przy liczbie mieszanej także całości), a ocena całości to „Jeszcze nie, ale część jest dobra.”, nie „Wszystko źle” (uwaga Pawła 2026-12-12). Przy „najprostszej postaci” pole ma zawsze trzy okienka, a pod polami jest „Gdy wynik nie ma całości, zostaw pierwsze okienko puste.” Działania w tekście nie łamią się w połowie: nowy wiersz może zacząć się dopiero od `=`, `<` albo `>` (`richText`, klasa `.nw`).
+
+### Ramka „Na co uważać” (decyzja Pawła 2026-12-11, wzór `docs/mockups/ulamki-lekcja-2.html`)
+Zamiast „Uważaj:” (za ostre). Jeden rząd: łapka (logo) po lewej, obok napis „Na co” nad „uważać” oddzielony cienką fioletową kreską, dalej tekst. Wszystko wyśrodkowane w pionie. Na telefonie (≤ 640 px) łapka i napis w pierwszym rzędzie, tekst pod spodem. Ten sam wygląd wszędzie: w treści lekcji (`Uwaga.astro`), pod rozwiązaniem zadań z polami (`exercise/Uwaga.tsx`) i w ćwiczeniach tematów (`Exercise.tsx`).
 
 ### Strona lekcji `/tematy/<dział>/<lekcja>/` (od Etapu 4d)
 Wspólny szablon dla każdej lekcji każdego działu.
-- Okruszki: „Tematy / Klasa 7 / Ułamki / Czym jest ułamek”. H1 = tytuł lekcji, pod nim spis sekcji (kotwice).
+- Okruszki: „Tematy / Klasy 4–6 / Ułamki / Czym jest ułamek”. H1 = tytuł lekcji, pod nim spis sekcji (kotwice).
 - **Definicja:** ramka (`--color-accent-soft`, cienka lewa krawędź akcentu), nagłówek „Definicja”, tekst formalny. Pod nią, poza ramką, nagłówek „Prościej” i to samo prostym językiem.
 - **Rysunek z podpisami** (SVG, inline): zapis matematyczny duży, strzałki do części z podpisami, obok konkret (koło, pasek). Na telefonie podpisy pod zapisem, nie obok.
 - Sekcje wyjaśnienia z treścią z `docs/content.md`; tabele zwykłe HTML.
@@ -180,7 +187,7 @@ Wspólny szablon dla każdej lekcji każdego działu.
 - Strona działu `/tematy/ulamki/`: okruszki, H1, jedno zdanie, lista lekcji jak na stronie głównej. Strona główna z `#ulamki` w adresie otwiera listę od razu.
 
 ### Strona tematu `/tematy/<slug>/`
-- Okruszki: „Tematy / Klasa 7 / Pierwiastki”.
+- Okruszki: „Tematy / Klasy 7–8 / Pierwiastki”.
 - H1 tematu, pod nim spis sekcji (kotwice): „Wyjaśnienie”, „Ćwiczenia”.
 - Wyjaśnienie (MDX). Wzory KaTeX w tekście i blokowe.
   - „Słowniczek” tematu: zwijany blok pod spisem sekcji (`<details>`), pojęcie pogrubione + definicja.

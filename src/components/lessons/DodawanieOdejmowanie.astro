@@ -1,0 +1,63 @@
+---
+// Lekcja 7 działu Ułamki. Treść: docs/content.md, „Lekcja 7”.
+import CheckTask from '../exercise/CheckTask';
+import Uwaga from '../Uwaga.astro';
+import Definicja from './Definicja.astro';
+import Recipe from './Recipe.astro';
+import { lesson7Check } from '../../generators/ulamki-lekcje/dodawanie-odejmowanie';
+import { pieSvg } from '../../lib/fraction-pictures';
+import { lessonText as t } from '../../lib/lesson-text';
+
+const range = (from: number, to: number) => Array.from({ length: to - from }, (_, i) => from + i);
+const pie = (shaded: number[]) => pieSvg(8, { shaded, size: 110, label: `koło, zamalowane ${shaded.length} z 8 równych części` });
+---
+<nav class="anchors" aria-label="Sekcje lekcji">
+  <a href="#definicja">Definicja</a><a href="#rozne">Różne mianowniki</a><a href="#wynik">Najprostsza postać</a><a href="#mieszane">Liczby mieszane</a><a href="#sprawdz">Sprawdź się</a><a href="#cwiczenia">Ćwiczenia</a>
+</nav>
+
+<h2 id="definicja">Ten sam mianownik</h2>
+<Definicja
+  formal={['Aby **dodać** ułamki o tym samym mianowniku, dodajesz liczniki, a mianownik zostaje bez zmian: {{a|c}} + {{b|c}} = {{a + b|c}}. Aby **odjąć**, odejmujesz liczniki: {{a|c}} − {{b|c}} = {{a − b|c}}. Liczba c jest różna od zera.']}
+  simple="Dodajesz kawałki tej samej wielkości. 3 ósme i jeszcze 2 ósme to razem 5 ósmych."
+/>
+<div class="card sum">
+  <div><Fragment set:html={pie(range(0, 3))} /><p class="eq" set:html={t('{{3/8}}')} /></div>
+  <span>+</span>
+  <div><Fragment set:html={pie(range(3, 5))} /><p class="eq" set:html={t('{{2/8}}')} /></div>
+  <span>=</span>
+  <div><Fragment set:html={pie(range(0, 5))} /><p class="eq" set:html={t('{{5/8}}')} /></div>
+</div>
+<p set:html={t('Odejmowanie działa tak samo: {{5/8}} − {{2/8}} = {{3/8}}.')} />
+<Uwaga><Fragment set:html={t('Mianowników nie dodajesz. {{3/8}} + {{2/8}} to nie {{5/16}}, bo po dodaniu kawałki nie robią się mniejsze.')} /></Uwaga>
+
+<h2 id="rozne">Różne mianowniki</h2>
+<p set:html={t('Przykład: {{3/4}} + {{1/6}}. Czwarte i szóste to kawałki różnej wielkości, więc najpierw potrzebujesz wspólnego mianownika.')} />
+<Recipe steps={[
+  ['Znajdź wspólny mianownik.', 'Najmniejsza liczba, która dzieli się przez 4 i przez 6, to 12.'],
+  ['Rozszerz ułamki.', '{{3/4}} = {{9/12}} i {{1/6}} = {{2/12}}.'],
+  ['Dodaj liczniki.', '{{9/12}} + {{2/12}} = {{11/12}}.'],
+]} />
+<p set:html={t('Przy odejmowaniu robisz to samo, tylko na końcu odejmujesz: {{3/4}} − {{1/6}} = {{9/12}} − {{2/12}} = {{7/12}}.')} />
+
+<h2 id="wynik">Wynik w najprostszej postaci</h2>
+<p set:html={t('**Najprostsza postać** to ułamek skrócony do nieskracalnego. Gdy jest większy od 1, zapisujesz go jako liczbę mieszaną. Gdy licznik dzieli się przez mianownik bez reszty, wynik to liczba całkowita: {{6/3}} = 2.')} />
+<p set:html={t('Przykład: {{5/6}} + {{1/2}} = {{5/6}} + {{3/6}} = {{8/6}}. Skracasz przez 2, czyli {{8/6}} = {{4/3}}. Zamieniasz na liczbę mieszaną: 4 : 3 = 1 reszta 1, więc {{4/3}} = {{1 1/3}}. Taka zamiana nazywa się też wyłączaniem całości.')} />
+
+<h2 id="mieszane">Liczby mieszane</h2>
+<h3>Dodawanie</h3>
+<p set:html={t('Przykład: {{2 1/2}} + {{1 3/4}}. Całości dodajesz do całości, a ułamki do ułamków.')} />
+<Recipe steps={[
+  ['Rozszerz części ułamkowe.', '{{1/2}} = {{2/4}}, a {{3/4}} zostaje.'],
+  ['Dodaj całości i ułamki osobno.', '2 + 1 = 3 oraz {{2/4}} + {{3/4}} = {{5/4}}.'],
+  ['Zamień ułamek na liczbę mieszaną.', '{{5/4}} = {{1 1/4}}, więc 3 + {{1 1/4}} = {{4 1/4}}.'],
+]} />
+<h3>Odejmowanie, gdy brakuje ułamka</h3>
+<p set:html={t('Przykład: {{3 1/4}} − {{1 3/4}}. {{1/4}} to mniej niż {{3/4}}, więc rozmieniasz jedną całość, tak jak rozmieniasz banknot na monety.')} />
+<Recipe steps={[
+  ['Rozmień jedną całość.', 'Jedna całość to {{4/4}}, więc {{3 1/4}} = 2 + {{5/4}}.'],
+  ['Odejmij całości i ułamki osobno.', '2 − 1 = 1 oraz {{5/4}} − {{3/4}} = {{2/4}}.'],
+  ['Skróć.', '{{2/4}} = {{1/2}}, więc wynik to {{1 1/2}}.'],
+]} />
+
+<h2 id="sprawdz">Sprawdź się</h2>
+<div class="card"><CheckTask client:visible task={lesson7Check} /></div>

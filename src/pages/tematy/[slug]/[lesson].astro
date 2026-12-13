@@ -1,10 +1,32 @@
 ---
 import BaseLayout from '../../../layouts/BaseLayout.astro';
-import { topics, type Lesson, type Topic } from '../../../data/topics';
+import { blockName, topics, type Lesson, type Topic } from '../../../data/topics';
 import Exercise from '../../../components/exercise/Exercise';
 import LessonExercise from '../../../components/exercise/LessonExercise';
+import PictureExercise from '../../../components/exercise/PictureExercise';
+import KidLesson from '../../../components/lessons/KidLesson.astro';
 import TopicPath from '../../../components/TopicPath.astro';
 import CzymJestUlamek from '../../../components/lessons/CzymJestUlamek.astro';
+import WlasciweNiewlasciweMieszane from '../../../components/lessons/WlasciweNiewlasciweMieszane.astro';
+import Rozszerzanie from '../../../components/lessons/Rozszerzanie.astro';
+import Skracanie from '../../../components/lessons/Skracanie.astro';
+import Porownywanie from '../../../components/lessons/Porownywanie.astro';
+import UlamkiDziesietne from '../../../components/lessons/UlamkiDziesietne.astro';
+import DodawanieOdejmowanie from '../../../components/lessons/DodawanieOdejmowanie.astro';
+import Mnozenie from '../../../components/lessons/Mnozenie.astro';
+import Dzielenie from '../../../components/lessons/Dzielenie.astro';
+import DzialaniaDziesietne from '../../../components/lessons/DzialaniaDziesietne.astro';
+import WszystkoNaraz from '../../../components/lessons/WszystkoNaraz.astro';
+import PotegaNaturalna from '../../../components/lessons/PotegaNaturalna.astro';
+import IloczynIloraz from '../../../components/lessons/IloczynIloraz.astro';
+import PotegowaniePotegi from '../../../components/lessons/PotegowaniePotegi.astro';
+import PotegowanieIloczynu from '../../../components/lessons/PotegowanieIloczynu.astro';
+import DzialaniaNaPotegach from '../../../components/lessons/DzialaniaNaPotegach.astro';
+import NotacjaWykladnicza from '../../../components/lessons/NotacjaWykladnicza.astro';
+import Pierwiastki from '../../../components/lessons/Pierwiastki.astro';
+import DzialaniaNaPierwiastkach from '../../../components/lessons/DzialaniaNaPierwiastkach.astro';
+import PotegiPierwiastki from '../../../components/lessons/PotegiPierwiastki.astro';
+import PotegiPowtorzenie from '../../../components/lessons/PotegiPowtorzenie.astro';
 import '../../../styles/lesson.css';
 
 export function getStaticPaths() {
@@ -18,25 +40,58 @@ const lessons = topic.lessons!;
 const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
 const prev = lessons.find((item) => item.number === lesson.number - 1);
 const next = lessons.find((item) => item.number === lesson.number + 1);
+/** Treść lekcji według adresu. Lekcja 11 ma zamiast niej ścieżkę tematu (niżej). */
+const contents: Record<string, typeof CzymJestUlamek> = {
+  'czym-jest-ulamek': CzymJestUlamek,
+  'wlasciwe-niewlasciwe-mieszane': WlasciweNiewlasciweMieszane,
+  'rozszerzanie': Rozszerzanie,
+  'skracanie': Skracanie,
+  'porownywanie': Porownywanie,
+  'ulamki-dziesietne': UlamkiDziesietne,
+  'dodawanie-odejmowanie': DodawanieOdejmowanie,
+  'mnozenie': Mnozenie,
+  'dzielenie': Dzielenie,
+  'dzialania-dziesietne': DzialaniaDziesietne,
+  'wszystko-naraz': WszystkoNaraz,
+  'wykladnik-naturalny': PotegaNaturalna,
+  'iloczyn-i-iloraz': IloczynIloraz,
+  'potegowanie-potegi': PotegowaniePotegi,
+  'potegowanie-iloczynu': PotegowanieIloczynu,
+  'dzialania-na-potegach': DzialaniaNaPotegach,
+  'notacja-wykladnicza': NotacjaWykladnicza,
+  'pierwiastki': Pierwiastki,
+  'dzialania-na-pierwiastkach': DzialaniaNaPierwiastkach,
+  'potegi-i-pierwiastki': PotegiPierwiastki,
+  'powtorzenie': PotegiPowtorzenie,
+};
+/** „Zerówka” ma wspólny układ strony, bo adresy jej lekcji powtarzają się w innych działach. */
+const kids = lesson.pictureLevels;
+const Content = kids ? undefined : contents[lesson.slug];
 const link = (item: Lesson) => `${base}tematy/${topic.slug}/${item.slug}/`;
 ---
 
 <BaseLayout title={`${lesson.title} | ${topic.title} | Załap Matmę`}>
-  <main id="tresc" class="wrap lesson">
-    <p class="crumbs"><a href={base}>Tematy</a> / Klasa {topic.grade} / <a href={`${base}tematy/${topic.slug}/`}>{topic.title}</a> / {lesson.title}</p>
+  <main id="tresc" class:list={["wrap", "lesson", kids && "kid-lesson"]}>
+    <p class="crumbs"><a href={base}>Tematy</a> / {blockName(topic)} / <a href={`${base}tematy/${topic.slug}/`}>{topic.title}</a> / {lesson.title}</p>
     <p class="lesson-meta">{topic.title}, lekcja {lesson.number} z {lessons.length}</p>
     <h1>{lesson.title}</h1>
-    {lesson.slug === 'czym-jest-ulamek' && <CzymJestUlamek />}
+    {kids && <KidLesson id={`${topic.slug}/${lesson.slug}`} />}
+    {Content && <Content />}
     {lesson.slug === 'dzialania-laczne' && <>
       <nav class="anchors" aria-label="Sekcje lekcji"><a href="#wyjasnienie">Wyjaśnienie</a><a href="#cwiczenia">Ćwiczenia</a></nav>
       <section id="wyjasnienie"><h2>Wyjaśnienie</h2><TopicPath slug="ulamki" /></section>
     </>}
     <section id="cwiczenia">
       <h2>Ćwiczenia</h2>
-      {lesson.inputLevels
+      {kids ? <PictureExercise client:visible levels={kids} /> : lesson.inputLevels
         ? <><p class="note">Wpisz odpowiedzi w pola i kliknij „Sprawdź”.</p><LessonExercise client:visible levels={lesson.inputLevels} /></>
-        : <Exercise client:visible levels={topic.levels} />}
+        : <Exercise client:visible levels={topic.levels!} />}
     </section>
+    {lesson.slug === 'dzialania-na-potegach' && <section id="krok-po-kroku">
+      <h2>Ćwiczenia krok po kroku</h2>
+      <p class="note">Policz na kartce, a potem sprawdź wynik i przejdź przez rozwiązanie.</p>
+      <Exercise client:visible levels={topic.levels!} />
+    </section>}
     <nav class="pager" aria-label="Lekcje">
       {prev ? (prev.ready ? <a href={link(prev)}>← Lekcja {prev.number}: {prev.title}</a> : <span class="off">← Lekcja {prev.number}: {prev.title} (wkrótce)</span>) : <span class="off">← to pierwsza lekcja</span>}
       {next ? (next.ready ? <a href={link(next)}>Lekcja {next.number}: {next.title} →</a> : <span class="off">Lekcja {next.number}: {next.title} → (wkrótce)</span>) : <span class="off">to ostatnia lekcja →</span>}
