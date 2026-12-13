@@ -9,14 +9,14 @@ const REVIEW = 'Powtórzenie';
 
 export const curriculum: Block[] = [
   { id: 'zerowka', title: 'Zerówka', units: [
-    { title: 'Liczenie', lessons: ['Przeliczanie w zakresie 6', 'Przeliczanie w zakresie 10', 'Rozkład liczb 5 i 10 na składniki', 'Ile to jest ponad 5', 'Zliczanie piątkami', 'Przeliczanie w zakresie 20'] },
-    { title: 'Położenie i kierunki', lessons: ['Strona lewa i prawa', 'Orientacja na kartce papieru', 'Położenie obiektów względem innych obiektów', 'Nad i pod, przed i za'] },
-    { title: 'Porównywanie i mierzenie', lessons: ['Większy i mniejszy, więcej i mniej', 'Więcej, mniej, tyle samo', 'Sortowanie według dwóch cech', 'Jak możemy mierzyć długość', 'Cięższy i lżejszy', 'Jak możemy ważyć'] },
-    { title: 'Figury', lessons: ['Układanki z kwadracików', 'Koła, kwadraty, prostokąty i trójkąty', 'Układanki z figur geometrycznych', 'Figury przestrzenne', 'Powtarzalne wzory: co będzie dalej?', 'Symetria w przyrodzie'] },
-    { title: 'Cyfry i liczby do 10', lessons: ['Cyfry 1, 2 i 3', 'Cyfry 4 i 5', 'Cyfry 6 i 7', 'Liczby porządkowe od 1 do 7', 'Cyfry 8, 9 i 0', 'Liczba 10. Liczby od 0 do 10', 'Liczby porządkowe od 1 do 10', 'Liczby wokół nas'] },
-    { title: 'Pierwsze działania', lessons: ['Znak +. Dodawanie w zakresie 10', 'Banknoty i monety. Obliczenia pieniężne', 'Znak −. Odejmowanie przez zabieranie', 'Odejmowanie przez skreślanie', 'Dodawanie i odejmowanie w zakresie 10'] },
-    { title: 'Kalendarz i czas', lessons: ['Rano, w południe, wieczorem', 'Wczoraj, dzisiaj, jutro', 'Dni tygodnia', 'Pory roku', 'Miesiące'] },
-    { title: 'Gry i spostrzegawczość', lessons: ['Gry planszowe', 'Domino', 'Ćwiczenia na spostrzegawczość i koncentrację'] },
+    { title: 'Liczenie', topic: 'zerowka-liczenie', lessons: [] },
+    { title: 'Położenie i kierunki', topic: 'zerowka-polozenie', lessons: [] },
+    { title: 'Porównywanie i mierzenie', topic: 'zerowka-porownywanie', lessons: [] },
+    { title: 'Figury', topic: 'zerowka-figury', lessons: [] },
+    { title: 'Cyfry i liczby do 10', topic: 'zerowka-cyfry', lessons: [] },
+    { title: 'Pierwsze działania', topic: 'zerowka-dzialania', lessons: [] },
+    { title: 'Kalendarz i czas', topic: 'zerowka-kalendarz', lessons: [] },
+    { title: 'Gry i spostrzegawczość', topic: 'zerowka-gry', lessons: [] },
   ] },
   { id: 'klasy-1-3', title: 'Klasy 1–3', units: [
     { title: 'Położenie i kierunki', lessons: ['Wzajemne położenie obiektów', 'Lewa i prawa strona własnego ciała', 'Lewa i prawa strona u innych osób', 'Lewa, prawa, góra, dół na kartce papieru', 'Pion, poziom, skos', 'Obiekty widziane z bliska i z daleka', 'Widok z góry. Plan miasta', 'Strony świata: północ, południe, wschód, zachód'] },

@@ -135,6 +135,11 @@ Zastępuje szkic 12 lekcji z 2026-12-12 i osobny Etap 6 (Pierwiastki). Lista to 
 - [x] Playwright (`npm run e2e`) sprawdza sam każdą gotową lekcję z `src/data/topics.ts`, także wszystkie ułamki.
 - [ ] Odbiór Pawła, potem merge do `main`.
 
+### Etap 5c: Zerówka (2026-12-13, zrobił Claude Code)
+- [x] 8 działów i 43 lekcje ze spisu, każda z wyjaśnieniem, zabawą bez ekranu i 3 poziomami zadań obrazkowych.
+- [x] Testy liczące odpowiedzi z rysunku i Playwright dla każdej lekcji (komputer i telefon 360 px).
+- [ ] Odbiór Pawła, potem merge do `main`.
+
 ### Etap 7: Wyjaśnienia (szkice)
 Stan: do zrobienia
 - [ ] Plik MDX dla każdego z 4 tematów wg punktów z `docs/content.md` (słowniczek, bloki „Wytłumacz na obrazku”), `reviewed: false`.

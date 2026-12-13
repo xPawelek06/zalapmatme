@@ -1,8 +1,10 @@
 ---
 import BaseLayout from '../../../layouts/BaseLayout.astro';
-import { topics, type Lesson, type Topic } from '../../../data/topics';
+import { blockName, topics, type Lesson, type Topic } from '../../../data/topics';
 import Exercise from '../../../components/exercise/Exercise';
 import LessonExercise from '../../../components/exercise/LessonExercise';
+import PictureExercise from '../../../components/exercise/PictureExercise';
+import KidLesson from '../../../components/lessons/KidLesson.astro';
 import TopicPath from '../../../components/TopicPath.astro';
 import CzymJestUlamek from '../../../components/lessons/CzymJestUlamek.astro';
 import WlasciweNiewlasciweMieszane from '../../../components/lessons/WlasciweNiewlasciweMieszane.astro';
@@ -62,15 +64,18 @@ const contents: Record<string, typeof CzymJestUlamek> = {
   'potegi-i-pierwiastki': PotegiPierwiastki,
   'powtorzenie': PotegiPowtorzenie,
 };
-const Content = contents[lesson.slug];
+/** „Zerówka” ma wspólny układ strony, bo adresy jej lekcji powtarzają się w innych działach. */
+const kids = lesson.pictureLevels;
+const Content = kids ? undefined : contents[lesson.slug];
 const link = (item: Lesson) => `${base}tematy/${topic.slug}/${item.slug}/`;
 ---
 
 <BaseLayout title={`${lesson.title} | ${topic.title} | Załap Matmę`}>
-  <main id="tresc" class="wrap lesson">
-    <p class="crumbs"><a href={base}>Tematy</a> / Klasy {topic.grades} / <a href={`${base}tematy/${topic.slug}/`}>{topic.title}</a> / {lesson.title}</p>
+  <main id="tresc" class:list={["wrap", "lesson", kids && "kid-lesson"]}>
+    <p class="crumbs"><a href={base}>Tematy</a> / {blockName(topic)} / <a href={`${base}tematy/${topic.slug}/`}>{topic.title}</a> / {lesson.title}</p>
     <p class="lesson-meta">{topic.title}, lekcja {lesson.number} z {lessons.length}</p>
     <h1>{lesson.title}</h1>
+    {kids && <KidLesson id={`${topic.slug}/${lesson.slug}`} />}
     {Content && <Content />}
     {lesson.slug === 'dzialania-laczne' && <>
       <nav class="anchors" aria-label="Sekcje lekcji"><a href="#wyjasnienie">Wyjaśnienie</a><a href="#cwiczenia">Ćwiczenia</a></nav>
@@ -78,14 +83,14 @@ const link = (item: Lesson) => `${base}tematy/${topic.slug}/${item.slug}/`;
     </>}
     <section id="cwiczenia">
       <h2>Ćwiczenia</h2>
-      {lesson.inputLevels
+      {kids ? <PictureExercise client:visible levels={kids} /> : lesson.inputLevels
         ? <><p class="note">Wpisz odpowiedzi w pola i kliknij „Sprawdź”.</p><LessonExercise client:visible levels={lesson.inputLevels} /></>
-        : <Exercise client:visible levels={topic.levels} />}
+        : <Exercise client:visible levels={topic.levels!} />}
     </section>
     {lesson.slug === 'dzialania-na-potegach' && <section id="krok-po-kroku">
       <h2>Ćwiczenia krok po kroku</h2>
       <p class="note">Policz na kartce, a potem sprawdź wynik i przejdź przez rozwiązanie.</p>
-      <Exercise client:visible levels={topic.levels} />
+      <Exercise client:visible levels={topic.levels!} />
     </section>}
     <nav class="pager" aria-label="Lekcje">
       {prev ? (prev.ready ? <a href={link(prev)}>← Lekcja {prev.number}: {prev.title}</a> : <span class="off">← Lekcja {prev.number}: {prev.title} (wkrótce)</span>) : <span class="off">← to pierwsza lekcja</span>}

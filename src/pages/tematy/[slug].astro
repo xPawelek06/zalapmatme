@@ -1,10 +1,11 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { topics } from '../../data/topics';
+import { blockName, topics } from '../../data/topics';
 import Exercise from '../../components/exercise/Exercise';
 import { hasGenerators } from '../../generators';
 import TopicPath from '../../components/TopicPath.astro';
 import LessonList from '../../components/LessonList.astro';
+import { plural } from '../../lib/fraction-words';
 import '../../styles/lesson.css';
 
 export function getStaticPaths() {
@@ -17,12 +18,12 @@ const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL :
 
 <BaseLayout title={`${topic.title} | Załap Matmę`}>
   {topic.lessons ? <main id="tresc" class="wrap topic">
-    <p class="crumbs"><a href={base}>Tematy</a> / Klasy {topic.grades} / {topic.title}</p>
+    <p class="crumbs"><a href={base}>Tematy</a> / {blockName(topic)} / {topic.title}</p>
     <h1>{topic.title}</h1>
-    <p class="lead">{topic.lessons.length} lekcji. Każda uczy jednej rzeczy. Idź po kolei albo wybierz tę, której potrzebujesz.</p>
+    <p class="lead">{topic.lessons.length} {plural(topic.lessons.length, 'lekcja', 'lekcje', 'lekcji')}. Każda uczy jednej rzeczy. Idź po kolei albo wybierz tę, której potrzebujesz.</p>
     <LessonList topicSlug={topic.slug} lessons={topic.lessons} />
   </main> : <main id="tresc" class="wrap topic">
-    <p class="crumbs"><a href={base}>Tematy</a> / Klasy {topic.grades} / {topic.title}</p>
+    <p class="crumbs"><a href={base}>Tematy</a> / {blockName(topic)} / {topic.title}</p>
     <h1>{topic.title}</h1>
     <nav class="anchors" aria-label="Sekcje tematu">
       <a href="#wyjasnienie">Wyjaśnienie</a>

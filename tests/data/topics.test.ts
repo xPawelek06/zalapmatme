@@ -5,19 +5,20 @@ import { hasGenerators } from '../../src/generators';
 describe('topics', () => {
   it('contains the ready topics in the documented order', () => {
     expect(topics.map(({ slug }) => slug)).toEqual([
+      ...['liczenie', 'polozenie', 'porownywanie', 'figury', 'cyfry', 'dzialania', 'kalendarz', 'gry'].map((id) => `zerowka-${id}`),
       'kolejnosc-dzialan',
       'ulamki',
       'potegi',
     ]);
   });
 
-  it('assigns three exercise types to every topic', () => {
-    expect(topics.every(({ levels }) => levels.length === 3)).toBe(true);
+  it('assigns three exercise types to every topic, or to every picture lesson', () => {
+    expect(topics.every(({ grades, levels, lessons }) => grades === 'Zerówka' ? lessons!.every(({ pictureLevels }) => pictureLevels?.length === 3) : levels?.length === 3)).toBe(true);
   });
 
   it('shows exercises when all topic types have registered generators', () => {
-    expect(hasGenerators(topics[0].levels)).toBe(true);
-    expect(hasGenerators(topics[1].levels)).toBe(true);
+    expect(hasGenerators(topics.find(({ slug }) => slug === 'kolejnosc-dzialan')!.levels)).toBe(true);
+    expect(hasGenerators(topics.find(({ slug }) => slug === 'ulamki')!.levels)).toBe(true);
     expect(hasGenerators(['missing-1', 'missing-2', 'missing-3'])).toBe(false);
   });
 });

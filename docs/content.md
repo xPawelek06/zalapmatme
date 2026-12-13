@@ -287,6 +287,74 @@ Formy (zmienione w 4c, czekają na akceptację Pawła, pytanie w `docs/pytania.m
 
 ---
 
+## Blok: Zerówka (8 działów, 43 lekcje, Etap 5c, 2026-12-13)
+Lista lekcji: `src/data/zerowka.ts`, treść stron: `src/data/zerowka-tresc.ts` (układ `KidLesson.astro`), generatory: `src/generators/zerowka/<dział>.ts`, rysunki: `src/lib/kid-pictures.ts`. Typy zadań: `zerowka-<dział>-l<lekcja>-<poziom>`.
+
+**Dla kogo:** dziecko 6 lat, które jeszcze nie czyta. Dorosły czyta na głos, dziecko pokazuje i klika. Dlatego nie ma pól do wpisywania ani „Sprawdź się”.
+
+**Zadanie obrazkowe** (`PictureTask`): polecenie, obrazek, 2–6 dużych przycisków.
+- Jedna dobra odpowiedź: klik od razu sprawdza. Źle: „Jeszcze nie. Spróbuj jeszcze raz.”, bez „Wszystko źle”.
+- „Wskaż wszystkie…” (`many`): zaznaczanie i „Sprawdź”.
+- „Pokaż, jak”: wyjaśnienie z obrazkiem, w każdej chwili.
+- Odpowiedzi liczbowe rosnąco, pozostałe wymieszane.
+
+**Strona lekcji:** 1–3 krótkie bloki z rysunkiem (czyta je dorosły dziecku), „Zabawa bez ekranu” i „Na co uważać” dla dorosłego, tylko gdy jest realny błąd dzieci.
+
+**Zasady treści:**
+- Bez reguł, które później przestają działać: kwadrat też jest prostokątem, a sześcian prostopadłościanem, więc nigdy nie stoją jako zła odpowiedź na pytanie o drugie.
+- Polecenia bez odmiany zależnej od rodzaju: „na trzecim miejscu”, a nie „trzeci”.
+- Postać z lewą i prawą ręką stoi tyłem, żeby jej lewa strona była tam, gdzie lewa strona dziecka.
+- Cyfry lekcji 1, 2, 3 i 5: tylko cyfry już poznane. 0 i 8 nie mają wersji odwróconej.
+- Miesiące, w których zmienia się pora roku (marzec, czerwiec, wrzesień, grudzień), nie są w pytaniach o porę roku.
+
+| Dział | Lekcja | Poziom 1 | Poziom 2 | Poziom 3 |
+|---|---|---|---|---|
+| liczenie | 1 do 6 | w rzędzie | rozrzucone | wybierz obrazek z podaną liczbą |
+| | 2 do 10 | w rzędach | rozrzucone | dwa rodzaje, licz jeden |
+| | 3 składniki | ile brakuje do 5 | ile brakuje do 10 | która para to razem 5 albo 10 |
+| | 4 ponad 5 | ile ponad 5 | ile razem | bez obrazka: „8 to 5 i ile?” |
+| | 5 piątkami | pełne pęczki i rzędy | pęczki i pojedyncze | brakująca liczba w ciągu co 5 |
+| | 6 do 20 | ramka 10 i reszta | rzędy | brakująca liczba w ciągu |
+| polozenie | 1 lewa, prawa | co po lewej | strzałki, kierunek jazdy | w której ręce |
+| | 2 kartka | góra, dół, boki, środek | rogi | dwa kroki po kratkach |
+| | 3 obiekty | na, pod, obok stołu | w, na, obok, za, przed pudełkiem | co jest między |
+| | 4 nad, pod, przed, za | półki | kolejka do domu | pod X i nad Y |
+| porownywanie | 1 większy, więcej | największy, najmniejszy | najwięcej, najmniej | małych więcej niż dużych |
+| | 2 tyle samo | równe rzędy | rząd rozsunięty | ile dołożyć |
+| | 3 dwie cechy | jedna cecha | dwie cechy | brakujące pole tabelki |
+| | 4 długość | najdłuższy, najkrótszy | ile klocków | różne początki |
+| | 5 cięższy, lżejszy | co cięższe | co lżejsze albo tyle samo | trzy rzeczy na dwóch huśtawkach |
+| | 6 ważenie | ile klocków waży | co cięższe według klocków | ile ważą razem |
+| figury | 1 kwadraciki | ile | taka sama figura | brakująca część |
+| | 2 figury płaskie | wskaż jedną | wszystkie, także obrócone | zagadki |
+| | 3 układanki | ile figur na obrazku | z których figur | co powstanie po zsunięciu |
+| | 4 przestrzenne | wskaż bryłę | przedmiot a bryła | co się toczy |
+| | 5 wzory | co drugi | kawałek z trzech | luka w środku |
+| | 6 symetria | skrzydła motyla | druga połowa | który da się złożyć |
+| cyfry | 1, 2, 3, 5 cyfry | policz i wskaż cyfrę | talerz do cyfry | dobra strona cyfry, wszystkie cyfry |
+| | 4, 7 porządkowe | co na którym miejscu | na którym miejscu jest | liczone od prawej |
+| | 6 liczba 10 | ile kropek | brakująca liczba, też do tyłu | największa, o jeden więcej i mniej |
+| | 8 wokół nas | numer autobusu | świeczki na torcie | numer domu |
+| dzialania | 1 plus | na obrazku | same liczby | historyjka |
+| | 2 pieniądze | która moneta, banknot | ile razem | czym zapłacić |
+| | 3 minus | na obrazku | same liczby | historyjka |
+| | 4 skreślanie | policz nieskreślone | obrazek do działania | działanie do obrazka |
+| | 5 razem | + i − na obrazku | + i − na liczbach | brakujący znak |
+| kalendarz | 1 pory dnia | kiedy to robimy | kolejność | co najpierw, co na końcu |
+| | 2 wczoraj, jutro | z tygodniem przed oczami | bez obrazka | „jutro będzie piątek, co jest dziś” |
+| | 3 dni | którego brakuje | po i przed | który z kolei, weekend |
+| | 4 pory roku | z drzewa | typowe zjawiska | kolejność |
+| | 5 miesiące | którego brakuje | po i przed | święta, pora roku miesiąca |
+| gry | 1 planszówki | oczka, jedna albo dwie kostki | gdzie stanie pionek | ile do mety |
+| | 2 domino | pasująca kostka | suma oczek | brakująca w środku |
+| | 3 spostrzegawczość | inny obrazek | czego brakuje | taki sam układ |
+
+**Test niezależny** (`tests/generators/zerowka.test.ts`): liczy rzeczy na gotowym rysunku (`data-item` i inne znaczniki) i porównuje z odpowiedzią, nie korzysta z liczb generatora. Sprawdza też, że dobra odpowiedź jest tylko jedna, a zła nie wygląda tak samo. Klikanie: `e2e/zerowka.e2e.ts`.
+
+**Źródła błędów dzieci** („Na co uważać”): stałość liczby około 6 lat ([ORE, zeszyt 6](https://ore.edu.pl/wp-content/uploads/phocadownload/pracownie/zeszyt-6.-rozwj-i-ocena-umiejtnoci-matematycznych-dzieci-szecioletnich.pdf)), ostatnia liczba mówi, ile jest razem ([Stanford](https://prek-math-te.stanford.edu/node/37)), odwrócone cyfry ([understood.org](https://understood.org/en/articles/child-writes-numbers-backwards)), przerwy i początek przy mierzeniu ([Kwon i in. 2024](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC11278360/)). Uwagi o lewej i prawej stronie, kolejce, pieniądzach, kalendarzu i pionku są bez źródła, do sprawdzenia przez nauczyciela.
+
+---
+
 ## Dział: Potęgi i pierwiastki (10 lekcji, Etap 5b, 2026-12-13)
 Lekcje według spisu na stronie (`docs/spis-klas.md`), układ według „Schemat każdej lekcji” z działu Ułamki. Treść stron: `src/components/lessons/<Nazwa>.astro`, generatory: `src/generators/potegi-lekcje/<nazwa>.ts`, typy zadań `potegi-l<lekcja>-<poziom>`. Dawny osobny temat „Pierwiastki” to teraz lekcje 7, 8 i 9.
 

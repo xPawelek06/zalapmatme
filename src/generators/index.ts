@@ -63,8 +63,9 @@ export function generateTask(type: string, seed: number): Task {
   return generator(seed);
 }
 
-export function hasGenerators(types: string[]): boolean {
-  return types.every((type) => type in generators);
+/** Brak typów (dział „Zerówki”) znaczy: temat nie ma ćwiczeń krok po kroku. */
+export function hasGenerators(types?: string[]): types is [string, string, string] {
+  return !!types && types.every((type) => type in generators);
 }
 
 /** Lekcje 1–10 działu „Potęgi i pierwiastki”: typy potegi-l1-1 … potegi-l10-3. */

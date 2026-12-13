@@ -1,11 +1,14 @@
+import { kidTopics } from './zerowka';
+
 export interface Topic {
   slug: string;
   title: string;
   /** blok klas, jak w curriculum.ts */
-  grades: '4–6' | '7–8';
+  grades: 'Zerówka' | '4–6' | '7–8';
   section: string;
   order: number;
-  levels: [string, string, string];
+  /** ćwiczenia krok po kroku; „Zerówka” ich nie ma, tylko zadania obrazkowe w lekcjach */
+  levels?: [string, string, string];
   description: string;
   /** dział z lekcjami (od Etapu 4d): na liście tematów rozwija się, zamiast przenosić */
   lessons?: Lesson[];
@@ -20,7 +23,12 @@ export interface Lesson {
   ready: boolean;
   /** typy ćwiczeń z polami do wpisania (generators/index.ts, inputGenerators) */
   inputLevels?: [string, string, string];
+  /** typy zadań obrazkowych „Zerówki” (generators/zerowka) */
+  pictureLevels?: [string, string, string];
 }
+
+/** Nazwa bloku taka jak w spisie: „Zerówka” albo „Klasy 4–6”. */
+export const blockName = ({ grades }: Topic): string => grades === 'Zerówka' ? grades : `Klasy ${grades}`;
 
 /** Lekcje działu Ułamki, tabela w docs/content.md („Dział: Ułamki”). */
 export const fractionLessons: Lesson[] = [
@@ -53,6 +61,7 @@ export const powerLessons: Lesson[] = [
 ];
 
 export const topics: Topic[] = [
+  ...kidTopics,
   {
     slug: 'kolejnosc-dzialan',
     title: 'Kolejność działań',

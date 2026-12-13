@@ -142,6 +142,8 @@ for (const lesson of lessons) {
     expect(errors, 'błąd w kodzie strony').toEqual([]);
   });
 
+  if (lesson.pictureLevels) continue; // ćwiczenia „Zerówki” sprawdza zerowka.e2e.ts
+
   test(`${name}: mieści się na telefonie`, async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 800 });
     await openExercises(page, path);

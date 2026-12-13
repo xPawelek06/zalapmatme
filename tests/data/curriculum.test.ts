@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { curriculum } from '../../src/data/curriculum';
-import { topics } from '../../src/data/topics';
+import { blockName, topics } from '../../src/data/topics';
 import { hasGenerators } from '../../src/generators';
 
 describe('spis materiału', () => {
@@ -20,7 +20,7 @@ describe('spis materiału', () => {
 
   it('każdy temat z ćwiczeniami stoi w spisie dokładnie raz, w swoim bloku', () => {
     const placed = curriculum.flatMap(({ title, units }) => units.flatMap(({ topic }) => topic ? [[topic, title]] : []));
-    const ready = topics.filter(({ levels }) => hasGenerators(levels)).map(({ slug, grades }) => [slug, `Klasy ${grades}`]);
+    const ready = topics.filter(({ levels, lessons }) => lessons?.some(({ ready }) => ready) || hasGenerators(levels)).map((topic) => [topic.slug, blockName(topic)]);
     expect(placed.sort()).toEqual(ready.sort());
   });
 

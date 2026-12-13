@@ -1,0 +1,25 @@
+---
+// Lekcja „Zerówki”: treść z src/data/zerowka-tresc.ts, którą dorosły czyta dziecku.
+import Uwaga from '../Uwaga.astro';
+import { kidContent } from '../../data/zerowka-tresc';
+import '../../styles/kids.css';
+
+interface Props { id: string }
+const content = kidContent[Astro.props.id];
+if (!content) throw new Error(`Brak treści lekcji ${Astro.props.id}`);
+---
+<nav class="anchors" aria-label="Sekcje lekcji"><a href="#wyjasnienie">Wyjaśnienie</a><a href="#zabawa">Zabawa bez ekranu</a><a href="#cwiczenia">Ćwiczenia</a></nav>
+<p class="adult"><b>Dla dorosłego:</b> przeczytaj dziecku wyjaśnienie i polecenia zadań na głos. Dziecko pokazuje palcem i klika, niczego nie wpisuje.</p>
+<section id="wyjasnienie">
+  <h2>Wyjaśnienie</h2>
+  {content.blocks.map(({ title, text, pics }) => <div class="card block">
+    <h3>{title}</h3>
+    <p>{text}</p>
+    <div class="pics">{pics.map(({ svg, caption }) => <figure><Fragment set:html={svg} />{caption && <figcaption>{caption}</figcaption>}</figure>)}</div>
+  </div>)}
+  {content.careful && <Uwaga><p>{content.careful}</p></Uwaga>}
+</section>
+<section id="zabawa">
+  <h2>Zabawa bez ekranu</h2>
+  <p>{content.play}</p>
+</section>
