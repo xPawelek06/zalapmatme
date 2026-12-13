@@ -1,14 +1,12 @@
-// Lekcje ułamków: uczeń wpisuje odpowiedzi, klika „Sprawdź”, potem bierze nowe zadanie.
+// Lekcje wszystkich działów: uczeń wpisuje odpowiedzi, klika „Sprawdź”, potem bierze nowe zadanie.
 // Czy odpowiedzi są policzone dobrze, sprawdzają testy Vitest. Tutaj: czy strona działa po każdym kliknięciu.
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { fractionLessons } from '../src/data/topics';
+import { topics } from '../src/data/topics';
 import { generateInputTask } from '../src/generators';
 import { fieldParts, type InputField, type InputTask } from '../src/generators/input-task';
 import { richText } from '../src/lib/fraction-pictures';
 import { collectErrors, openExercises } from './helpers';
 
-/** Na razie lekcje odebrane przez Pawła. Po odbiorze następnej dopisz jej numer. */
-const READY_LESSONS = [1, 2];
 const ROUNDS = 24;
 
 /** Co uczeń robi w kolejnych rundach, zanim weźmie nowe zadanie. */
@@ -102,12 +100,55 @@ async function act(page: Page, task: InputTask, action: typeof ACTIONS[number]):
   else await expect(verdict).toContainText(`${good} z ${task.fields.length} dobrze`);
 }
 
-for (const lesson of fractionLessons.filter(({ number }) => READY_LESSONS.includes(number))) {
-  const path = `tematy/ulamki/${lesson.slug}/`;
-  const levels = lesson.inputLevels!;
+const lessons = topics.flatMap((topic) => (topic.lessons ?? []).filter(({ ready }) => ready)
+  .map((lesson) => ({ ...lesson, name: `${topic.slug}, lekcja ${lesson.number}`, path: `tematy/${topic.slug}/${lesson.slug}/` })));
+
+for (const lesson of lessons) {
+  const { path, name } = lesson;
+
+  test(`${name}: strona, spis sekcji i „Sprawdź się”`, async ({ page }) => {
+    const errors = collectErrors(page);
+    await openExercises(page, path);
+    // Każda pozycja spisu prowadzi do istniejącej sekcji.
+    for (const anchor of await page.locator('.anchors a').all()) await expect(page.locator((await anchor.getAttribute('href'))!)).toHaveCount(1);
+    // W treści nie widać surowego zapisu wzorów ani braków.
+    expect(await page.locator('main').innerText()).not.toMatch(/\{\{|\}\}|\^|\*\*|undefined|NaN/);
+    // Zadanie „Sprawdź się” stoi nad ćwiczeniami: puste, potem rozwiązanie.
+    const check = page.locator('main > .card .check-task');
+    for (const task of await check.all()) {
+      await task.scrollIntoViewIfNeeded();
+      await expect(task.locator('xpath=ancestor::astro-island')).not.toHaveAttribute('ssr');
+      await task.getByRole('button', { name: 'Sprawdź', exact: true }).click();
+      await expect(task).toContainText('Najpierw wpisz odpowiedź w pola.');
+      await task.getByRole('button', { name: 'Sprawdź rozwiązanie' }).click();
+      await expect(task.locator('.steps li').first()).toBeVisible();
+    }
+    expect(errors, 'błąd w kodzie strony').toEqual([]);
+  });
+
+  test(`${name}: mieści się na telefonie`, async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 800 });
+    await openExercises(page, path);
+    const levels = await page.locator('.levels button').count();
+    for (let level = 0; level < levels; level++) {
+      await page.locator('.levels button').nth(level).click();
+      for (let round = 0; round < 12; round++) {
+        for (const label of ['Losuj zadanie', 'Pokaż rozwiązanie', 'Sprawdź rozwiązanie']) {
+          const action = page.locator('#cwiczenia').getByRole('button', { name: label, exact: true });
+          if (await action.count() > 0) await action.click();
+        }
+        const wider = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+        expect(wider, `poziom ${level + 1}, zadanie ${round + 1}: strona szersza niż ekran\n${await page.locator('#cwiczenia').innerText()}`).toBeLessThanOrEqual(0);
+        await page.locator('#cwiczenia').getByRole('button', { name: 'Inne zadanie', exact: true }).first().click();
+      }
+    }
+  });
+
+  const levels = lesson.inputLevels;
+  if (!levels) continue; // ćwiczenia krok po kroku sprawdza krok-po-kroku.e2e.ts
 
   for (const [index, type] of levels.entries()) {
-    test(`ułamki, lekcja ${lesson.number}, poziom ${index + 1}: nowe zadanie po sprawdzeniu`, async ({ page }) => {
+    test(`${name}, poziom ${index + 1}: nowe zadanie po sprawdzeniu`, async ({ page }) => {
       const errors = collectErrors(page);
       await useKnownSeeds(page);
       await openExercises(page, path);
@@ -126,7 +167,7 @@ for (const lesson of fractionLessons.filter(({ number }) => READY_LESSONS.includ
     });
   }
 
-  test(`ułamki, lekcja ${lesson.number}: zmiana poziomu po sprawdzeniu`, async ({ page }) => {
+  test(`${name}: zmiana poziomu po sprawdzeniu`, async ({ page }) => {
     const errors = collectErrors(page);
     await useKnownSeeds(page);
     await openExercises(page, path);

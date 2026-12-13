@@ -1,4 +1,4 @@
-// Kolejność działań: uczeń losuje zadanie, odsłania wynik i przechodzi kroki do końca.
+// Ćwiczenia krok po kroku: uczeń losuje zadanie, odsłania wynik i przechodzi kroki do końca.
 // Czy wynik jest policzony dobrze, sprawdzają testy Vitest. Tutaj: czy strona działa po każdym kliknięciu.
 import { expect, test, type Page } from '@playwright/test';
 import { generateTask, type Task } from '../src/generators';
@@ -6,6 +6,11 @@ import { answerToLatex } from '../src/lib/answers';
 import { collectErrors, openExercises } from './helpers';
 
 const ROUNDS = 15;
+const PAGES = [
+  { name: 'kolejność działań', path: 'tematy/kolejnosc-dzialan/', types: 'kolejnosc' },
+  { name: 'ułamki, działania łączne', path: 'tematy/ulamki/dzialania-laczne/', types: 'ulamki' },
+  { name: 'potęgi', path: 'tematy/potegi/', types: 'potegi' },
+];
 
 const button = (page: Page, name: string) => page.locator('.exercise').getByRole('button', { name, exact: true });
 
@@ -16,25 +21,26 @@ function taskFromAddress(page: Page): Task {
 }
 
 /** Świeże zadanie: widać właściwą treść, a wynik i rozwiązanie są schowane. */
-async function expectFreshTask(page: Page, level: number): Promise<Task> {
+async function expectFreshTask(page: Page, type: string): Promise<Task> {
   const task = taskFromAddress(page);
-  expect(task.type).toBe(`kolejnosc-${level}`);
+  expect(task.type).toBe(type);
   await expect(page.locator('.task-card .math annotation')).toHaveText(task.promptLatex);
   await expect(page.locator('.result')).toHaveCount(0);
   await expect(page.locator('.solution')).toHaveCount(0);
   return task;
 }
 
-for (const level of [1, 2, 3]) {
-  test(`kolejność działań, poziom ${level}`, async ({ page }) => {
+for (const { name, path, types } of PAGES) for (const level of [1, 2, 3]) {
+  const type = `${types}-${level}`;
+  test(`${name}, poziom ${level}`, async ({ page }) => {
     const errors = collectErrors(page);
-    await openExercises(page, 'tematy/kolejnosc-dzialan/');
+    await openExercises(page, path);
     await page.locator('.levels button').nth(level - 1).click();
     await button(page, 'Losuj zadanie').click();
 
     for (let round = 0; round < ROUNDS; round++) {
       await test.step(`runda ${round + 1}`, async () => {
-        const task = await expectFreshTask(page, level);
+        const task = await expectFreshTask(page, type);
         await button(page, 'Pokaż wynik').click();
         await expect(page.locator('.result annotation')).toHaveText(answerToLatex(task.answer));
 
@@ -51,6 +57,6 @@ for (const level of [1, 2, 3]) {
       });
       expect(errors, 'błędy w kodzie strony').toEqual([]);
     }
-    await expectFreshTask(page, level);
+    await expectFreshTask(page, type);
   });
 }
