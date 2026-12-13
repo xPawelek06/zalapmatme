@@ -1,0 +1,64 @@
+---
+// Lekcja 8 działu „Potęgi i pierwiastki”. Treść: docs/content.md, „Dział: Potęgi i pierwiastki”.
+import CheckTask from '../exercise/CheckTask';
+import Uwaga from '../Uwaga.astro';
+import Definicja from './Definicja.astro';
+import Recipe from './Recipe.astro';
+import { check } from '../../generators/potegi-lekcje/dzialania-na-pierwiastkach';
+import { lessonText as t } from '../../lib/lesson-text';
+---
+<nav class="anchors" aria-label="Sekcje lekcji">
+  <a href="#reguly">Mnożenie i dzielenie</a><a href="#wylaczanie">Wyłączanie czynnika</a><a href="#wlaczanie">Włączanie czynnika</a><a href="#dodawanie">Dodawanie i odejmowanie</a><a href="#sprawdz">Sprawdź się</a><a href="#cwiczenia">Ćwiczenia</a>
+</nav>
+
+<h2 id="reguly">Mnożenie i dzielenie</h2>
+<Definicja
+  label="Reguły"
+  formal={['**Iloczyn pierwiastków**: √a · √b = √[a · b], gdy a i b nie są ujemne.', '**Iloraz pierwiastków**: √a : √b = √[a : b], gdy a nie jest ujemne, a b jest dodatnie.', 'Dla pierwiastków sześciennych reguły są takie same: ∛a · ∛b = ∛[a · b].']}
+  simple="Przy mnożeniu i dzieleniu możesz zapisać liczby pod jednym wspólnym pierwiastkiem. Działa to też w drugą stronę."
+/>
+<div class="card">
+  <p class="bigline" set:html={t('√2 · √8 = √[2 · 8] = √16 = 4')} />
+  <p class="bigline" set:html={t('√50 : √2 = √[50 : 2] = √25 = 5')} />
+  <p set:html={t('Osobno √2 ani √8 nie są liczbami całkowitymi, a razem dają 4.')} />
+</div>
+<p set:html={t('Liczby przed pierwiastkami mnożysz osobno: 2√3 · 5√3 = 10 · √9 = 10 · 3 = 30.')} />
+<Uwaga><Fragment set:html={t('Przy dodawaniu tak nie wolno. √9 + √16 = 3 + 4 = 7, a √[9 + 16] = √25 = 5.')} /></Uwaga>
+
+<h2 id="wylaczanie">Wyłączanie czynnika</h2>
+<p set:html={t('**Wyłączanie czynnika przed pierwiastek** to zapisanie np. √72 jako 6√2. Zapis 6√2 znaczy 6 · √2. Wartość się nie zmienia, tylko pod pierwiastkiem jest mniejsza liczba. Są dwa sposoby.')} />
+<h3>Sposób 1. Największa liczba kwadratowa</h3>
+<p set:html={t('Liczba kwadratowa to kwadrat liczby całkowitej, np. 4, 9, 16, 25, 36.')} />
+<Recipe steps={[
+  ['Znajdź największą liczbę kwadratową, przez którą dzieli się 72.', 'To 36, bo 72 : 36 = 2.'],
+  ['Rozdziel pierwiastek.', '√72 = √[36 · 2] = √36 · √2.'],
+  ['Policz pierwiastek z liczby kwadratowej.', '√36 = 6, więc √72 = 6√2.'],
+]} />
+<h3>Sposób 2. Rozkład na czynniki pierwsze</h3>
+<Recipe steps={[
+  ['Rozłóż 72 na czynniki pierwsze.', '72 = 2 · 2 · 2 · 3 · 3.'],
+  ['Znajdź pary takich samych czynników.', '72 = (2 · 2) · (3 · 3) · 2.'],
+  ['Z każdej pary wyłącz jeden czynnik.', 'Przed pierwiastek wychodzą 2 i 3, czyli 2 · 3 = 6. Pod pierwiastkiem zostaje 2, więc √72 = 6√2.'],
+]} />
+<p set:html={t('Przy ∛ szukasz trójek zamiast par: 54 = 2 · (3 · 3 · 3), więc ∛54 = 3∛2.')} />
+<Uwaga><Fragment set:html={t('Przed pierwiastek wychodzi pierwiastek z liczby kwadratowej, a nie ona sama. √[36 · 2] = 6√2, a nie 36√2.')} /></Uwaga>
+
+<h2 id="wlaczanie">Włączanie czynnika</h2>
+<p set:html={t('To samo w drugą stronę. Pomaga, gdy chcesz porównać dwie liczby z pierwiastkami. Co jest większe, 3√5 czy 4√3?')} />
+<Recipe steps={[
+  ['Włącz czynnik po lewej.', '3 = √9, więc 3√5 = √[9 · 5] = √45.'],
+  ['Włącz czynnik po prawej.', '4 = √16, więc 4√3 = √[16 · 3] = √48.'],
+  ['Porównaj.', '45 < 48, więc 3√5 < 4√3.'],
+]} />
+
+<h2 id="dodawanie">Dodawanie i odejmowanie</h2>
+<p set:html={t('Dodajesz tylko takie same pierwiastki, jak jabłka do jabłek: 3√2 + 5√2 = 8√2. Samo √2 to 1√2, więc 3√2 + √2 = 4√2.')} />
+<p set:html={t('Gdy pierwiastki są różne, najpierw spróbuj wyłączyć czynnik. Przykład: √12 + √27.')} />
+<Recipe steps={[
+  ['Wyłącz czynniki.', '√12 = √[4 · 3] = 2√3 i √27 = √[9 · 3] = 3√3.'],
+  ['Dodaj liczby przed pierwiastkiem.', '2√3 + 3√3 = 5√3.'],
+]} />
+<Uwaga><Fragment set:html={t('√12 + √27 to nie √39. A sumy √2 + √3 nie zapiszesz krócej, bo pod pierwiastkami są różne liczby i nic nie wyłączysz.')} /></Uwaga>
+
+<h2 id="sprawdz">Sprawdź się</h2>
+<div class="card"><CheckTask client:visible task={check} /></div>

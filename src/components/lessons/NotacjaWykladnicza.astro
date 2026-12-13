@@ -1,0 +1,64 @@
+---
+// Lekcja 6 działu „Potęgi i pierwiastki”. Treść: docs/content.md, „Dział: Potęgi i pierwiastki”.
+import CheckTask from '../exercise/CheckTask';
+import Uwaga from '../Uwaga.astro';
+import Definicja from './Definicja.astro';
+import Recipe from './Recipe.astro';
+import { check } from '../../generators/potegi-lekcje/notacja-wykladnicza';
+import { lessonText as t } from '../../lib/lesson-text';
+---
+<nav class="anchors" aria-label="Sekcje lekcji">
+  <a href="#definicja">Definicja</a><a href="#duze">Duże liczby</a><a href="#ujemny">Wykładnik ujemny</a><a href="#male">Małe liczby</a><a href="#poprawianie">Poprawianie zapisu</a><a href="#dzialania">Mnożenie i dzielenie</a><a href="#sprawdz">Sprawdź się</a><a href="#cwiczenia">Ćwiczenia</a>
+</nav>
+
+<h2 id="definicja">Definicja</h2>
+<Definicja
+  formal={['**Notacja wykładnicza** liczby dodatniej to zapis a · 10^k, w którym liczba a jest równa co najmniej 1 i mniejsza od 10, a wykładnik k jest liczbą całkowitą.']}
+  simple="Zapisujesz liczbę jako mnożenie. Najpierw liczba z jedną cyfrą przed przecinkiem, a potem potęga liczby 10, która mówi, o ile miejsc przesunąć przecinek."
+/>
+<div class="card">
+  <p class="bigline" set:html={t('384 000 = 3,84 · 10^5')} />
+  <p set:html={t('Tyle kilometrów jest mniej więcej z Ziemi do Księżyca. Naukowcy zapisują tak bardzo duże i bardzo małe liczby, bo nie trzeba liczyć zer.')} />
+</div>
+
+<h2 id="duze">Duże liczby</h2>
+<p set:html={t('Przykład: zapisz 45 000 w notacji wykładniczej.')} />
+<Recipe steps={[
+  ['Postaw przecinek po pierwszej cyfrze.', 'Z 45 000 powstaje 4,5.'],
+  ['Policz przesunięcie.', 'Z 4,5 do 45 000 przecinek przesuwasz o 4 miejsca w prawo.'],
+  ['Zapisz wynik.', '45 000 = 4,5 · 10^4.'],
+]} />
+<Uwaga><Fragment set:html={t('Nie licz samych zer. Liczba 45 000 ma 3 zera, a wykładnik to 4, bo przecinek mija też piątkę.')} /></Uwaga>
+
+<h2 id="ujemny">Wykładnik ujemny</h2>
+<p set:html={t('Gdy wykładnik maleje o 1, dzielisz przez 10. To działa także poniżej zera.')} />
+<div class="card"><p class="bigline" set:html={t('10^1 = 10 → 10^0 = 1 → 10^−1 = 0,1 → 10^−2 = 0,01')} /></div>
+<p set:html={t('Potęga z wykładnikiem ujemnym to odwrotność potęgi z wykładnikiem dodatnim, czyli jeden podzielone przez tę potęgę. 10^−2 = {{1/100}}, a 2^−3 = {{1/8}}, bo 2^3 = 8.')} />
+<Uwaga><Fragment set:html={t('Minus w wykładniku nie robi liczby ujemnej. 10^−2 = 0,01, a nie −100.')} /></Uwaga>
+
+<h2 id="male">Małe liczby</h2>
+<p set:html={t('Przykład: zapisz 0,00045 w notacji wykładniczej.')} />
+<Recipe steps={[
+  ['Postaw przecinek po pierwszej cyfrze różnej od zera.', 'Z 0,00045 powstaje 4,5.'],
+  ['Policz przesunięcie.', 'Z 4,5 do 0,00045 przecinek przesuwasz o 4 miejsca w lewo, więc wykładnik jest ujemny.'],
+  ['Zapisz wynik.', '0,00045 = 4,5 · 10^−4.'],
+]} />
+
+<h2 id="poprawianie">Poprawianie zapisu</h2>
+<p set:html={t('Zapis 36 · 10^4 ma dobrą wartość, ale to jeszcze nie notacja wykładnicza, bo 36 nie jest mniejsze od 10.')} />
+<Recipe steps={[
+  ['Zapisz 36 w notacji wykładniczej.', '36 = 3,6 · 10^1.'],
+  ['Dodaj wykładniki.', '36 · 10^4 = 3,6 · 10^1 · 10^4 = 3,6 · 10^5.'],
+]} />
+<p set:html={t('Tak samo, gdy pierwsza liczba jest za mała: 0,5 · 10^7 = 5 · 10^−1 · 10^7 = 5 · 10^6.')} />
+
+<h2 id="dzialania">Mnożenie i dzielenie</h2>
+<p set:html={t('Liczby liczysz osobno, a potęgi liczby 10 osobno. Przykład: (4 · 10^5) · (3 · 10^2).')} />
+<Recipe steps={[
+  ['Pomnóż liczby.', '4 · 3 = 12.'],
+  ['Pomnóż potęgi.', '10^5 · 10^2 = 10^7.'],
+  ['Popraw zapis.', '12 · 10^7 = 1,2 · 10^8.'],
+]} />
+
+<h2 id="sprawdz">Sprawdź się</h2>
+<div class="card"><CheckTask client:visible task={check} /></div>

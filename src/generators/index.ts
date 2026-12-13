@@ -18,6 +18,16 @@ import { generateLesson8Level1, generateLesson8Level2, generateLesson8Level3 } f
 import { generateLesson9Level1, generateLesson9Level2, generateLesson9Level3 } from './ulamki-lekcje/dzielenie';
 import { generateLesson10Level1, generateLesson10Level2, generateLesson10Level3 } from './ulamki-lekcje/dzialania-dziesietne';
 import { generateLesson12Level1, generateLesson12Level2, generateLesson12Level3 } from './ulamki-lekcje/wszystko-naraz';
+import * as power1 from './potegi-lekcje/wykladnik-naturalny';
+import * as power2 from './potegi-lekcje/iloczyn-i-iloraz';
+import * as power3 from './potegi-lekcje/potegowanie-potegi';
+import * as power4 from './potegi-lekcje/potegowanie-iloczynu';
+import * as power5 from './potegi-lekcje/dzialania-na-potegach';
+import * as power6 from './potegi-lekcje/notacja-wykladnicza';
+import * as power7 from './potegi-lekcje/pierwiastki';
+import * as power8 from './potegi-lekcje/dzialania-na-pierwiastkach';
+import * as power9 from './potegi-lekcje/potegi-i-pierwiastki';
+import * as power10 from './potegi-lekcje/powtorzenie';
 import type { InputGenerator, InputTask } from './input-task';
 import type { Answer } from '../lib/answers';
 import type { StepVisual } from './visual';
@@ -57,6 +67,12 @@ export function hasGenerators(types: string[]): boolean {
   return types.every((type) => type in generators);
 }
 
+/** Lekcje 1–10 działu „Potęgi i pierwiastki”: typy potegi-l1-1 … potegi-l10-3. */
+const powerGenerators: Record<string, InputGenerator> = Object.fromEntries(
+  [power1, power2, power3, power4, power5, power6, power7, power8, power9, power10].flatMap(({ level1, level2, level3 }, index) =>
+    [level1, level2, level3].map((generator, level) => [`potegi-l${index + 1}-${level + 1}`, generator])),
+);
+
 /** Zadania z polami do wpisania (lekcje działów). */
 export const inputGenerators: Record<string, InputGenerator> = {
   'ulamki-l1-1': generateLesson1Level1,
@@ -92,6 +108,7 @@ export const inputGenerators: Record<string, InputGenerator> = {
   'ulamki-l12-1': generateLesson12Level1,
   'ulamki-l12-2': generateLesson12Level2,
   'ulamki-l12-3': generateLesson12Level3,
+  ...powerGenerators,
 };
 
 export function generateInputTask(type: string, seed: number): InputTask {

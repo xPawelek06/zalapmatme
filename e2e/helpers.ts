@@ -8,8 +8,8 @@ export function collectErrors(page: Page): string[] {
 }
 
 /** Otwiera stronę, przewija do ćwiczeń i czeka, aż przyciski zaczną działać (wyspa Astro traci wtedy atrybut „ssr”). */
-export async function openExercises(page: Page, path: string): Promise<void> {
+export async function openExercises(page: Page, path: string, section = '#cwiczenia'): Promise<void> {
   await page.goto(path);
-  await page.locator('#cwiczenia astro-island').scrollIntoViewIfNeeded();
-  await expect(page.locator('#cwiczenia astro-island')).not.toHaveAttribute('ssr');
+  await page.locator(`${section} astro-island`).scrollIntoViewIfNeeded();
+  await expect(page.locator(`${section} astro-island`)).not.toHaveAttribute('ssr');
 }

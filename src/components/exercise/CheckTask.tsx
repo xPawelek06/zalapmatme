@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { checkField, fieldParts, type FieldResult, type InputField, type InputTask } from '../../generators/input-task';
+import { checkField, fieldParts, partNames, type FieldResult, type InputField, type InputTask } from '../../generators/input-task';
 import Uwaga from './Uwaga';
 import { richText } from '../../lib/fraction-pictures';
 
@@ -40,9 +40,9 @@ function isPartlyRight(result: FieldResult): boolean {
 }
 
 /** Które okienko jest dobre, a które złe: „Licznik dobrze, mianownik źle.” */
-export function partsNote(result: FieldResult): string | null {
+export function partsNote(result: FieldResult, field: InputField): string | null {
   if (!isPartlyRight(result)) return null;
-  const names = result.parts.length === 3 ? ['całości', 'licznik', 'mianownik'] : ['licznik', 'mianownik'];
+  const names = partNames(field);
   const text = result.parts.map((ok, index) => `${names[index]} ${ok ? 'dobrze' : 'źle'}`).join(', ');
   return `${text.charAt(0).toUpperCase()}${text.slice(1)}.`;
 }
@@ -65,6 +65,12 @@ const SIGN_NAMES: Record<string, string> = { '<': 'mniejsze', '=': 'równe', '>'
 
 const Rich = ({ text, as: Tag = 'span', className }: { text: string; as?: 'span' | 'p' | 'div'; className?: string }) =>
   <Tag className={className} dangerouslySetInnerHTML={{ __html: richText(text) }} />;
+
+/** Klawiatura na telefonie. Cyfrowa na iPhonie nie ma minusa, dlatego przy liczbach ujemnych jest zwykła. */
+function keyboard(field: InputField, part: number): 'text' | 'decimal' | 'numeric' {
+  if (field.kind === 'text' || field.kind === 'int' || (field.kind === 'sci' && part === 1)) return 'text';
+  return field.kind === 'dec' || field.kind === 'sci' ? 'decimal' : 'numeric';
+}
 
 interface State {
   /** zadanie, którego dotyczą odpowiedzi i wyniki poniżej */
@@ -113,7 +119,7 @@ export default function CheckTask({ task, onNext }: Props) {
     const field = task.fields[fieldIndex]!;
     return <input
       className={`${wide ? 'wide' : ''} ${state === undefined ? '' : state ? 'ok' : 'bad'}`}
-      inputMode={field.kind === 'text' ? 'text' : field.kind === 'dec' ? 'decimal' : 'numeric'}
+      inputMode={keyboard(field, part)}
       autoComplete="off"
       aria-label={label}
       value={values[fieldIndex]?.[part] ?? ''}
@@ -135,6 +141,12 @@ export default function CheckTask({ task, onNext }: Props) {
         ? <span className="frin">{input(index, 0, `${field.label}, licznik`)}<span className="line" />{input(index, 1, `${field.label}, mianownik`)}</span>
         : field.kind === 'mixed'
           ? <span className="mxin">{input(index, 0, `${field.label}, część całkowita`)}<span className="frin">{input(index, 1, `${field.label}, licznik`)}<span className="line" />{input(index, 2, `${field.label}, mianownik`)}</span></span>
+          : field.kind === 'power'
+            ? <span className="pwin">{input(index, 0, `${field.label}, podstawa`)}<span className="exp">{input(index, 1, `${field.label}, wykładnik`)}</span></span>
+          : field.kind === 'root'
+            ? <span className="rtin">{input(index, 0, `${field.label}, liczba przed pierwiastkiem`)}<span className="sign">{field.cube ? '∛' : '√'}</span>{input(index, 1, `${field.label}, liczba pod pierwiastkiem`)}</span>
+          : field.kind === 'sci'
+            ? <span className="pwin sci">{input(index, 0, `${field.label}, pierwsza liczba`)}<span className="ten">· 10</span><span className="exp">{input(index, 1, `${field.label}, wykładnik`)}</span></span>
           : field.kind === 'choice'
             ? <span className={`choice ${results?.[index] ? (results[index]!.ok ? 'okc' : 'badc') : ''}`} role="group" aria-label={field.label}>
                 {field.options.map((option) => <button type="button" key={option} aria-label={SIGN_NAMES[option]} aria-pressed={values[index]?.[0] === option} onClick={() => setValue(index, 0, option)}>{option}</button>)}
@@ -143,7 +155,7 @@ export default function CheckTask({ task, onNext }: Props) {
       {mark(index)}
     </span>
     {results?.[index]?.sameValue && results.length > 1 && <span className="field-note">Dobra wartość, popraw zapis.</span>}
-    {results?.[index] && partsNote(results[index]!) && <span className="field-note">{partsNote(results[index]!)}</span>}
+    {results?.[index] && partsNote(results[index]!, field) && <span className="field-note">{partsNote(results[index]!, field)}</span>}
   </div>;
 
   return <div className="check-task">
@@ -154,6 +166,7 @@ export default function CheckTask({ task, onNext }: Props) {
       ? <div className="fields division">{fieldView(task.fields[0]!, 0)}<span className="divsign">:</span>{fieldView(task.fields[1]!, 1)}</div>
       : <div className="fields">{task.fields.map(fieldView)}</div>}
     {task.fields.some((field) => field.kind === 'mixed' && field.maybeWhole) && <p className="note">Gdy wynik nie ma całości, zostaw pierwsze okienko puste.</p>}
+    {task.fields.some((field) => field.kind === 'root') && <p className="note">Gdy przed pierwiastkiem nie ma liczby, zostaw pierwsze okienko puste.</p>}
     <div aria-live="polite">
       {verdict && <VerdictView verdict={verdict} />}
       {typo && <p className="note">Uznane. Pamiętaj o polskich literach: {task.fields.filter((f) => f.kind === 'text').map((f) => f.answer).join(' ')}.</p>}

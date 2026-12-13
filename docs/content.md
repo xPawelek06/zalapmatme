@@ -287,7 +287,40 @@ Formy (zmienione w 4c, czekają na akceptację Pawła, pytanie w `docs/pytania.m
 
 ---
 
-## Temat: Potęgi (`potegi`, klasy 7–8, dział „Potęgi i pierwiastki”)
+## Dział: Potęgi i pierwiastki (10 lekcji, Etap 5b, 2026-12-13)
+Lekcje według spisu na stronie (`docs/spis-klas.md`), układ według „Schemat każdej lekcji” z działu Ułamki. Treść stron: `src/components/lessons/<Nazwa>.astro`, generatory: `src/generators/potegi-lekcje/<nazwa>.ts`, typy zadań `potegi-l<lekcja>-<poziom>`. Dawny osobny temat „Pierwiastki” to teraz lekcje 7, 8 i 9.
+
+**Zapis w tekstach** (`richText`, `lessonText`): `3^4`, `(−2)^3`, `10^−4`, `a^{m + n}`, `√72`, `∛[−27]`, `√[36 · 2]`, `√[{{9/16}}]`, `3^□`. Liczby od 5 cyfr ze spacją co trzy cyfry.
+
+**Pola:**
+- `power` (podstawa i wykładnik): uznana każda potęga o dobrej wartości z wykładnikiem większym od 1 (4^3 zamiast 2^6). Gdy polecenie podaje podstawę, tylko ta podstawa (`baseFixed`).
+- `root` (liczba przed pierwiastkiem i pod nim): pierwsze okienko puste = 1. Dopisek pod polem stoi przy każdym takim zadaniu, żeby nie zdradzał wyniku.
+- `sci` (liczba · 10 do potęgi): dobra wartość z pierwszą liczbą spoza zakresu dostaje komunikat o zapisie, nie „źle”.
+- `int`: liczba całkowita, także ujemna. Minus z klawiatury i długi minus są równoważne.
+
+**Zasady:**
+- Minus i nawias tłumaczysz przez to, przy czym stoi wykładnik (Paweł 2026-12-11).
+- „Oblicz” = liczba, „Zapisz w postaci jednej potęgi” = potęga. Bez dwukropka po podstawie („Zapisz 3^9 : 27 jako potęgę liczby 3”), bo wygląda jak drugie dzielenie.
+- „Czynniki”, nie „trzy razy przez siebie”. Wykładnik mówi, ile jest czynników, a nie ile jest mnożeń.
+- ∛ przez rozkład na czynniki pierwsze i trzy jednakowe grupy.
+- Wykładnik ujemny tylko w lekcji 6 (i w powtórzeniu jako notacja wykładnicza).
+
+| Lekcja | Poziom 1 | Poziom 2 | Poziom 3 |
+|---|---|---|---|
+| 1 `wykladnik-naturalny` | wartość potęgi, mnożenie jako potęga, wykładnik 0 i 1 | minus i nawias | ułamek zwykły, dziesiętny i liczba mieszana do potęgi |
+| 2 `iloczyn-i-iloraz` | iloczyn dwóch potęg | iloraz; liczba bez wykładnika | trzy potęgi; liczba do zamiany na potęgę; brakujący wykładnik |
+| 3 `potegowanie-potegi` | potęga potęgi | razem z mnożeniem i dzieleniem | zamiana podstawy (8^5 jako potęga liczby 2) |
+| 4 `potegowanie-iloczynu` | jedna potęga z dwóch o tym samym wykładniku | oblicz sprytnie | różne wykładniki (2^6 · 5^4); potęgi w nawiasie |
+| 5 `dzialania-na-potegach` | oblicz wartość | kilka reguł naraz | suma i różnica potęg; różne podstawy; długie działanie |
+| 6 `notacja-wykladnicza` | duże liczby | małe liczby | poprawianie zapisu; mnożenie i dzielenie; z treścią |
+| 7 `pierwiastki` | √ i ∛ z liczby naturalnej | z ułamka, z liczby dziesiętnej, ∛ z liczby ujemnej | szacowanie i porównywanie |
+| 8 `dzialania-na-pierwiastkach` | iloczyn i iloraz z wynikiem całkowitym | wyłączanie czynnika | dodawanie i odejmowanie; iloczyn z wyłączaniem |
+| 9 `potegi-i-pierwiastki` | potęga i pierwiastek się znoszą | kwadrat liczby z pierwiastkiem; suma pod pierwiastkiem | długie działania; pole i objętość |
+| 10 `powtorzenie` | poziom 1 z lekcji 1–9 | poziom 2 z lekcji 1–9 | poziom 3 z lekcji 1–9 |
+
+**Test niezależny** (`tests/generators/lekcje-potegi.test.ts`): własny kalkulator czyta tekst i sprawdza każdą równość i nierówność w krokach, podpowiedziach i treści stron, a wynik liczy osobno z polecenia.
+
+Lekcja 5 ma na dole dodatkową sekcję „Ćwiczenia krok po kroku” z dawnymi poziomami `potegi-1` do `potegi-3`:
 
 ### Poziom 1 (`potegi-1`): wartość potęgi
 Formy: `a²` (a: 2–15), `a³` (a: 2–5), `2ⁿ` (n: 2–10), `(−a)ⁿ` (a: 2–5, n: 2–3), `−aⁿ` (a: 2–5, n: 2–3), `(p/q)²` (p: 1–5, q: 2–6, nieskracalny).
@@ -311,38 +344,6 @@ Formy: `(aᵐ)ⁿ`, `(aᵐ)ⁿ · aᵏ`, `aᵐ · aⁿ : aᵏ`.
 - `hint`: „(2³)² = 2³·2³ = 2⁶, więc w potędze potęgi wykładniki mnożymy. Dodajemy je tylko przy mnożeniu potęg.”
 
 **Test niezależny:** dla małych wartości policz liczbowo obie strony (BigInt) i porównaj; zakresy wykładników.
-
----
-
-## Temat: Pierwiastki (`pierwiastki`, klasy 7–8, dział „Potęgi i pierwiastki”)
-
-### Poziom 1 (`pierwiastki-1`): pierwiastek z kwadratu i sześcianu
-Formy: `√(n²)` podane jako liczba (n: 1–20, np. √144), `√(a²/b²)` jako ułamek (a: 1–12, b: 2–12, a/b nieskracalny),
-`√` z dziesiętnej k²/100 (k: 1–20, k niepodzielne przez 10, np. √1,44 = 1,2), `∛(n³)` (n: −10..10, n ≠ 0, np. ∛(−27)).
-- Przykład awaryjny: `√144 = 12`.
-- Kroki: „Szukamy liczby nieujemnej, która pomnożona przez siebie daje 144: 12·12 = 144, więc √144 = 12.” (sześcienny: trzy razy przez siebie).
-- `hint`: „√100 = 10, a nie 50: pierwiastek to nie połowa.”; ∛ ujemnej: „∛(−27) = −3, bo (−3)·(−3)·(−3) = −27. Pierwiastek sześcienny z liczby ujemnej istnieje.”
-
-### Poziom 2 (`pierwiastki-2`): szacowanie
-Forma: „Między jakimi kolejnymi liczbami całkowitymi leży √n?” n: 2–200, n nie jest kwadratem.
-- Answer `between` (k, k+1). Przykład awaryjny: `√50` między 7 a 8.
-- Kroki: znajdź kwadraty sąsiednie: k² < n < (k+1)² (49 < 50 < 64), więc k < √n < k+1.
-- `hint`: „Szukaj najbliższych kwadratów: 1, 4, 9, 16, 25, 36, 49, 64, 81, 100, 121, 144, 169, 196.”
-
-### Poziom 3 (`pierwiastki-3`): własności i działania
-Formy:
-1. `√a · √b`, a ≠ b, a, b ≤ 50, ani a, ani b nie jest kwadratem, a·b jest kwadratem (np. √2·√8 = 4). Wynik całkowity.
-2. `√a : √b`, a ≤ 200, b nie jest kwadratem, a/b jest kwadratem liczby całkowitej większej od 1 (np. √50 : √2 = 5). Wynik całkowity.
-3. Wyłącz czynnik przed pierwiastek: `√(k²·m)`, k: 2–6, m ∈ {2, 3, 5, 6, 7} (np. √72 = 6√2). Answer `root`.
-   **Sposób 1:** szukamy największego kwadratu w rozkładzie (72 = 36·2), √36·√2 = 6√2.
-   **Sposób 2:** rozkład na czynniki pierwsze (72 = 2·2·2·3·3), z każdej pary jedna liczba przed pierwiastek.
-4. `a√m + b√m` albo `a√m − b√m`, a, b: 1–9, m ∈ {2, 3, 5, 7}, współczynnik wyniku ≠ 0 (może być ujemny; 1√m zapisuj jako √m).
-- Przykład awaryjny: `√2 · √8 = 4`.
-- `hint`: formy 1, 2: „√a · √b = √(a·b), ale przy dodawaniu tak nie wolno: √9 + √16 = 7, a √25 = 5.”;
-  forma 4: „Dodajemy tylko pierwiastki z tej samej liczby, jak jabłka: 3√2 + 5√2 = 8√2. √2 + √3 nie da się połączyć.”
-
-**Test niezależny:** sprawdzenie odwrotne (wynik² = liczba spod pierwiastka, wynik³ dla ∛,
-k²·m = liczba w formie 3, k² < n < (k+1)² w poziomie 2).
 
 ---
 

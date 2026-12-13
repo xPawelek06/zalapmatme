@@ -170,3 +170,29 @@ table.rules th { color: var(--color-ink-muted); font-size: 14px; }
   table.rules tr { padding: 10px 0; border-bottom: 1px solid var(--color-grid); }
   table.rules td { padding: 2px 0; border: 0; }
 }
+
+/* potęgi i pierwiastki */
+/* top: 0, bo Tailwind sam podnosi sup i wykładnik wychodziłby nad kreskę pierwiastka */
+.lesson sup, .check-task sup { top: 0; font-size: 0.68em; line-height: 0; vertical-align: 0.58em; }
+.fr > span:last-child:has(sup) { padding-top: 5px; }
+.rt { white-space: nowrap; }
+.rt .rad { padding: 0 2px; border-top: 0.07em solid currentColor; }
+.rt:has(.fr) { display: inline-flex; align-items: stretch; vertical-align: middle; }
+.rt:has(.fr) .sg { position: relative; top: 0.17em; font-size: 2.5em; line-height: 0.98; }
+.rt:has(.fr) .rad { margin: 0.2em 0 0 -0.03em; padding: 0.12em 2px 0; }
+.pwin { display: inline-flex; align-items: flex-end; gap: 4px; }
+.pwin input { width: 78px; text-align: center; }
+.pwin .exp { margin-bottom: 26px; }
+.pwin .exp input { width: 58px; padding: 3px 6px; font-size: 18px; }
+.pwin.sci > input { width: 92px; }
+.pwin .ten { padding: 0 0 6px 4px; color: var(--color-ink); font-size: 22px; white-space: nowrap; }
+.rtin { display: inline-flex; align-items: center; gap: 4px; }
+.rtin input { width: 70px; text-align: center; }
+.rtin .sign { color: var(--color-ink); font-size: 30px; line-height: 1; }
+.powanat { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 32px; margin-bottom: 12px; }
+.powanat ul { display: grid; gap: 8px; margin: 0; padding: 0; font-size: 17px; list-style: none; }
+.bigpow { display: flex; align-items: flex-start; font-family: var(--font-heading); font-weight: 700; line-height: 1; }
+.bigpow .base { font-size: 88px; }
+.bigpow .exp { font-size: 44px; }
+.powanat .base { color: var(--color-accent); }
+.powanat .exp { color: var(--color-mark-2); }

@@ -9,7 +9,7 @@ const ROUNDS = 15;
 const PAGES = [
   { name: 'kolejność działań', path: 'tematy/kolejnosc-dzialan/', types: 'kolejnosc' },
   { name: 'ułamki, działania łączne', path: 'tematy/ulamki/dzialania-laczne/', types: 'ulamki' },
-  { name: 'potęgi', path: 'tematy/potegi/', types: 'potegi' },
+  { name: 'działania na potęgach', path: 'tematy/potegi/dzialania-na-potegach/', types: 'potegi', section: '#krok-po-kroku' },
 ];
 
 const button = (page: Page, name: string) => page.locator('.exercise').getByRole('button', { name, exact: true });
@@ -30,12 +30,12 @@ async function expectFreshTask(page: Page, type: string): Promise<Task> {
   return task;
 }
 
-for (const { name, path, types } of PAGES) for (const level of [1, 2, 3]) {
+for (const { name, path, types, section } of PAGES) for (const level of [1, 2, 3]) {
   const type = `${types}-${level}`;
   test(`${name}, poziom ${level}`, async ({ page }) => {
     const errors = collectErrors(page);
-    await openExercises(page, path);
-    await page.locator('.levels button').nth(level - 1).click();
+    await openExercises(page, path, section);
+    await page.locator('.exercise .levels button').nth(level - 1).click();
     await button(page, 'Losuj zadanie').click();
 
     for (let round = 0; round < ROUNDS; round++) {

@@ -15,6 +15,16 @@ import Mnozenie from '../../../components/lessons/Mnozenie.astro';
 import Dzielenie from '../../../components/lessons/Dzielenie.astro';
 import DzialaniaDziesietne from '../../../components/lessons/DzialaniaDziesietne.astro';
 import WszystkoNaraz from '../../../components/lessons/WszystkoNaraz.astro';
+import PotegaNaturalna from '../../../components/lessons/PotegaNaturalna.astro';
+import IloczynIloraz from '../../../components/lessons/IloczynIloraz.astro';
+import PotegowaniePotegi from '../../../components/lessons/PotegowaniePotegi.astro';
+import PotegowanieIloczynu from '../../../components/lessons/PotegowanieIloczynu.astro';
+import DzialaniaNaPotegach from '../../../components/lessons/DzialaniaNaPotegach.astro';
+import NotacjaWykladnicza from '../../../components/lessons/NotacjaWykladnicza.astro';
+import Pierwiastki from '../../../components/lessons/Pierwiastki.astro';
+import DzialaniaNaPierwiastkach from '../../../components/lessons/DzialaniaNaPierwiastkach.astro';
+import PotegiPierwiastki from '../../../components/lessons/PotegiPierwiastki.astro';
+import PotegiPowtorzenie from '../../../components/lessons/PotegiPowtorzenie.astro';
 import '../../../styles/lesson.css';
 
 export function getStaticPaths() {
@@ -41,6 +51,16 @@ const contents: Record<string, typeof CzymJestUlamek> = {
   'dzielenie': Dzielenie,
   'dzialania-dziesietne': DzialaniaDziesietne,
   'wszystko-naraz': WszystkoNaraz,
+  'wykladnik-naturalny': PotegaNaturalna,
+  'iloczyn-i-iloraz': IloczynIloraz,
+  'potegowanie-potegi': PotegowaniePotegi,
+  'potegowanie-iloczynu': PotegowanieIloczynu,
+  'dzialania-na-potegach': DzialaniaNaPotegach,
+  'notacja-wykladnicza': NotacjaWykladnicza,
+  'pierwiastki': Pierwiastki,
+  'dzialania-na-pierwiastkach': DzialaniaNaPierwiastkach,
+  'potegi-i-pierwiastki': PotegiPierwiastki,
+  'powtorzenie': PotegiPowtorzenie,
 };
 const Content = contents[lesson.slug];
 const link = (item: Lesson) => `${base}tematy/${topic.slug}/${item.slug}/`;
@@ -62,6 +82,11 @@ const link = (item: Lesson) => `${base}tematy/${topic.slug}/${item.slug}/`;
         ? <><p class="note">Wpisz odpowiedzi w pola i kliknij „Sprawdź”.</p><LessonExercise client:visible levels={lesson.inputLevels} /></>
         : <Exercise client:visible levels={topic.levels} />}
     </section>
+    {lesson.slug === 'dzialania-na-potegach' && <section id="krok-po-kroku">
+      <h2>Ćwiczenia krok po kroku</h2>
+      <p class="note">Policz na kartce, a potem sprawdź wynik i przejdź przez rozwiązanie.</p>
+      <Exercise client:visible levels={topic.levels} />
+    </section>}
     <nav class="pager" aria-label="Lekcje">
       {prev ? (prev.ready ? <a href={link(prev)}>← Lekcja {prev.number}: {prev.title}</a> : <span class="off">← Lekcja {prev.number}: {prev.title} (wkrótce)</span>) : <span class="off">← to pierwsza lekcja</span>}
       {next ? (next.ready ? <a href={link(next)}>Lekcja {next.number}: {next.title} →</a> : <span class="off">Lekcja {next.number}: {next.title} → (wkrótce)</span>) : <span class="off">to ostatnia lekcja →</span>}

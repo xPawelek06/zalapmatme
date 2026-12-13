@@ -24,7 +24,7 @@ const readyTopic = (slug?: string) => topics.find((topic) => topic.slug === slug
         <ol>
           {units.map((unit) => {
             const topic = readyTopic(unit.topic);
-            if (topic && unit.lessons.length === 0) return <li><div>
+            if (topic && !topic.lessons && unit.lessons.length === 0) return <li><div>
               <a href={`${base}tematy/${topic.slug}/`}>{unit.title}</a>
               <small>{topic.description}</small>
             </div></li>;
@@ -32,8 +32,8 @@ const readyTopic = (slug?: string) => topics.find((topic) => topic.slug === slug
               <summary><span class="t">{unit.title}</span>{topic ? <small>{topic.description}</small> : <>{' '}<span class="soonbadge">wkrótce</span></>}<span class="chev" aria-hidden="true">⌄</span></summary>
               {topic?.lessons && <LessonList topicSlug={topic.slug} lessons={topic.lessons} />}
               {topic && !topic.lessons && <p class="practice"><a href={`${base}tematy/${topic.slug}/`}>{topic.title}: wyjaśnienie i ćwiczenia</a></p>}
-              {topic && <p class="planned-head">Lekcje w przygotowaniu</p>}
-              <ol class="lessons planned">{unit.lessons.map((lesson, index) => <li><span class="ln">{(topic?.lessons?.length ?? 0) + index + 1}</span><span>{lesson}</span></li>)}</ol>
+              {topic && unit.lessons.length > 0 && <p class="planned-head">Lekcje w przygotowaniu</p>}
+              {unit.lessons.length > 0 && <ol class="lessons planned">{unit.lessons.map((lesson, index) => <li><span class="ln">{(topic?.lessons?.length ?? 0) + index + 1}</span><span>{lesson}</span></li>)}</ol>}
             </details></li>;
           })}
         </ol>

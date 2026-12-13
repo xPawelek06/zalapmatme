@@ -1,0 +1,50 @@
+---
+// Lekcja 9 działu „Potęgi i pierwiastki”. Treść: docs/content.md, „Dział: Potęgi i pierwiastki”.
+import CheckTask from '../exercise/CheckTask';
+import Uwaga from '../Uwaga.astro';
+import Definicja from './Definicja.astro';
+import Recipe from './Recipe.astro';
+import { check } from '../../generators/potegi-lekcje/potegi-i-pierwiastki';
+import { lessonText as t } from '../../lib/lesson-text';
+---
+<nav class="anchors" aria-label="Sekcje lekcji">
+  <a href="#odwrotne">Działania odwrotne</a><a href="#kolejnosc">Kolejność działań</a><a href="#kwadrat">Kwadrat liczby z pierwiastkiem</a><a href="#geometria">Pole i objętość</a><a href="#sprawdz">Sprawdź się</a><a href="#cwiczenia">Ćwiczenia</a>
+</nav>
+
+<h2 id="odwrotne">Działania odwrotne</h2>
+<Definicja
+  label="Reguły"
+  formal={['Dla liczby a, która nie jest ujemna: (√a)^2 = a oraz √[a^2] = a.', 'Dla każdej liczby a: (∛a)^3 = a oraz ∛[a^3] = a.']}
+  simple="Pierwiastek kwadratowy cofa kwadrat, a pierwiastek sześcienny cofa sześcian. Wracasz do liczby, od której zaczynasz."
+/>
+<div class="card">
+  <p class="bigline" set:html={t('(√7)^2 = 7')} />
+  <p set:html={t('Nie musisz wiedzieć, ile to √7. Z definicji jest to liczba, której kwadrat jest równy 7.')} />
+</div>
+<p set:html={t('Przy większym wykładniku zapisz potęgę jako kwadrat: √[3^4] = √[(3^2)^2] = 3^2 = 9. Wykładnik dzielisz więc przez 2, a pod ∛ przez 3.')} />
+
+<h2 id="kolejnosc">Kolejność działań</h2>
+<p>Potęgi i pierwiastki liczysz po nawiasach, a przed mnożeniem i dzieleniem. To, co stoi pod pierwiastkiem, traktujesz jak nawias.</p>
+<p set:html={t('Przykład: √[6^2 + 8^2] − 2 · 3.')} />
+<Recipe steps={[
+  ['Policz to, co jest pod pierwiastkiem.', '6^2 + 8^2 = 36 + 64 = 100.'],
+  ['Policz pierwiastek.', '√100 = 10.'],
+  ['Pomnóż, a potem odejmij.', '2 · 3 = 6 i 10 − 6 = 4.'],
+]} />
+<Uwaga><Fragment set:html={t('Pierwiastka z sumy nie rozdzielasz. √[36 + 64] = 10, a √36 + √64 = 6 + 8 = 14.')} /></Uwaga>
+
+<h2 id="kwadrat">Kwadrat liczby z pierwiastkiem</h2>
+<p set:html={t('W (3√2)^2 w nawiasie jest mnożenie 3 · √2, więc do kwadratu podnosisz oba czynniki.')} />
+<div class="card"><p class="bigline" set:html={t('(3√2)^2 = 3^2 · (√2)^2 = 9 · 2 = 18')} /></div>
+<Uwaga><Fragment set:html={t('Nie zostawiaj trójki bez potęgi. (3√2)^2 to nie 3 · 2 = 6.')} /></Uwaga>
+
+<h2 id="geometria">Pole i objętość</h2>
+<p set:html={t('Pole kwadratu to bok do kwadratu, więc bok policzysz pierwiastkiem kwadratowym. Objętość sześcianu to krawędź do sześcianu, więc krawędź policzysz pierwiastkiem sześciennym.')} />
+<p set:html={t('Przykład: pole kwadratu jest równe 50 cm^2. Ile ma obwód?')} />
+<Recipe steps={[
+  ['Policz bok.', 'Bok ma √50 = √[25 · 2] = 5√2 cm.'],
+  ['Policz obwód.', 'Boki są 4, więc 4 · 5√2 = 20√2 cm.'],
+]} />
+
+<h2 id="sprawdz">Sprawdź się</h2>
+<div class="card"><CheckTask client:visible task={check} /></div>

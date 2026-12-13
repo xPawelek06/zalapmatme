@@ -30,7 +30,7 @@ const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL :
     </nav>
     <section id="wyjasnienie">
       <h2>Wyjaśnienie</h2>
-      {(topic.slug === 'kolejnosc-dzialan' || topic.slug === 'ulamki' || topic.slug === 'potegi')
+      {topic.slug === 'kolejnosc-dzialan'
         ? <TopicPath slug={topic.slug} />
         : <p>Wyjaśnienie tego tematu jest w przygotowaniu.</p>}
     </section>

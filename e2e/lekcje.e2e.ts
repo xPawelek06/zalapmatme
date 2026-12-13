@@ -100,6 +100,22 @@ async function act(page: Page, task: InputTask, action: typeof ACTIONS[number]):
   else await expect(verdict).toContainText(`${good} z ${task.fields.length} dobrze`);
 }
 
+test('strona główna: działy z lekcjami rozwijają się i prowadzą do każdej lekcji', async ({ page, request }) => {
+  const errors = collectErrors(page);
+  await page.goto('');
+  for (const topic of topics.filter(({ lessons }) => lessons)) {
+    const unit = page.locator(`details.dzial#${topic.slug}`);
+    await unit.locator('summary').click();
+    const links = unit.locator('.lessons a');
+    await expect(links).toHaveText(topic.lessons!.filter(({ ready }) => ready).map(({ title }) => title));
+    for (const link of await links.all()) {
+      await expect(link).toBeVisible();
+      expect((await request.get((await link.getAttribute('href'))!)).status()).toBe(200);
+    }
+  }
+  expect(errors).toEqual([]);
+});
+
 const lessons = topics.flatMap((topic) => (topic.lessons ?? []).filter(({ ready }) => ready)
   .map((lesson) => ({ ...lesson, name: `${topic.slug}, lekcja ${lesson.number}`, path: `tematy/${topic.slug}/${lesson.slug}/` })));
 
@@ -129,9 +145,9 @@ for (const lesson of lessons) {
   test(`${name}: mieści się na telefonie`, async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 800 });
     await openExercises(page, path);
-    const levels = await page.locator('.levels button').count();
+    const levels = await page.locator('#cwiczenia .levels button').count();
     for (let level = 0; level < levels; level++) {
-      await page.locator('.levels button').nth(level).click();
+      await page.locator('#cwiczenia .levels button').nth(level).click();
       for (let round = 0; round < 12; round++) {
         for (const label of ['Losuj zadanie', 'Pokaż rozwiązanie', 'Sprawdź rozwiązanie']) {
           const action = page.locator('#cwiczenia').getByRole('button', { name: label, exact: true });

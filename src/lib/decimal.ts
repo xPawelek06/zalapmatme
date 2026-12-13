@@ -28,7 +28,7 @@ export function joinThousands(text: string): string {
 
 /** „0,75”, „0.75”, „3” → Decimal bez zer na końcu. Inny zapis → null. */
 export function parseDecimal(text: string): Decimal | null {
-  const match = joinThousands(text).match(/^(\d{1,6})(?:[,.](\d{1,6}))?$/);
+  const match = joinThousands(text).match(/^(\d{1,10})(?:[,.](\d{1,8}))?$/);
   if (!match) return null;
   const after = match[2] ?? '';
   return normalizeDecimal({ units: Number(match[1]! + after), places: after.length });

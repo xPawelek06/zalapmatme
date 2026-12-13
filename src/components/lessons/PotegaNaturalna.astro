@@ -1,0 +1,70 @@
+---
+// Lekcja 1 działu „Potęgi i pierwiastki”. Treść: docs/content.md, „Dział: Potęgi i pierwiastki”.
+import CheckTask from '../exercise/CheckTask';
+import Uwaga from '../Uwaga.astro';
+import Definicja from './Definicja.astro';
+import Recipe from './Recipe.astro';
+import { check } from '../../generators/potegi-lekcje/wykladnik-naturalny';
+import { gridSvg } from '../../lib/fraction-pictures';
+import { lessonText as t } from '../../lib/lesson-text';
+
+const square = gridSvg(4, 4, () => 0.85, 'kwadrat 4 na 4 pola, razem 16 pól', 26);
+---
+<nav class="anchors" aria-label="Sekcje lekcji">
+  <a href="#definicja">Definicja</a><a href="#kwadrat">Kwadrat i sześcian</a><a href="#jeden-zero">Wykładnik 1 i 0</a><a href="#minus">Minus i nawias</a><a href="#ulamek">Potęga ułamka</a><a href="#sprawdz">Sprawdź się</a><a href="#cwiczenia">Ćwiczenia</a>
+</nav>
+
+<h2 id="definicja">Definicja</h2>
+<Definicja
+  formal={['**Potęga** a^n o wykładniku naturalnym n większym od 1 to iloczyn n czynników równych a. Iloczyn to wynik mnożenia, a czynniki to liczby, które mnożysz. Liczba a to **podstawa** potęgi, a liczba n to **wykładnik**.']}
+  simple="Potęga to krótszy zapis mnożenia tej samej liczby. Na dole stoi liczba, którą mnożysz, a na górze to, ile jest czynników."
+/>
+<div class="card">
+  <div class="powanat">
+    <div class="bigpow"><span class="base">3</span><span class="exp">4</span></div>
+    <ul>
+      <li><b class="exp">wykładnik</b> ile jest czynników</li>
+      <li><b class="base">podstawa</b> jaką liczbę mnożysz</li>
+    </ul>
+  </div>
+  <p class="bigline" set:html={t('3^4 = 3 · 3 · 3 · 3 = 81')} />
+  <p set:html={t('Czytasz „trzy do potęgi czwartej”.')} />
+</div>
+<Uwaga><Fragment set:html={t('Podstawy nie mnożysz przez wykładnik. 3^4 to nie 3 · 4. Wychodzi 81, a nie 12.')} /></Uwaga>
+
+<h2 id="kwadrat">Kwadrat i sześcian</h2>
+<p set:html={t('Dwa wykładniki mają własne nazwy. **Druga potęga** to inaczej kwadrat, a **trzecia potęga** to sześcian.')} />
+<div class="card">
+  <div class="row-pics">
+    <Fragment set:html={square} />
+    <p style="flex:1 1 220px" set:html={t('Kwadrat o boku 4 ma 4 rzędy po 4 pola, czyli 4^2 = 4 · 4 = 16 pól. Dlatego 4^2 czytasz „cztery do kwadratu”. Sześcian o krawędzi 4 składa się z 4^3 = 4 · 4 · 4 = 64 kostek.')} />
+  </div>
+</div>
+<p set:html={t('Łatwe do zapamiętania są potęgi liczby 10. W wyniku jest tyle zer, ile wynosi wykładnik, np. 10^3 = 1000 i 10^6 = 1 000 000.')} />
+
+<h2 id="jeden-zero">Wykładnik 1 i 0</h2>
+<p set:html={t('Wykładnik 1 znaczy jeden czynnik, więc liczba się nie zmienia, np. 7^1 = 7. Dlatego samo 7 możesz zawsze zapisać jako 7^1.')} />
+<p set:html={t('Każda liczba różna od zera podniesiona do potęgi 0 daje 1, np. 7^0 = 1. Zobacz, skąd się to bierze. Gdy wykładnik maleje o 1, dzielisz przez podstawę.')} />
+<div class="card"><p class="bigline" set:html={t('2^3 = 8 → 2^2 = 4 → 2^1 = 2 → 2^0 = 1')} /><p set:html={t('Za każdym razem dzielisz przez 2. Zapisu 0^0 nie używamy.')} /></div>
+
+<h2 id="minus">Minus i nawias</h2>
+<p>Sprawdź, przy czym stoi wykładnik. Tylko to potęgujesz.</p>
+<div class="kinds">
+  <div class="card"><p class="eq" set:html={t('(−3)^2 = 9')} /><p set:html={t('Wykładnik stoi przy nawiasie, w którym jest −3. Mnożysz (−3) · (−3) = 9.')} /></div>
+  <div class="card"><p class="eq" set:html={t('−3^2 = −9')} /><p set:html={t('Wykładnik stoi przy samej liczbie 3. Najpierw 3^2 = 9, a minus zostaje przed wynikiem.')} /></div>
+</div>
+<p set:html={t('Gdy podstawa jest ujemna, znak wyniku zależy od wykładnika. Przy **parzystym** wynik jest dodatni, np. (−2)^4 = 16. Przy **nieparzystym** ujemny, np. (−2)^3 = −8. Dzieje się tak, bo dwa minusy w mnożeniu dają plus.')} />
+<Uwaga><Fragment set:html={t('Bez nawiasu minus nie jest potęgowany. −5^2 = −25, a nie 25.')} /></Uwaga>
+
+<h2 id="ulamek">Potęga ułamka</h2>
+<p set:html={t('Ułamek zwykły bierzesz w nawias, bo potęgujesz cały, i licznik, i mianownik.')} />
+<div class="card"><p class="bigline" set:html={t('({{2/3}})^3 = {{2/3}} · {{2/3}} · {{2/3}} = {{8/27}}')} /></div>
+<p>Przy ułamku dziesiętnym liczysz cyfry po przecinku we wszystkich czynnikach.</p>
+<Recipe steps={[
+  ['Policz bez przecinka.', 'Dla 0,2^3 jest to 2 · 2 · 2 = 8.'],
+  ['Wstaw przecinek.', 'Trzy czynniki mają po jednej cyfrze po przecinku, więc wynik ma trzy, czyli 0,2^3 = 0,008.'],
+]} />
+<p set:html={t('Liczbę mieszaną najpierw zamień na ułamek niewłaściwy: ({{1 1/2}})^2 = ({{3/2}})^2 = {{9/4}} = {{2 1/4}}.')} />
+
+<h2 id="sprawdz">Sprawdź się</h2>
+<div class="card"><CheckTask client:visible task={check} /></div>

@@ -1,7 +1,7 @@
 ---
 import katex from 'katex';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { fractionLessons, topics } from '../../data/topics';
+import { topics } from '../../data/topics';
 import { generateTask, hasGenerators } from '../../generators';
 import { answerToLatex } from '../../lib/answers';
 import StepVisual from '../../components/exercise/StepVisual';
@@ -11,7 +11,7 @@ import '../../styles/lesson.css';
 
 const inputTypes = Object.keys(inputGenerators);
 const answerText = (field: { kind: string; answer: unknown }) => !Array.isArray(field.answer) ? String(field.answer) : field.answer.length === 3 ? `${field.answer[0]} ${field.answer[1]}/${field.answer[2]}` : `${field.answer[0]}/${field.answer[1]}`;
-const lessonName = (type: string) => { const lesson = fractionLessons.find((item) => item.inputLevels?.includes(type))!; return `Lekcja ${lesson.number} „${lesson.title}”`; };
+const lessonName = (type: string) => { const topic = topics.find(({ lessons }) => lessons?.some((item) => item.inputLevels?.includes(type)))!; const lesson = topic.lessons!.find((item) => item.inputLevels?.includes(type))!; return `${topic.title}, lekcja ${lesson.number} „${lesson.title}”`; };
 
 const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
 const availableTopics = topics.filter((topic) => hasGenerators(topic.levels));

@@ -49,7 +49,7 @@ Postęp: `/status`.
 /goal Zrealizuj Etap 5 z docs/plan.md (potęgi). Przeczytaj AGENTS.md i docs/content.md (temat Potęgi). Gotowe, gdy kryteria Etapu 5 są odhaczone, npm run check przechodzi, raport w docs/raporty/etap-5.md. Nie zaczynaj Etapu 6.
 ```
 
-## Etap 6
+## Etap 6 (nieaktualny, pierwiastki zrobione w Etapie 5b)
 ```
 /goal Zrealizuj Etap 6 z docs/plan.md (pierwiastki). Przeczytaj AGENTS.md i docs/content.md (temat Pierwiastki). Testy ze sprawdzeniem odwrotnym. Gotowe, gdy kryteria Etapu 6 są odhaczone, npm run check przechodzi, raport w docs/raporty/etap-6.md. Nie zaczynaj Etapu 7.
 ```

@@ -49,7 +49,8 @@ export function barSvg(parts: number, options: PictureOptions = {}): string {
 
 /** Ułamek HTML (pionowy). */
 export function fractionHtml(n: number | string, d: number | string): string {
-  return `<span class="fr" role="math" aria-label="${n} przez ${d}"><span>${n}</span><span>${d}</span></span>`;
+  const plain = (part: number | string) => String(part).replace(/<[^>]+>/g, '');
+  return `<span class="fr" role="math" aria-label="${plain(n)} przez ${plain(d)}"><span>${n}</span><span>${d}</span></span>`;
 }
 
 /** Liczba mieszana HTML, np. 2 i 3/4. */
@@ -58,7 +59,9 @@ export function mixedHtml(whole: number | string, n: number | string, d: number 
 }
 
 // Działanie nie łamie się w połowie: „24 : 8” i „= 3” zostają w jednym wierszu. Tak samo „i 5”, „w 0,4”.
-const OPERAND = String.raw`(?:\{\{[^{}]+\}\}|\d+(?:,\d+)?)`;
+// Liczbą jest też potęga (3^4, (−2)^3, 10^−4) i pierwiastek (√72, 6√2, √[36 · 2]).
+const NUMBER = String.raw`\d+(?:\u00A0\d{3})*(?:,\d+)?`;
+const OPERAND = String.raw`(?:\(?(?:\{\{[^{}]+\}\}|−?(?:${NUMBER})?[√∛](?:\[[^\]]+\]|${NUMBER})|−?${NUMBER})(?:\^−?[\da-z□]+)?\)?(?:\^−?[\da-z□]+)?)`;
 const EXPRESSION = new RegExp(String.raw`(?:[=<>] )?${OPERAND}(?: [·:+−…] ${OPERAND})*[.,;]?`, 'g');
 const OPEN = '\uE000', CLOSE = '\uE001';
 
@@ -68,11 +71,25 @@ function keepTogether(source: string): string {
     .replace(/(^|[\s(„])([aiouwz]) (?=\S)/gi, '$1$2\u00A0');
 }
 
+/** Potęgi „3^4”, „10^−4”, „2^{m + n}” i pierwiastki „√72”, „∛[−27]”, „√[36 · 2]” na HTML. */
+function powersAndRoots(html: string): string {
+  const spoken = (inside: string) => inside
+    .replace(/<sup[^>]*aria-label="([^"]+)">.*?<\/sup>/g, ' $1')
+    .replace(/<span class="fr"[^>]*aria-label="([^"]+)"><span>.*?<\/span><span>.*?<\/span><\/span>/g, '$1')
+    .replace(/<[^>]+>/g, '');
+  const root = (sign: string, inside: string) =>
+    `<span class="rt" role="math" aria-label="${sign === '√' ? 'pierwiastek z' : 'pierwiastek sześcienny z'} ${spoken(inside)}"><span class="sg">${sign}</span><span class="rad">${inside}</span></span>`;
+  return html
+    .replace(/\^(?:\{([^{}]+)\}|(−?[\da-z□]+))/g, (_, group: string | undefined, single: string) => `<sup role="math" aria-label="do potęgi ${group ?? single}">${group ?? single}</sup>`)
+    .replace(/([√∛])\[([^\]]+)\]/g, (_, sign: string, inside: string) => root(sign, inside))
+    .replace(/([√∛])(\d+(?:,\d+)?|[a-z])/g, (_, sign: string, inside: string) => root(sign, inside));
+}
+
 /** Ułamek w tekście: „{{3/8}}” zamienia na pionowy ułamek HTML, „{{2 3/8}}” na liczbę mieszaną. Reszta tekstu jest escapowana. */
 export function richText(source: string): string {
   const escaped = keepTogether(source).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-  return escaped.replace(/\{\{(?:(\d+) )?(\d+)\/(\d+)\}\}/g, (_, whole: string | undefined, n: string, d: string) =>
-    whole === undefined ? fractionHtml(n, d) : mixedHtml(whole, n, d))
+  return powersAndRoots(escaped.replace(/\{\{(?:(\d+) )?(\d+)\/(\d+)\}\}/g, (_, whole: string | undefined, n: string, d: string) =>
+    whole === undefined ? fractionHtml(n, d) : mixedHtml(whole, n, d)))
     .replaceAll(OPEN, '<span class="nw">').replaceAll(CLOSE, '</span>');
 }
 

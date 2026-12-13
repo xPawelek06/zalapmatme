@@ -38,6 +38,20 @@ export const fractionLessons: Lesson[] = [
   { number: 12, slug: 'wszystko-naraz', title: 'Wszystko naraz', description: 'zadania mieszane ze wszystkich lekcji', ready: true, inputLevels: ['ulamki-l12-1', 'ulamki-l12-2', 'ulamki-l12-3'] },
 ];
 
+/** Lekcje działu „Potęgi i pierwiastki”, tabela w docs/content.md. */
+export const powerLessons: Lesson[] = [
+  { number: 1, slug: 'wykladnik-naturalny', title: 'Potęga o wykładniku naturalnym', description: 'podstawa, wykładnik, minus i nawias, potęga ułamka', ready: true, inputLevels: ['potegi-l1-1', 'potegi-l1-2', 'potegi-l1-3'] },
+  { number: 2, slug: 'iloczyn-i-iloraz', title: 'Iloczyn i iloraz potęg o jednakowych podstawach', description: 'dodawanie i odejmowanie wykładników', ready: true, inputLevels: ['potegi-l2-1', 'potegi-l2-2', 'potegi-l2-3'] },
+  { number: 3, slug: 'potegowanie-potegi', title: 'Potęgowanie potęgi', description: 'mnożenie wykładników', ready: true, inputLevels: ['potegi-l3-1', 'potegi-l3-2', 'potegi-l3-3'] },
+  { number: 4, slug: 'potegowanie-iloczynu', title: 'Potęgowanie iloczynu i ilorazu', description: 'potęgi o tym samym wykładniku', ready: true, inputLevels: ['potegi-l4-1', 'potegi-l4-2', 'potegi-l4-3'] },
+  { number: 5, slug: 'dzialania-na-potegach', title: 'Działania na potęgach', description: 'kilka reguł w jednym działaniu', ready: true, inputLevels: ['potegi-l5-1', 'potegi-l5-2', 'potegi-l5-3'] },
+  { number: 6, slug: 'notacja-wykladnicza', title: 'Notacja wykładnicza', description: 'bardzo duże i bardzo małe liczby', ready: true, inputLevels: ['potegi-l6-1', 'potegi-l6-2', 'potegi-l6-3'] },
+  { number: 7, slug: 'pierwiastki', title: 'Pierwiastki', description: 'kwadratowy i sześcienny, szacowanie', ready: true, inputLevels: ['potegi-l7-1', 'potegi-l7-2', 'potegi-l7-3'] },
+  { number: 8, slug: 'dzialania-na-pierwiastkach', title: 'Działania na pierwiastkach', description: 'mnożenie, dzielenie, wyłączanie czynnika, dodawanie', ready: true, inputLevels: ['potegi-l8-1', 'potegi-l8-2', 'potegi-l8-3'] },
+  { number: 9, slug: 'potegi-i-pierwiastki', title: 'Działania na potęgach i pierwiastkach', description: 'kolejność działań, pole i objętość', ready: true, inputLevels: ['potegi-l9-1', 'potegi-l9-2', 'potegi-l9-3'] },
+  { number: 10, slug: 'powtorzenie', title: 'Powtórzenie', description: 'zadania wymieszane ze wszystkich lekcji', ready: true, inputLevels: ['potegi-l10-1', 'potegi-l10-2', 'potegi-l10-3'] },
+];
+
 export const topics: Topic[] = [
   {
     slug: 'kolejnosc-dzialan',
@@ -60,20 +74,12 @@ export const topics: Topic[] = [
   },
   {
     slug: 'potegi',
-    title: 'Potęgi',
+    title: 'Potęgi i pierwiastki',
     grades: '7–8',
     section: 'Potęgi i pierwiastki',
     order: 3,
     levels: ['potegi-1', 'potegi-2', 'potegi-3'],
-    description: 'wartość potęgi, iloczyn i iloraz potęg, potęga potęgi',
-  },
-  {
-    slug: 'pierwiastki',
-    title: 'Pierwiastki',
-    grades: '7–8',
-    section: 'Potęgi i pierwiastki',
-    order: 4,
-    levels: ['pierwiastki-1', 'pierwiastki-2', 'pierwiastki-3'],
-    description: '√ i ∛, szacowanie, wyłączanie czynnika przed pierwiastek',
+    description: '10 lekcji: od tego, czym jest potęga, do działań na pierwiastkach',
+    lessons: powerLessons,
   },
 ];

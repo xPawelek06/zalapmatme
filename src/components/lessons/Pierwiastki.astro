@@ -1,0 +1,63 @@
+---
+// Lekcja 7 działu „Potęgi i pierwiastki”. Treść: docs/content.md, „Dział: Potęgi i pierwiastki”.
+import CheckTask from '../exercise/CheckTask';
+import Uwaga from '../Uwaga.astro';
+import Definicja from './Definicja.astro';
+import Recipe from './Recipe.astro';
+import { check } from '../../generators/potegi-lekcje/pierwiastki';
+import { gridSvg } from '../../lib/fraction-pictures';
+import { lessonText as t } from '../../lib/lesson-text';
+
+const square = gridSvg(5, 5, () => 0.85, 'kwadrat 5 na 5 pól, razem 25 pól', 24);
+const squares = Array.from({ length: 15 }, (_, index) => index + 1);
+---
+<nav class="anchors" aria-label="Sekcje lekcji">
+  <a href="#kwadratowy">Pierwiastek kwadratowy</a><a href="#szescienny">Pierwiastek sześcienny</a><a href="#ulamki">Z ułamka</a><a href="#szacowanie">Szacowanie</a><a href="#sprawdz">Sprawdź się</a><a href="#cwiczenia">Ćwiczenia</a>
+</nav>
+
+<h2 id="kwadratowy">Pierwiastek kwadratowy</h2>
+<Definicja
+  formal={['**Pierwiastek kwadratowy** (drugiego stopnia) z liczby nieujemnej a to liczba nieujemna, której kwadrat jest równy a. Zapis: √a. Liczba nieujemna to zero albo liczba dodatnia.']}
+  simple="Pytasz, jaka liczba razy ona sama daje liczbę pod pierwiastkiem."
+/>
+<div class="card">
+  <div class="row-pics">
+    <Fragment set:html={square} />
+    <p style="flex:1 1 220px" set:html={t('Kwadrat ma 25 pól. Jaki ma bok? √25 = 5, bo 5 · 5 = 25. Pierwiastek kwadratowy to bok kwadratu, którego pole znasz.')} />
+  </div>
+</div>
+<p>Te kwadraty warto znać na pamięć. Wtedy pierwiastek odczytujesz od razu.</p>
+<table class="read">
+  <thead><tr><th>Liczby</th><th>Ich kwadraty</th></tr></thead>
+  <tbody>{[0, 5, 10].map((from) => <tr><td>{squares[from]} do {squares[from + 4]}</td><td>{squares.slice(from, from + 5).map((n) => n * n).join(', ')}</td></tr>)}</tbody>
+</table>
+<Uwaga><Fragment set:html={t('Pierwiastek to nie połowa. √100 = 10, a nie 50, bo 10 · 10 = 100.')} /></Uwaga>
+<p set:html={t('Kwadrat liczby −5 też jest równy 25, ale √25 to tylko 5. Pierwiastek kwadratowy z umowy nie jest ujemny. A √[−25] nie istnieje w liczbach, które znasz, bo żaden kwadrat nie jest ujemny.')} />
+
+<h2 id="szescienny">Pierwiastek sześcienny</h2>
+<Definicja
+  formal={['**Pierwiastek sześcienny** (trzeciego stopnia) z liczby a to liczba, której sześcian jest równy a. Zapis: ∛a.']}
+  simple="Pytasz, jaka liczba użyta w mnożeniu jako trzy czynniki daje liczbę pod pierwiastkiem."
+/>
+<p set:html={t('∛8 = 2, bo 2 · 2 · 2 = 8. Przy większych liczbach pomaga rozkład na czynniki pierwsze, czyli zapisanie liczby jako mnożenia liczb pierwszych. Przykład: ∛216.')} />
+<Recipe steps={[
+  ['Rozłóż na czynniki pierwsze.', '216 = 2 · 2 · 2 · 3 · 3 · 3.'],
+  ['Ułóż trzy jednakowe grupy.', '216 = (2 · 3) · (2 · 3) · (2 · 3) = 6 · 6 · 6.'],
+  ['Odczytaj wynik.', 'Jedna grupa to 6, więc ∛216 = 6.'],
+]} />
+<p set:html={t('Z liczby ujemnej pierwiastek sześcienny istnieje: ∛[−8] = −2, bo (−2) · (−2) · (−2) = −8.')} />
+
+<h2 id="ulamki">Pierwiastek z ułamka</h2>
+<p>Liczysz osobno pierwiastek z licznika i osobno z mianownika.</p>
+<div class="card"><p class="bigline" set:html={t('√[{{9/16}}] = {{3/4}}')} /><p set:html={t('√9 = 3 i √16 = 4. Sprawdzenie mnożeniem też się zgadza, bo {{3/4}} · {{3/4}} = {{9/16}}.')} /></div>
+<p set:html={t('Ułamek dziesiętny zamień na zwykły: 0,49 = {{49/100}}, więc √0,49 = {{7/10}} = 0,7.')} />
+
+<h2 id="szacowanie">Szacowanie</h2>
+<p set:html={t('√50 nie jest liczbą całkowitą, bo żadna liczba całkowita razy ona sama nie daje 50. Możesz za to powiedzieć, między jakimi liczbami leży.')} />
+<Recipe steps={[
+  ['Znajdź dwa najbliższe kwadraty.', '7^2 = 49 i 8^2 = 64, a 49 < 50 < 64.'],
+  ['Przejdź do pierwiastków.', '7 < √50 < 8. 50 leży tuż za 49, więc √50 to trochę więcej niż 7.'],
+]} />
+
+<h2 id="sprawdz">Sprawdź się</h2>
+<div class="card"><CheckTask client:visible task={check} /></div>

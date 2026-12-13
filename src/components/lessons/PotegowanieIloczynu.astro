@@ -1,0 +1,54 @@
+---
+// Lekcja 4 działu „Potęgi i pierwiastki”. Treść: docs/content.md, „Dział: Potęgi i pierwiastki”.
+import CheckTask from '../exercise/CheckTask';
+import Uwaga from '../Uwaga.astro';
+import Definicja from './Definicja.astro';
+import Recipe from './Recipe.astro';
+import { check } from '../../generators/potegi-lekcje/potegowanie-iloczynu';
+import { lessonText as t } from '../../lib/lesson-text';
+---
+<nav class="anchors" aria-label="Sekcje lekcji">
+  <a href="#reguly">Dwie reguły</a><a href="#dlaczego">Skąd się biorą</a><a href="#liczenie">Szybkie liczenie</a><a href="#nawias">Potęga w nawiasie</a><a href="#rozne">Różne wykładniki</a><a href="#sprawdz">Sprawdź się</a><a href="#cwiczenia">Ćwiczenia</a>
+</nav>
+
+<h2 id="reguly">Dwie reguły</h2>
+<Definicja
+  label="Reguły"
+  formal={['**Potęga iloczynu**: (a · b)^n = a^n · b^n.', '**Potęga ilorazu**: (a : b)^n = a^n : b^n, gdy b jest różne od zera.']}
+  simple="Gdy wykładniki są takie same, możesz połączyć podstawy w jednym nawiasie. Działa to też w drugą stronę."
+/>
+
+<h2 id="dlaczego">Skąd się biorą</h2>
+<div class="card">
+  <p class="bigline" set:html={t('(2 · 5)^3 = 2^3 · 5^3')} />
+  <p set:html={t('(2 · 5) · (2 · 5) · (2 · 5) to trzy dwójki i trzy piątki. W mnożeniu kolejność nie ma znaczenia, więc dwójki zapisujesz razem i piątki razem.')} />
+</div>
+<Uwaga><Fragment set:html={t('Reguła działa tylko dla mnożenia i dzielenia. (2 + 5)^2 = 7^2 = 49, a 2^2 + 5^2 = 4 + 25 = 29.')} /></Uwaga>
+
+<h2 id="liczenie">Szybkie liczenie</h2>
+<p set:html={t('Przykład: 4^3 · 25^3. Osobno to duże liczby, razem łatwa potęga liczby 100.')} />
+<Recipe steps={[
+  ['Sprawdź wykładniki.', 'Oba są równe 3, więc możesz połączyć podstawy.'],
+  ['Połącz podstawy.', '4^3 · 25^3 = (4 · 25)^3 = 100^3.'],
+  ['Policz.', '100^3 = 1 000 000.'],
+]} />
+<p set:html={t('Tak samo przy dzieleniu: 60^3 : 20^3 = (60 : 20)^3 = 3^3 = 27.')} />
+
+<h2 id="nawias">Potęga w nawiasie</h2>
+<p set:html={t('Gdy w nawiasie stoi już potęga, używasz dwóch reguł naraz. Przykład: (2 · 5^3)^4.')} />
+<Recipe steps={[
+  ['Podnieś każdy czynnik.', '(2 · 5^3)^4 = 2^4 · (5^3)^4.'],
+  ['Policz potęgę potęgi.', '3 · 4 = 12, więc wynik to 2^4 · 5^12.'],
+]} />
+<Uwaga><Fragment set:html={t('Nie zapomnij o pierwszym czynniku. (2 · 5^3)^4 to nie 2 · 5^12. Dwójka też dostaje wykładnik 4.')} /></Uwaga>
+
+<h2 id="rozne">Różne wykładniki</h2>
+<p set:html={t('W 2^6 · 5^4 wykładniki są różne, ale możesz odłożyć na bok nadmiar dwójek.')} />
+<Recipe steps={[
+  ['Rozdziel większą potęgę.', '2^6 = 2^4 · 2^2.'],
+  ['Połącz potęgi z wykładnikiem 4.', '2^4 · 5^4 = 10^4 = 10 000.'],
+  ['Pomnóż przez to, co zostało.', '2^2 = 4, więc 10 000 · 4 = 40 000.'],
+]} />
+
+<h2 id="sprawdz">Sprawdź się</h2>
+<div class="card"><CheckTask client:visible task={check} /></div>

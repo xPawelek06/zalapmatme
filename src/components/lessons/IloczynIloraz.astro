@@ -1,0 +1,53 @@
+---
+// Lekcja 2 działu „Potęgi i pierwiastki”. Treść: docs/content.md, „Dział: Potęgi i pierwiastki”.
+import CheckTask from '../exercise/CheckTask';
+import Uwaga from '../Uwaga.astro';
+import Definicja from './Definicja.astro';
+import Recipe from './Recipe.astro';
+import { check } from '../../generators/potegi-lekcje/iloczyn-i-iloraz';
+import { lessonText as t } from '../../lib/lesson-text';
+---
+<nav class="anchors" aria-label="Sekcje lekcji">
+  <a href="#reguly">Dwie reguły</a><a href="#mnozenie">Mnożenie</a><a href="#dzielenie">Dzielenie</a><a href="#jeden">Liczba bez wykładnika</a><a href="#podstawy">Różne podstawy</a><a href="#sprawdz">Sprawdź się</a><a href="#cwiczenia">Ćwiczenia</a>
+</nav>
+
+<h2 id="reguly">Dwie reguły</h2>
+<Definicja
+  label="Reguły"
+  formal={['**Iloczyn** potęg o tej samej podstawie: a^m · a^n = a^{m + n}.', '**Iloraz** potęg o tej samej podstawie: a^m : a^n = a^{m − n}, gdy a jest różne od zera. Iloraz to wynik dzielenia.']}
+  simple="Podstawa musi być taka sama i zostaje bez zmian. Przy mnożeniu wykładniki dodajesz, a przy dzieleniu odejmujesz."
+/>
+
+<h2 id="mnozenie">Mnożenie</h2>
+<p>Reguły nie musisz brać na wiarę. Wystarczy rozpisać obie potęgi.</p>
+<div class="card">
+  <p class="bigline" set:html={t('5^3 · 5^2 = 5^5')} />
+  <p set:html={t('(5 · 5 · 5) · (5 · 5) to razem 3 + 2 = 5 czynników, a każdy jest równy 5.')} />
+</div>
+<Uwaga><Fragment set:html={t('Wykładników nie mnożysz. 5^3 · 5^2 = 5^5, a nie 5^6. Nie mnożysz też podstaw, więc wynik to nie 25^5.')} /></Uwaga>
+
+<h2 id="dzielenie">Dzielenie</h2>
+<p set:html={t('Zapisz dzielenie jako ułamek. Te same czynniki na górze i na dole skracasz, bo 5 : 5 = 1.')} />
+<div class="card">
+  <p class="bigline" set:html={t('5^6 : 5^2 = {{5^6|5^2}} = 5^4')} />
+  <p set:html={t('Na górze jest 6 czynników, na dole 2. Po skróceniu zostaje 6 − 2 = 4.')} />
+</div>
+<p set:html={t('Stąd bierze się też wykładnik 0. Z reguły wychodzi 5^3 : 5^3 = 5^0, a liczba podzielona przez samą siebie daje 1, więc 5^0 = 1.')} />
+
+<h2 id="jeden">Liczba bez wykładnika</h2>
+<p set:html={t('Samo 5 to 5^1. Dopisz tę jedynkę, zanim policzysz wykładniki.')} />
+<Recipe steps={[
+  ['Dopisz wykładnik 1.', '5^7 · 5 = 5^7 · 5^1.'],
+  ['Dodaj wykładniki.', '7 + 1 = 8, więc 5^7 · 5 = 5^8.'],
+]} />
+
+<h2 id="podstawy">Różne podstawy</h2>
+<p set:html={t('Gdy podstawy są różne, sprawdź, czy jedna liczba nie jest potęgą drugiej. Przykład: 8 · 2^5.')} />
+<Recipe steps={[
+  ['Zapisz 8 jako potęgę liczby 2.', '8 = 2 · 2 · 2 = 2^3.'],
+  ['Dodaj wykładniki.', '3 + 5 = 8, więc 2^3 · 2^5 = 2^8.'],
+]} />
+<p set:html={t('Nie zawsze się da. Iloczynu 2^3 · 5^4 nie zapiszesz tą regułą, bo 5 nie jest potęgą liczby 2.')} />
+
+<h2 id="sprawdz">Sprawdź się</h2>
+<div class="card"><CheckTask client:visible task={check} /></div>

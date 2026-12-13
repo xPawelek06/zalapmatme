@@ -1,0 +1,58 @@
+---
+// Lekcja 3 działu „Potęgi i pierwiastki”. Treść: docs/content.md, „Dział: Potęgi i pierwiastki”.
+import CheckTask from '../exercise/CheckTask';
+import Uwaga from '../Uwaga.astro';
+import Definicja from './Definicja.astro';
+import Recipe from './Recipe.astro';
+import { check } from '../../generators/potegi-lekcje/potegowanie-potegi';
+import { gridSvg } from '../../lib/fraction-pictures';
+import { lessonText as t } from '../../lib/lesson-text';
+
+const rows = gridSvg(4, 3, (row) => (row % 2 === 0 ? 0.85 : 0.45), '4 rzędy po 3 pola, razem 12 pól', 30);
+---
+<nav class="anchors" aria-label="Sekcje lekcji">
+  <a href="#regula">Reguła</a><a href="#dlaczego">Skąd się bierze</a><a href="#dwie">Dodać czy pomnożyć</a><a href="#zamiana">Zamiana podstawy</a><a href="#sprawdz">Sprawdź się</a><a href="#cwiczenia">Ćwiczenia</a>
+</nav>
+
+<h2 id="regula">Reguła</h2>
+<Definicja
+  label="Reguła"
+  formal={['**Potęga potęgi**: (a^m)^n = a^{m · n}.']}
+  simple="Gdy podnosisz potęgę do potęgi, podstawa zostaje, a wykładniki mnożysz."
+/>
+
+<h2 id="dlaczego">Skąd się bierze</h2>
+<div class="card">
+  <p class="bigline" set:html={t('(2^3)^4 = 2^3 · 2^3 · 2^3 · 2^3 = 2^12')} />
+  <div class="row-pics">
+    <Fragment set:html={rows} />
+    <p style="flex:1 1 220px" set:html={t('Każdy rząd to 2^3, czyli 3 czynniki równe 2. Rzędów są 4, więc wszystkich czynników jest 3 · 4 = 12.')} />
+  </div>
+</div>
+
+<h2 id="dwie">Dodać czy pomnożyć</h2>
+<p>Dwie reguły łatwo pomylić, bo w obu działasz na wykładnikach. Sprawdź, co stoi między potęgami.</p>
+<div class="kinds">
+  <div class="card"><p class="eq" set:html={t('2^3 · 2^4 = 2^7')} /><p set:html={t('Dwie potęgi obok siebie i znak mnożenia. Wykładniki **dodajesz**.')} /></div>
+  <div class="card"><p class="eq" set:html={t('(2^3)^4 = 2^12')} /><p set:html={t('Jedna potęga w nawiasie i wykładnik za nawiasem. Wykładniki **mnożysz**.')} /></div>
+</div>
+<Uwaga><Fragment set:html={t('(2^3)^4 to nie 2^7. Gdy nie masz pewności, rozpisz krótszy przykład. (2^3)^2 = 2^3 · 2^3 = 2^6.')} /></Uwaga>
+
+<h2 id="zamiana">Zamiana podstawy</h2>
+<p set:html={t('Dzięki tej regule zapiszesz 8^5 jako potęgę liczby 2.')} />
+<Recipe steps={[
+  ['Zapisz 8 jako potęgę.', '8 = 2^3, więc 8^5 = (2^3)^5.'],
+  ['Pomnóż wykładniki.', '3 · 5 = 15, więc 8^5 = 2^15.'],
+]} />
+<p>Warto pamiętać te potęgi, bo w zadaniach pojawiają się najczęściej.</p>
+<table class="read">
+  <thead><tr><th>Podstawa</th><th>Kolejne potęgi</th></tr></thead>
+  <tbody>
+    <tr><td>2</td><td set:html={t('2^2 = 4, 2^3 = 8, 2^4 = 16, 2^5 = 32')} /></tr>
+    <tr><td>3</td><td set:html={t('3^2 = 9, 3^3 = 27, 3^4 = 81')} /></tr>
+    <tr><td>5</td><td set:html={t('5^2 = 25, 5^3 = 125')} /></tr>
+  </tbody>
+</table>
+
+<h2 id="sprawdz">Sprawdź się</h2>
+<div class="card"><CheckTask client:visible task={check} /></div>
