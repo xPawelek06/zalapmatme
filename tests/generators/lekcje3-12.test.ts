@@ -3,7 +3,7 @@
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import CheckTask, { verdictForFields, VerdictView } from '../../src/components/exercise/CheckTask';
+import CheckTask, { partsNote, verdictForFields, VerdictView } from '../../src/components/exercise/CheckTask';
 import { generateInputTask, inputGenerators } from '../../src/generators';
 import { checkField, type InputField, type InputTask } from '../../src/generators/input-task';
 import { lesson3Check } from '../../src/generators/ulamki-lekcje/rozszerzanie';
@@ -424,10 +424,20 @@ describe('pola', () => {
     expect(message(['3', '4'])).toContain('Dobrze!');
     expect(message(['6', '8'])).toContain('Wartość jest dobra');
     expect(message(['6', '8'], ['3', '4'])).toContain('Wartość jest dobra');
-    expect(message(['2', '4'])).toContain('Wszystko źle');
-    expect(message(['2', '4'], ['1', '4'])).toContain('Wszystko źle');
+    expect(message(['2', '5'])).toContain('Wszystko źle');
+    expect(message(['2', '5'], ['1', '7'])).toContain('Wszystko źle');
+    for (const half of [['3', '5'], ['2', '4']]) expect(message(half)).toContain('część jest dobra');
+    expect(message(['2', '5'], ['1', '4'])).toContain('część jest dobra');
     expect(message(['6', '8'], ['1', '4'])).toContain('Część odpowiedzi ma dobrą wartość');
     expect(message(['3', '4'], ['1', '4'])).toContain('1 z 2 dobrze');
+  });
+  it('osobno licznik, mianownik i całości', () => {
+    const three = { kind: 'frac' as const, label: 'x', answer: [3, 4] as [number, number], step: 0 };
+    const mixed = { kind: 'mixed' as const, label: 'x', answer: [2, 3, 4] as [number, number, number], step: 0 };
+    expect(partsNote(checkField(three, ['3', '5']))).toBe('Licznik dobrze, mianownik źle.');
+    expect(partsNote(checkField(three, ['2', '4']))).toBe('Licznik źle, mianownik dobrze.');
+    expect(partsNote(checkField(mixed, ['2', '1', '4']))).toBe('Całości dobrze, licznik źle, mianownik dobrze.');
+    for (const values of [['3', '4'], ['2', '5'], ['6', '8']]) expect(partsNote(checkField(three, values))).toBeNull();
   });
   it('„Sprawdź się” każdej lekcji: równości prawdziwe, odpowiedzi uznane, pola się rysują', () => {
     for (const task of CHECKS) {

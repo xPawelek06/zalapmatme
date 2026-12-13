@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useState } from 'react';
 import { checkField, fieldParts, type FieldResult, type InputField, type InputTask } from '../../generators/input-task';
 import Uwaga from './Uwaga';
 import { richText } from '../../lib/fraction-pictures';
@@ -9,7 +9,7 @@ interface Props {
   onNext?: () => void;
 }
 
-type Verdict = { kind: 'empty' } | { kind: 'form' } | { kind: 'partForm' } | { kind: 'all' } | { kind: 'none' } | { kind: 'some'; good: number; total: number };
+type Verdict = { kind: 'empty' } | { kind: 'form' } | { kind: 'partForm' } | { kind: 'partly' } | { kind: 'all' } | { kind: 'none' } | { kind: 'some'; good: number; total: number };
 type Solution = 'none' | 'errors' | 'full';
 
 /** Każde „Sprawdź” ustawia widok kroków od nowa: część dobrze → kroki z błędem, inaczej bez kroków. */
@@ -29,7 +29,22 @@ export function verdictForFields(results: FieldResult[]): Verdict {
   const form = results.some((result) => result.sameValue);
   if (form && results.every((result) => result.ok || result.sameValue)) return { kind: 'form' };
   const verdict = verdictFor(results.map((result) => result.ok));
-  return form && verdict.kind === 'none' ? { kind: 'partForm' } : verdict;
+  if (verdict.kind !== 'none') return verdict;
+  if (form) return { kind: 'partForm' };
+  return results.some(isPartlyRight) ? { kind: 'partly' } : verdict;
+}
+
+/** Ułamek z jednym dobrym okienkiem, np. dobry licznik i zły mianownik. */
+function isPartlyRight(result: FieldResult): boolean {
+  return !result.ok && !result.sameValue && result.parts.some(Boolean);
+}
+
+/** Które okienko jest dobre, a które złe: „Licznik dobrze, mianownik źle.” */
+export function partsNote(result: FieldResult): string | null {
+  if (!isPartlyRight(result)) return null;
+  const names = result.parts.length === 3 ? ['całości', 'licznik', 'mianownik'] : ['licznik', 'mianownik'];
+  const text = result.parts.map((ok, index) => `${names[index]} ${ok ? 'dobrze' : 'źle'}`).join(', ');
+  return `${text.charAt(0).toUpperCase()}${text.slice(1)}.`;
 }
 
 export function VerdictView({ verdict }: { verdict: Verdict }) {
@@ -39,6 +54,7 @@ export function VerdictView({ verdict }: { verdict: Verdict }) {
     case 'all': return <div className="verdict"><span className="mark g">✓</span>Dobrze!</div>;
     case 'form': return bad('Wartość jest dobra, ale zapis nie jest taki, jak w poleceniu. Popraw go i kliknij „Sprawdź”.');
     case 'partForm': return bad('Jeszcze nie. Część odpowiedzi ma dobrą wartość, ale zły zapis. Popraw i kliknij „Sprawdź” albo zobacz rozwiązanie.');
+    case 'partly': return bad('Jeszcze nie, ale część jest dobra. Popraw czerwone okienka i kliknij „Sprawdź” albo zobacz rozwiązanie.');
     case 'none': return bad('Wszystko źle. Popraw i kliknij „Sprawdź” albo zobacz rozwiązanie.');
     case 'some': return bad(`${verdict.good} z ${verdict.total} dobrze. Zobacz, gdzie jest błąd:`);
   }
@@ -50,28 +66,43 @@ const SIGN_NAMES: Record<string, string> = { '<': 'mniejsze', '=': 'równe', '>'
 const Rich = ({ text, as: Tag = 'span', className }: { text: string; as?: 'span' | 'p' | 'div'; className?: string }) =>
   <Tag className={className} dangerouslySetInnerHTML={{ __html: richText(text) }} />;
 
-export default function CheckTask({ task, onNext }: Props) {
-  const empty = useMemo(() => task.fields.map((field) => Array.from({ length: fieldParts(field) }, () => '')), [task]);
-  const [values, setValues] = useState<string[][]>(empty);
-  const [results, setResults] = useState<FieldResult[] | null>(null);
-  const [verdict, setVerdict] = useState<Verdict | null>(null);
-  const [solution, setSolution] = useState<Solution>('none');
+interface State {
+  /** zadanie, którego dotyczą odpowiedzi i wyniki poniżej */
+  task: InputTask;
+  values: string[][];
+  results: FieldResult[] | null;
+  verdict: Verdict | null;
+  solution: Solution;
+}
 
-  useEffect(() => { setValues(empty); setResults(null); setVerdict(null); setSolution('none'); }, [empty]);
+function freshState(task: InputTask): State {
+  const values = task.fields.map((field) => Array.from({ length: fieldParts(field) }, () => ''));
+  return { task, values, results: null, verdict: null, solution: 'none' };
+}
+
+export default function CheckTask({ task, onNext }: Props) {
+  const [saved, setSaved] = useState<State>(() => freshState(task));
+  // Nowe zadanie zaczyna od zera już przy pierwszym rysowaniu. Wyniki poprzedniego mają inną liczbę pól
+  // i narysowanie nowego zadania razem z nimi kończyło się błędem, po którym ćwiczenie znikało.
+  const current = (state: State) => state.task === task ? state : freshState(task);
+  const { values, results, verdict, solution } = current(saved);
+  const update = (change: Partial<State>) => setSaved((old) => ({ ...current(old), ...change }));
 
   function setValue(fieldIndex: number, part: number, value: string) {
-    setValues((old) => old.map((row, index) => index === fieldIndex ? row.map((cell, k) => k === part ? value : cell) : row));
+    setSaved((old) => {
+      const state = current(old);
+      return { ...state, values: state.values.map((row, index) => index === fieldIndex ? row.map((cell, k) => k === part ? value : cell) : row) };
+    });
   }
 
   function check() {
     if (values.every((row) => row.every((cell) => cell.trim() === ''))) {
-      setVerdict({ kind: 'empty' }); setResults(null); setSolution('none'); return;
+      update({ verdict: { kind: 'empty' }, results: null, solution: 'none' });
+      return;
     }
     const next = task.fields.map((field, index) => checkField(field, values[index] ?? []));
     const verdictNow = verdictForFields(next);
-    setResults(next);
-    setVerdict(verdictNow);
-    setSolution(solutionAfterCheck(verdictNow));
+    update({ results: next, verdict: verdictNow, solution: solutionAfterCheck(verdictNow) });
   }
 
   const wrongSteps = new Set(task.fields.filter((_, index) => results && !results[index]!.ok).map((field) => field.step));
@@ -112,6 +143,7 @@ export default function CheckTask({ task, onNext }: Props) {
       {mark(index)}
     </span>
     {results?.[index]?.sameValue && results.length > 1 && <span className="field-note">Dobra wartość, popraw zapis.</span>}
+    {results?.[index] && partsNote(results[index]!) && <span className="field-note">{partsNote(results[index]!)}</span>}
   </div>;
 
   return <div className="check-task">
@@ -137,7 +169,7 @@ export default function CheckTask({ task, onNext }: Props) {
     </div>
     <div className="actions">
       <button type="button" className="primary" onClick={check}>Sprawdź</button>
-      <button type="button" className="secondary" onClick={() => setSolution('full')}>Sprawdź rozwiązanie</button>
+      <button type="button" className="secondary" onClick={() => update({ solution: 'full' })}>Sprawdź rozwiązanie</button>
       {onNext && verdict?.kind === 'all' && <button type="button" className="secondary" onClick={onNext}>Następne zadanie</button>}
     </div>
   </div>;
