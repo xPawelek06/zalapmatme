@@ -155,7 +155,7 @@ Stan: do zrobienia
 
 ### Etap 8: Publikacja
 Stan: do zrobienia
-- [ ] Workflow GitHub Actions wdrażający build na GitHub Pages (oficjalna metoda z dokumentacji Astro).
+- [x] Workflow GitHub Actions wdrażający build na GitHub Pages (oficjalna metoda z dokumentacji Astro).
 - [ ] Przegląd przed publikacją: brak sekretów i danych osobowych, README aktualne,
       dokumentacja zgodna z kodem, dostępność wg listy z `docs/ui-design.md`.
 - [ ] Raport z listą rzeczy do zrobienia przez Pawła (utworzenie repo na GitHubie, push, włączenie Pages).
@@ -169,6 +169,8 @@ Stan: do zrobienia
 10. „Masz pytanie?”: AI wyjaśnia krok rozwiązania (koszt, limity, osobny backend, moderacja).
 11. Liceum i matura, później studia.
 12. Aplikacja mobilna, uczeń wpisuje własne rozwiązanie, AI wskazuje błąd.
+13. Pasek postępu nauki: osobno dla każdego działu i jeden ogólny dla całej strony (pomysł Pawła, 2026-12-13). Zapis jak w punkcie 9.
+14. Wyszukiwarka na górze strony: wpisujesz temat albo dział i od razu do niego przechodzisz, bez klikania po klasach (pomysł Pawła, 2026-12-13).
 
 ## Otwarte (decyduje Paweł przed etapem 8)
 - Domena (nazwa ustalona 2026-12-09: Załap Matmę, repo `zalapmatme`).
