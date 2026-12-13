@@ -48,7 +48,7 @@ const link = (item: Lesson) => `${base}tematy/${topic.slug}/${item.slug}/`;
 
 <BaseLayout title={`${lesson.title} | ${topic.title} | Załap Matmę`}>
   <main id="tresc" class="wrap lesson">
-    <p class="crumbs"><a href={base}>Tematy</a> / Klasa {topic.grade} / <a href={`${base}tematy/${topic.slug}/`}>{topic.title}</a> / {lesson.title}</p>
+    <p class="crumbs"><a href={base}>Tematy</a> / Klasy {topic.grades} / <a href={`${base}tematy/${topic.slug}/`}>{topic.title}</a> / {lesson.title}</p>
     <p class="lesson-meta">{topic.title}, lekcja {lesson.number} z {lessons.length}</p>
     <h1>{lesson.title}</h1>
     {Content && <Content />}

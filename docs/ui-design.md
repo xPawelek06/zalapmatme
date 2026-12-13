@@ -154,11 +154,11 @@ Strona do przeglądu jakości zadań przez Pawła (zastępuje ręczną bazę zad
 ### Strona główna `/`
 - U góry: logo (łapka `logo/lapka.svg` + „Załap Matmę”, jak w nagłówku) i jedno zdanie: „Wyjaśnienia
   i zadania z matematyki, z rozwiązaniem krok po kroku.”
-- Niżej **spis treści jak w zeszycie**: grupy wg klasy, w środku dział, w nim tematy
+- Niżej **spis treści jak w zeszycie**: grupy wg bloku klas, w środku dział, w nim tematy
   jako zwykła lista linków (tytuł + jedna linijka, czego dotyczy, np. „√, szacowanie,
   wyłączanie przed pierwiastek”). Bez kart z ikonami.
 - Jedna główna akcja: wybór tematu.
-- **Spis klas 0–8 (2026-12-13, dane i źródła: `docs/spis-klas.md`):** każda klasa to rozwijany wiersz, otwarta tylko ta, która ma gotowe ćwiczenia. W niej najpierw „Gotowe do ćwiczenia”, potem „Wszystkie działy”. Dział bez stron ma dopisek „wkrótce”, a lekcje w nim to zwykły tekst bez linków.
+- **Spis działów (2026-12-13, dane i źródła: `docs/spis-klas.md`):** Zerówka, Klasy 1–3, 4–6, 7–8. Blok to rozwijany wiersz, otwarty tylko wtedy, gdy ma gotowe ćwiczenia. Każdy dział stoi w bloku raz (decyzja Pawła), bez osobnej listy „Gotowe do ćwiczenia”. Dział z ćwiczeniami ma jedną linijkę opisu, a po rozwinięciu link albo gotowe lekcje i pod nimi „Lekcje w przygotowaniu”. Dział bez ćwiczeń ma dopisek „wkrótce”, a lekcje w nim to zwykły tekst bez linków.
 
 - **Dział z lekcjami (od Etapu 4d, decyzja Pawła 2026-12-11; na razie tylko Ułamki):** wiersz działu na liście to `<details>`/`<summary>` (działa bez JS, klawiatura), a nie link. Kliknięcie rozwija pod nim listę lekcji: numer, tytuł, jedna linijka opisu (dane z `docs/content.md`, „Dział: Ułamki”). Lekcje zrobione to linki, niezrobione wyszarzone z dopiskiem „wkrótce”, bez linku. Domyślnie zwinięte. Znacznik rozwinięcia (strzałka) obraca się przy otwarciu. Wygląd listy lekcji jak obecna lista tematów, wcięta pod tytułem działu.
 
@@ -176,7 +176,7 @@ Zamiast „Uważaj:” (za ostre). Jeden rząd: łapka (logo) po lewej, obok nap
 
 ### Strona lekcji `/tematy/<dział>/<lekcja>/` (od Etapu 4d)
 Wspólny szablon dla każdej lekcji każdego działu.
-- Okruszki: „Tematy / Klasa 5 / Ułamki / Czym jest ułamek”. H1 = tytuł lekcji, pod nim spis sekcji (kotwice).
+- Okruszki: „Tematy / Klasy 4–6 / Ułamki / Czym jest ułamek”. H1 = tytuł lekcji, pod nim spis sekcji (kotwice).
 - **Definicja:** ramka (`--color-accent-soft`, cienka lewa krawędź akcentu), nagłówek „Definicja”, tekst formalny. Pod nią, poza ramką, nagłówek „Prościej” i to samo prostym językiem.
 - **Rysunek z podpisami** (SVG, inline): zapis matematyczny duży, strzałki do części z podpisami, obok konkret (koło, pasek). Na telefonie podpisy pod zapisem, nie obok.
 - Sekcje wyjaśnienia z treścią z `docs/content.md`; tabele zwykłe HTML.
@@ -187,7 +187,7 @@ Wspólny szablon dla każdej lekcji każdego działu.
 - Strona działu `/tematy/ulamki/`: okruszki, H1, jedno zdanie, lista lekcji jak na stronie głównej. Strona główna z `#ulamki` w adresie otwiera listę od razu.
 
 ### Strona tematu `/tematy/<slug>/`
-- Okruszki: „Tematy / Klasa 7 / Pierwiastki”.
+- Okruszki: „Tematy / Klasy 7–8 / Pierwiastki”.
 - H1 tematu, pod nim spis sekcji (kotwice): „Wyjaśnienie”, „Ćwiczenia”.
 - Wyjaśnienie (MDX). Wzory KaTeX w tekście i blokowe.
   - „Słowniczek” tematu: zwijany blok pod spisem sekcji (`<details>`), pojęcie pogrubione + definicja.

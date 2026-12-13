@@ -1,7 +1,8 @@
 export interface Topic {
   slug: string;
   title: string;
-  grade: number;
+  /** blok klas, jak w curriculum.ts */
+  grades: '4–6' | '7–8';
   section: string;
   order: number;
   levels: [string, string, string];
@@ -41,8 +42,8 @@ export const topics: Topic[] = [
   {
     slug: 'kolejnosc-dzialan',
     title: 'Kolejność działań',
-    grade: 4,
-    section: 'Liczby i działania',
+    grades: '4–6',
+    section: 'Kolejność działań',
     order: 1,
     levels: ['kolejnosc-1', 'kolejnosc-2', 'kolejnosc-3'],
     description: 'nawiasy, potęgi, mnożenie i dzielenie od lewej',
@@ -50,8 +51,8 @@ export const topics: Topic[] = [
   {
     slug: 'ulamki',
     title: 'Ułamki',
-    grade: 5,
-    section: 'Ułamki zwykłe',
+    grades: '4–6',
+    section: 'Ułamki',
     order: 2,
     levels: ['ulamki-1', 'ulamki-2', 'ulamki-3'],
     description: '12 lekcji: od tego, czym jest ułamek, do działań na wszystkim naraz',
@@ -60,8 +61,8 @@ export const topics: Topic[] = [
   {
     slug: 'potegi',
     title: 'Potęgi',
-    grade: 7,
-    section: 'Potęgi',
+    grades: '7–8',
+    section: 'Potęgi i pierwiastki',
     order: 3,
     levels: ['potegi-1', 'potegi-2', 'potegi-3'],
     description: 'wartość potęgi, iloczyn i iloraz potęg, potęga potęgi',
@@ -69,8 +70,8 @@ export const topics: Topic[] = [
   {
     slug: 'pierwiastki',
     title: 'Pierwiastki',
-    grade: 7,
-    section: 'Pierwiastki',
+    grades: '7–8',
+    section: 'Potęgi i pierwiastki',
     order: 4,
     levels: ['pierwiastki-1', 'pierwiastki-2', 'pierwiastki-3'],
     description: '√ i ∛, szacowanie, wyłączanie czynnika przed pierwiastek',
