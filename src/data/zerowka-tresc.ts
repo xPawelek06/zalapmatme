@@ -171,7 +171,7 @@ export const kidContent: Record<string, KidContent> = {
   'zerowka-figury/ukladanki': {
     blocks: [
       block('Obrazek z figur', 'Ten domek jest z dwóch kwadratów, jednego trójkąta i jednego prostokąta.', fig(drawParts([{ kind: 'square', x: 30, y: 80, w: 100, h: 100, color: 'yellow' }, { kind: 'triangle', x: 16, y: 18, w: 128, h: 62, color: 'red' }, { kind: 'rect', x: 40, y: 124, w: 26, h: 56, color: 'orange' }, { kind: 'square', x: 88, y: 98, w: 28, h: 28, color: 'blue' }], 160))),
-      block('Z części powstaje nowa figura', 'Zsuń dwa trójkąty dłuższymi bokami. Powstaje kwadrat.', fig(joinPicture(0, ['red', 'blue'], 0)), fig(joinPicture(0, ['red', 'blue'], 0, 0))),
+      block('Z części powstaje nowa figura', 'Zsuń dwa trójkąty najdłuższymi bokami. Powstaje kwadrat.', fig(joinPicture(0, ['red', 'blue'], 0)), fig(joinPicture(0, ['red', 'blue'], 0, 0))),
     ],
     play: 'Wytnijcie z papieru kilka trójkątów, kwadratów i kół. Ułóżcie z nich rakietę, rybę albo robota.',
   },

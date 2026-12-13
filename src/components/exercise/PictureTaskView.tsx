@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { checkChoice, type PictureTask, type Result } from '../../generators/zerowka/picture-task';
 
 interface State { task: PictureTask; chosen: string[]; wrong: string[]; result: Result | 'empty' | null; explained: boolean }
+/** Działanie („2 + 4 = 6”) nie łamie się w połowie wiersza. */
+const keepTogether = (text: string) => text.replace(/ ([+−=]) /g, '\u00a0$1\u00a0');
 const fresh = (task: PictureTask): State => ({ task, chosen: [], wrong: [], result: null, explained: false });
 
 const MESSAGES = {
@@ -39,7 +41,7 @@ export default function PictureTaskView({ task, onNext }: { task: PictureTask; o
 
   return <div className="check-task picture-task">
     <button type="button" className="other" onClick={onNext}>Inne zadanie</button>
-    <p className="q">{task.prompt}</p>
+    <p className="q">{keepTogether(task.prompt)}</p>
     {task.picture && <Picture html={task.picture} />}
     <div className={`answers${task.stacked ? ' stacked' : ''}`} role="group" aria-label="Odpowiedzi">
       {task.options.map((option) => <button type="button" key={option.id} data-option={option.id} className={look(option.id)} aria-label={option.label}
@@ -51,7 +53,7 @@ export default function PictureTaskView({ task, onNext }: { task: PictureTask; o
     <div aria-live="polite">
       {state.result && (state.result === 'empty' ? <p className="note">{MESSAGES.empty}</p>
         : <div className="verdict"><span className={`mark ${done ? 'g' : 'again'}`} aria-hidden="true">{done ? '✓' : '↻'}</span>{MESSAGES[state.result]}</div>)}
-      {state.explained && <div className="explain"><p>{task.explain}</p>{task.explainPicture && <Picture html={task.explainPicture} />}</div>}
+      {state.explained && <div className="explain"><p>{keepTogether(task.explain)}</p>{task.explainPicture && <Picture html={task.explainPicture} />}</div>}
     </div>
     <div className="actions">
       {task.many && !done && <button type="button" className="primary" onClick={check}>Sprawdź</button>}

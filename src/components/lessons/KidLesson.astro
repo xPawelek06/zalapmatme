@@ -14,7 +14,7 @@ if (!content) throw new Error(`Brak treści lekcji ${Astro.props.id}`);
   <h2>Wyjaśnienie</h2>
   {content.blocks.map(({ title, text, pics }) => <div class="card block">
     <h3>{title}</h3>
-    <p>{text}</p>
+    <p>{text.replace(/ ([+−=]) /g, '\u00a0$1\u00a0')}</p>
     <div class="pics">{pics.map(({ svg, caption }) => <figure><Fragment set:html={svg} />{caption && <figcaption>{caption}</figcaption>}</figure>)}</div>
   </div>)}
   {content.careful && <Uwaga><p>{content.careful}</p></Uwaga>}

@@ -19,6 +19,7 @@
 .picture-task .explain p { margin: 0 0 10px; }
 .picture-task .explain p:last-child { margin: 0; }
 .kid-lesson .adult { margin-top: 12px; padding: 12px 18px; border: 1px dashed var(--color-ink-muted); border-radius: var(--radius-m); }
+.kid-lesson .block h3 { margin-top: 0; }
 .kid-lesson .block p { font-size: 20px; }
 .kid-lesson .pics { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 16px 28px; margin: 14px 0 4px; }
 .kid-lesson .pics figure { max-width: 100%; margin: 0; text-align: center; }

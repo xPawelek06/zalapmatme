@@ -182,19 +182,26 @@ const STROKES: string[][] = [
   ['M26 46C26 8 76 8 76 44C76 70 42 92 24 122L80 122'],
   ['M28 30C40 8 76 14 74 42C73 60 58 66 46 66C62 66 80 74 78 96C76 126 34 130 24 106'],
   ['M50 18L22 86L82 86', 'M64 56L64 124'],
-  ['M36 20L31 62C52 48 80 60 78 90C76 124 36 130 24 108', 'M36 20L74 20'],
+  ['M36 20L31 62C52 48 80 60 78 90C76 124 36 130 24 108', 'M36 20L82 20'],
   ['M66 18C36 40 24 70 24 92C24 132 78 132 78 94C78 62 34 62 26 88'],
   ['M24 20L78 20L44 122', 'M38 70L74 70'],
   ['M72 36C68 10 30 12 32 40C34 66 78 66 78 96C78 130 24 130 24 96C24 68 70 64 72 36'],
   ['M74 44C72 10 26 10 26 44C26 78 74 76 74 44C76 80 66 110 42 122'],
 ];
+/** Cyfry z pętlą: grot w połowie drogi, bo start i koniec są w tym samym miejscu. Zawsze w dół. */
+const WAY: Partial<Record<number, [number, number]>> = { 0: [26, 70], 8: [32, 42], 9: [26, 44] };
 export function writing(n: number): string {
-  const strokes = STROKES[n]!.map((d, i) => {
-    const [, x, y] = d.match(/^M(\d+) (\d+)/)!;
-    return `<path d="${d}" fill="none" stroke="#C4B5FD" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="#6D28D9" stroke-width="3" stroke-dasharray="2 7" stroke-linecap="round" marker-end="url(#grot)"/><circle cx="${Number(x) + (i ? -2 : 0)}" cy="${y}" r="10" fill="#15803D"/>${text(i + 1, Number(x) + (i ? -2 : 0), Number(y) + 1, 14, { color: '#fff' })}`;
+  const strokes = STROKES[n]!;
+  const lines = strokes.map((d) => `<path d="${d}" fill="none" stroke="#C4B5FD" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="#6D28D9" stroke-width="3" stroke-dasharray="2 7" stroke-linecap="round"${WAY[n] && n !== 9 ? '' : ' marker-end="url(#grot)"'}/>`);
+  const way = WAY[n], half = way ? `<path d="M${way[0] - 9} ${way[1] - 8}h18l-9 17z" fill="#6D28D9"/>` : '';
+  const dots = strokes.map((d, i) => {
+    const [, x, y] = d.match(/^M(\d+) (\d+)/)!.map(Number);
+    // W piątce oba ruchy zaczynają się w jednym miejscu, więc druga kropka stoi obok pierwszej.
+    const at = i > 0 && strokes[0]!.startsWith(`M${x} ${y}L`) ? x! + 21 : x!;
+    return `<circle data-start="${i + 1}" cx="${at}" cy="${y}" r="10" fill="#15803D"/>${text(i + 1, at, y! + 1, 14, { color: '#fff' })}`;
   });
   // Najpierw wszystkie linie, potem kropki startu na wierzchu.
-  return svg(110, 148, `<defs><marker id="grot" markerWidth="6" markerHeight="6" refX="3" refY="3" orient="auto"><path d="M0 0L6 3L0 6z" fill="#6D28D9"/></marker></defs><g transform="translate(4 4)">${strokes.join('')}</g>`, `jak pisać cyfrę ${n}`);
+  return svg(110, 148, `<defs><marker id="grot" markerWidth="6" markerHeight="6" refX="3" refY="3" orient="auto"><path d="M0 0L6 3L0 6z" fill="#6D28D9"/></marker></defs><g transform="translate(4 4)">${lines.join('')}${half}${dots.join('')}</g>`, `jak pisać cyfrę ${n}`);
 }
 
 export const arrow = (direction: 'left' | 'right' | 'up' | 'down', size = 76) => {
