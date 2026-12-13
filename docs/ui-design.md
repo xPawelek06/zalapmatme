@@ -158,6 +158,7 @@ Strona do przeglądu jakości zadań przez Pawła (zastępuje ręczną bazę zad
   jako zwykła lista linków (tytuł + jedna linijka, czego dotyczy, np. „√, szacowanie,
   wyłączanie przed pierwiastek”). Bez kart z ikonami.
 - Jedna główna akcja: wybór tematu.
+- **Spis klas 0–8 (2026-12-13, dane i źródła: `docs/spis-klas.md`):** każda klasa to rozwijany wiersz, otwarta tylko ta, która ma gotowe ćwiczenia. W niej najpierw „Gotowe do ćwiczenia”, potem „Wszystkie działy”. Dział bez stron ma dopisek „wkrótce”, a lekcje w nim to zwykły tekst bez linków.
 
 - **Dział z lekcjami (od Etapu 4d, decyzja Pawła 2026-12-11; na razie tylko Ułamki):** wiersz działu na liście to `<details>`/`<summary>` (działa bez JS, klawiatura), a nie link. Kliknięcie rozwija pod nim listę lekcji: numer, tytuł, jedna linijka opisu (dane z `docs/content.md`, „Dział: Ułamki”). Lekcje zrobione to linki, niezrobione wyszarzone z dopiskiem „wkrótce”, bez linku. Domyślnie zwinięte. Znacznik rozwinięcia (strzałka) obraca się przy otwarciu. Wygląd listy lekcji jak obecna lista tematów, wcięta pod tytułem działu.
 

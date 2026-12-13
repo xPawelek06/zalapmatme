@@ -1,13 +1,16 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { curriculum } from '../data/curriculum';
 import { topics } from '../data/topics';
+import { hasGenerators } from '../generators';
 import LessonList from '../components/LessonList.astro';
 import '../styles/lesson.css';
 
 const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
 
-const grades = [...new Set(topics.map((topic) => topic.grade))];
-const sectionsForGrade = (grade: number) => [...new Set(topics.filter((topic) => topic.grade === grade).map((topic) => topic.section))];
+/** Tematy, które mają już ćwiczenia. Stoją nad spisem działów swojej klasy. */
+const readyTopics = (grade: number) => topics.filter((topic) => topic.grade === grade && hasGenerators(topic.levels)).sort((a, b) => a.order - b.order);
+const gradeName = (grade: number) => grade === 0 ? 'Zerówka' : `Klasa ${grade}`;
 ---
 
 <BaseLayout title="Matematyka krok po kroku | matma">
@@ -17,14 +20,14 @@ const sectionsForGrade = (grade: number) => [...new Set(topics.filter((topic) =>
       <p>Wyjaśnienia i zadania z matematyki, z rozwiązaniem krok po kroku. Wybierz temat i ćwicz, ile chcesz.</p>
     </section>
     <section class="toc" aria-label="Spis tematów">
-      {grades.map((grade) => <section aria-label={`Klasa ${grade}`}>
-        <h2>Klasa {grade}</h2>
-        {sectionsForGrade(grade).map((section) => {
-          const sectionTopics = topics.filter((topic) => topic.grade === grade && topic.section === section).sort((a, b) => a.order - b.order);
-          return <div>
-            <h3>{section}</h3>
+      {curriculum.map(({ grade, units }) => {
+        const ready = readyTopics(grade);
+        return <details class="grade" id={`klasa-${grade}`} open={ready.length > 0}>
+          <summary><h2>{gradeName(grade)}</h2><span class="chev" aria-hidden="true">⌄</span></summary>
+          {ready.length > 0 && <>
+            <h3>Gotowe do ćwiczenia</h3>
             <ol>
-              {sectionTopics.map((topic) => topic.lessons
+              {ready.map((topic) => topic.lessons
                 ? <li class="has-lessons"><details class="dzial" id={topic.slug}>
                     <summary><span class="t">{topic.title}</span><small>{topic.description}</small><span class="chev" aria-hidden="true">⌄</span></summary>
                     <LessonList topicSlug={topic.slug} lessons={topic.lessons} />
@@ -34,17 +37,24 @@ const sectionsForGrade = (grade: number) => [...new Set(topics.filter((topic) =>
                 <small>{topic.description}</small>
               </div></li>)}
             </ol>
-          </div>;
-        })}
-      </section>)}
+            <h3>Wszystkie działy</h3>
+          </>}
+          <ol>
+            {units.map((unit) => <li class="has-lessons"><details class="dzial">
+              <summary><span class="t">{unit.title}</span><span class="soonbadge">wkrótce</span><span class="chev" aria-hidden="true">⌄</span></summary>
+              <ol class="lessons planned">{unit.lessons.map((lesson, index) => <li><span class="ln">{index + 1}</span><span>{lesson}</span></li>)}</ol>
+            </details></li>)}
+          </ol>
+        </details>;
+      })}
     </section>
   </main>
 </BaseLayout>
 
 <script>
-  // #ulamki w adresie: od razu rozwinięta lista lekcji (link „Ułamki” z okruszków lekcji).
-  const target = location.hash ? document.getElementById(location.hash.slice(1)) : null;
-  if (target instanceof HTMLDetailsElement) target.open = true;
+  // #ulamki albo #klasa-5 w adresie: od razu rozwinięta lista, razem z klasą, w której leży.
+  let target = location.hash ? document.getElementById(location.hash.slice(1)) : null;
+  for (; target; target = target.parentElement) if (target instanceof HTMLDetailsElement) target.open = true;
 </script>
 
 <style>
@@ -52,11 +62,16 @@ const sectionsForGrade = (grade: number) => [...new Set(topics.filter((topic) =>
   .intro h1 { max-width: 12ch; font-size: 56px; letter-spacing: -0.02em; }
   .intro p { max-width: 46ch; margin: 16px 0 0; color: var(--color-ink-muted); }
   .toc { padding: 8px 0 64px; }
-  .toc h2 { margin-top: 32px; border-bottom: 2px solid var(--color-ink); padding-bottom: 8px; color: var(--color-ink-muted); font-family: var(--font-body); font-size: 15px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
+  .grade > summary { position: relative; margin-top: 24px; padding: 4px 44px 8px 0; border-bottom: 2px solid var(--color-ink); cursor: pointer; list-style: none; }
+  .grade > summary::-webkit-details-marker { display: none; }
+  .grade > summary:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 3px; border-radius: 6px; }
+  .grade h2 { margin: 0; font-size: 24px; }
+  .grade > summary:hover h2 { color: var(--color-accent); }
+  .grade[open] > summary .chev { transform: rotate(180deg); border-color: var(--color-accent); background: var(--color-accent-soft); }
   .toc h3 { margin: 24px 0 4px; font-size: 20px; }
-  .toc ol { margin: 0; padding: 0; counter-reset: topics; list-style: none; }
-  .toc li { display: grid; grid-template-columns: 44px 1fr; padding: 14px 0; border-bottom: 1px dashed var(--color-grid); counter-increment: topics; }
-  .toc li::before { padding-top: 2px; color: var(--color-accent); font-family: var(--font-heading); font-weight: 700; content: counter(topics, decimal-leading-zero); }
+  .toc ol:not(.lessons) { margin: 0; padding: 0; counter-reset: topics; list-style: none; }
+  .toc ol:not(.lessons) > li { display: grid; grid-template-columns: 44px 1fr; padding: 14px 0; border-bottom: 1px dashed var(--color-grid); counter-increment: topics; }
+  .toc ol:not(.lessons) > li::before { padding-top: 2px; color: var(--color-accent); font-family: var(--font-heading); font-weight: 700; content: counter(topics, decimal-leading-zero); }
   .toc li a { font-size: 20px; font-weight: 700; }
   .toc li small { display: block; color: var(--color-ink-muted); font-size: 15px; }
   .dzial summary { position: relative; display: block; padding-right: 44px; cursor: pointer; list-style: none; }
@@ -68,5 +83,6 @@ const sectionsForGrade = (grade: number) => [...new Set(topics.filter((topic) =>
   .dzial[open] .chev { transform: rotate(180deg); border-color: var(--color-accent); background: var(--color-accent-soft); }
   .toc li.has-lessons > details { grid-column: 2; }
   .toc :global(.lessons) { margin: 10px 0 0 0; }
+  .toc .planned li { padding: 5px 0 5px 14px; }
   @media (max-width: 640px) { .intro h1 { font-size: 40px; } }
 </style>
