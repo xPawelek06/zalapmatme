@@ -12,6 +12,15 @@ describe('topics', () => {
     ]);
   });
 
+  it('places each topic in the grade used by most textbooks (docs/spis-klas.md)', () => {
+    expect(topics.map(({ slug, grade }) => [slug, grade])).toEqual([
+      ['kolejnosc-dzialan', 4],
+      ['ulamki', 5],
+      ['potegi', 7],
+      ['pierwiastki', 7],
+    ]);
+  });
+
   it('assigns three exercise types to every topic', () => {
     expect(topics.every(({ levels }) => levels.length === 3)).toBe(true);
   });

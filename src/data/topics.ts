@@ -41,7 +41,7 @@ export const topics: Topic[] = [
   {
     slug: 'kolejnosc-dzialan',
     title: 'Kolejność działań',
-    grade: 7,
+    grade: 4,
     section: 'Liczby i działania',
     order: 1,
     levels: ['kolejnosc-1', 'kolejnosc-2', 'kolejnosc-3'],
@@ -50,8 +50,8 @@ export const topics: Topic[] = [
   {
     slug: 'ulamki',
     title: 'Ułamki',
-    grade: 7,
-    section: 'Liczby i działania',
+    grade: 5,
+    section: 'Ułamki zwykłe',
     order: 2,
     levels: ['ulamki-1', 'ulamki-2', 'ulamki-3'],
     description: '12 lekcji: od tego, czym jest ułamek, do działań na wszystkim naraz',

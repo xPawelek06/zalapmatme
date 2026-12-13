@@ -111,7 +111,7 @@ Format: **pojęcie**: definicja. Przykład. Nie-przykład.
 
 ---
 
-## Temat: Kolejność działań (`kolejnosc-dzialan`, klasa 7, dział „Liczby i działania”)
+## Temat: Kolejność działań (`kolejnosc-dzialan`, klasa 4, dział „Liczby i działania”)
 
 **Wszystkie poziomy:** ścieżka 4 stopni (1 nawiasy, 2 potęgi i pierwiastki, 3 mnożenie i dzielenie od lewej, 4 dodawanie i odejmowanie od lewej). Jeden krok = jedno działanie: `visual.line` to całe wyrażenie, liczona część w `box` z wynikiem, `stage` = stopień tej części. **Zdania kroku zawsze na liczbach**, wzór (z mockupu „Trudny”): label „Stopień 3, od lewej.”, text „Pierwsze od lewej jest dzielenie: 121 : 11 = 11.”; w nawiasie „W nawiasie też obowiązuje kolejność: najpierw mnożenie 2 · 4 = 8, dopiero potem dodawanie.”; potęga „11² = 11 · 11 = 121.”. Ostatni krok (stage 99): „Wynik: 47.” `hint` na liczbach z zadania, np. „Nie licz po kolei od lewej: 6 + 2 · 5 to 6 + 10 = 16, a nie 8 · 5 = 40.”
 
@@ -245,7 +245,7 @@ Paweł zlecił resztę działu naraz, bez makiet po kolei („Wiesz już, jaki s
 
 Lekcja 12 nie losuje zadań z lekcji 11, bo tamte mają inny wygląd (ścieżka z wyborem działania).
 
-## Temat: Ułamki (`ulamki`, klasa 7, dział „Liczby i działania”)
+## Temat: Ułamki (`ulamki`, klasa 5, dział „Ułamki zwykłe”)
 
 **Wszystkie poziomy:** ścieżka 6 stopni: 1 liczby mieszane → ułamki niewłaściwe, 2 potęgi, 3 dzielenie → mnożenie przez odwrotność, 4 mnożenie (najpierw na krzyż), 5 dodawanie i odejmowanie od lewej (wspólny mianownik), 6 wynik (skróć, wyłącz całości). Kroki idą po ścieżce, stopnie, których w zadaniu nie ma, pomijasz. Zdania i adnotacje każdego rodzaju kroku dosłownie według mockupu `ulamki-sciezka.html` (liczby z zadania):
 - *zamiana mieszanej* [stage 1, box mieszana → ułamek]: „2 całe to 8 czwartych (2 · 4 = 8), plus 1 czwarta: 8 + 1 = 9. Czyli 9/4.” Dwie mieszane w zadaniu: jeden krok, dwa `box`, dwa rachunki.

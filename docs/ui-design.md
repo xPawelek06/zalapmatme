@@ -176,7 +176,7 @@ Zamiast „Uważaj:” (za ostre). Jeden rząd: łapka (logo) po lewej, obok nap
 
 ### Strona lekcji `/tematy/<dział>/<lekcja>/` (od Etapu 4d)
 Wspólny szablon dla każdej lekcji każdego działu.
-- Okruszki: „Tematy / Klasa 7 / Ułamki / Czym jest ułamek”. H1 = tytuł lekcji, pod nim spis sekcji (kotwice).
+- Okruszki: „Tematy / Klasa 5 / Ułamki / Czym jest ułamek”. H1 = tytuł lekcji, pod nim spis sekcji (kotwice).
 - **Definicja:** ramka (`--color-accent-soft`, cienka lewa krawędź akcentu), nagłówek „Definicja”, tekst formalny. Pod nią, poza ramką, nagłówek „Prościej” i to samo prostym językiem.
 - **Rysunek z podpisami** (SVG, inline): zapis matematyczny duży, strzałki do części z podpisami, obok konkret (koło, pasek). Na telefonie podpisy pod zapisem, nie obok.
 - Sekcje wyjaśnienia z treścią z `docs/content.md`; tabele zwykłe HTML.
