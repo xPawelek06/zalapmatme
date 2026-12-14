@@ -1,4 +1,4 @@
-// „Zerówka”: dziecko klika obrazki, bez wpisywania. Czy odpowiedzi są policzone dobrze, sprawdza Vitest.
+// „Zerówka” i klasy 1–3: dziecko klika obrazki, bez wpisywania. Czy odpowiedzi są policzone dobrze, sprawdza Vitest.
 // Tutaj: czy każda lekcja działa po każdym kliknięciu, na komputerze i na telefonie.
 import { expect, test, type Page } from '@playwright/test';
 import { topics } from '../src/data/topics';
@@ -7,7 +7,7 @@ import type { PictureTask } from '../src/generators/zerowka/picture-task';
 import { collectErrors, openExercises } from './helpers';
 
 const ROUNDS = 8;
-const lessons = topics.filter(({ grades }) => grades === 'Zerówka').flatMap((topic) => topic.lessons!.map((lesson) => ({ topic, lesson, path: `./tematy/${topic.slug}/${lesson.slug}/` })));
+const lessons = topics.flatMap((topic) => (topic.lessons ?? []).filter(({ pictureLevels }) => pictureLevels).map((lesson) => ({ topic, lesson, path: `./tematy/${topic.slug}/${lesson.slug}/` })));
 
 /** Numery zadań po kolei zamiast losowych, żeby test wiedział, które zadanie widać. */
 async function useKnownSeeds(page: Page): Promise<void> {
@@ -52,7 +52,7 @@ async function solve(page: Page, task: PictureTask, round: number): Promise<void
 }
 
 for (const { topic, lesson, path } of lessons) {
-  test(`Zerówka, ${topic.title}, lekcja ${lesson.number}: wszystkie poziomy`, async ({ page }) => {
+  test(`${topic.grades}, ${topic.title}, lekcja ${lesson.number}: wszystkie poziomy`, async ({ page }) => {
     const errors = collectErrors(page);
     await useKnownSeeds(page);
     await openExercises(page, path);
@@ -68,7 +68,7 @@ for (const { topic, lesson, path } of lessons) {
     expect(errors).toEqual([]);
   });
 
-  test(`Zerówka, ${topic.title}, lekcja ${lesson.number}: telefon`, async ({ page }) => {
+  test(`${topic.grades}, ${topic.title}, lekcja ${lesson.number}: telefon`, async ({ page }) => {
     const errors = collectErrors(page);
     await page.setViewportSize({ width: 360, height: 740 });
     await openExercises(page, path);

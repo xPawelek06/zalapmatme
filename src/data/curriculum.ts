@@ -29,7 +29,7 @@ export const curriculum: Block[] = [
     { title: 'Figury geometryczne', lessons: ['Koła, trójkąty, prostokąty i kwadraty', 'Mozaiki z figur', 'Figury z patyczków. Rytmy', 'Wielokąty', 'Kąt prosty', 'Symetria', 'Obwody figur', 'Obwody prostokątów i kwadratów', 'Powiększanie i pomniejszanie figur', REVIEW] },
     { title: 'Mierzenie długości', lessons: ['Wyższy i niższy, dłuższy i krótszy', 'Mierzenie różnymi miarkami', 'Centymetry', 'Milimetry', 'Długość odcinka', 'Metry', 'Kilometry', 'Zamiana jednostek długości', REVIEW] },
     { title: 'Ważenie, pojemność, temperatura', lessons: ['Ile tu wody? Litr', 'Ważenie. Kilogram', 'Dekagram', 'Gram', 'Tona', 'Zamiana jednostek masy', 'Odczytywanie temperatury', REVIEW] },
-    { title: 'Kalendarz i czas', lessons: ['Pory dnia', 'Dni tygodnia', 'Miesiące', 'Ile dni mają miesiące? Ile dni ma rok?', 'Zapisujemy daty', 'Znaki rzymskie', 'Zegar elektroniczny', 'Zegar wskazówkowy', 'Godziny i minuty', 'Upływ czasu', 'Jednostki czasu: sekunda, minuta, kwadrans, godzina, doba', REVIEW] },
+    { title: 'Kalendarz i czas', topic: 'kalendarz-i-czas', lessons: [] },
     { title: 'Pieniądze', lessons: ['Polskie monety i banknoty', 'Proste obliczenia pieniężne', 'Złote i grosze'] },
     { title: 'Zadania tekstowe i łamigłówki', lessons: ['Zadania tekstowe', 'Jak rysunek pomaga rozwiązać zadanie?', 'Zadania nietypowe', 'Zabawy liczbowe', 'Szyfry i kodowanie', 'Szachy', 'Zagadki'] },
   ] },

@@ -24,7 +24,7 @@ const onlyGood = (task: PictureTask, at: string, good: (option: PictureTask['opt
 
 describe('wszystkie zadania zerówki', () => {
   const lessons = topics.filter(({ grades }) => grades === 'Zerówka').flatMap(({ slug, lessons: list }) => list!.map((lesson) => ({ slug, lesson })));
-  const types = Object.keys(pictureLevels);
+  const types = Object.keys(pictureLevels).filter((type) => type.startsWith('zerowka-'));
 
   it('każda z 43 lekcji ma treść i trzy poziomy, bez nadmiarowych', () => {
     expect(lessons).toHaveLength(43);

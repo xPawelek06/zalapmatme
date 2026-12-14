@@ -64,8 +64,8 @@ const contents: Record<string, typeof CzymJestUlamek> = {
   'potegi-i-pierwiastki': PotegiPierwiastki,
   'powtorzenie': PotegiPowtorzenie,
 };
-/** „Zerówka” ma wspólny układ strony, bo adresy jej lekcji powtarzają się w innych działach. */
-const kids = lesson.pictureLevels;
+/** „Zerówka” i klasy 1–3 mają wspólny układ strony, bo adresy ich lekcji powtarzają się w innych działach. */
+const kids = topic.grades === 'Zerówka' || topic.grades === '1–3';
 const Content = kids ? undefined : contents[lesson.slug];
 const link = (item: Lesson) => `${base}tematy/${topic.slug}/${item.slug}/`;
 ---
@@ -83,7 +83,7 @@ const link = (item: Lesson) => `${base}tematy/${topic.slug}/${item.slug}/`;
     </>}
     <section id="cwiczenia">
       <h2>Ćwiczenia</h2>
-      {kids ? <PictureExercise client:visible levels={kids} /> : lesson.inputLevels
+      {lesson.pictureLevels ? <PictureExercise client:visible levels={lesson.pictureLevels} /> : lesson.inputLevels
         ? <><p class="note">Wpisz odpowiedzi w pola i kliknij „Sprawdź”.</p><LessonExercise client:visible levels={lesson.inputLevels} /></>
         : <Exercise client:visible levels={topic.levels!} />}
     </section>

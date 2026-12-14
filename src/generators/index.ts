@@ -28,6 +28,7 @@ import * as power7 from './potegi-lekcje/pierwiastki';
 import * as power8 from './potegi-lekcje/dzialania-na-pierwiastkach';
 import * as power9 from './potegi-lekcje/potegi-i-pierwiastki';
 import * as power10 from './potegi-lekcje/powtorzenie';
+import { timeLessons } from './klasy13/czas';
 import type { InputGenerator, InputTask } from './input-task';
 import type { Answer } from '../lib/answers';
 import type { StepVisual } from './visual';
@@ -110,6 +111,7 @@ export const inputGenerators: Record<string, InputGenerator> = {
   'ulamki-l12-2': generateLesson12Level2,
   'ulamki-l12-3': generateLesson12Level3,
   ...powerGenerators,
+  ...timeLessons,
 };
 
 export function generateInputTask(type: string, seed: number): InputTask {

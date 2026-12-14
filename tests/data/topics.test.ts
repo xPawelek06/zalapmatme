@@ -6,14 +6,15 @@ describe('topics', () => {
   it('contains the ready topics in the documented order', () => {
     expect(topics.map(({ slug }) => slug)).toEqual([
       ...['liczenie', 'polozenie', 'porownywanie', 'figury', 'cyfry', 'dzialania', 'kalendarz', 'gry'].map((id) => `zerowka-${id}`),
+      'kalendarz-i-czas',
       'kolejnosc-dzialan',
       'ulamki',
       'potegi',
     ]);
   });
 
-  it('assigns three exercise types to every topic, or to every picture lesson', () => {
-    expect(topics.every(({ grades, levels, lessons }) => grades === 'Zerówka' ? lessons!.every(({ pictureLevels }) => pictureLevels?.length === 3) : levels?.length === 3)).toBe(true);
+  it('assigns three exercise types to every topic, or to every lesson of the youngest', () => {
+    expect(topics.every(({ grades, levels, lessons }) => grades === 'Zerówka' || grades === '1–3' ? lessons!.every(({ pictureLevels, inputLevels }) => (pictureLevels ?? inputLevels)?.length === 3) : levels?.length === 3)).toBe(true);
   });
 
   it('shows exercises when all topic types have registered generators', () => {

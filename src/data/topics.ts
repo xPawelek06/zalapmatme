@@ -1,13 +1,14 @@
+import { timeTopic } from './klasy13';
 import { kidTopics } from './zerowka';
 
 export interface Topic {
   slug: string;
   title: string;
   /** blok klas, jak w curriculum.ts */
-  grades: 'Zerówka' | '4–6' | '7–8';
+  grades: 'Zerówka' | '1–3' | '4–6' | '7–8';
   section: string;
   order: number;
-  /** ćwiczenia krok po kroku; „Zerówka” ich nie ma, tylko zadania obrazkowe w lekcjach */
+  /** ćwiczenia krok po kroku; „Zerówka” i klasy 1–3 ich nie mają, tylko zadania w lekcjach */
   levels?: [string, string, string];
   description: string;
   /** dział z lekcjami (od Etapu 4d): na liście tematów rozwija się, zamiast przenosić */
@@ -23,7 +24,7 @@ export interface Lesson {
   ready: boolean;
   /** typy ćwiczeń z polami do wpisania (generators/index.ts, inputGenerators) */
   inputLevels?: [string, string, string];
-  /** typy zadań obrazkowych „Zerówki” (generators/zerowka) */
+  /** typy zadań obrazkowych „Zerówki” i klas 1–3 (generators/zerowka, generators/klasy13) */
   pictureLevels?: [string, string, string];
 }
 
@@ -62,6 +63,7 @@ export const powerLessons: Lesson[] = [
 
 export const topics: Topic[] = [
   ...kidTopics,
+  timeTopic,
   {
     slug: 'kolejnosc-dzialan',
     title: 'Kolejność działań',

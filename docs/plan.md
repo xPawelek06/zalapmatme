@@ -140,6 +140,12 @@ Zastępuje szkic 12 lekcji z 2026-12-12 i osobny Etap 6 (Pierwiastki). Lista to 
 - [x] Testy liczące odpowiedzi z rysunku i Playwright dla każdej lekcji (komputer i telefon 360 px).
 - [ ] Odbiór Pawła, potem merge do `main`.
 
+### Etap 6: Kalendarz i czas, klasy 1–3 (2026-12-14, zrobił Claude Code, raport `docs/raporty/etap-6.md`)
+- [x] 12 lekcji ze spisu, każda z wyjaśnieniem, zabawą bez ekranu i 3 poziomami zadań.
+- [x] Ruchomy zegar w lekcjach 8, 9, 10 i 12, z zadaniem „Ustaw zegar”.
+- [x] Testy liczące odpowiedzi osobno (kąty wskazówek, wbudowany `Date`) i Playwright dla każdej lekcji.
+- [ ] Odbiór Pawła (pt. 18.12), potem merge do `main`.
+
 ### Etap 7: Wyjaśnienia (szkice)
 Stan: do zrobienia
 - [ ] Plik MDX dla każdego z 4 tematów wg punktów z `docs/content.md` (słowniczek, bloki „Wytłumacz na obrazku”), `reviewed: false`.

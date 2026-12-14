@@ -12,7 +12,9 @@ import { repeat } from '../generators/zerowka/picture-task';
 
 interface Figure { svg: string; caption?: string }
 export interface KidBlock { title: string; text: string; pics: Figure[] }
-export interface KidContent { blocks: KidBlock[]; play: string; careful?: string }
+export interface KidContent { blocks: KidBlock[]; play: string; careful?: string;
+  /** ruchomy zegar pod wyjaśnieniem (klasy 1–3) */
+  clock?: true }
 
 const fig = (svg: string, caption?: string): Figure => ({ svg, caption });
 const block = (title: string, text: string, ...pics: Figure[]): KidBlock => ({ title, text, pics });

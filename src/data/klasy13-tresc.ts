@@ -1,0 +1,127 @@
+// Treść lekcji działu „Kalendarz i czas” (klasy 1–3). Zasady: docs/content.md, „Dział: Kalendarz i czas (klasy 1–3)”.
+// blocks czyta uczeń, play i careful są dla dorosłego.
+import { at, clock, display, spoken, timeline } from '../lib/clock';
+import { knuckles } from '../lib/dates';
+import { boxes, sky } from '../lib/kid-pictures';
+import { week, year } from '../generators/zerowka/kalendarz';
+import type { KidBlock, KidContent } from './zerowka-tresc';
+
+type Figure = KidBlock['pics'][number];
+const fig = (svg: string, caption?: string): Figure => ({ svg, caption });
+const block = (title: string, text: string, ...pics: Figure[]): KidBlock => ({ title, text, pics });
+const face = (hour: number, minute = 0) => fig(clock(at(hour, minute), { size: 190, minutes: true }), `${hour}:${String(minute).padStart(2, '0')}, ${spoken(at(hour, minute))}`);
+
+const lessons: Record<string, KidContent> = {
+  'pory-dnia': {
+    blocks: [
+      block('Dzień po kolei', 'Rano wstajesz. W południe, o 12:00, jest środek dnia. Po południu wracasz ze szkoły. Wieczorem jesz kolację. W nocy śpisz.', fig(sky('rano'), 'rano'), fig(sky('w południe'), 'w południe'), fig(sky('wieczorem'), 'wieczorem'), fig(sky('w nocy'), 'w nocy')),
+      block('Doba', 'Doba to cały dzień i cała noc razem. Ma 24 godziny. Nowa doba zaczyna się o północy, czyli w środku nocy. Wtedy zegar elektroniczny pokazuje 0:00.', fig(display(at(0)), 'północ'), fig(display(at(12)), 'południe')),
+      block('Co jest wcześniej?', 'Najpierw porównaj godziny. Trening o 9:45 jest wcześniej niż basen o 10:15, bo 9 to mniej niż 10. Gdy godziny są takie same, porównaj minuty.', fig(display(at(9, 45)), 'trening, wcześniej'), fig(display(at(10, 15)), 'basen, później')),
+    ],
+    play: 'Ułóżcie plan soboty: zapiszcie na karteczkach 5 rzeczy z godzinami, wymieszajcie karteczki i ułóżcie je po kolei.',
+    careful: 'Dzieci porównują czasem same minuty i mówią, że 9:45 jest później niż 10:15, bo 45 to więcej niż 15. Zapytaj wtedy: „Która godzina była na zegarze najpierw, dziewiąta czy dziesiąta?”.',
+  },
+  'dni-tygodnia': {
+    blocks: [
+      block('Siedem dni', 'Tydzień ma 7 dni i zaczyna się w poniedziałek. Sobota i niedziela to weekend. Po niedzieli znowu jest poniedziałek.', fig(week())),
+      block('Przedwczoraj i pojutrze', 'Wczoraj to 1 dzień temu, a przedwczoraj to 2 dni temu. Jutro to za 1 dzień, a pojutrze to za 2 dni. Jeśli dzisiaj jest środa, to przedwczoraj był poniedziałek, a pojutrze będzie piątek.', fig(boxes(['pon.', 'wt.', 'środa', 'czw.', 'pt.'], { width: 66, size: 17, mark: 2 }))),
+      block('Za 10 dni', 'Co 7 dni wypada ten sam dzień tygodnia. Dzisiaj jest wtorek i pytasz, co będzie za 10 dni. Liczba 10 to 7 i jeszcze 3. Po 7 dniach znowu jest wtorek. Licz jeszcze 3 dni: środa, czwartek, piątek. Za 10 dni będzie piątek.', fig(week({ today: 1, answer: 4 }))),
+    ],
+    play: 'Pytajcie się na zmianę: „Za ile dni jest sobota?”, „Jaki dzień będzie za tydzień i dwa dni?”. Sprawdzajcie w kalendarzu na ścianie.',
+    careful: 'Przy liczeniu „za 3 dni” nie liczymy dzisiaj. Pierwszy dzień to jutro.',
+  },
+  'miesiace': {
+    blocks: [
+      block('Dwanaście miesięcy', 'Rok ma 12 miesięcy. Każdy ma swój numer: styczeń to 1, a grudzień to 12. Numery przydadzą się do zapisywania dat.', fig(year())),
+      block('Za kilka miesięcy', 'Teraz jest listopad i pytasz, co będzie za 3 miesiące. Licz od miesiąca po listopadzie: grudzień, styczeń, luty. Po grudniu zaczyna się nowy rok, więc licz dalej od stycznia. Za 3 miesiące będzie luty.', fig(boxes(['lis', 'gru', 'sty', 'lut'], { width: 72, size: 19, mark: 3 }))),
+    ],
+    play: 'Powiedz numer, a dziecko mówi nazwę miesiąca. Potem zamiana. Zacznijcie od miesięcy urodzin osób z rodziny.',
+  },
+  'ile-dni': {
+    blocks: [
+      block('Policz na kostkach dłoni', 'Zaciśnij dłoń w pięść i licz miesiące po kolei: kostka, dołek, kostka, dołek. Miesiąc na kostce ma 31 dni. Miesiąc w dołku ma 30 dni. Po lipcu zacznij od nowa od pierwszej kostki, więc sierpień też ma 31 dni.', fig(knuckles())),
+      block('Luty jest wyjątkiem', 'Luty wypada w dołku, ale nie ma 30 dni. W zwykłym roku ma 28 dni, a w roku przestępnym 29.', fig(knuckles({ mark: 1 }))),
+      block('Ile dni ma rok?', 'Zwykły rok ma 365 dni. Rok przestępny ma 366 dni, bo luty jest wtedy dłuższy o 1 dzień. Najbliższe lata przestępne to 2028, 2032 i 2036.', fig(boxes([2025, 2026, 2027, 2028], { width: 76, size: 22, mark: 3 }), 'rok 2028 jest przestępny')),
+    ],
+    play: 'Mów nazwę miesiąca, a dziecko pokazuje go na swojej pięści i mówi, ile ma dni. Potem sprawdźcie w kalendarzu.',
+    careful: 'Lipiec i sierpień mają po 31 dni, choć stoją obok siebie. Przy liczeniu na jednej dłoni lipiec jest na ostatniej kostce, a sierpień zaczyna od nowa na pierwszej.',
+  },
+  'daty': {
+    blocks: [
+      block('Dzień, miesiąc, rok', 'Datę 5 maja 2026 możesz zapisać cyframi: 5.05.2026. Najpierw piszesz dzień, potem numer miesiąca, na końcu rok. Maj jest piątym miesiącem, więc piszesz 05. Między liczbami stawiasz kropki.', fig(boxes([5, '05', 2026], { width: 96, size: 28, mark: 1 }), 'dzień, miesiąc, rok')),
+      block('Która data jest wcześniej?', 'Najpierw porównaj lata, potem miesiące, a na końcu dni. Data 20.03.2026 jest wcześniej niż 4.09.2026. Dzień 20 to więcej niż 4, ale marzec jest przed wrześniem.', fig(year({ mark: 2 }))),
+      block('Za kilka dni', 'Jest 29 kwietnia i pytasz, co będzie za 3 dni. Kwiecień ma 30 dni, więc do jego końca zostaje 1 dzień. Pozostałe 2 dni są już w maju. Będzie 2 maja.', fig(timeline(['29.04', '30.04', '2.05'], ['1 dzień', '2 dni']))),
+    ],
+    play: 'Zapiszcie cyframi daty urodzin całej rodziny. Kto urodził się najwcześniej w roku, a kto najpóźniej?',
+    careful: 'Łatwo zamienić dzień z miesiącem. 3.11 to 3 listopada, a 11.03 to 11 marca.',
+  },
+  'znaki-rzymskie': {
+    blocks: [
+      block('Trzy znaki', 'I to 1, V to 5, a X to 10. Z tych znaków ułożysz wszystkie liczby do 20 i jeszcze większe.', fig(boxes(['I', 'V', 'X'], { width: 80, size: 34 }), '1, 5 i 10')),
+      block('Mniejszy znak po prawej: dodaj', 'VI to 5 i 1, czyli 6. VIII to 5 i 3, czyli 8. XII to 10 i 2, czyli 12.', fig(boxes(['VI', 'VIII', 'XII'], { width: 92, size: 28 }), '6, 8 i 12')),
+      block('I przed V albo X: odejmij', 'IV to o 1 mniej niż 5, czyli 4. IX to o 1 mniej niż 10, czyli 9. Tak piszesz, bo ten sam znak I stawiasz obok siebie najwyżej 3 razy.', fig(boxes(['IV', 'IX'], { width: 92, size: 30 }), '4 i 9')),
+      block('Miesiąc w dacie', 'Numer miesiąca możesz zapisać znakami rzymskimi. 5 maja 2026 to 5 V 2026. Wtedy nie stawiasz kropek.', fig(boxes([5, 'V', 2026], { width: 96, size: 28, mark: 1 }), 'dzień, miesiąc, rok')),
+    ],
+    play: 'Ułóżcie liczby rzymskie od 1 do 12 z patyczków albo kredek. Poszukajcie znaków rzymskich na starych zegarach i budynkach.',
+    careful: 'IV i VI wyglądają podobnie. Sprawdź, po której stronie stoi I: przed V to 4, za V to 6.',
+  },
+  'zegar-elektroniczny': {
+    blocks: [
+      block('Godzina i minuty', 'Przed dwukropkiem stoi godzina, a za nim minuty. 7:30 czytasz: siódma trzydzieści. 7:05 czytasz: siódma zero pięć.', fig(display(at(7, 30)), 'siódma trzydzieści'), fig(display(at(7, 5)), 'siódma zero pięć')),
+      block('Po dwunastej licz dalej', 'Po 12:59 zegar elektroniczny pokazuje 13:00, potem 14:00 i tak dalej. Żeby dowiedzieć się, która to godzina po południu, odejmij 12. 15 − 12 = 3, więc 15:00 to trzecia po południu.', fig(display(at(15)), 'trzecia po południu'), fig(display(at(20)), 'ósma wieczorem')),
+      block('Co jest po 9:59?', 'Godzina ma 60 minut. Gdy minie 59 minut i jeszcze jedna, zaczyna się następna godzina. Dlatego po 9:59 jest 10:00, a nie 9:60.', fig(display(at(9, 59))), fig(display(at(10)), 'minutę później')),
+    ],
+    play: 'Zgadujcie, która godzina jest na zegarze piekarnika, telefonu i w samochodzie. Po południu mówcie ją na dwa sposoby: piętnasta i trzecia po południu.',
+    careful: 'Częsty błąd to 15:00 odczytane jako piąta, bo w liczbie 15 widać 5. Odejmujemy 12, a nie 10.',
+  },
+  'zegar-wskazowkowy': {
+    clock: true,
+    blocks: [
+      block('Dwie wskazówki', 'Krótka wskazówka pokazuje godzinę. Długa pokazuje minuty. Gdy długa stoi na 12, jest równa godzina.', face(3), face(8)),
+      block('Wpół do', 'Gdy długa wskazówka stoi na 6, minęło pół godziny. Krótka jest wtedy w połowie drogi między dwiema liczbami. O 7:30 siódma już była, a do ósmej brakuje pół godziny. Dlatego mówisz: wpół do ósmej.', face(7, 30)),
+      block('Kwadrans', 'Kwadrans to 15 minut, czyli czwarta część godziny. Gdy długa wskazówka stoi na 3, jest kwadrans po. Gdy stoi na 9, do pełnej godziny brakuje kwadransa, więc mówisz: za kwadrans.', face(4, 15), face(4, 45)),
+    ],
+    play: 'Weźcie prawdziwy zegar z pokrętłem. Dorosły mówi godzinę, dziecko ją ustawia. Potem zamiana ról, a dorosły czasem celowo się myli.',
+    careful: 'Wpół do ósmej to 7:30, a nie 8:30. Zapytaj: „Czy ósma już była?”. Jeśli nie, na zegarze jest jeszcze siódma.',
+  },
+  'godziny-i-minuty': {
+    clock: true,
+    blocks: [
+      block('Minuty licz piątkami', 'Od jednej liczby do następnej długa wskazówka idzie 5 minut. Gdy stoi na 1, minęło 5 minut. Na 2 to 10 minut, na 3 to 15 minut. Fioletowe liczby dookoła zegara to minuty.', face(10, 20)),
+      block('Małe kreski', 'Jedna mała kreska to 1 minuta. Tutaj długa wskazówka minęła 4, czyli 20 minut, i stoi jeszcze 3 kreski dalej. 20 + 3 = 23, więc jest 10:23.', face(10, 23)),
+      block('Najpierw krótka wskazówka', 'Krótka wskazówka powoli przesuwa się do następnej liczby. Godzina to liczba, którą już minęła. O 7:50 krótka jest blisko 8, ale ósmej jeszcze nie ma.', face(7, 50)),
+      block('Po południu dodaj 12', 'Zegar wskazówkowy wygląda tak samo rano i po południu. Gdy jest po południu, do godziny dodaj 12. 3:20 po południu to 15:20, bo 3 + 12 = 15.', fig(clock(at(3, 20), { size: 190, minutes: true })), fig(display(at(15, 20)), 'po południu')),
+    ],
+    play: 'Kilka razy dziennie pytaj: „Która jest godzina?”. Dziecko czyta ją z zegara ze wskazówkami, a potem sprawdza na telefonie.',
+    careful: 'Dziecko myli czasem wskazówki i czyta 3:00 jako 12:15. Niech zawsze zaczyna od krótkiej wskazówki.',
+  },
+  'uplyw-czasu': {
+    clock: true,
+    blocks: [
+      block('Skoki po osi czasu', 'Film zaczyna się o 16:40 i trwa 45 minut. O której się kończy? Skocz najpierw do pełnej godziny. Od 16:40 do 17:00 mija 20 minut. Zostaje 45 − 20 = 25 minut. Film kończy się o 17:25.', fig(timeline(['16:40', '17:00', '17:25'], ['20 min', '25 min']))),
+      block('Ile to trwa?', 'Trening zaczyna się o 15:30, a kończy o 17:10. Skacz: 30 minut do 16:00, potem 1 godzina do 17:00 i jeszcze 10 minut. Razem to 1 godzina i 40 minut.', fig(timeline(['15:30', '16:00', '17:00', '17:10'], ['30 min', '1 godz.', '10 min']))),
+      block('Kiedy trzeba zacząć?', 'Obiad ma być o 14:15, a gotuje się 35 minut. Cofaj się po osi. 15 minut wcześniej jest 14:00. Zostaje 35 − 15 = 20 minut, więc cofnij się jeszcze o 20 minut. Zaczynasz o 13:40.', fig(timeline(['13:40', '14:00', '14:15'], ['20 min', '15 min']))),
+    ],
+    play: 'Przed wyjściem z domu policzcie: „Autobus jest o 16:10, a droga trwa 25 minut. O której wychodzimy?”. Narysujcie oś czasu na kartce.',
+    careful: 'Dzieci dodają czas jak zwykłe liczby i piszą 16:85. Godzina ma 60 minut, więc po 16:59 jest 17:00. Skok do pełnej godziny chroni przed tym błędem.',
+  },
+  'jednostki-czasu': {
+    blocks: [
+      block('Od sekundy do doby', 'Minuta ma 60 sekund. Godzina ma 60 minut. Doba ma 24 godziny. Kwadrans to 15 minut, a pół godziny to 30 minut.', fig(boxes(['15 min', '15 min', '15 min', '15 min'], { width: 80, size: 18 }), '4 kwadranse to 1 godzina')),
+      block('Godziny na minuty', 'Ile minut to 2 godziny i 10 minut? Każda godzina to 60 minut. 60 + 60 = 120, a potem 120 + 10 = 130. To 130 minut.', fig(boxes([60, 60, 10], { width: 84, size: 24 }), 'razem 130 minut')),
+      block('Minuty na godziny', 'Ile to godzin i minut: 85 minut? Wyjmij pełną godzinę: 85 − 60 = 25. To 1 godzina i 25 minut.', fig(boxes([60, 25], { width: 84, size: 24 }), '1 godzina i 25 minut')),
+    ],
+    play: 'Zgadujcie z zamkniętymi oczami, kiedy minie minuta. Jedna osoba pilnuje zegarka. Sprawdźcie też, ile sekund trwa mycie zębów.',
+    careful: 'Godzina ma 60 minut, a nie 100. Dlatego 130 minut to 2 godziny i 10 minut, a nie 1 godzina i 30 minut.',
+  },
+  'powtorzenie': {
+    clock: true,
+    blocks: [
+      block('Kalendarz w skrócie', 'Tydzień ma 7 dni. Rok ma 12 miesięcy i 365 dni, a przestępny 366. Na kostkach dłoni są miesiące z 31 dniami. Datę piszesz w kolejności: dzień, miesiąc, rok.', fig(knuckles())),
+      block('Zegar w skrócie', 'Krótka wskazówka to godziny, a długa to minuty. Wpół do ósmej to 7:30. Godzina ma 60 minut, kwadrans 15 minut, a doba 24 godziny. Po południu do godziny na tarczy dodaj 12.', face(7, 30), fig(display(at(19, 30)), 'wieczorem')),
+    ],
+    play: 'Niech dziecko zostanie nauczycielem i wytłumaczy Ci, skąd wiadomo, że jest wpół do ósmej. Zadawaj mu dużo pytań „dlaczego”.',
+  },
+};
+
+export const timeContent: Record<string, KidContent> = Object.fromEntries(Object.entries(lessons).map(([slug, content]) => [`kalendarz-i-czas/${slug}`, content]));

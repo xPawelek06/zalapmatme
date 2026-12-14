@@ -355,6 +355,36 @@ Lista lekcji: `src/data/zerowka.ts`, treść stron: `src/data/zerowka-tresc.ts` 
 
 ---
 
+## Dział: Kalendarz i czas (klasy 1–3, 12 lekcji, Etap 6, 2026-12-14)
+Lista lekcji: `src/data/klasy13.ts`, treść: `src/data/klasy13-tresc.ts` (układ `KidLesson.astro`), zadania: `src/generators/klasy13/`, zegary i słowa do godzin: `src/lib/clock.ts`, daty i znaki rzymskie: `src/lib/dates.ts`. Typy zadań: `klasy13-czas-l<lekcja>-<poziom>`.
+
+**Dla kogo:** uczeń klasy 1–3, który już czyta. Lekcje 1–8 i 12 mają wybór odpowiedzi, lekcje 9–11 pola do wpisania.
+
+| Lekcja | Poziom 1 | Poziom 2 | Poziom 3 |
+|---|---|---|---|
+| 1 pory dnia | kiedy to robimy | pora dnia z godziny | co w planie jest najpierw, co na końcu |
+| 2 dni tygodnia | którego brakuje, po i przed | przedwczoraj, wczoraj, jutro, pojutrze | za 3–14 dni i tyle dni temu |
+| 3 miesiące | którego brakuje, po i przed | numer miesiąca | za kilka miesięcy, przez koniec roku |
+| 4 ile dni | długość miesiąca | wskaż wszystkie z 30 albo 31 dniami | rok przestępny, dwa miesiące razem, dzień po końcu miesiąca |
+| 5 daty | słowa na cyfry | cyfry na słowa | która wcześniejsza, data za kilka dni |
+| 6 znaki rzymskie | odczytaj 1–12 | zapisz 1–20 | poprawny zapis, data z miesiącem rzymskim |
+| 7 zegar elektroniczny | odczytaj słowami | godziny 13–23 | za kilka minut, przez pełną godzinę |
+| 8 zegar wskazówkowy | pełna godzina | wpół do | kwadrans po i za kwadrans |
+| 9 godziny i minuty | co 5 minut | każda minuta, godzina ze słów | po południu, zapis 13–22 |
+| 10 upływ czasu | pełne godziny | minuty w jednej godzinie | z treścią: koniec, czas trwania, początek |
+| 11 jednostki | ile ma godzina, kwadrans, doba | na mniejsze jednostki | na godziny i minuty, porównywanie |
+| 12 powtórzenie | poziom 1 z lekcji 1–11 | poziom 2 | poziom 3 |
+
+**Zasady:**
+- Krótka wskazówka pomarańczowa, długa fioletowa, minuty dookoła tarczy też fioletowe. Krótka zawsze stoi tam, gdzie w prawdziwym zegarze (o 7:30 w połowie między 7 a 8).
+- Złe odpowiedzi to typowe pomyłki: wpół do ósmej jako 8:30, 15:00 jako piąta, 9:60 zamiast 10:00, zamieniony dzień z miesiącem, IIII zamiast IV.
+- Upływ czasu zawsze skokami do pełnej godziny na osi czasu. Wynik nie stoi na rysunku.
+- Pora dnia tylko dla godzin, o których nikt nie powie inaczej (rano 6–8, po południu 14–16, wieczorem 19–21, w nocy 1–3).
+
+**Test niezależny:** `tests/generators/klasy13.test.ts`. Uwagi „Na co uważać” są bez źródła, do sprawdzenia przez nauczyciela.
+
+---
+
 ## Dział: Potęgi i pierwiastki (10 lekcji, Etap 5b, 2026-12-13)
 Lekcje według spisu na stronie (`docs/spis-klas.md`), układ według „Schemat każdej lekcji” z działu Ułamki. Treść stron: `src/components/lessons/<Nazwa>.astro`, generatory: `src/generators/potegi-lekcje/<nazwa>.ts`, typy zadań `potegi-l<lekcja>-<poziom>`. Dawny osobny temat „Pierwiastki” to teraz lekcje 7, 8 i 9.
 
