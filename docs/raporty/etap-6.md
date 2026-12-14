@@ -1,6 +1,6 @@
 # Raport: Etap 6, Kalendarz i czas (klasy 1–3), 2026-12-14
 
-Gałąź `etap-6-kalendarz`, zrobił Claude Code. Niepołączone z `main`, czeka na odbiór Pawła.
+Gałąź `etap-6-kalendarz`, zrobił Claude Code. Opublikowane 2026-12-14 na prośbę Pawła, odbiór w pt. 18.12 na żywej stronie.
 
 ## Co zrobione
 1. 12 lekcji działu „Kalendarz i czas” ze spisu klas 1–3: wyjaśnienie, zabawa bez ekranu, „Na co uważać”, 3 poziomy zadań.

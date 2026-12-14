@@ -144,7 +144,8 @@ Zastępuje szkic 12 lekcji z 2026-12-12 i osobny Etap 6 (Pierwiastki). Lista to 
 - [x] 12 lekcji ze spisu, każda z wyjaśnieniem, zabawą bez ekranu i 3 poziomami zadań.
 - [x] Ruchomy zegar w lekcjach 8, 9, 10 i 12, z zadaniem „Ustaw zegar”.
 - [x] Testy liczące odpowiedzi osobno (kąty wskazówek, wbudowany `Date`) i Playwright dla każdej lekcji.
-- [ ] Odbiór Pawła (pt. 18.12), potem merge do `main`.
+- [x] Opublikowane 2026-12-14 na prośbę Pawła.
+- [ ] Odbiór Pawła (pt. 18.12), na żywej stronie.
 
 ### Etap 7: Wyjaśnienia (szkice)
 Stan: do zrobienia
