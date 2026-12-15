@@ -7,10 +7,13 @@ import type { KidContent } from '../zerowka-tresc';
 import { addTo10 } from './dodawanie-do-10';
 import { addTo100 } from './dodawanie-do-100';
 import { multiply } from './mnozenie';
+import { numbersTo1000 } from './liczby-do-1000';
+import { position } from './polozenie';
+import { shapes13 } from './figury';
 import { numbersTo10, numbersTo100 } from './liczby-do-100';
 import { inputGenerator, type Unit13 } from './helpers';
 
-export const units13: Unit13[] = [numbersTo10, addTo10, numbersTo100, addTo100, multiply];
+export const units13: Unit13[] = [position, numbersTo10, addTo10, numbersTo100, addTo100, multiply, numbersTo1000, shapes13];
 
 const typeOf = (unit: string, lesson: number) => `k13-${unit}-l${lesson}`;
 export const k13Topics: Topic[] = units13.map(({ slug, title, section, order, description, lessons }) => ({

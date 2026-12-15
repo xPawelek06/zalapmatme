@@ -155,6 +155,13 @@ Zastępuje szkic 12 lekcji z 2026-12-12 i osobny Etap 6 (Pierwiastki). Lista to 
 - [ ] Odbiór Pawła, potem merge do `main` (= publikacja).
 - [ ] Następny: cały blok klas 1–3 (nowy uczeń 4. klasy z zaległościami, start 22.12).
 
+### Etap 6c: Klasy 1–3, pierwsze 8 działów (2026-12-15 wieczór, zrobił Claude Code, gałąź `etap-8-klasy13`)
+- [x] Położenie i kierunki (8), Liczby od 0 do 10 (8), Dodawanie i odejmowanie do 10 (7), Liczby do 20 i do 100 (8), Dodawanie i odejmowanie do 100 (8), Mnożenie i dzielenie (15), Liczby do 1000 i większe (11), Figury geometryczne (10). Razem 75 lekcji, 225 typów zadań.
+- [x] Wspólny szkielet `src/data/k13/` (jeden plik na dział: lekcje, treść, generatory), test `tests/generators/k13.test.ts` (400 ziaren na typ, liczy działania z polecenia własnym kalkulatorem).
+- [ ] Sprawdzenie Playwrightem (Paweł aktualizuje przeglądarkę 16.12) i odbiór Pawła w piątek 18.12.
+- [ ] Merge do `main` dopiero po odbiorze.
+- [ ] Reszta bloku klas 1–3 (działy po Figurach: pieniądze, mierzenie, ułamki dla najmłodszych itd.).
+
 ### Etap 7: Wyjaśnienia (szkice)
 Stan: do zrobienia
 - [ ] Plik MDX dla każdego z 4 tematów wg punktów z `docs/content.md` (słowniczek, bloki „Wytłumacz na obrazku”), `reviewed: false`.

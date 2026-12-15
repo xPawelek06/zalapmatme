@@ -467,6 +467,14 @@ Spis jak w `curriculum.ts` (klasy 7–8) bez diagramów procentowych, lokat i VA
 | 6 `punkty-procentowe` | o ile procent podrożał / potaniał | „więcej niż” i „mniej niż” | punkty procentowe i procent zmiany |
 | 7 `powtorzenie` | poziom 1 z lekcji 1–6 | poziom 2 | poziom 3 |
 
+## Klasy 1–3: działy 1–8 (2026-12-15 wieczór)
+Kod: `src/data/k13/<dział>.ts`, typy zadań `k13-<dział>-l<lekcja>-<poziom>`. Zasady wspólne:
+- Teksty pisane do ucznia, który uczy się sam (bez „zabawy w grupie”). Każda lekcja: wyjaśnienie z przykładem, ramka „Na co uważać” z typowym błędem, 3 poziomy.
+- Lekcja ma albo same zadania z polami (liczby), albo same zadania obrazkowe (wybór). Powtórzenie losuje zadania z lekcji z polami.
+- Odmiana liczebników przez `count()` (1 jabłko, 2 jabłka, 5 jabłek), liczby słowami przez `words()` do 9999.
+- Kilka lekcji z programu połączyłem w jedną, gdy uczą tej samej metody: w „Dodawaniu do 100” lekcje 30 + 40, 24 + 3 i 36 + 10 to jedna lekcja, a dodawanie i odejmowanie dwucyfrowych to druga. Lista lekcji w `curriculum.ts` dla tych działów jest stara, strona bierze lekcje z działu.
+- Figury: boki trójkąta i czworokąta zawsze tworzą prawdziwą figurę (najdłuższy bok krótszy od sumy reszty). Strony świata podpisane po polsku (północ, południe…), bez N/S/E/W.
+
 ## Wzory (dane do `src/data/formulas.ts`, etap 6)
 
 > Zasada: **najpierw zrozum, potem wzór.** Uczeń najpierw sam liczy 2–3 przykłady
