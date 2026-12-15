@@ -61,6 +61,19 @@ export const powerLessons: Lesson[] = [
   { number: 10, slug: 'powtorzenie', title: 'Powtórzenie', description: 'zadania wymieszane ze wszystkich lekcji', ready: true, inputLevels: ['potegi-l10-1', 'potegi-l10-2', 'potegi-l10-3'] },
 ];
 
+/** Lekcje działu „Procenty”, tabela w docs/content.md („Dział: Procenty”). */
+const PERCENT_ROWS: [string, string, string][] = [
+  ['procenty-i-ulamki', 'Procenty i ułamki', 'procent jako ułamek zwykły i dziesiętny'],
+  ['jaki-to-procent', 'Jaki to procent?', 'jakim procentem jednej liczby jest druga'],
+  ['procent-liczby', 'Obliczanie procentu danej liczby', 'szybkie procenty i liczenie przez 1%'],
+  ['podwyzki-i-obnizki', 'Podwyżki i obniżki', 'zmiana ceny o dany procent, dwie zmiany po kolei'],
+  ['liczba-z-procentu', 'Obliczanie liczby, gdy dany jest jej procent', 'cena przed obniżką'],
+  ['punkty-procentowe', 'O ile procent więcej, o ile mniej. Punkty procentowe', 'porównywanie, „niż”, punkty procentowe'],
+  ['powtorzenie', 'Powtórzenie', 'zadania wymieszane ze wszystkich lekcji'],
+];
+export const percentLessons: Lesson[] = PERCENT_ROWS.map(([slug, title, description], i) =>
+  ({ number: i + 1, slug, title, description, ready: true, inputLevels: [1, 2, 3].map((l) => `procenty-l${i + 1}-${l}`) as [string, string, string] }));
+
 export const topics: Topic[] = [
   ...kidTopics,
   timeTopic,
@@ -92,5 +105,14 @@ export const topics: Topic[] = [
     levels: ['potegi-1', 'potegi-2', 'potegi-3'],
     description: '10 lekcji: od tego, czym jest potęga, do działań na pierwiastkach',
     lessons: powerLessons,
+  },
+  {
+    slug: 'procenty',
+    title: 'Procenty',
+    grades: '7–8',
+    section: 'Procenty',
+    order: 4,
+    description: '7 lekcji: od tego, czym jest procent, do punktów procentowych',
+    lessons: percentLessons,
   },
 ];

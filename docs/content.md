@@ -385,6 +385,15 @@ Lista lekcji: `src/data/klasy13.ts`, treść: `src/data/klasy13-tresc.ts` (ukła
 
 ---
 
+### Poprawki Pawła 2026-12-15 (lekcja 1 „Pory dnia” i cały dział)
+- Pory dnia z widełkami godzin. Urzędowej normy nie ma (sprawdzone 2026-12-15, brak w poradniach językowych), więc podział szkolny: ranek 6:00–10:00, przedpołudnie 10:00–12:00, południe 12:00, popołudnie 12:00–18:00, wieczór 18:00–22:00, noc 22:00–6:00. Zadania podają godzinę.
+- Pytanie „Jaka to pora dnia?” ma odpowiedzi rzeczownikami: ranek, przedpołudnie, południe, popołudnie, wieczór, noc.
+- Przykład porównania minut przy tej samej godzinie (13:20 i 13:45).
+- Poziom 3: plan z 5 rzeczami, pytanie o miejsce z kolei (pierwsza … piąta, czyli ostatnia), dwie rzeczy w tej samej godzinie.
+- Ramki „Na co uważać” pisane do ucznia, nie do dorosłego (cały dział).
+- Zamiast „Zabawy bez ekranu” w lekcji 1 zabawa na ekranie: „Wylosuj plan dnia”, 5 zajęć, uczeń klika od najwcześniejszego (`PlanDay.tsx`). Uczeń uczy się sam, zabaw grupowych nie planujemy.
+- Zdjęcia pór dnia: czekają (Canva dała miniatury 199×150 i skończyły się kredyty AI). Do tego czasu rysunki nieba, także nowe dla przedpołudnia i popołudnia (`src/lib/day-photos.ts`).
+
 ## Dział: Potęgi i pierwiastki (10 lekcji, Etap 5b, 2026-12-13)
 Lekcje według spisu na stronie (`docs/spis-klas.md`), układ według „Schemat każdej lekcji” z działu Ułamki. Treść stron: `src/components/lessons/<Nazwa>.astro`, generatory: `src/generators/potegi-lekcje/<nazwa>.ts`, typy zadań `potegi-l<lekcja>-<poziom>`. Dawny osobny temat „Pierwiastki” to teraz lekcje 7, 8 i 9.
 
@@ -444,6 +453,19 @@ Formy: `(aᵐ)ⁿ`, `(aᵐ)ⁿ · aᵏ`, `aᵐ · aⁿ : aᵏ`.
 **Test niezależny:** dla małych wartości policz liczbowo obie strony (BigInt) i porównaj; zakresy wykładników.
 
 ---
+
+## Dział: Procenty (klasy 7–8, 7 lekcji, 2026-12-15)
+Spis jak w `curriculum.ts` (klasy 7–8) bez diagramów procentowych, lokat i VAT (później). Treść: `src/data/procenty-tresc.ts`, zadania: `src/generators/procenty/procenty.ts`, test niezależny: `tests/generators/procenty.test.ts`. Ramka „Na co uważać” = typowy błąd, „Zwróć uwagę” = spostrzeżenie.
+
+| Lekcja | Poziom 1 | Poziom 2 | Poziom 3 |
+|---|---|---|---|
+| 1 `procenty-i-ulamki` | procent ↔ ułamek dziesiętny | procent ↔ ułamek zwykły nieskracalny (mianowniki dzielniki 100) | {{1/8}} itp. z przecinkiem w procencie, ponad 100% i ułamek procentu jako liczba |
+| 2 `jaki-to-procent` | jakim procentem liczby a jest b | to samo w zadaniu z treścią | wynik z przecinkiem albo ponad 100% |
+| 3 `procent-liczby` | 1%, 10%, 20%, 25%, 50% w pamięci | dowolne p% (wielokrotność 5) przez 1% | z treścią: rabat, kieszonkowe, uczniowie |
+| 4 `podwyzki-i-obnizki` | o 10–50%, dwa kroki | jednym mnożeniem przez (100 ± p)%, grosze | dwie zmiany po kolei |
+| 5 `liczba-z-procentu` | z „okrągłego” procentu | przez 1% | cena przed obniżką |
+| 6 `punkty-procentowe` | o ile procent podrożał / potaniał | „więcej niż” i „mniej niż” | punkty procentowe i procent zmiany |
+| 7 `powtorzenie` | poziom 1 z lekcji 1–6 | poziom 2 | poziom 3 |
 
 ## Wzory (dane do `src/data/formulas.ts`, etap 6)
 

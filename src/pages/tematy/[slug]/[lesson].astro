@@ -27,6 +27,7 @@ import Pierwiastki from '../../../components/lessons/Pierwiastki.astro';
 import DzialaniaNaPierwiastkach from '../../../components/lessons/DzialaniaNaPierwiastkach.astro';
 import PotegiPierwiastki from '../../../components/lessons/PotegiPierwiastki.astro';
 import PotegiPowtorzenie from '../../../components/lessons/PotegiPowtorzenie.astro';
+import ProcentyLesson from '../../../components/lessons/ProcentyLesson.astro';
 import '../../../styles/lesson.css';
 
 export function getStaticPaths() {
@@ -66,7 +67,8 @@ const contents: Record<string, typeof CzymJestUlamek> = {
 };
 /** „Zerówka” i klasy 1–3 mają wspólny układ strony, bo adresy ich lekcji powtarzają się w innych działach. */
 const kids = topic.grades === 'Zerówka' || topic.grades === '1–3';
-const Content = kids ? undefined : contents[lesson.slug];
+const percent = topic.slug === 'procenty';
+const Content = kids || percent ? undefined : contents[lesson.slug];
 const link = (item: Lesson) => `${base}tematy/${topic.slug}/${item.slug}/`;
 ---
 
@@ -77,6 +79,7 @@ const link = (item: Lesson) => `${base}tematy/${topic.slug}/${item.slug}/`;
     <h1>{lesson.title}</h1>
     {kids && <KidLesson id={`${topic.slug}/${lesson.slug}`} />}
     {Content && <Content />}
+    {percent && <ProcentyLesson slug={lesson.slug} number={lesson.number} />}
     {lesson.slug === 'dzialania-laczne' && <>
       <nav class="anchors" aria-label="Sekcje lekcji"><a href="#wyjasnienie">Wyjaśnienie</a><a href="#cwiczenia">Ćwiczenia</a></nav>
       <section id="wyjasnienie"><h2>Wyjaśnienie</h2><TopicPath slug="ulamki" /></section>

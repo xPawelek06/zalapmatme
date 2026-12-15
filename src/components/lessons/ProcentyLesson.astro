@@ -1,0 +1,33 @@
+---
+// Lekcja działu „Procenty”. Treść: src/data/procenty-tresc.ts, zadania: src/generators/procenty/.
+import CheckTask from '../exercise/CheckTask';
+import Uwaga from '../Uwaga.astro';
+import Definicja from './Definicja.astro';
+import Recipe from './Recipe.astro';
+import { percentContent } from '../../data/procenty-tresc';
+import { checks } from '../../generators/procenty/procenty';
+import { lessonText as t } from '../../lib/lesson-text';
+
+interface Props { slug: string; number: number }
+const lesson = percentContent[Astro.props.slug];
+if (!lesson) throw new Error(`Brak treści lekcji ${Astro.props.slug}`);
+const check = checks[Astro.props.number - 1]!;
+---
+<nav class="anchors" aria-label="Sekcje lekcji">
+  <a href="#definicja">Definicja</a>{lesson.sections.map(({ id, title }) => <a href={`#${id}`}>{title}</a>)}<a href="#sprawdz">Sprawdź się</a><a href="#cwiczenia">Ćwiczenia</a>
+</nav>
+
+<h2 id="definicja">Definicja</h2>
+<Definicja formal={[lesson.formal]} simple={lesson.simple} />
+<div class="card"><p class="bigline" set:html={t(lesson.bigline)} /></div>
+
+{lesson.sections.map(({ id, title, text, recipe, careful, notice }) => <>
+  <h2 id={id}>{title}</h2>
+  {text.map((line) => <p set:html={t(line)} />)}
+  {recipe && <Recipe steps={recipe} />}
+  {careful && <Uwaga kind="uwazaj"><Fragment set:html={t(careful)} /></Uwaga>}
+  {notice && <Uwaga kind="zwroc"><Fragment set:html={t(notice)} /></Uwaga>}
+</>)}
+
+<h2 id="sprawdz">Sprawdź się</h2>
+<div class="card"><CheckTask client:visible task={check} /></div>

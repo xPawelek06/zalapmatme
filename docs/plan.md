@@ -147,6 +147,14 @@ Zastępuje szkic 12 lekcji z 2026-12-12 i osobny Etap 6 (Pierwiastki). Lista to 
 - [x] Opublikowane 2026-12-14 na prośbę Pawła.
 - [ ] Odbiór Pawła (pt. 18.12), na żywej stronie.
 
+### Etap 6b: Poprawki Pawła i dział Procenty (2026-12-15, zrobił Claude Code, gałąź `etap-7-procenty-poprawki`)
+- [x] Kalendarz i czas, lekcja Pory dnia: 7 uwag Pawła (widełki godzin, rzeczowniki, przykład z minutami, 5 rzeczy w planie z miejscem z kolei, uwaga do ucznia, zabawa na ekranie). Opis w `docs/content.md`.
+- [ ] Zdjęcia pór dnia (Canva: brak kredytów AI, tylko miniatury).
+- [x] Ramki „Na co uważać” (błąd) i „Zwróć uwagę” (spostrzeżenie, żarówka), płynne przewijanie, większe odstępy w tabelach.
+- [x] Dział Procenty, 7 lekcji (klasy 7–8), test niezależny.
+- [ ] Odbiór Pawła, potem merge do `main` (= publikacja).
+- [ ] Następny: cały blok klas 1–3 (nowy uczeń 4. klasy z zaległościami, start 22.12).
+
 ### Etap 7: Wyjaśnienia (szkice)
 Stan: do zrobienia
 - [ ] Plik MDX dla każdego z 4 tematów wg punktów z `docs/content.md` (słowniczek, bloki „Wytłumacz na obrazku”), `reviewed: false`.
