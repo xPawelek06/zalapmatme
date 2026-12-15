@@ -41,7 +41,7 @@
 .row-pics .center { text-align: center; }
 .people { font-size: 16px; }
 table.read { min-width: 320px; margin: 10px 0; border-collapse: collapse; }
-table.read th, table.read td { padding: 8px 16px 8px 0; border-bottom: 1px solid var(--color-grid); text-align: left; }
+table.read th, table.read td { padding: 9px 24px 9px 0; border-bottom: 1px solid var(--color-grid); text-align: left; }
 table.read th { color: var(--color-ink-muted); font-size: 14px; }
 @media (max-width: 640px) {
   .lesson h1 { font-size: 38px; }
@@ -91,6 +91,8 @@ table.read th { color: var(--color-ink-muted); font-size: 14px; }
 .uwaga img { flex: none; width: 34px; height: 34px; }
 .uwaga .uw-lab { flex: none; padding-right: 12px; border-right: 2px solid #C4B5FD; line-height: 1.2; }
 .uwaga p { margin: 0; }
+.uwaga.zwroc { background: #E0F2FE; }
+.uwaga.zwroc .uw-lab { border-right-color: #7DD3FC; }
 .mx { display: inline-flex; align-items: center; gap: 3px; vertical-align: middle; }
 .pies { display: flex; flex-wrap: wrap; gap: 8px; }
 .mxin { display: inline-flex; align-items: center; gap: 8px; }
@@ -146,8 +148,8 @@ table.read th { color: var(--color-ink-muted); font-size: 14px; }
 .sum > div { text-align: center; }
 .table-wrap { overflow-x: auto; }
 table.places { border-collapse: collapse; text-align: center; }
-table.places th { padding: 6px 12px; color: var(--color-ink-muted); font-size: 14px; font-weight: 400; vertical-align: bottom; }
-table.places td { padding: 4px 12px; border: 1px solid var(--color-grid); font-family: var(--font-heading); font-size: 34px; font-weight: 700; }
+table.places th { padding: 6px 16px; color: var(--color-ink-muted); font-size: 14px; font-weight: 400; vertical-align: bottom; }
+table.places td { padding: 4px 16px; border: 1px solid var(--color-grid); font-family: var(--font-heading); font-size: 34px; font-weight: 700; }
 table.places td.after { color: var(--color-accent); }
 .columns { display: flex; flex-wrap: wrap; gap: 20px 40px; }
 .columns figure { margin: 0; }
@@ -155,7 +157,7 @@ table.places td.after { color: var(--color-accent); }
 .columns pre { margin: 0; padding: 12px 18px; border: 1px solid var(--color-grid); border-radius: var(--radius-s); background: #fff; font: 22px/1.4 Consolas, Menlo, monospace; }
 .columns pre b { color: var(--color-mark-2); }
 table.rules { width: 100%; border-collapse: collapse; }
-table.rules th, table.rules td { padding: 10px 14px 10px 0; border-bottom: 1px solid var(--color-grid); text-align: left; vertical-align: middle; }
+table.rules th, table.rules td { padding: 10px 22px 10px 0; border-bottom: 1px solid var(--color-grid); text-align: left; vertical-align: middle; }
 table.rules a { text-decoration: underline; text-underline-offset: 3px; }
 table.rules th { color: var(--color-ink-muted); font-size: 14px; }
 @media (max-width: 640px) {

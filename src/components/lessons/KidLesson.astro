@@ -4,6 +4,7 @@ import Uwaga from '../Uwaga.astro';
 import { kidContent } from '../../data/zerowka-tresc';
 import { timeContent } from '../../data/klasy13-tresc';
 import ClockPlay from '../exercise/ClockPlay';
+import PlanDay from '../exercise/PlanDay';
 import '../../styles/kids.css';
 
 interface Props { id: string }
@@ -11,7 +12,7 @@ const younger = Astro.props.id in kidContent;
 const content = { ...kidContent, ...timeContent }[Astro.props.id];
 if (!content) throw new Error(`Brak treści lekcji ${Astro.props.id}`);
 ---
-<nav class="anchors" aria-label="Sekcje lekcji"><a href="#wyjasnienie">Wyjaśnienie</a>{content.clock && <a href="#zegar">Ruchomy zegar</a>}<a href="#zabawa">Zabawa bez ekranu</a><a href="#cwiczenia">Ćwiczenia</a></nav>
+<nav class="anchors" aria-label="Sekcje lekcji"><a href="#wyjasnienie">Wyjaśnienie</a>{content.clock && <a href="#zegar">Ruchomy zegar</a>}<a href="#zabawa">{content.game ? 'Zabawa' : 'Zabawa bez ekranu'}</a><a href="#cwiczenia">Ćwiczenia</a></nav>
 {younger && <p class="adult"><b>Dla dorosłego:</b> przeczytaj dziecku wyjaśnienie i polecenia zadań na głos. Dziecko pokazuje palcem i klika, niczego nie wpisuje.</p>}
 <section id="wyjasnienie">
   <h2>Wyjaśnienie</h2>
@@ -20,7 +21,7 @@ if (!content) throw new Error(`Brak treści lekcji ${Astro.props.id}`);
     <p>{text.replace(/ ([+−=]) /g, '\u00a0$1\u00a0')}</p>
     <div class="pics">{pics.map(({ svg, caption }) => <figure><Fragment set:html={svg} />{caption && <figcaption>{caption}</figcaption>}</figure>)}</div>
   </div>)}
-  {content.careful && <Uwaga><p>{content.careful}</p></Uwaga>}
+  {content.careful && <Uwaga kind="uwazaj"><p>{content.careful}</p></Uwaga>}
 </section>
 {content.clock && <section id="zegar">
   <h2>Ruchomy zegar</h2>
@@ -28,6 +29,5 @@ if (!content) throw new Error(`Brak treści lekcji ${Astro.props.id}`);
   <ClockPlay client:visible />
 </section>}
 <section id="zabawa">
-  <h2>Zabawa bez ekranu</h2>
-  <p>{content.play}</p>
+  {content.game ? <><h2>Zabawa: ułóż plan dnia</h2><PlanDay client:visible /></> : <><h2>Zabawa bez ekranu</h2><p>{content.play}</p></>}
 </section>

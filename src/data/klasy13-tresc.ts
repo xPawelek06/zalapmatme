@@ -1,9 +1,12 @@
 // Treść lekcji działu „Kalendarz i czas” (klasy 1–3). Zasady: docs/content.md, „Dział: Kalendarz i czas (klasy 1–3)”.
-// blocks czyta uczeń, play i careful są dla dorosłego.
+// blocks i careful czyta uczeń (careful pisane do ucznia, Paweł 2026-12-15), play jest dla dorosłego.
+// game zamiast play: zabawa na ekranie dla ucznia, który uczy się sam.
 import { at, clock, display, spoken, timeline } from '../lib/clock';
 import { knuckles } from '../lib/dates';
 import { boxes, sky } from '../lib/kid-pictures';
 import { week, year } from '../generators/zerowka/kalendarz';
+import { DAY_PARTS } from '../generators/klasy13/kalendarz';
+import { photo } from '../lib/day-photos';
 import type { KidBlock, KidContent } from './zerowka-tresc';
 
 type Figure = KidBlock['pics'][number];
@@ -14,12 +17,13 @@ const face = (hour: number, minute = 0) => fig(clock(at(hour, minute), { size: 1
 const lessons: Record<string, KidContent> = {
   'pory-dnia': {
     blocks: [
-      block('Dzień po kolei', 'Rano wstajesz. W południe, o 12:00, jest środek dnia. Po południu wracasz ze szkoły. Wieczorem jesz kolację. W nocy śpisz.', fig(sky('rano'), 'rano'), fig(sky('w południe'), 'w południe'), fig(sky('wieczorem'), 'wieczorem'), fig(sky('w nocy'), 'w nocy')),
+      block('Dzień po kolei', 'Rano wstajesz. Przed południem jesteś w szkole. W południe, o 12:00, jest środek dnia. Po południu wracasz ze szkoły. Wieczorem jesz kolację. W nocy śpisz. Pod obrazkami masz godziny każdej pory dnia.', ...DAY_PARTS.map(({ name, from, to }) => fig(photo(name), name === 'południe' ? 'południe, 12:00' : `${name}, ${from}–${to}`))),
       block('Doba', 'Doba to cały dzień i cała noc razem. Ma 24 godziny. Nowa doba zaczyna się o północy, czyli w środku nocy. Wtedy zegar elektroniczny pokazuje 0:00.', fig(display(at(0)), 'północ'), fig(display(at(12)), 'południe')),
-      block('Co jest wcześniej?', 'Najpierw porównaj godziny. Trening o 9:45 jest wcześniej niż basen o 10:15, bo 9 to mniej niż 10. Gdy godziny są takie same, porównaj minuty.', fig(display(at(9, 45)), 'trening, wcześniej'), fig(display(at(10, 15)), 'basen, później')),
+      block('Co jest wcześniej?', 'Najpierw porównaj godziny. Trening o 9:45 jest wcześniej niż basen o 10:15, bo 9 to mniej niż 10.', fig(display(at(9, 45)), 'trening, wcześniej'), fig(display(at(10, 15)), 'basen, później')),
+      block('Ta sama godzina', 'Gdy godziny są takie same, porównaj minuty. Obiad o 13:20 i spacer o 13:45 są w tej samej godzinie, 13. Minut 20 jest mniej niż 45, więc obiad jest wcześniej.', fig(display(at(13, 20)), 'obiad, wcześniej'), fig(display(at(13, 45)), 'spacer, później')),
     ],
-    play: 'Ułóżcie plan soboty: zapiszcie na karteczkach 5 rzeczy z godzinami, wymieszajcie karteczki i ułóżcie je po kolei.',
-    careful: 'Dzieci porównują czasem same minuty i mówią, że 9:45 jest później niż 10:15, bo 45 to więcej niż 15. Zapytaj wtedy: „Która godzina była na zegarze najpierw, dziewiąta czy dziesiąta?”.',
+    game: 'plan-dnia',
+    careful: 'Nie porównuj samych minut. 45 to więcej niż 15, ale 9:45 jest wcześniej niż 10:15. Najpierw spójrz na godziny: dziewiąta jest przed dziesiątą.',
   },
   'dni-tygodnia': {
     blocks: [
@@ -28,7 +32,7 @@ const lessons: Record<string, KidContent> = {
       block('Za 10 dni', 'Co 7 dni wypada ten sam dzień tygodnia. Dzisiaj jest wtorek i pytasz, co będzie za 10 dni. Liczba 10 to 7 i jeszcze 3. Po 7 dniach znowu jest wtorek. Licz jeszcze 3 dni: środa, czwartek, piątek. Za 10 dni będzie piątek.', fig(week({ today: 1, answer: 4 }))),
     ],
     play: 'Pytajcie się na zmianę: „Za ile dni jest sobota?”, „Jaki dzień będzie za tydzień i dwa dni?”. Sprawdzajcie w kalendarzu na ścianie.',
-    careful: 'Przy liczeniu „za 3 dni” nie liczymy dzisiaj. Pierwszy dzień to jutro.',
+    careful: 'Przy liczeniu „za 3 dni” nie licz dzisiaj. Pierwszy dzień to jutro.',
   },
   'miesiace': {
     blocks: [
@@ -72,7 +76,7 @@ const lessons: Record<string, KidContent> = {
       block('Co jest po 9:59?', 'Godzina ma 60 minut. Gdy minie 59 minut i jeszcze jedna, zaczyna się następna godzina. Dlatego po 9:59 jest 10:00, a nie 9:60.', fig(display(at(9, 59))), fig(display(at(10)), 'minutę później')),
     ],
     play: 'Zgadujcie, która godzina jest na zegarze piekarnika, telefonu i w samochodzie. Po południu mówcie ją na dwa sposoby: piętnasta i trzecia po południu.',
-    careful: 'Częsty błąd to 15:00 odczytane jako piąta, bo w liczbie 15 widać 5. Odejmujemy 12, a nie 10.',
+    careful: 'Nie czytaj 15:00 jako piątej, choć w liczbie 15 widać 5. Odejmujesz 12, a nie 10, więc to trzecia po południu.',
   },
   'zegar-wskazowkowy': {
     clock: true,
@@ -82,7 +86,7 @@ const lessons: Record<string, KidContent> = {
       block('Kwadrans', 'Kwadrans to 15 minut, czyli czwarta część godziny. Gdy długa wskazówka stoi na 3, jest kwadrans po. Gdy stoi na 9, do pełnej godziny brakuje kwadransa, więc mówisz: za kwadrans.', face(4, 15), face(4, 45)),
     ],
     play: 'Weźcie prawdziwy zegar z pokrętłem. Dorosły mówi godzinę, dziecko ją ustawia. Potem zamiana ról, a dorosły czasem celowo się myli.',
-    careful: 'Wpół do ósmej to 7:30, a nie 8:30. Zapytaj: „Czy ósma już była?”. Jeśli nie, na zegarze jest jeszcze siódma.',
+    careful: 'Wpół do ósmej to 7:30, a nie 8:30. Zapytaj siebie: „Czy ósma już była?”. Jeśli nie, na zegarze jest jeszcze siódma.',
   },
   'godziny-i-minuty': {
     clock: true,
@@ -93,7 +97,7 @@ const lessons: Record<string, KidContent> = {
       block('Po południu dodaj 12', 'Zegar wskazówkowy wygląda tak samo rano i po południu. Gdy jest po południu, do godziny dodaj 12. 3:20 po południu to 15:20, bo 3 + 12 = 15.', fig(clock(at(3, 20), { size: 190, minutes: true })), fig(display(at(15, 20)), 'po południu')),
     ],
     play: 'Kilka razy dziennie pytaj: „Która jest godzina?”. Dziecko czyta ją z zegara ze wskazówkami, a potem sprawdza na telefonie.',
-    careful: 'Dziecko myli czasem wskazówki i czyta 3:00 jako 12:15. Niech zawsze zaczyna od krótkiej wskazówki.',
+    careful: 'Nie myl wskazówek, bo 3:00 przeczytasz jako 12:15. Zawsze zaczynaj od krótkiej wskazówki.',
   },
   'uplyw-czasu': {
     clock: true,
@@ -103,7 +107,7 @@ const lessons: Record<string, KidContent> = {
       block('Kiedy trzeba zacząć?', 'Obiad ma być o 14:15, a gotuje się 35 minut. Cofaj się po osi. 15 minut wcześniej jest 14:00. Zostaje 35 − 15 = 20 minut, więc cofnij się jeszcze o 20 minut. Zaczynasz o 13:40.', fig(timeline(['13:40', '14:00', '14:15'], ['20 min', '15 min']))),
     ],
     play: 'Przed wyjściem z domu policzcie: „Autobus jest o 16:10, a droga trwa 25 minut. O której wychodzimy?”. Narysujcie oś czasu na kartce.',
-    careful: 'Dzieci dodają czas jak zwykłe liczby i piszą 16:85. Godzina ma 60 minut, więc po 16:59 jest 17:00. Skok do pełnej godziny chroni przed tym błędem.',
+    careful: 'Nie dodawaj czasu jak zwykłych liczb, bo wyjdzie 16:85. Godzina ma 60 minut, więc po 16:59 jest 17:00. Skok do pełnej godziny chroni przed tym błędem.',
   },
   'jednostki-czasu': {
     blocks: [

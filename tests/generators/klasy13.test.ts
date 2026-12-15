@@ -64,7 +64,7 @@ describe('cały dział', () => {
   it('teksty i odmiana', () => {
     each(Object.keys(timePictureLevels).map((type) => type.replace('klasy13-czas-', '')), (task, at) => [task.prompt, task.explain, ...task.options.map(({ label }) => label)].forEach((text) => clean(text, at)));
     eachInput(['l9-1', 'l9-2', 'l9-3', 'l10-1', 'l10-2', 'l10-3', 'l11-1', 'l11-2', 'l11-3'], (task, at) => [task.prompt, task.hint, ...task.steps.flatMap(({ label, text }) => [label, text])].forEach((text) => clean(text, at)));
-    for (const [name, { blocks, play, careful }] of Object.entries(timeContent)) [play, careful ?? '', ...blocks.flatMap(({ title, text, pics }) => [title, text, ...pics.map(({ caption }) => caption ?? '')])].forEach((text) => clean(text, name));
+    for (const [name, { blocks, play, careful }] of Object.entries(timeContent)) [play ?? '', careful ?? '', ...blocks.flatMap(({ title, text, pics }) => [title, text, ...pics.map(({ caption }) => caption ?? '')])].forEach((text) => clean(text, name));
   });
 
   it('każdy rachunek w krokach i w treści lekcji jest prawdziwy', () => {
@@ -93,8 +93,18 @@ describe('cały dział', () => {
 
 describe('kalendarz', () => {
   it('plan dnia i pory dnia', () => {
-    each(['l1-3'], (task, at) => { const list = task.options.map(({ label }) => clockText(label)); expect(clockText(right(task).label), at).toBe(task.prompt.includes('najpierw') ? Math.min(...list) : Math.max(...list)); });
-    each(['l1-2'], (task, at) => { const hour = Math.floor(shown(task.picture) / 60); expect(hour < 5 ? 'w nocy' : hour < 9 ? 'rano' : hour === 12 ? 'w południe' : hour < 18 ? 'po południu' : 'wieczorem', at).toBe(task.answers[0]); });
+    const ORD = ['pierwsza', 'druga', 'trzecia', 'czwarta', 'piąta'];
+    each(['l1-3'], (task, at) => {
+      const list = task.options.map(({ label }) => clockText(label)).sort((a, b) => a - b), place = ORD.findIndex((word) => task.prompt.includes(`będzie ${word}`));
+      expect(task.options, at).toHaveLength(5); expect(new Set(list).size, at).toBe(5); expect(place, at).toBeGreaterThanOrEqual(0);
+      expect(clockText(right(task).label), at).toBe(list[place]);
+      // co najmniej dwie rzeczy w tej samej godzinie, żeby porównać minuty
+      expect(new Set(list.map((t) => Math.floor(t / 60))).size, at).toBeLessThan(5);
+    });
+    // pora dnia liczona niezależnie od generatora: widełki z docs/content.md
+    const part = (t: number) => { const h = Math.floor(t / 60); return t === 720 ? 'południe' : h >= 6 && h < 10 ? 'ranek' : h >= 10 && h < 12 ? 'przedpołudnie' : h >= 12 && h < 18 ? 'popołudnie' : h >= 18 && h < 22 ? 'wieczór' : 'noc'; };
+    each(['l1-1'], (task, at) => { const [hh, mm] = task.prompt.match(/Jest (\d+):(\d+)/)!.slice(1).map(Number); expect(part(hh! * 60 + mm!), at).toBe(task.answers[0]); });
+    each(['l1-2'], (task, at) => expect(part(shown(task.picture)), at).toBe(task.answers[0]));
   });
   it('dni tygodnia', () => each(['l2-2', 'l2-3'], (task, at) => {
     const today = DAYS.findIndex((day) => task.prompt.startsWith(`Dzisiaj jest ${day}`)), count = Number(task.prompt.match(/\d+/)?.[0]);

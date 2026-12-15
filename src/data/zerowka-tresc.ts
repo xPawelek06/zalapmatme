@@ -12,7 +12,11 @@ import { repeat } from '../generators/zerowka/picture-task';
 
 interface Figure { svg: string; caption?: string }
 export interface KidBlock { title: string; text: string; pics: Figure[] }
-export interface KidContent { blocks: KidBlock[]; play: string; careful?: string;
+export interface KidContent { blocks: KidBlock[];
+  /** zabawa bez ekranu (dla dorosłego); pomijana, gdy jest game */
+  play?: string; careful?: string;
+  /** zabawa na ekranie dla ucznia, który uczy się sam (klasy 1–3) */
+  game?: 'plan-dnia';
   /** ruchomy zegar pod wyjaśnieniem (klasy 1–3) */
   clock?: true }
 

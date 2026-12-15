@@ -1,11 +1,14 @@
-// Ramka „Na co uważać” z łapką (decyzja Pawła 2026-12-11: „Uważaj” brzmiało za ostro).
+// Ramka „Na co uważać” z łapką (decyzja Pawła 2026-12-11: „Uważaj” brzmiało za ostro)
+// albo „Zwróć uwagę” z żarówką przy zwykłym spostrzeżeniu (Paweł 2026-12-12).
 // Ten sam wygląd w lekcjach (Uwaga.astro), zadaniach z polami i ćwiczeniach.
-const paw = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/logo/lapka.svg`;
+import { uwagaKind, UWAGA_LABEL, type UwagaKind } from '../../lib/uwaga';
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 
-export default function Uwaga({ html }: { html: string }) {
-  return <div className="uwaga">
-    <img src={paw} alt="" width={34} height={34} />
-    <b className="uw-lab">Na co<br />uważać</b>
+export default function Uwaga({ html, kind }: { html: string; kind?: UwagaKind }) {
+  const sort = kind ?? uwagaKind(html), [top, bottom] = UWAGA_LABEL[sort];
+  return <div className={`uwaga ${sort}`}>
+    <img src={`${base}/logo/${sort === 'zwroc' ? 'zarowka' : 'lapka'}.svg`} alt="" width={34} height={34} />
+    <b className="uw-lab">{top}<br />{bottom}</b>
     <div dangerouslySetInnerHTML={{ __html: html }} />
   </div>;
 }

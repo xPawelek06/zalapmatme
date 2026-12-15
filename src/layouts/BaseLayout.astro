@@ -37,6 +37,8 @@ const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL :
 
 <style is:global>
   *, *::before, *::after { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  [id] { scroll-margin-top: 16px; }
   body { margin: 0; background: var(--color-paper); color: var(--color-ink); font-family: var(--font-body); font-size: 18px; line-height: 1.6; }
   h1, h2, h3, .brand { margin: 0; font-family: var(--font-heading); line-height: 1.15; }
   a { color: var(--color-ink); text-underline-offset: 3px; }

@@ -40,7 +40,7 @@ describe('wszystkie zadania zerówki', () => {
       expect(words, at).not.toMatch(wrongForms);
     };
     each(types, (task, at) => { for (const words of [task.prompt, task.explain, ...task.options.map(({ label }) => label)]) text(words, at); });
-    for (const [id, { blocks, play, careful }] of Object.entries(kidContent)) for (const words of [play, careful ?? '', ...blocks.flatMap(({ title, text: body }) => [title, body])]) text(words, id);
+    for (const [id, { blocks, play, careful }] of Object.entries(kidContent)) for (const words of [play ?? '', careful ?? '', ...blocks.flatMap(({ title, text: body }) => [title, body])]) text(words, id);
   });
 
   it('odpowiedzi różne, dobra jest na liście, zła zostaje odrzucona', () => {

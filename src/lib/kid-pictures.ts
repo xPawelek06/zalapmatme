@@ -324,9 +324,13 @@ export function season(name: Season, size = 110): string {
 
 /** Niebo o różnych porach dnia. */
 export type DayPart = 'rano' | 'w południe' | 'wieczorem' | 'w nocy';
-export function sky(part: DayPart, size = 100): string {
-  const look: Record<DayPart, [string, string]> = {
+/** Niebo ma też dwie pory z klas 1–3. */
+export type SkyPart = DayPart | 'przed południem' | 'po południu';
+export function sky(part: SkyPart, size = 100): string {
+  const look: Record<SkyPart, [string, string]> = {
     rano: ['#FEF3C7', `<circle cx="28" cy="72" r="18" fill="#FACC15" ${line}/><path d="M0 74h100v26H0z" fill="#4ADE80"/>`],
+    'przed południem': ['#DBEAFE', `<circle cx="38" cy="40" r="17" fill="#FACC15" ${line}/><path d="M0 74h100v26H0z" fill="#4ADE80"/>`],
+    'po południu': ['#BAE6FD', `<circle cx="66" cy="42" r="17" fill="#FACC15" ${line}/><path d="M0 74h100v26H0z" fill="#4ADE80"/>`],
     'w południe': ['#BFDBFE', `<circle cx="50" cy="26" r="17" fill="#FACC15" ${line}/><path d="M0 74h100v26H0z" fill="#4ADE80"/>`],
     wieczorem: ['#FDBA74', `<circle cx="76" cy="74" r="18" fill="#EA580C" ${line}/><path d="M0 74h100v26H0z" fill="#3F7D4E"/>`],
     'w nocy': ['#1E2A52', `<path d="M60 14c-16 2-24 14-22 26s14 20 28 14c-12-2-16-10-16-20 0-8 4-16 10-20z" fill="#FDE68A"/><g fill="#fff"><circle cx="18" cy="20" r="2.5"/><circle cx="82" cy="18" r="2.5"/><circle cx="84" cy="52" r="2.5"/><circle cx="16" cy="56" r="2.5"/></g><path d="M0 74h100v26H0z" fill="#16213D"/>`],

@@ -15,32 +15,56 @@ export const withWrong = (random: RandomSource, answer: string, wrong: string[],
 const days = (n: number) => `${n} ${plural(n, 'dzień', 'dni', 'dni')}`;
 
 // ---- 1. Pory dnia ----
-const PARTS = ['rano', 'w południe', 'po południu', 'wieczorem', 'w nocy'];
-const HABITS: [string, string, string][] = [
-  ['Kiedy wstajesz i szykujesz się do szkoły?', 'rano', 'Do szkoły szykujesz się rano, zanim zaczną się lekcje.'],
-  ['Kiedy jesz śniadanie?', 'rano', 'Śniadanie to pierwszy posiłek dnia, więc jesz je rano.'],
-  ['Kiedy wschodzi słońce?', 'rano', 'Słońce wschodzi rano i wtedy robi się jasno.'],
-  ['Kiedy zegar pokazuje dwunastą w środku dnia?', 'w południe', 'Dwunasta w środku dnia to południe.'],
-  ['Kiedy słońce jest najwyżej na niebie?', 'w południe', 'Najwyżej słońce jest w środku dnia, czyli w południe.'],
-  ['Jest już po szkole i po obiedzie, ale do kolacji daleko. Jaka to pora?', 'po południu', 'Czas między południem a wieczorem to popołudnie.'],
-  ['Kiedy jesz kolację?', 'wieczorem', 'Kolacja to ostatni posiłek dnia, więc jesz ją wieczorem.'],
-  ['Kiedy myjesz zęby i kładziesz się spać?', 'wieczorem', 'Spać kładziesz się wieczorem.'],
-  ['Kiedy zegar wybija północ?', 'w nocy', 'Północ jest w środku nocy. Wtedy zaczyna się nowa doba.'],
-  ['Kiedy prawie wszyscy śpią, a na dworze jest ciemno?', 'w nocy', 'Prawie wszyscy śpią w nocy.'],
+// Widełki godzin: nie ma jednej urzędowej normy, to podział używany w szkole (docs/content.md, „Pory dnia”).
+// Pora jako rzeczownik, bo pytamy „Jaka to pora dnia?” (Paweł 2026-12-15).
+export const DAY_PARTS: { name: string; from: string; to: string; hours: number[] }[] = [
+  { name: 'ranek', from: '6:00', to: '10:00', hours: [6, 7, 8, 9] },
+  { name: 'przedpołudnie', from: '10:00', to: '12:00', hours: [10, 11] },
+  { name: 'południe', from: '12:00', to: '12:00', hours: [12] },
+  { name: 'popołudnie', from: '12:00', to: '18:00', hours: [13, 14, 15, 16, 17] },
+  { name: 'wieczór', from: '18:00', to: '22:00', hours: [18, 19, 20, 21] },
+  { name: 'noc', from: '22:00', to: '6:00', hours: [22, 23, 0, 1, 2, 3, 4, 5] },
 ];
-const habit: PictureLevel = (random) => { const [prompt, part, explain] = pick(random, HABITS); return { prompt, options: withWrong(random, part, shuffle(random, PARTS)), answers: [part], explain }; };
-/** Tylko godziny, o których nikt nie powie inaczej. */
-const PART_HOURS: [string, number[]][] = [['rano', [6, 7, 8]], ['w południe', [12]], ['po południu', [14, 15, 16]], ['wieczorem', [19, 20, 21]], ['w nocy', [1, 2, 3]]];
+const PARTS = DAY_PARTS.map(({ name }) => name);
+const span = (name: string) => { const part = DAY_PARTS.find((p) => p.name === name)!; return part.name === 'południe' ? 'Południe to godzina 12:00, środek dnia.' : `${capital(part.name)} trwa od ${part.from} do ${part.to}.`; };
+/** Nazwa pory dla godziny; południe tylko równo o 12:00. */
+export function partOf(time: number): string {
+  if (time === at(12)) return 'południe';
+  const hour = Math.floor(time / 60) % 24;
+  return DAY_PARTS.find((p) => p.name !== 'południe' && p.hours.includes(hour))?.name ?? (hour === 12 ? 'popołudnie' : 'noc');
+}
+const HABITS: [string, number[], string][] = [
+  ['Wstajesz i szykujesz się do szkoły.', [6, 7], 'ranek'],
+  ['Jesz śniadanie przed wyjściem z domu.', [6, 7], 'ranek'],
+  ['Słońce dopiero wschodzi.', [6], 'ranek'],
+  ['Siedzisz w szkole na trzeciej lekcji.', [10], 'przedpołudnie'],
+  ['Masz długą przerwę w szkole.', [10, 11], 'przedpołudnie'],
+  ['Słońce jest najwyżej na niebie.', [12], 'południe'],
+  ['Jesteś już po szkole i po obiedzie.', [15, 16], 'popołudnie'],
+  ['Odrabiasz lekcje po szkole.', [15, 16, 17], 'popołudnie'],
+  ['Jesz kolację.', [18, 19], 'wieczór'],
+  ['Myjesz zęby i kładziesz się spać.', [20, 21], 'wieczór'],
+  ['Prawie wszyscy śpią, a na dworze jest ciemno.', [23, 1, 2, 3], 'noc'],
+];
+const pickTime = (random: RandomSource, hours: number[], part: string) => at(pick(random, hours), part === 'południe' ? 0 : pick(random, [0, 10, 15, 20, 30, 40, 45]));
+const habit: PictureLevel = (random) => {
+  const [what, hours, part] = pick(random, HABITS), time = pickTime(random, hours, part);
+  return { prompt: `Jest ${digital(time)}. ${what} Jaka to pora dnia?`, options: withWrong(random, part, shuffle(random, PARTS)), answers: [part], explain: `${span(part)} Godzina ${digital(time)} to ${part}.` };
+};
 const partOfHour: PictureLevel = (random) => {
-  const [part, hours] = pick(random, PART_HOURS), time = at(pick(random, hours), part === 'w południe' ? 0 : pick(random, [0, 15, 30]));
-  const count = time > at(12) ? `${digital(time)} jest po dwunastej w południe. ` : '';
-  return { prompt: 'Zegar elektroniczny pokazuje taką godzinę. Jaka to pora dnia?', picture: display(time), options: withWrong(random, part, shuffle(random, PARTS)), answers: [part], explain: part === 'w południe' ? 'Godzina 12:00 to południe, środek dnia.' : `${count}Godzina ${digital(time)} jest ${part}.` };
+  const { name, hours } = pick(random, DAY_PARTS), time = pickTime(random, hours, name);
+  return { prompt: 'Zegar elektroniczny pokazuje taką godzinę. Jaka to pora dnia?', picture: display(time), options: withWrong(random, name, shuffle(random, PARTS)), answers: [name], explain: `${span(name)} Godzina ${digital(time)} to ${name}.` };
 };
 const EVENTS = ['basen', 'angielski', 'trening', 'wizyta u babci', 'film', 'zakupy', 'urodziny kolegi', 'spacer z psem', 'wizyta u dentysty'];
+const ORDINAL = ['pierwsza', 'druga', 'trzecia', 'czwarta', 'piąta, czyli ostatnia'];
 const firstEvent: PictureLevel = (random) => {
-  const names = sample(random, EVENTS, 4), times = sample(random, range(32, 80), 4).map((quarter) => quarter * 15), first = random.int(0, 1) === 0;
-  const plan = names.map((name, i) => ({ label: `${digital(times[i]!)} ${name}`, time: times[i]! })), ordered = [...plan].sort((a, b) => a.time - b.time), answer = ordered[first ? 0 : 3]!.label;
-  return { prompt: `To plan na sobotę. Co będzie ${first ? 'najpierw' : 'na końcu'}?`, options: textOptions(plan.map(({ label }) => label)), answers: [answer], stacked: true, explain: `Najpierw porównaj godziny, a gdy są takie same, minuty. Po kolei: ${ordered.map(({ label }) => label).join(', ')}.` };
+  // Dwie rzeczy w tej samej godzinie, żeby trzeba było porównać minuty.
+  const hours = sample(random, range(8, 20), 4), times = [...hours, hours[0]!].map((hour, i) => at(hour, i === 4 ? 0 : 15)), minutes = sample(random, [5, 10, 20, 25, 35, 40, 50, 55], 2);
+  times[0] = at(hours[0]!, minutes[0]!); times[4] = at(hours[0]!, minutes[1]!);
+  const rest = times.slice(1, 4).map((time) => time + pick(random, [0, 15, 30, 45]) - 15);
+  const all = [times[0]!, ...rest, times[4]!], names = sample(random, EVENTS, 5);
+  const plan = shuffle(random, names.map((name, i) => ({ label: `${digital(all[i]!)} ${name}`, time: all[i]! }))), ordered = [...plan].sort((a, b) => a.time - b.time), place = random.int(0, 4), answer = ordered[place]!.label;
+  return { prompt: `To plan na sobotę. Która rzecz będzie ${ORDINAL[place]} z kolei?`, options: textOptions(plan.map(({ label }) => label)), answers: [answer], stacked: true, explain: `Najpierw porównaj godziny, a gdy są takie same, minuty. Po kolei: ${ordered.map(({ label }, i) => `${i + 1}. ${label}`).join(', ')}.` };
 };
 
 // ---- 2. Dni tygodnia ----

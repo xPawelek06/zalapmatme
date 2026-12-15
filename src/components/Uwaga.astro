@@ -1,9 +1,16 @@
 ---
-// Ramka „Na co uważać” z łapką w treści lekcji. Ten sam wygląd co exercise/Uwaga.tsx.
-const paw = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/logo/lapka.svg`;
+// Ramka w treści lekcji: „Na co uważać” (łapka, błąd uczniów) albo „Zwróć uwagę” (żarówka, spostrzeżenie).
+// Ten sam wygląd co exercise/Uwaga.tsx. W treści lekcji ramki opisują typowe błędy, więc domyślnie „Na co uważać”;
+// spostrzeżenie oznacz kind="zwroc". Podpowiedzi w zadaniach rozpoznaje src/lib/uwaga.ts.
+import { UWAGA_LABEL, type UwagaKind } from '../lib/uwaga';
+interface Props { kind?: UwagaKind }
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const html = await Astro.slots.render('default');
+const kind = Astro.props.kind ?? 'uwazaj';
+const [top, bottom] = UWAGA_LABEL[kind];
 ---
-<div class="uwaga">
-  <img src={paw} alt="" width="34" height="34" />
-  <b class="uw-lab">Na co<br />uważać</b>
-  <div><slot /></div>
+<div class={`uwaga ${kind}`}>
+  <img src={`${base}/logo/${kind === 'zwroc' ? 'zarowka' : 'lapka'}.svg`} alt="" width="34" height="34" />
+  <b class="uw-lab">{top}<br />{bottom}</b>
+  <div set:html={html} />
 </div>

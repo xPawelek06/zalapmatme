@@ -39,3 +39,20 @@
 .clock-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
 .clock-actions .primary { border-color: var(--color-accent); background: var(--color-accent); color: var(--color-accent-ink); }
 .clock-actions .secondary { border-color: var(--color-accent); color: var(--color-accent); }
+
+/* zabawa „Ułóż plan dnia” i zdjęcia pór dnia (klasy 1–3) */
+.day-photo { display: block; width: 200px; max-width: 100%; height: auto; border-radius: 12px; }
+.plan-day > p { font-size: 20px; }
+.plan-day button { min-height: 44px; padding: 8px 14px; border: 2px solid var(--color-grid); border-radius: 8px; background: #fff; color: var(--color-ink); font: 700 16px var(--font-body); cursor: pointer; }
+.plan-day button.primary { border-color: var(--color-accent); background: var(--color-accent); color: var(--color-accent-ink); }
+.plan-day button:focus-visible { outline: 3px solid var(--color-accent); outline-offset: 2px; }
+.plan-items { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; margin: 16px 0; }
+.plan-day .plan-item { display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 8px 16px 8px 8px; border-width: 3px; border-radius: 14px; font: 400 22px var(--font-heading); }
+.plan-day .plan-item b { font-weight: 700; }
+.plan-place { display: grid; place-items: center; width: 36px; height: 36px; border: 2px dashed var(--color-grid); border-radius: 50%; font-weight: 700; }
+.plan-day .plan-item[aria-pressed='true'] { border-color: var(--color-accent); background: var(--color-accent-soft); }
+.plan-day .plan-item[aria-pressed='true'] .plan-place { border: 0; background: var(--color-accent); color: #fff; }
+.plan-day .plan-item.ok { border-color: var(--color-mark-2); background: #F0FDF4; }
+.plan-day .plan-item.bad { border-color: var(--color-mark-cut); background: #FEF2F2; }
+.plan-day .explain { margin-top: 14px; padding: 14px 18px; border-radius: 12px; background: var(--color-accent-soft); font-size: 20px; }
+.plan-day .explain p { margin: 0 0 10px; }
