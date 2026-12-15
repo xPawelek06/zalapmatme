@@ -1,4 +1,5 @@
 import { timeTopic } from './klasy13';
+import { k13Topics } from './k13';
 import { kidTopics } from './zerowka';
 
 export interface Topic {
@@ -77,6 +78,7 @@ export const percentLessons: Lesson[] = PERCENT_ROWS.map(([slug, title, descript
 export const topics: Topic[] = [
   ...kidTopics,
   timeTopic,
+  ...k13Topics,
   {
     slug: 'kolejnosc-dzialan',
     title: 'Kolejność działań',

@@ -1,3 +1,4 @@
+import { k13Topics } from '../../src/data/k13';
 import { describe, expect, it } from 'vitest';
 import { topics } from '../../src/data/topics';
 import { hasGenerators } from '../../src/generators';
@@ -7,6 +8,7 @@ describe('topics', () => {
     expect(topics.map(({ slug }) => slug)).toEqual([
       ...['liczenie', 'polozenie', 'porownywanie', 'figury', 'cyfry', 'dzialania', 'kalendarz', 'gry'].map((id) => `zerowka-${id}`),
       'kalendarz-i-czas',
+      ...k13Topics.map(({ slug }) => slug),
       'kolejnosc-dzialan',
       'ulamki',
       'potegi',
