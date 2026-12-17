@@ -40,6 +40,27 @@ Kroki opisane przy tematach to **logika** (co robimy po kolei); słowa dobierasz
 9. **Sprawdzenie na końcu,** gdzie się da: „Sprawdź: 6√2 = √36 · √2 = √72. Zgadza się.”
 10. **Jedno pytanie „sprawdź się” na koniec wyjaśnienia,** nie przy każdym kroku.
 
+### Poziom formalności według klas (Paweł, 2026-12-16)
+Obowiązuje przy pisaniu każdej nowej lekcji i przy każdej poprawce istniejącej.
+- **Klasy 4–8** (ułamki, potęgi, pierwiastki, procenty itd.): najpierw **formalna
+  definicja** (pełna, poprawna, z nazwą pojęcia), pod nią **„Prościej”**: to samo
+  lekkim językiem, tak żeby wolniej ucząca się osoba też to załapała.
+- **Zerówka i klasy 1–3:** tylko prosty język, bez formalnych definicji. Formalne
+  **nazwy** zostają (składnik, suma, dzielna, dzielnik, iloraz, czynnik, mnożna…),
+  wprowadzane przy przykładzie.
+- **Poprawność matematyczna i zapis zawsze na najwyższym poziomie**, w każdej klasie.
+  Upraszczamy słowa, nigdy matematykę.
+
+### Zapis wzorów (KaTeX; uwaga nauczycielki matematyki, 2026-12-16)
+- Wzory „piętrowe” (ułamek w nawiasie z potęgą, pierwiastek z ułamka, ułamek
+  piętrowy, nawias wokół wyrażenia z ułamkiem) piszemy w KaTeX, np.
+  `\left( \frac{2}{3} \right)^3`, żeby nawiasy i kreski obejmowały całość.
+- **Zakazane:** zwykły znak „(” albo „)” postawiony obok własnego komponentu ułamka
+  (`.fr`). Nawias wtedy nie rośnie razem z ułamkiem (błąd w lekcji „Potęga ułamka”).
+- Istniejące wzory przepisujemy na KaTeX **przy odbiorze i poprawkach danego działu**,
+  nie wszystkie naraz (decyzja Pawła 2026-12-17).
+- `hint` zostaje zwykłym tekstem (zasada w „Zasady wspólne dla generatorów”).
+
 ### Przykład kroku (wzór dla wszystkich)
 > **Krok 1. Znajdź liczbę kwadratową schowaną w 72**
 > Liczba kwadratowa to wynik mnożenia liczby całkowitej przez samą siebie: 1, 4, 9, 16,
