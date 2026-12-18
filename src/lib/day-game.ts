@@ -70,6 +70,6 @@ export function judge(question: Question, given: number | string): Verdict {
   if (!/^\d+$/.test(typed)) return { result: 'empty', text: 'Wpisz liczbę dni.' };
   const value = Number(typed);
   if (value === answer) return { result: 'right', text: `Dobrze! ${capital(NEAREST[question.target]!)} ${DAY_NAMES[question.target]} będzie za ${days(answer)}.` };
-  const same = value === answer + 7 || value === answer + 14 ? `Za ${days(value)} też będzie ${DAY_NAMES[question.target]}, ale najbliższa jest wcześniej. ` : '';
+  const same = value === answer + 7 || value === answer + 14 ? `Za ${days(value)} też będzie ${DAY_NAMES[question.target]}, ale ${NEAREST[question.target]} jest wcześniej. ` : '';
   return { result: 'wrong', text: `Jeszcze nie. ${same}${explainUntil(question.today, question.target)}` };
 }

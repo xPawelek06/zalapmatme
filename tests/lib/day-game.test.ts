@@ -118,7 +118,7 @@ describe('treść pytań i wytłumaczeń', () => {
       expect(wrong.text.endsWith(`będzie za ${answer === 1 ? '1 dzień' : `${answer} dni`}.`), wrong.text).toBe(true);
       expect(wrong.text, wrong.text).toContain(` ${target} będzie za `);
       // dobra odpowiedź + 7 albo + 14 dostaje dodatkowe zdanie, ale tylko wtedy
-      for (const extra of [7, 14]) expect(judge(question, String(answer + extra)).text, `${at(seed, question)} +${extra}`).toContain(`Za ${answer + extra} dni też będzie ${target}, ale najbliższa jest wcześniej.`);
+      for (const extra of [7, 14]) expect(judge(question, String(answer + extra)).text, `${at(seed, question)} +${extra}`).toContain(`Za ${answer + extra} dni też będzie ${target}, ale ${/a$/.test(target) ? 'najbliższa' : 'najbliższy'} jest wcześniej.`);
       expect(wrong.text, at(seed, question)).not.toContain('też będzie');
       expect(judge(question, ` ${answer} `).result, at(seed, question)).toBe('right');
     }
