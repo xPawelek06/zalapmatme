@@ -40,7 +40,7 @@ const swapped = (time: number) => at(minuteOf(time) / 5 || 12, dialHour(time) % 
 const handsWhy = (time: number) => {
   const hour = dialHour(time), next = hour % 12 + 1, minute = minuteOf(time), five = minute / 5;
   if (minute === 0) return fullWhy(time);
-  const short = minute >= 30 ? `Krótka wskazówka jest już blisko ${next}, ale ${next} jeszcze nie minęła, więc godzina to ${hour}.` : `Krótka wskazówka minęła ${hour}, więc godzina to ${hour}.`;
+  const short = minute >= 30 ? `Krótka wskazówka jest ${minute === 30 ? `w połowie drogi między ${hour} i ${next}` : minute < 45 ? `już za połową drogi między ${hour} i ${next}` : `już blisko ${next}`}. Do ${next} jeszcze nie doszła, więc godzina to ${hour}.` : `Krótka wskazówka minęła ${hour}, więc godzina to ${hour}.`;
   return `${short} Długa wskazówka stoi na ${five}, a ${five} · 5 = ${minute}, więc minut jest ${minute}. Jest ${dial(time)}. Mówisz: ${spoken(time)}.`;
 };
 const handsDigits: PictureLevel = (random) => {

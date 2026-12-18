@@ -13,7 +13,7 @@ type Figure = KidBlock['pics'][number];
 const SHORT_DAYS = ['pon.', 'wt.', 'śr.', 'czw.', 'pt.', 'sob.', 'ndz.'];
 /** Siedem dni skrótami w jednej linii; tones: numer dnia → kolor pola. */
 const dayStrip = (tones: Record<number, Tone>) => boxes(SHORT_DAYS, { width: 44, size: 16, tones });
-const left = (value: string, x: number, y: number, size: number, color: string) => `<text x="${x}" y="${y}" font-size="${size}" font-weight="700" dominant-baseline="central" fill="${color}" font-family="var(--font-heading)">${value}</text>`;
+const left = (value: string, x: number, y: number, size: number, color: string) => `<text x="${x}" y="${y}" font-size="${size}" font-weight="700" style="text-anchor:start" dominant-baseline="central" fill="${color}" font-family="var(--font-heading)">${value}</text>`;
 /** Każdy skrót razem z pełną nazwą, w dwóch kolumnach. */
 const abbreviations = () => svg(344, 4 * 44 + 4, SHORT_DAYS.map((short, i) => {
   const x = 4 + (i % 2) * 170, y = 4 + Math.floor(i / 2) * 44;

@@ -1,5 +1,5 @@
 // Klasy 1–3, dział „Kalendarz i czas”, lekcje 9–11: zadania z wpisywaniem. Zegar to dwa okienka: godzina : minuty.
-import { at, clock, dialHour, digital, hourAfter, hourOf, hoursWord, lasting, minuteOf, minutesWord, pad, spoken, timeline } from '../../lib/clock';
+import { at, clock, dialHour, digital, hourAfter, hourName, hourOf, hoursWord, lasting, minuteOf, minutesWord, pad, spoken, timeline } from '../../lib/clock';
 import { plural } from '../../lib/fraction-words';
 import { createRandom, type RandomSource } from '../../lib/random';
 import type { InputField, InputGenerator, InputStep, InputTask } from '../input-task';
@@ -58,6 +58,7 @@ const anyMinute = readClock((random) => random.int(0, 59), NEAR_FULL);
 /** Godzina słowami („pięć po ósmej”, „za dziesięć czwarta”) i jej zapis. Kroki rozwiązania wspólne dla lekcji 8 i 9. */
 function wordSteps(time: number): InputStep[] {
   const minute = minuteOf(time), hour = dialHour(time), next = hour % 12 + 1, before = minute >= 30, missing = 60 - minute;
+  if (minute === 0) return [{ label: 'Znajdź godzinę', text: `${capital(hourName(hour))} to godzina ${hour}.` }, { label: 'Zapisz minuty', text: 'Jest równa godzina, więc minut jest 0. Piszesz 00.' }];
   return [
     { label: 'Znajdź godzinę', text: before ? `${capital(hourAfter(next))} jeszcze nie ma. Trwa godzina wcześniejsza, czyli ${hour}.` : `${hour}:00 już minęła, a ${next}:00 jeszcze nie. Godzina to ${hour}.` },
     { label: 'Policz minuty', text: minute === 30 ? 'Wpół to pół godziny, czyli 30 minut.' : before ? `${minute === 45 ? 'Kwadrans to 15 minut. ' : ''}Do ${next}:00 brakuje ${missing}, a godzina ma 60 minut: 60 − ${missing} = ${minute}.` : `${minute === 15 ? 'Kwadrans to 15 minut. Tyle' : 'Tyle'} minęło od ${hour}:00, więc minut jest ${minute}.` },
