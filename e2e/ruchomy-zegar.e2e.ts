@@ -29,9 +29,28 @@ test('wskazówki chodzą razem, a ustawiona godzina jest sprawdzana', async ({ p
   await expect(play.locator('.clock-goal')).toHaveText('Ustaw zegar: wpół do siódmej');
   await expect(digits).toHaveCount(0);
   await button('Sprawdź').click();
-  await expect(play.locator('.verdict')).toContainText('Spróbuj jeszcze raz');
+  await expect(play.locator('.verdict')).toContainText('Najpierw przesuń wskazówki'); // bez ruchu nie liczy się jako próba
   await button('− 1 godz.').click();
-  for (let i = 0; i < 4; i++) await button('+ 5 min').click();
+  await button('Sprawdź').click();
+  await expect(play.locator('.verdict')).toContainText('Spróbuj jeszcze raz. Jeśli się nie uda, pokażę Ci, jak to ustawić.');
+  await button('Sprawdź').click();
+  await expect(play.locator('.verdict')).toContainText('Najpierw przesuń wskazówki'); // drugi raz bez ruchu też nie
+  await expect(play.locator('.clock-answer')).toHaveCount(0);
+  await button('+ 5 min').click();
+  await button('Sprawdź').click();
+  await expect(play.locator('.verdict')).toContainText('Zobacz, jak to ustawić.');
+  await expect(play.locator('.clock-answer')).toContainText('Wpół do siódmej to 6:30. Długa wskazówka stoi na 6');
+  await expect(play.locator('.clock-answer svg [data-hand]')).toHaveCount(2);
+  await expect(button('Sprawdź')).toHaveCount(0);
+
+  // Następna godzina zeruje próby: jeden błąd znowu daje tylko zapowiedź.
+  await button('Następna godzina').click();
+  await expect(play.locator('.clock-answer')).toHaveCount(0);
+  await button('+ 5 min').click();
+  await button('Sprawdź').click();
+  await expect(play.locator('.verdict')).toContainText('Spróbuj jeszcze raz');
+  await expect(play.locator('.clock-answer')).toHaveCount(0);
+  for (let i = 0; i < 2; i++) await button('+ 5 min').click();
   await button('Sprawdź').click();
   await expect(play.locator('.verdict')).toContainText('Dobrze!');
   expect(errors).toEqual([]);

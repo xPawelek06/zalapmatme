@@ -87,6 +87,23 @@ export function spoken(time: number): string {
   return minute < 30 ? `${numberWords(minute)} po ${hourAfter(hour)}` : `za ${numberWords(60 - minute)} ${hourName(next)}`;
 }
 
+const capital = (words: string): string => `${words[0]!.toUpperCase()}${words.slice(1)}`;
+/** Wyjaśnienie, jak ustawić zegar na daną godzinę: gdzie stoi długa, a gdzie krótka wskazówka i dlaczego. */
+export function howToSet(time: number): string {
+  const minute = minuteOf(time), hour = dialHour(time), next = hour % 12 + 1;
+  const head = `${capital(spoken(time))} to ${dial(time)}.`, long = minute / 5 || 12;
+  if (minute === 0) return `${head} Długa wskazówka stoi na 12, a krótka prosto na ${hour}.`;
+  if (minute === 30) return `${head} Długa wskazówka stoi na 6, bo minęło pół godziny. Krótka jest w połowie drogi między ${hour} i ${next}.`;
+  if (minute < 30) {
+    const passed = minute === 15 ? 'bo minęło 15 minut' : `bo od 12 do ${long} mija ${minute} minut`;
+    const short = minute <= 10 ? `tuż za ${hour}` : `już za ${hour}, ale jeszcze nie doszła do ${next}`;
+    return `${head} Długa wskazówka stoi na ${long}, ${passed}. Krótka jest ${short}.`;
+  }
+  const left = 60 - minute, missing = left === 15 ? 'kwadransa' : `${left} minut`;
+  const short = minute < 45 ? `już za połową drogi między ${hour} i ${next}` : `już blisko ${next}, ale jeszcze do niej nie doszła`;
+  return `${head} Do ${hourAfter(next)} brakuje ${missing}, więc długa wskazówka stoi na ${long}. Krótka jest ${short}.`;
+}
+
 export const minutesWord = (n: number): string => `${n} ${plural(n, 'minuta', 'minuty', 'minut')}`;
 export const hoursWord = (n: number): string => `${n} ${plural(n, 'godzina', 'godziny', 'godzin')}`;
 /** Biernik: „trwa 1 godzinę 20 minut”. */
