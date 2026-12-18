@@ -3,13 +3,22 @@
 // game zamiast play: zabawa na ekranie dla ucznia, który uczy się sam.
 import { at, clock, display, spoken, timeline } from '../lib/clock';
 import { knuckles } from '../lib/dates';
-import { boxes, sky } from '../lib/kid-pictures';
-import { week, year } from '../generators/zerowka/kalendarz';
+import { boxes, INK, sky, svg, type Tone } from '../lib/kid-pictures';
+import { DAYS, week, year } from '../generators/zerowka/kalendarz';
 import { DAY_PARTS } from '../generators/klasy13/kalendarz';
 import { photo } from '../lib/day-photos';
 import type { KidBlock, KidContent } from './zerowka-tresc';
 
 type Figure = KidBlock['pics'][number];
+const SHORT_DAYS = ['pon.', 'wt.', 'śr.', 'czw.', 'pt.', 'sob.', 'ndz.'];
+/** Siedem dni skrótami w jednej linii; tones: numer dnia → kolor pola. */
+const dayStrip = (tones: Record<number, Tone>) => boxes(SHORT_DAYS, { width: 44, size: 16, tones });
+const left = (value: string, x: number, y: number, size: number, color: string) => `<text x="${x}" y="${y}" font-size="${size}" font-weight="700" dominant-baseline="central" fill="${color}" font-family="var(--font-heading)">${value}</text>`;
+/** Każdy skrót razem z pełną nazwą, w dwóch kolumnach. */
+const abbreviations = () => svg(344, 4 * 44 + 4, SHORT_DAYS.map((short, i) => {
+  const x = 4 + (i % 2) * 170, y = 4 + Math.floor(i / 2) * 44;
+  return `<g data-short="${short}"><rect x="${x}" y="${y}" width="164" height="38" rx="8" fill="#fff" stroke="${INK}" stroke-width="2"/>${left(short, x + 12, y + 20, 17, '#6D28D9')}${left(DAYS[i]!, x + 62, y + 20, 15, INK)}</g>`;
+}).join(''), 'skróty dni tygodnia');
 const fig = (svg: string, caption?: string): Figure => ({ svg, caption });
 const block = (title: string, text: string, ...pics: Figure[]): KidBlock => ({ title, text, pics });
 const gridBlock = (title: string, text: string, ...pics: Figure[]): KidBlock => ({ title, text, pics, layout: 'grid' });
@@ -29,8 +38,9 @@ const lessons: Record<string, KidContent> = {
   'dni-tygodnia': {
     blocks: [
       block('Siedem dni', 'Tydzień ma 7 dni i zaczyna się w poniedziałek. Sobota i niedziela to weekend. Po niedzieli znowu jest poniedziałek.', fig(week())),
-      block('Przedwczoraj i pojutrze', 'Wczoraj to 1 dzień temu, a przedwczoraj to 2 dni temu. Jutro to za 1 dzień, a pojutrze to za 2 dni. Jeśli dzisiaj jest [środa|fiolet], to przedwczoraj był [poniedziałek|zielony], a pojutrze będzie [piątek|niebieski].', fig(boxes(['pon.', 'wt.', 'środa', 'czw.', 'pt.'], { width: 66, size: 17, tones: { 0: 'zielony', 2: 'fiolet', 4: 'niebieski' } }))),
-      block('Za 10 dni', 'Co 7 dni wypada ten sam dzień tygodnia. Dzisiaj jest [wtorek|fiolet] i pytasz, co będzie za 10 dni. Liczba 10 to 7 i jeszcze 3. Po 7 dniach znowu jest [wtorek|fiolet]. Licz jeszcze 3 dni: środa, czwartek, [piątek|zielony]. Za 10 dni będzie [piątek|zielony].', fig(week({ today: 1, answer: 4 }))),
+      block('Skróty dni', 'Skrót to krótszy zapis słowa. Zamiast „poniedziałek” możesz napisać „pon.”. Tak zapisujesz dni w kalendarzu i w planie lekcji.', fig(abbreviations())),
+      block('Przedwczoraj i pojutrze', 'Wczoraj to 1 dzień temu, a przedwczoraj to 2 dni temu. Jutro to za 1 dzień, a pojutrze to za 2 dni. Jeśli dzisiaj jest [środa|fiolet], to przedwczoraj był [poniedziałek|zielony], a pojutrze będzie [piątek|niebieski].', fig(dayStrip({ 0: 'zielony', 2: 'fiolet', 4: 'niebieski' }))),
+      block('Za 10 dni', 'Co 7 dni wypada ten sam dzień tygodnia. Dzisiaj jest [wtorek|fiolet] i pytasz, co będzie za 10 dni. Liczba 10 to 7 i jeszcze 3. Po 7 dniach znowu jest [wtorek|fiolet]. Licz jeszcze 3 dni: środa, czwartek, [piątek|zielony]. Za 10 dni będzie [piątek|zielony].', fig(dayStrip({ 1: 'fiolet', 4: 'zielony' }))),
     ],
     game: 'jaki-dzien',
     careful: 'Przy liczeniu „za 3 dni” nie licz dzisiaj. Pierwszy dzień to jutro.',

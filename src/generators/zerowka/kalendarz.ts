@@ -41,13 +41,20 @@ const firstLast = (random: RandomSource): PictureDraft => {
 export const DAYS = ['poniedziałek', 'wtorek', 'środa', 'czwartek', 'piątek', 'sobota', 'niedziela'];
 const DAYS_LOC = ['poniedziałku', 'wtorku', 'środzie', 'czwartku', 'piątku', 'sobocie', 'niedzieli'];
 const DAYS_INSTR = ['poniedziałkiem', 'wtorkiem', 'środą', 'czwartkiem', 'piątkiem', 'sobotą', 'niedzielą'];
-/** Tydzień w dwóch rzędach, żeby zmieścił się na telefonie. */
+/**
+ * Tydzień w dwóch układach: na szerokim ekranie 4 dni na górze i 3 na dole, na telefonie 3 + 3 + 1,
+ * żeby napisy zostały czytelne (CSS w kids.css pokazuje jeden z nich).
+ */
 export function week(options: { hide?: number; today?: number; answer?: number } = {}): string {
-  return svg(344, 176, DAYS.map((day, i) => {
-    const x = 4 + (i % 3) * 113, y = 4 + Math.floor(i / 3) * 57, hidden = options.hide === i, strong = hidden || options.today === i || options.answer === i;
-    const paint = options.answer === i ? ['#DCFCE7', '#15803D'] : strong ? ['#EDE9FE', '#6D28D9'] : ['#fff', INK];
-    return `<g${hidden ? '' : ` data-day="${day}"`}${options.today === i ? ' data-today="1"' : ''}><rect x="${x}" y="${y}" width="108" height="50" rx="8" fill="${paint[0]}" stroke="${paint[1]}" stroke-width="${strong ? 4 : 2}"/>${text(hidden ? '?' : day, x + 54, y + 26, hidden ? 28 : 15, { color: strong ? paint[1] : INK })}</g>`;
-  }).join(''), 'dni tygodnia po kolei');
+  const layout = (columns: number) => {
+    const rowCount = Math.ceil(DAYS.length / columns);
+    return svg(columns * 113 + 5, rowCount * 57 + 5, DAYS.map((day, i) => {
+      const x = 4 + (i % columns) * 113, y = 4 + Math.floor(i / columns) * 57, hidden = options.hide === i, strong = hidden || options.today === i || options.answer === i;
+      const paint = options.answer === i ? ['#DCFCE7', '#15803D'] : strong ? ['#EDE9FE', '#6D28D9'] : ['#fff', INK];
+      return `<g${hidden ? '' : ` data-day="${day}"`}${options.today === i ? ' data-today="1"' : ''}><rect x="${x}" y="${y}" width="108" height="50" rx="8" fill="${paint[0]}" stroke="${paint[1]}" stroke-width="${strong ? 4 : 2}"/>${text(hidden ? '?' : day, x + 54, y + 26, hidden ? 28 : 15, { color: strong ? paint[1] : INK })}</g>`;
+    }).join(''), 'dni tygodnia po kolei');
+  };
+  return `<div class="week"><div class="week-wide">${layout(4)}</div><div class="week-narrow">${layout(3)}</div></div>`;
 }
 const dayOptions = (random: RandomSource, answer: number, ...near: number[]) => {
   const wrong = [...new Set([...near.map((d) => (d + 7) % 7), ...shuffle(random, range(0, 6))])].filter((d) => d !== answer).slice(0, 3);
