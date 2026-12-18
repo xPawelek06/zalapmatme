@@ -47,7 +47,7 @@
 .lesson .zoomable svg.kid-picture { display: block; margin-inline: auto; }
 .lesson .zoomable:hover { background: var(--color-accent-soft); }
 .lesson .zoomable:focus-visible { outline: 3px solid var(--color-accent); outline-offset: 4px; }
-.zoom-hint { position: absolute; bottom: 100%; left: 50%; z-index: 2; padding: 4px 10px; border-radius: 8px; background: var(--color-ink); color: #fff; font-size: 15px; font-weight: 700; white-space: nowrap; transform: translateX(-50%); visibility: hidden; pointer-events: none; }
+.zoom-hint { position: absolute; top: 100%; left: 50%; z-index: 2; padding: 4px 10px; border-radius: 8px; background: var(--color-ink); color: #fff; font-size: 15px; font-weight: 700; white-space: nowrap; transform: translateX(-50%); visibility: hidden; pointer-events: none; }
 .zoomable:focus-visible .zoom-hint { visibility: visible; }
 @media (hover: hover) { .zoomable:hover .zoom-hint { visibility: visible; } }
 /* zegar do wyboru: kliknięcie wybiera odpowiedź, więc powiększa osobna lupa w rogu (na dotyku widoczna zawsze, bo nie ma najechania) */

@@ -6,7 +6,7 @@ import type { InputField, InputGenerator, InputTask } from '../input-task';
 import { numberOptions, pick, textOptions, type PictureDraft, type PictureLevel, type PictureLevels } from '../zerowka/picture-task';
 import { calendarLessons, withWrong } from './kalendarz';
 import { timeLessons } from './czas';
-import { clockLessons, handsPictureLevels } from './zegar';
+import { clockLessons } from './zegar';
 
 const value = (field: InputField) => Number(field.answer);
 
@@ -27,14 +27,12 @@ function choices(random: RandomSource, task: InputTask): Pick<PictureDraft, 'opt
 function asChoice(generator: InputGenerator): PictureLevel {
   return (random) => {
     const task = generator(random.int(1, 999999));
-    return { prompt: task.prompt.replace('Zapisz to cyframi.', 'Jak zapiszesz to cyframi?').replace('Zapisz tę godzinę cyframi.', 'Jak zapiszesz tę godzinę cyframi?').replace('Wstaw znak:', 'Jaki znak wstawisz:'), picture: task.picture, ...choices(random, task), explain: task.steps.map(({ text }) => text.replace(/([^.!?])$/, '$1.')).join(' ') };
+    return { prompt: task.prompt.replace('Zapisz to cyframi.', 'Jak zapiszesz to cyframi?').replace('Wstaw znak:', 'Jaki znak wstawisz:'), picture: task.picture, ...choices(random, task), explain: task.steps.map(({ text }) => text.replace(/([^.!?])$/, '$1.')).join(' ') };
   };
 }
 
 const mixed = (index: 0 | 1 | 2): PictureLevel => {
-  // Lekcja 8 ma wybór tylko na poziomach 1 i 2, poziom 3 to wpisywanie godziny z tekstu (zamieniane tu na wybór).
-  const hands = index < 2 ? handsPictureLevels[index as 0 | 1] : asChoice(timeLessons['klasy13-czas-l8-3']!);
-  const all = [...[...calendarLessons, ...clockLessons].map((levels) => levels[index]!), hands, ...[9, 10, 11].map((lesson) => asChoice(timeLessons[`klasy13-czas-l${lesson}-${index + 1}`]!))];
+  const all = [...[...calendarLessons, ...clockLessons].map((levels) => levels[index]!), ...[9, 10, 11].map((lesson) => asChoice(timeLessons[`klasy13-czas-l${lesson}-${index + 1}`]!))];
   return (random) => pick(random, all)(random);
 };
 

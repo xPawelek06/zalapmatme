@@ -54,15 +54,14 @@ describe('cały dział', () => {
     expect(timeTopic.lessons).toHaveLength(12);
     expect(Object.keys(timeContent)).toEqual(timeTopic.lessons!.map(({ slug }) => `kalendarz-i-czas/${slug}`));
     const types = [...Object.keys(timePictureLevels), ...Object.keys(inputGenerators).filter((type) => type.startsWith('klasy13-'))];
-    expect(types.sort()).toEqual(timeTopic.lessons!.flatMap((lesson) => lesson.inputLevels ?? lesson.pictureLevels ?? lesson.mixedLevels!.map(({ type }) => type)).sort());
+    expect(types.sort()).toEqual(timeTopic.lessons!.flatMap((lesson) => lesson.inputLevels ?? lesson.pictureLevels!).sort());
   });
 
-  it('lekcja 8 ma poziomy 1 i 2 z wyborem, a poziom 3 z wpisywaniem; każdy rodzaj ma swój generator', () => {
-    const lesson = timeTopic.lessons!.find(({ slug }) => slug === 'zegar-wskazowkowy')!;
-    expect(lesson.mixedLevels!.map(({ kind }) => kind)).toEqual(['picture', 'picture', 'input']);
-    for (const { type, kind } of lesson.mixedLevels!) expect(kind === 'picture' ? type in timePictureLevels : type in inputGenerators, type).toBe(true);
-    // żaden typ nie jest w obu rejestrach
-    for (const { type } of lesson.mixedLevels!) expect(type in timePictureLevels && type in inputGenerators, type).toBe(false);
+  it('lekcja 8 tylko wskazuje zegar, lekcja 9 tylko wpisuje cyfry', () => {
+    const of = (slug: string) => timeTopic.lessons!.find((lesson) => lesson.slug === slug)!;
+    expect(of('zegar-wskazowkowy').pictureLevels).toHaveLength(3);
+    expect(of('godziny-i-minuty').inputLevels).toHaveLength(3);
+    each(['l8-1', 'l8-2', 'l8-3'], (task, at) => { expect(task.picture, at).toBeUndefined(); expect(task.options, at).toHaveLength(3); expect(task.options.every(({ svg }) => svg?.includes('data-hand')), at).toBe(true); });
   });
 
   const clean = (words: string, at: string) => {
@@ -71,7 +70,7 @@ describe('cały dział', () => {
   };
   it('teksty i odmiana', () => {
     each(Object.keys(timePictureLevels).map((type) => type.replace('klasy13-czas-', '')), (task, at) => [task.prompt, task.explain, ...task.options.map(({ label }) => label)].forEach((text) => clean(text, at)));
-    eachInput(['l8-3', 'l9-1', 'l9-2', 'l9-3', 'l10-1', 'l10-2', 'l10-3', 'l11-1', 'l11-2', 'l11-3'], (task, at) => [task.prompt, task.hint, ...task.steps.flatMap(({ label, text }) => [label, text])].forEach((text) => clean(text, at)));
+    eachInput(['l9-1', 'l9-2', 'l9-3', 'l10-1', 'l10-2', 'l10-3', 'l11-1', 'l11-2', 'l11-3'], (task, at) => [task.prompt, task.hint, ...task.steps.flatMap(({ label, text }) => [label, text])].forEach((text) => clean(text, at)));
     for (const [name, { blocks, play, careful }] of Object.entries(timeContent)) [play ?? '', careful ?? '', ...blocks.flatMap(({ title, text, pics }) => [title, text, ...pics.map(({ caption }) => caption ?? '')])].forEach((text) => clean(text, name));
   });
 
@@ -85,7 +84,7 @@ describe('cały dział', () => {
       }
     };
     each(Object.keys(timePictureLevels).map((type) => type.replace('klasy13-czas-', '')), (task, at) => verify(task.explain, at));
-    eachInput(['l8-3', 'l9-1', 'l9-2', 'l9-3', 'l10-1', 'l10-2', 'l10-3', 'l11-1', 'l11-2', 'l11-3'], (task, at) => [task.hint, ...task.steps.map(({ text }) => text)].forEach((text) => verify(text, at)));
+    eachInput(['l9-1', 'l9-2', 'l9-3', 'l10-1', 'l10-2', 'l10-3', 'l11-1', 'l11-2', 'l11-3'], (task, at) => [task.hint, ...task.steps.map(({ text }) => text)].forEach((text) => verify(text, at)));
     for (const [name, { blocks, careful }] of Object.entries(timeContent)) [careful ?? '', ...blocks.map(({ text }) => text)].forEach((text) => verify(text, name));
   });
 
@@ -176,56 +175,37 @@ describe('zegary', () => {
       expect(HOUR_WORDS.find(([pattern]) => pattern.test(first!))![1] * 60 + numberOf(rest.join(' ')), at).toBe(time);
     });
   });
-  it('zegar wskazówkowy, wybór: dobra odpowiedź zgadza się z kątami wskazówek, zła nie', () => each(['l8-1', 'l8-2'], (task, at) => {
+  it('zegar wskazówkowy, wybór: dobra odpowiedź zgadza się z kątami wskazówek, zła nie', () => each(['l8-1', 'l8-2', 'l8-3'], (task, at) => {
     const read = (label: string) => /\d:/.test(label) ? mod(clockText(label), 720) : heard(label);
-    const asked = task.picture ? handsTime(task.picture, at) : read(task.prompt.match(/godzinę (\d+:\d\d)|pokazuje ([^?]+)\?|Jest ([^.]+)\./)!.slice(1).find(Boolean)!);
+    const asked = read(task.prompt.match(/godzinę (\d+:\d\d)|pokazuje ([^?]+)\?|Jest ([^.]+)\./)!.slice(1).find(Boolean)!);
     const good = task.options.filter(({ label, svg }) => (svg ? handsTime(svg, at) : read(label)) === asked).map((option) => option.id);
     expect(good, at).toEqual(task.answers);
   }));
-  it('zegar wskazówkowy, poziom 2: kwadranse, wpół do i co 5 minut, pełne godziny rzadko, cyframi albo słowami', () => {
-    let full = 0, quarters = 0, other = 0, wordsPicked = 0, wordsShown = 0;
-    each(['l8-2'], (task, at) => {
-      const asked = task.prompt.match(/pokazuje ([^\d?]+)\?/)?.[1], byWords = asked !== undefined && !/godzinę$/.test(asked);
-      const minute = task.picture ? Math.round(handsTime(task.picture, at) % 60) : (byWords ? heard(asked) : clockText(task.prompt)) % 60;
-      const spokenOptions = !task.options[0]!.svg && !/\d/.test(task.answers[0]!);
-      if (byWords || spokenOptions) { expect([15, 30, 45], at).toContain(minute); expect(task.options.length, at).toBeGreaterThanOrEqual(3); }
-      if (byWords) wordsShown++;
-      if (spokenOptions) wordsPicked++;
-      if (minute === 0) full++; else if (minute % 15 === 0) quarters++; else other++;
-      expect(minute % 5, at).toBe(0);
-      for (const { label } of task.options) if (!task.options[0]!.svg) expect(label, at).toMatch(spokenOptions ? /^(wpół do |za kwadrans |kwadrans po |[a-ząćęłńóśźż]+$)/ : /^\d+:\d\d$/);
+  const clockTimes = (task: PictureTask, at: string) => task.options.map(({ svg }) => handsTime(svg, at));
+  it('zegar wskazówkowy: błędne zegary różnią się o co najmniej 5 minut', () => each(['l8-1', 'l8-2', 'l8-3'], (task, at) => {
+    const times = clockTimes(task, at);
+    times.forEach((a, i) => times.slice(i + 1).forEach((b) => { const gap = Math.abs(a - b); expect(Math.min(gap, 720 - gap), at).toBeGreaterThanOrEqual(5); }));
+  }));
+  it('zegar wskazówkowy: poziom 1 pełne godziny, 2 co 5 minut, 3 co do minuty, z typowymi pomyłkami', () => {
+    let words = 0, swappedSeen = 0, nextHourSeen = 0;
+    const minutes = { 1: new Set<number>(), 2: new Set<number>(), 3: new Set<number>() };
+    for (const level of [1, 2, 3] as const) each([`l8-${level}`], (task, at) => {
+      const time = mod(clockText(task.answers[0]!), 720), minute = time % 60, times = clockTimes(task, at);
+      minutes[level].add(minute);
+      if (level === 2 && !/\d/.test(task.prompt)) { words++; expect([15, 30, 45], at).toContain(minute); }
+      // zamienione wskazówki: krótka stoi tam, gdzie długa (z dokładnością do minuty)
+      if (times.includes(Math.floor(minute / 5) * 60 + Math.floor(time / 12))) swappedSeen++;
+      if (times.includes(mod(time + 60, 720))) nextHourSeen++;
     });
-    expect(wordsShown / SEEDS.length).toBeGreaterThan(0.1);
-    expect(wordsPicked / SEEDS.length).toBeGreaterThan(0.1);
-    expect(full / SEEDS.length).toBeLessThan(0.15);
-    expect(quarters).toBeGreaterThan(other / 2);
-    expect(other).toBeGreaterThan(0);
-  });
-  it('zegar wskazówkowy, poziom 2: błędne odpowiedzi to typowe pomyłki', () => {
-    // 3:00 przeczytane jako 12:15 (zamienione wskazówki) jest wśród złych odpowiedzi, gdy tylko pasuje do zadania
-    let swappedSeen = 0, nextHourSeen = 0;
-    each(['l8-2'], (task) => {
-      if (!task.picture) return;
-      const time = handsTime(task.picture, ''), hour = Math.floor(time / 60) || 12, minute = time % 60, labels = task.options.map(({ label }) => label);
-      if (labels.includes(`${minute / 5 || 12}:${String(hour % 12 * 5).padStart(2, '0')}`)) swappedSeen++;
-      if (labels.includes(`${hour % 12 + 1}:${String(minute).padStart(2, '0')}`)) nextHourSeen++;
-    });
-    expect(swappedSeen).toBeGreaterThan(50);
-    expect(nextHourSeen).toBeGreaterThan(50);
+    expect([...minutes[1]]).toEqual([0]);
+    expect([...minutes[2]].sort((a, b) => a - b)).toEqual([5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55]);
+    expect(minutes[3].size).toBe(48);
+    expect([...minutes[3]].some((minute) => minute % 5 === 0)).toBe(false);
+    expect(words / SEEDS.length).toBeGreaterThan(0.4);
+    expect(swappedSeen).toBeGreaterThan(100);
+    expect(nextHourSeen).toBeGreaterThan(100);
   });
   const PARTS: Record<string, [number, number]> = { rano: [5, 9], 'przed południem': [10, 11], 'po południu': [13, 17], wieczorem: [18, 21], wieczór: [18, 21] };
-  it('lekcja 8, poziom 3: sam tekst, zapis 12- i 24-godzinny uznany', () => eachInput(['l8-3'], (task, at) => {
-    expect(task.picture, at).toBeUndefined();
-    expect(task.prompt, at).toMatch(/^Jest .+\. Zapisz tę godzinę cyframi\.$/);
-    const words = task.prompt.match(/^Jest ([^.]+)\./)![1]!, [hourField, minuteField] = task.fields as [Extract<InputTask['fields'][number], { kind: 'num' }>, typeof task.fields[number]];
-    expect(heard(words), at).toBe(mod(typedTime(task), 720));
-    const hour = Number(hourField.answer);
-    expect(hour >= 1 && hour <= 12, at).toBe(true);
-    const others = hour === 12 ? [0] : [hour + 12];
-    for (const accepted of [hour, ...others]) expect(checkField(hourField, [String(accepted)]).ok, `${at}: ${accepted}`).toBe(true);
-    expect(checkField(hourField, [String(hour === 12 ? 24 : hour + 1)]).ok, at).toBe(false);
-    expect(checkField(minuteField, [String(minuteField.answer)]).ok, at).toBe(true);
-  }));
   it('lekcja 9, poziomy 1 i 3: odczyt z zegara z porą dnia w poleceniu', () => {
     const seenMinutes = { 1: new Set<number>(), 3: new Set<number>() };
     for (const level of [1, 3] as const) eachInput([`l9-${level}`], (task, at) => {

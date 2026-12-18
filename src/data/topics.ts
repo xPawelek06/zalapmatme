@@ -27,12 +27,7 @@ export interface Lesson {
   inputLevels?: [string, string, string];
   /** typy zadań obrazkowych „Zerówki” i klas 1–3 (generators/zerowka, generators/klasy13) */
   pictureLevels?: [string, string, string];
-  /** poziomy o różnych rodzajach zadań w jednej lekcji: wybór odpowiedzi albo wpisywanie (MixedExercise) */
-  mixedLevels?: [LevelRef, LevelRef, LevelRef];
 }
-
-/** Jeden poziom lekcji z mieszanymi poziomami: typ zadania i rodzaj (wybór odpowiedzi albo pola do wpisania). */
-export interface LevelRef { type: string; kind: 'picture' | 'input' }
 
 /** Nazwa bloku taka jak w spisie: „Zerówka” albo „Klasy 4–6”. */
 export const blockName = ({ grades }: Topic): string => grades === 'Zerówka' ? grades : `Klasy ${grades}`;

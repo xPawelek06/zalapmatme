@@ -4,8 +4,8 @@
 import { joinThousands, normalizeDecimal, parseDecimal } from '../lib/decimal';
 
 export type InputField =
-  /** alsoRight: inne uznane odpowiedzi (godzina 10 i 22 bez pory dnia); almost: typowa pomyłka z własnym komunikatem zamiast zwykłego „źle” */
-  | { kind: 'num'; label: string; answer: number; step: number; alsoRight?: number[]; almost?: { value: number; note: string } }
+  /** almost: typowa pomyłka z własnym komunikatem zamiast zwykłego „źle” */
+  | { kind: 'num'; label: string; answer: number; step: number; almost?: { value: number; note: string } }
   /** denominators: przy dobrej wartości uznany każdy z tych mianowników, np. 9/10 i 90/100 */
   | { kind: 'frac'; label: string; answer: [number, number]; step: number; denominators?: number[] }
   /** liczba całkowita, która może być ujemna */
@@ -148,7 +148,7 @@ export function checkField(field: InputField, values: string[]): FieldResult {
   }
   if (field.kind === 'num') {
     const given = parseWholeNumber(values[0] ?? '');
-    const ok = given === field.answer || (given !== null && !!field.alsoRight?.includes(given));
+    const ok = given === field.answer;
     return { ok, parts: [ok], missingDiacritics: false, ...(!ok && given !== null && given === field.almost?.value ? { note: field.almost.note } : {}) };
   }
   const given = values[0] ?? '';

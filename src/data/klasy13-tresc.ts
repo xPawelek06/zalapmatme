@@ -95,6 +95,7 @@ const lessons: Record<string, KidContent> = {
       block('Dwie wskazówki', 'Krótka wskazówka pokazuje godzinę. Długa pokazuje minuty. Gdy długa stoi na [12|tarcza], jest równa godzina.', face(3), face(8)),
       block('Wpół do', 'Gdy długa wskazówka stoi na [6|tarcza], minęło pół godziny. Krótka jest wtedy w połowie drogi między dwiema liczbami. O 7:30 siódma już była, a do ósmej brakuje pół godziny. Dlatego mówisz: wpół do ósmej.', face(7, 30)),
       block('Kwadrans', 'Kwadrans to 15 minut, czyli czwarta część godziny. Gdy długa wskazówka stoi na [3|tarcza], jest kwadrans po. Gdy stoi na [9|tarcza], do pełnej godziny brakuje kwadransa, więc mówisz: za kwadrans.', face(4, 15), face(4, 45)),
+      block('Co do minuty', 'Między liczbami są małe kreski. Jedna kreska to 1 minuta, a od liczby do liczby jest 5 minut. O 2:12 długa wskazówka minęła [2|tarcza], czyli 10 minut, i stoi 2 kreski dalej. 10 + 2 = 12.', face(2, 12)),
     ],
     careful: 'Wpół do ósmej to 7:30, a nie 8:30. Zapytaj siebie: „Czy ósma już była?”. Jeśli nie, na zegarze jest jeszcze siódma.',
   },

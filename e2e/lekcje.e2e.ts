@@ -3,7 +3,6 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { topics } from '../src/data/topics';
 import { generateInputTask } from '../src/generators';
-import { generatePictureTask } from '../src/generators/zerowka';
 import { fieldParts, type InputField, type InputTask } from '../src/generators/input-task';
 import { richText } from '../src/lib/fraction-pictures';
 import { collectErrors, openExercises } from './helpers';
@@ -197,50 +196,6 @@ for (const lesson of lessons) {
         await act(page, await expectFreshTask(page, levels[level]!), 'wszystko źle');
       });
     }
-  });
-}
-
-// Lekcje z poziomami o różnych rodzajach zadań (lekcja 8 działu Kalendarz i czas): wybór na poziomach 1 i 2, wpisywanie na 3.
-for (const lesson of lessons.filter(({ mixedLevels }) => mixedLevels)) {
-  test(`${lesson.name}: poziomy z wyborem i z wpisywaniem, błąd i dobra odpowiedź na każdym`, async ({ page }) => {
-    const errors = collectErrors(page);
-    await useKnownSeeds(page);
-    await openExercises(page, lesson.path);
-    for (const [index, { type, kind }] of lesson.mixedLevels!.entries()) {
-      await exercise(page).locator('.levels button').nth(index).click();
-      for (let round = 0; round < 8; round++) {
-        const seed = await lastSeed(page);
-        if (kind === 'picture') {
-          const task = generatePictureTask(type, seed), view = exercise(page).locator('.picture-task');
-          await expect(view.locator('.q'), `${type} ziarno ${seed}`).toHaveText(task.prompt);
-          await expect(view.locator('[data-option]')).toHaveCount(task.options.length);
-          await expect(exercise(page).locator('.field input')).toHaveCount(0);
-          await view.locator(`[data-option="${task.options.find(({ id }) => !task.answers.includes(id))!.id}"]`).click();
-          await expect(view.locator('.verdict')).toContainText('Spróbuj jeszcze raz');
-          await view.locator(`[data-option="${task.answers[0]}"]`).click();
-          await expect(view.locator('.verdict')).toContainText('Dobrze!');
-          await view.getByRole('button', { name: 'Następne zadanie', exact: true }).click();
-        } else {
-          const task = await expectFreshTask(page, type);
-          await act(page, task, 'wszystko źle');
-          await fill(exercise(page).locator('.field').nth(0), task.fields[0]!, [rightValues(task.fields[0]!)[0]!]);
-          await act(page, task, 'wszystko dobrze');
-          await button(page, 'Następne zadanie').click();
-        }
-        expect(errors, `${type} ziarno ${seed}`).toEqual([]);
-      }
-    }
-  });
-
-  test(`${lesson.name}: poziom 3 uznaje zapis 12- i 24-godzinny`, async ({ page }) => {
-    await useKnownSeeds(page);
-    await openExercises(page, lesson.path);
-    await exercise(page).locator('.levels button').nth(2).click();
-    const task = generateInputTask(lesson.mixedLevels![2].type, await lastSeed(page)), hour = Number(task.fields[0]!.answer);
-    await exercise(page).locator('input').nth(0).fill(String(hour === 12 ? 0 : hour + 12));
-    await exercise(page).locator('input').nth(1).fill(String(task.fields[1]!.answer));
-    await button(page, 'Sprawdź').click();
-    await expect(exercise(page).locator('.verdict')).toContainText('Dobrze!');
   });
 }
 

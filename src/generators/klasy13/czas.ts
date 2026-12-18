@@ -15,7 +15,7 @@ const numbers = (count: number, word: [string, string, string]) => `${count} ${p
 const inMinutes = (n: number) => minutesWord(n).replace('minuta', 'minutę');
 const inHours = (n: number) => hoursWord(n).replace('godzina', 'godzinę');
 
-// ---- 8 (poziom 3) i 9. Godziny i minuty ----
+// ---- 9. Godziny i minuty ----
 const capital = (words: string) => `${words[0]!.toUpperCase()}${words.slice(1)}`;
 /** Pola „godzina : minuty”. Godzina po południu i wieczorem to zapis 13–21; zapis z tarczy (3:20) dostaje własny komunikat. */
 function timeAnswer(time: number, part: Part | undefined, hourStepIndex: number, minuteStepIndex: number): Pick<Draft, 'layout' | 'fields'> {
@@ -64,10 +64,11 @@ const readClock = (minute: (random: RandomSource) => number, hint: (time: number
     hourStep(time), ...(part.add ? [{ label: 'Dodaj 12 do godziny', text: `Jest ${part.phrase}, a po dwunastej w południe liczysz dalej: 13, 14, 15. ${hour - 12} + 12 = ${hour}.` }] : []), minuteStep(time),
   ], hint: part.add ? `${PLUS_TWELVE} ${hint(time)}` : hint(time) };
 };
-const fives = readClock((random) => random.int(0, 11) * 5, fivesHint);
+// Pełne godziny w ok. 1/4 zadań, reszta co 5 minut.
+const fives = readClock((random) => random.int(0, 3) === 0 ? 0 : random.int(1, 11) * 5, fivesHint);
 const anyMinute = readClock((random) => random.int(0, 59), anyMinuteHint);
 
-/** Godzina słowami („pięć po ósmej”, „za dziesięć czwarta”) i jej zapis. Kroki rozwiązania wspólne dla lekcji 8 i 9. */
+/** Godzina słowami („pięć po ósmej”, „za dziesięć czwarta”) i jej zapis. */
 function wordSteps(time: number): InputStep[] {
   const minute = minuteOf(time), hour = dialHour(time), next = hour % 12 + 1, before = minute >= 30, missing = 60 - minute;
   if (minute === 0) return [{ label: 'Znajdź godzinę', text: `${capital(hourName(hour))} to godzina ${hour}.` }, { label: 'Zapisz minuty', text: 'Jest równa godzina, więc minut jest 0. Piszesz 00.' }];
@@ -84,12 +85,6 @@ const fromWordsWithPart: Level = (random) => {
     ...wordSteps(time),
     ...(part.add ? [{ label: 'Dodaj 12 do godziny', text: `Jest ${part.phrase}, a po dwunastej w południe liczysz dalej: 13, 14, 15. ${hour - 12} + 12 = ${hour}.` }] : []),
   ], hint: part.add ? `${PLUS_TWELVE} ${wordsHint(time)}` : wordsHint(time) };
-};
-/** Lekcja 8, poziom 3: sam tekst bez pory dnia. Uznajemy zapis 12- i 24-godzinny (10:05 i 22:05; 12:05 i 0:05). */
-const fromWordsNoPart: Level = (random) => {
-  const time = at(random.int(1, 12), pick(random, WORD_MINUTES)), hour = dialHour(time);
-  return { prompt: `Jest ${spoken(time)}. Zapisz tę godzinę cyframi.`, layout: 'division', fields: [{ kind: 'num', label: 'godzina', answer: hour, step: 0, alsoRight: [hour === 12 ? 0 : hour + 12] }, num('minuty', minuteOf(time), 1)], steps: wordSteps(time),
-    hint: wordsHint(time) };
 };
 
 // ---- 10. Upływ czasu ----
@@ -179,9 +174,6 @@ const compareTimes: Level = (random) => {
   return { prompt: `Wstaw znak: ${name} □ ${right} min`, fields: [{ kind: 'choice', label: 'znak', options: ['<', '=', '>'], answer: sign, step: 1 }], steps: [{ label: 'Zamień na minuty', text: `${name} to ${hours * 60}${minutes ? ` + ${minutes} = ${left}` : ''} min.` }, { label: 'Porównaj', text: `${left} ${sign} ${right}` }], hint: 'Porównujesz dopiero wtedy, gdy po obu stronach są te same jednostki.' };
 };
 
-/** Lekcja 8, poziom 3 (wpisywanie godziny z tekstu) mieszka tu, bo poziomy 1 i 2 tej lekcji to wybór odpowiedzi (zegar.ts). */
-const handsText: [string, InputGenerator] = ['klasy13-czas-l8-3', level('klasy13-czas-l8-3', fromWordsNoPart)];
-
-export const timeLessons: Record<string, InputGenerator> = Object.fromEntries([handsText, ...(
+export const timeLessons: Record<string, InputGenerator> = Object.fromEntries((
   [[9, [fives, fromWordsWithPart, anyMinute]], [10, [fullHours, insideHour, oneOf(storyEnd, storyLength, storyStart)]], [11, [fact, toSmaller, oneOf(toBigger, compareTimes)]]] as [number, Level[]][]
-).flatMap(([lesson, levels]) => levels.map((make, index) => { const type = `klasy13-czas-l${lesson}-${index + 1}`; return [type, level(type, make)]; }))]);
+).flatMap(([lesson, levels]) => levels.map((make, index) => { const type = `klasy13-czas-l${lesson}-${index + 1}`; return [type, level(type, make)]; })));
