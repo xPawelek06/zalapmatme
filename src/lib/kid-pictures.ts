@@ -95,8 +95,8 @@ export function put(id: string, x: number, y: number, size: number, options: Put
   return `<g data-item="${id}"${options.crossed ? ' data-crossed="1"' : ''}${options.flip ? ' data-flip="1"' : ''}${options.faded ? ' opacity="0.45"' : ''}${options.extra ?? ''} transform="translate(${x} ${y}) scale(${scale})">${art}${cross}</g>`;
 }
 
-export const text = (value: string | number, x: number, y: number, size: number, options: { color?: string; weight?: number; family?: string } = {}) =>
-  `<text x="${x}" y="${y}" font-size="${size}" font-weight="${options.weight ?? 700}" text-anchor="middle" dominant-baseline="central" fill="${options.color ?? INK}" font-family="${options.family ?? 'var(--font-heading)'}">${value}</text>`;
+export const text = (value: string | number, x: number, y: number, size: number, options: { color?: string; weight?: number; family?: string; extra?: string } = {}) =>
+  `<text x="${x}" y="${y}" font-size="${size}" font-weight="${options.weight ?? 700}" text-anchor="middle" dominant-baseline="central" fill="${options.color ?? INK}" font-family="${options.family ?? 'var(--font-heading)'}"${options.extra ?? ''}>${value}</text>`;
 
 /** Jedna rzecz jako osobny obrazek (np. przycisk odpowiedzi). */
 export const single = (id: string, size = 84, label = itemById(id)?.one ?? id, options: PutOptions = {}) => svg(size, size, put(id, 0, 0, size, options), label);

@@ -5,6 +5,10 @@ import { INK, svg, text } from './kid-pictures';
 
 const DAY = 1440, HALF_DAY = 720;
 export const HOUR_COLOR = '#C2410C', MINUTE_COLOR = '#6D28D9';
+/** Szary dla „wskazówek ucznia” pod poprawnymi: wyraźny, ale inny niż pomarańczowy i fioletowy. */
+export const GHOST_COLOR = '#8C93A3';
+/** Liczby 1–12 na tarczy: ciemniejsze i mocniejsze, a w tekście lekcji (znacznik [4|tarcza]) wyglądają tak samo (kids.css). */
+export const DIAL_COLOR = '#0B1220';
 
 export const at = (hour: number, minute = 0): number => hour * 60 + minute;
 export const wrapDay = (time: number): number => ((time % DAY) + DAY) % DAY;
@@ -21,20 +25,26 @@ export const dial = (time: number): string => `${dialHour(time)}:${pad(minuteOf(
 export const hourAngle = (time: number): number => (wrapDay(time) % HALF_DAY) / 2;
 export const minuteAngle = (time: number): number => minuteOf(time) * 6;
 
-export interface FaceOptions { size?: number; hands?: 'both' | 'hour' | 'minute' | 'none'; minutes?: boolean; label?: string }
+export interface FaceOptions { size?: number; hands?: 'both' | 'hour' | 'minute' | 'none'; minutes?: boolean; label?: string;
+  /** godzina ustawiona przez ucznia: szare wskazówki pod poprawnymi (data-ghost, nie data-hand, żeby testy czytały tylko poprawne) */
+  ghost?: number }
 
 /** Wnętrze zegara w polu 200 × 200, używane też przez ruchomy zegar. */
-export function faceBody(time: number, { hands = 'both', minutes = false }: FaceOptions = {}): string {
+export function faceBody(time: number, { hands = 'both', minutes = false, ghost }: FaceOptions = {}): string {
   const tick = (i: number) => `<path d="M100 ${i % 5 ? 13 : 12}V${i % 5 ? 17 : 21}" stroke="${INK}" stroke-width="${i % 5 ? 1.2 : 3}" transform="rotate(${i * 6} 100 100)"/>`;
   const spot = (i: number, radius: number) => { const angle = i * Math.PI / 6; return [100 + radius * Math.sin(angle), 100 - radius * Math.cos(angle)].map((v) => Math.round(v * 10) / 10) as [number, number]; };
   // Długa wskazówka kończy się tuż przed liczbą, żeby jej nie zasłaniać.
   const hand = (name: 'hour' | 'minute', angle: number, length: number, width: number, color: string) =>
     `<path data-hand="${name}" data-angle="${angle}" d="M100 112V${100 - length}" stroke="${color}" stroke-width="${width}" stroke-linecap="round" transform="rotate(${angle} 100 100)"/>`;
+  // Szare wskazówki są węższe, więc poprawna, która leży dokładnie na nich, zasłania je całkiem.
+  const shadow = (name: 'hour' | 'minute', angle: number, length: number, width: number) =>
+    `<path data-ghost="${name}" data-angle="${angle}" d="M100 112V${100 - length}" stroke="${GHOST_COLOR}" stroke-width="${width}" stroke-linecap="round" transform="rotate(${angle} 100 100)"/>`;
   return [
     `<circle cx="100" cy="100" r="92" fill="#fff" stroke="${INK}" stroke-width="5"/>`,
     Array.from({ length: 60 }, (_, i) => tick(i)).join(''),
-    Array.from({ length: 12 }, (_, i) => text(i + 1, ...spot(i + 1, 66), 18)).join(''),
+    Array.from({ length: 12 }, (_, i) => text(i + 1, ...spot(i + 1, 66), 21, { color: DIAL_COLOR, extra: ` data-dial="${i + 1}" stroke="${DIAL_COLOR}" stroke-width="0.5"` })).join(''),
     minutes ? Array.from({ length: 12 }, (_, i) => text((i + 1) * 5 % 60, ...spot(i + 1, 110), 12, { color: MINUTE_COLOR })).join('') : '',
+    ghost === undefined ? '' : shadow('hour', hourAngle(ghost), 32, 7) + shadow('minute', minuteAngle(ghost), 53, 3.5),
     hands === 'both' || hands === 'hour' ? hand('hour', hourAngle(time), 32, 9, HOUR_COLOR) : '',
     hands === 'both' || hands === 'minute' ? hand('minute', minuteAngle(time), 53, 5, MINUTE_COLOR) : '',
     `<circle cx="100" cy="100" r="6" fill="${INK}"/>`,
@@ -110,4 +120,12 @@ export const hoursWord = (n: number): string => `${n} ${plural(n, 'godzina', 'go
 export function lasting(minutes: number): string {
   const h = Math.floor(minutes / 60), m = minutes % 60;
   return [h && `${h} ${plural(h, 'godzinę', 'godziny', 'godzin')}`, m && `${m} ${plural(m, 'minutę', 'minuty', 'minut')}`].filter(Boolean).join(' i ');
+}
+
+/** Napis pod ruchomym zegarem. Równo 12:00 to południe, równo 0:00 to północ. */
+export function dayPart(time: number): string {
+  const hour = hourOf(time);
+  if (wrapDay(time) === at(12)) return 'południe';
+  if (wrapDay(time) === 0) return 'północ';
+  return hour < 5 || hour >= 22 ? 'noc' : hour < 12 ? 'przed południem' : hour < 18 ? 'po południu' : 'wieczór';
 }
