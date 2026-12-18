@@ -31,7 +31,7 @@ const lessons: Record<string, KidContent> = {
       block('Przedwczoraj i pojutrze', 'Wczoraj to 1 dzień temu, a przedwczoraj to 2 dni temu. Jutro to za 1 dzień, a pojutrze to za 2 dni. Jeśli dzisiaj jest [środa|fiolet], to przedwczoraj był [poniedziałek|zielony], a pojutrze będzie [piątek|niebieski].', fig(boxes(['pon.', 'wt.', 'środa', 'czw.', 'pt.'], { width: 66, size: 17, tones: { 0: 'zielony', 2: 'fiolet', 4: 'niebieski' } }))),
       block('Za 10 dni', 'Co 7 dni wypada ten sam dzień tygodnia. Dzisiaj jest [wtorek|fiolet] i pytasz, co będzie za 10 dni. Liczba 10 to 7 i jeszcze 3. Po 7 dniach znowu jest [wtorek|fiolet]. Licz jeszcze 3 dni: środa, czwartek, [piątek|zielony]. Za 10 dni będzie [piątek|zielony].', fig(week({ today: 1, answer: 4 }))),
     ],
-    play: 'Pytajcie się na zmianę: „Za ile dni jest sobota?”, „Jaki dzień będzie za tydzień i dwa dni?”. Sprawdzajcie w kalendarzu na ścianie.',
+    game: 'jaki-dzien',
     careful: 'Przy liczeniu „za 3 dni” nie licz dzisiaj. Pierwszy dzień to jutro.',
   },
   'miesiace': {

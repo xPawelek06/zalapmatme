@@ -16,7 +16,7 @@ export interface KidContent { blocks: KidBlock[];
   /** zabawa bez ekranu (dla dorosłego); pomijana, gdy jest game */
   play?: string; careful?: string;
   /** zabawa na ekranie dla ucznia, który uczy się sam (klasy 1–3) */
-  game?: 'plan-dnia';
+  game?: 'plan-dnia' | 'jaki-dzien';
   /** ruchomy zegar pod wyjaśnieniem (klasy 1–3) */
   clock?: true }
 
