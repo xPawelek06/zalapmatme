@@ -11,7 +11,9 @@ import { measured, shifted, sortTable, twoRows } from '../generators/zerowka/por
 import { repeat } from '../generators/zerowka/picture-task';
 
 interface Figure { svg: string; caption?: string }
-export interface KidBlock { title: string; text: string; pics: Figure[] }
+export interface KidBlock { title: string; text: string; pics: Figure[];
+  /** grid: obrazki w równych rzędach po 3 (na telefonie po 2) */
+  layout?: 'grid' }
 export interface KidContent { blocks: KidBlock[];
   /** zabawa bez ekranu (dla dorosłego); pomijana, gdy jest game */
   play?: string; careful?: string;

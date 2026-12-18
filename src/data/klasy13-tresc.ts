@@ -12,12 +12,13 @@ import type { KidBlock, KidContent } from './zerowka-tresc';
 type Figure = KidBlock['pics'][number];
 const fig = (svg: string, caption?: string): Figure => ({ svg, caption });
 const block = (title: string, text: string, ...pics: Figure[]): KidBlock => ({ title, text, pics });
+const gridBlock = (title: string, text: string, ...pics: Figure[]): KidBlock => ({ title, text, pics, layout: 'grid' });
 const face = (hour: number, minute = 0) => fig(clock(at(hour, minute), { size: 190, minutes: true }), `${hour}:${String(minute).padStart(2, '0')}, ${spoken(at(hour, minute))}`);
 
 const lessons: Record<string, KidContent> = {
   'pory-dnia': {
     blocks: [
-      block('Dzień po kolei', 'Rano wstajesz. Przed południem jesteś w szkole. W południe, o 12:00, jest środek dnia. Po południu wracasz ze szkoły. Wieczorem jesz kolację. W nocy śpisz. Pod obrazkami są godziny każdej pory dnia.', ...DAY_PARTS.map(({ name, from, to }) => fig(photo(name), name === 'południe' ? 'południe, 12:00' : `${name}, ${from}–${to}`))),
+      gridBlock('Dzień po kolei', 'Rano wstajesz. Przed południem jesteś w szkole. W południe, o 12:00, jest środek dnia. Po południu wracasz ze szkoły. Wieczorem jesz kolację. W nocy śpisz. Pod obrazkami są godziny każdej pory dnia.', ...DAY_PARTS.map(({ name, from, to }) => fig(photo(name), name === 'południe' ? 'południe\n12:00' : `${name}\n${from}–${to}`))),
       block('Doba', 'Doba to cały dzień i cała noc razem. Ma 24 godziny. Nowa doba zaczyna się o północy, czyli w środku nocy. Wtedy zegar elektroniczny pokazuje 0:00.', fig(display(at(0)), 'północ'), fig(display(at(12)), 'południe')),
       block('Co jest wcześniej?', 'Najpierw porównaj godziny. Trening o 9:45 jest wcześniej niż basen o 10:15, bo 9 to mniej niż 10.', fig(display(at(9, 45)), 'trening, wcześniej'), fig(display(at(10, 15)), 'basen, później')),
       block('Ta sama godzina', 'Gdy godziny są takie same, porównaj minuty. Obiad o 13:20 i spacer o 13:45 są w tej samej godzinie, 13. Minut 20 jest mniej niż 45, więc obiad jest wcześniej.', fig(display(at(13, 20)), 'obiad, wcześniej'), fig(display(at(13, 45)), 'spacer, później')),

@@ -19,10 +19,10 @@ if (!content) throw new Error(`Brak treści lekcji ${Astro.props.id}`);
 {younger && <p class="adult"><b>Dla dorosłego:</b> przeczytaj dziecku wyjaśnienie i polecenia zadań na głos. Dziecko pokazuje palcem i klika, niczego nie wpisuje.</p>}
 <section id="wyjasnienie">
   <h2>Wyjaśnienie</h2>
-  {content.blocks.map(({ title, text, pics }) => <div class="card block">
+  {content.blocks.map(({ title, text, pics, layout }) => <div class="card block">
     <h3>{title}</h3>
     <p>{colorParts(text).map(({ text: part, tone }) => tone ? <span class={`tone tone-${tone}`}>{part}</span> : part.replace(/ ([+−=]) /g, '\u00a0$1\u00a0'))}</p>
-    <div class="pics">{pics.map(({ svg, caption }) => <figure><Fragment set:html={svg} />{caption && <figcaption>{caption}</figcaption>}</figure>)}</div>
+    <div class:list={['pics', layout]}>{pics.map(({ svg, caption }) => <figure><Fragment set:html={svg} />{caption && <figcaption>{caption}</figcaption>}</figure>)}</div>
   </div>)}
   {content.careful && <Uwaga kind="uwazaj"><p>{content.careful}</p></Uwaga>}
 </section>
