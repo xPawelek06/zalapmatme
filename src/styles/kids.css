@@ -39,6 +39,21 @@
 .kid-lesson .tone-fiolet { color: var(--color-accent); }
 .kid-lesson .tone-zielony { color: var(--color-mark-2); }
 .kid-lesson .tone-niebieski { color: var(--color-mark-3); }
+/* liczba z tarczy zegara w tekście: taki sam krój, kolor i grubość jak liczby na rysunku zegara (clock.ts, DIAL_COLOR) */
+.kid-lesson .tone-tarcza { color: #0B1220; font-family: var(--font-heading); font-size: 1.05em; -webkit-text-stroke: 0.5px #0B1220; }
+
+/* zegar w wyjaśnieniu można powiększyć */
+.kid-lesson figure.zoomable { cursor: zoom-in; border-radius: 12px; }
+.kid-lesson figure.zoomable:hover { background: var(--color-accent-soft); }
+.kid-lesson figure.zoomable:focus-visible { outline: 3px solid var(--color-accent); outline-offset: 4px; }
+.zoom-hint { display: inline-flex; align-items: center; gap: 4px; margin-top: 4px; color: var(--color-accent); font-size: 15px; font-weight: 700; }
+.zoom-dialog { width: min(94vw, 640px); max-height: 96vh; padding: 0; border: 3px solid var(--color-ink); border-radius: 16px; background: #fff; color: var(--color-ink); }
+.zoom-dialog::backdrop { background: rgb(31 36 48 / 0.65); }
+.zoom-body { display: grid; justify-items: center; gap: 8px; padding: 14px; }
+.zoom-body p { margin: 0; font-size: 18px; }
+.zoom-clock svg { display: block; width: min(86vw, 70vh, 560px); height: auto; }
+.zoom-close { justify-self: end; min-height: 44px; padding: 8px 16px; border: 2px solid var(--color-accent); border-radius: 8px; background: var(--color-accent); color: var(--color-accent-ink); font: 700 16px var(--font-body); cursor: pointer; }
+.zoom-close:focus-visible { outline: 3px solid var(--color-accent); outline-offset: 2px; }
 
 /* ruchomy zegar (klasy 1–3) */
 .clock-play { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 20px 36px; }
@@ -51,9 +66,13 @@
 .clock-play button { min-height: 44px; padding: 8px 12px; border: 2px solid var(--color-grid); border-radius: 8px; background: #fff; color: var(--color-ink); font: 700 16px var(--font-body); cursor: pointer; }
 .clock-play button:focus-visible { outline: 3px solid var(--color-accent); outline-offset: 2px; }
 .clock-play .mark.again { background: var(--color-accent); }
-.clock-answer { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 10px; padding: 12px 14px; border-radius: 12px; background: var(--color-accent-soft); }
-.clock-answer-face svg { width: 150px; height: auto; }
-.clock-answer p { flex: 1 1 200px; margin: 0; font-size: 18px; }
+.clock-answer { flex: 1 1 100%; padding: 12px 14px; border-radius: 12px; background: var(--color-accent-soft); }
+.clock-answer p { margin: 0 0 8px; font-size: 18px; }
+.clock-answer p:last-child { margin: 0; }
+.clock-legend { display: flex; align-items: center; gap: 8px; font-weight: 700; }
+.clock-legend .swatch { flex: none; width: 28px; height: 6px; border-radius: 3px; background: #8C93A3; }
+.clock-play > svg.locked { cursor: default; }
+.clock-play button:disabled { opacity: 0.45; cursor: default; }
 .clock-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
 .clock-actions .primary { border-color: var(--color-accent); background: var(--color-accent); color: var(--color-accent-ink); }
 .clock-actions .secondary { border-color: var(--color-accent); color: var(--color-accent); }

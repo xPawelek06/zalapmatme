@@ -43,12 +43,12 @@ describe('kolory dni w lekcji „Dni tygodnia”', () => {
   it('słowo w tekście ma ten sam kolor co pole dnia na rysunku', () => {
     let checked = 0;
     for (const { text, pics } of content.blocks) {
-      for (const { text: word, tone } of colorParts(text).filter((part) => part.tone)) {
+      for (const { text: word, tone } of colorParts(text).filter((part) => part.tone && part.tone !== 'tarcza')) {
         const svg = pics.map(({ svg }) => svg).join('');
         // pole dnia: data-cell (skróty „pon.”) albo data-day (pełna nazwa), potem pierwsza ramka
         const cell = [...svg.matchAll(/data-(?:cell|day)="([^"]+)"[^>]*?(?:>[^<]*<rect [^>]*)?stroke="(#[0-9A-F]{6})"/g)].find(([, label]) => matches(word, label!));
         expect(cell, `brak pola dla „${word}”`).toBeDefined();
-        expect(cell![2], word).toBe(TONES[tone!].fg);
+        expect(cell![2], word).toBe(TONES[tone as keyof typeof TONES].fg);
         checked++;
       }
     }

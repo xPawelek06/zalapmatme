@@ -14,17 +14,23 @@ interface Props { id: string }
 const younger = Astro.props.id in kidContent;
 const content = { ...kidContent, ...timeContent, ...k13Content }[Astro.props.id];
 if (!content) throw new Error(`Brak treści lekcji ${Astro.props.id}`);
+const spaced = (text: string) => text.replace(/ ([+−=]) /g, '\u00a0$1\u00a0');
+/** Zegary ze wskazówkami w wyjaśnieniach działu „Kalendarz i czas” można powiększyć (okno <dialog>, skrypt na dole). */
+const zoomable = (svg: string) => Astro.props.id.startsWith('kalendarz-i-czas/') && svg.includes('data-hand');
+const anyZoom = content.blocks.some(({ pics }) => pics.some(({ svg }) => zoomable(svg)));
 ---
-<nav class="anchors" aria-label="Sekcje lekcji"><a href="#wyjasnienie">Wyjaśnienie</a>{content.clock && <a href="#zegar">Ruchomy zegar</a>}{(content.game || content.play) && <a href="#zabawa">{content.game ? 'Zabawa' : 'Zabawa bez ekranu'}</a>}<a href="#cwiczenia">Ćwiczenia</a></nav>
+<nav class="anchors" aria-label="Sekcje lekcji"><a href="#wyjasnienie">Wyjaśnienie</a>{content.clock && <a href="#zegar">Ruchomy zegar</a>}{(content.game || content.play) && <a href="#zabawa">{content.game === 'ktora-godzina' ? 'Zabawa: która godzina będzie?' : content.game ? 'Zabawa' : 'Zabawa bez ekranu'}</a>}<a href="#cwiczenia">Ćwiczenia</a></nav>
 {younger && <p class="adult"><b>Dla dorosłego:</b> przeczytaj dziecku wyjaśnienie i polecenia zadań na głos. Dziecko pokazuje palcem i klika, niczego nie wpisuje.</p>}
 <section id="wyjasnienie">
   <h2>Wyjaśnienie</h2>
   {content.blocks.map(({ title, text, pics, layout }) => <div class="card block">
     <h3>{title}</h3>
-    <p>{colorParts(text).map(({ text: part, tone }) => tone ? <span class={`tone tone-${tone}`}>{part}</span> : part.replace(/ ([+−=]) /g, '\u00a0$1\u00a0'))}</p>
-    <div class:list={['pics', layout]}>{pics.map(({ svg, caption }) => <figure><Fragment set:html={svg} />{caption && <figcaption>{caption}</figcaption>}</figure>)}</div>
+    <p>{colorParts(text).map(({ text: part, tone }) => tone ? <span class={`tone tone-${tone}`}>{part}</span> : spaced(part))}</p>
+    <div class:list={['pics', layout]}>{pics.map(({ svg, caption }) => zoomable(svg)
+      ? <figure class="zoomable" tabindex="0" role="button" aria-label="Powiększ zegar" data-zoom><Fragment set:html={svg} />{caption && <figcaption>{caption}</figcaption>}<span class="zoom-hint"><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="5.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12.5 12.5L18 18M8 5.5v5M5.5 8h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Kliknij, żeby powiększyć</span></figure>
+      : <figure><Fragment set:html={svg} />{caption && <figcaption>{caption}</figcaption>}</figure>)}</div>
   </div>)}
-  {content.careful && <Uwaga kind="uwazaj"><p>{content.careful}</p></Uwaga>}
+  {content.careful && <Uwaga kind="uwazaj"><p>{colorParts(content.careful).map(({ text: part, tone }) => tone ? <span class={`tone tone-${tone}`}>{part}</span> : part)}</p></Uwaga>}
 </section>
 {content.clock && <section id="zegar">
   <h2>Ruchomy zegar</h2>
@@ -32,5 +38,35 @@ if (!content) throw new Error(`Brak treści lekcji ${Astro.props.id}`);
   <ClockPlay client:visible />
 </section>}
 {(content.game || content.play) && <section id="zabawa">
-  {content.game === 'plan-dnia' ? <><h2>Zabawa: ułóż plan dnia</h2><PlanDay client:visible /></> : content.game === 'jaki-dzien' ? <><h2>Zabawa: jaki to będzie dzień?</h2><DayGame client:visible /></> : <><h2>Zabawa bez ekranu</h2><p>{content.play}</p></>}
+  {content.game === 'plan-dnia' ? <><h2>Zabawa: ułóż plan dnia</h2><PlanDay client:visible /></> : content.game === 'jaki-dzien' ? <><h2>Zabawa: jaki to będzie dzień?</h2><DayGame client:visible /></> : content.game === 'ktora-godzina' ? <><h2>Zabawa: która godzina będzie?</h2><p>Zegar stoi na godzinie z polecenia. Ustaw wskazówki na godzinę, która będzie po tym czasie, i kliknij „Sprawdź”.</p><ClockPlay client:visible game="later" /></> : <><h2>Zabawa bez ekranu</h2><p>{content.play}</p></>}
 </section>}
+
+{anyZoom && <dialog id="clock-zoom" class="zoom-dialog" aria-label="Powiększony zegar">
+  <div class="zoom-body"><button type="button" class="zoom-close" data-close>Zamknij</button><div class="zoom-clock"></div><p>Policz małe kreski: jedna kreska to 1 minuta.</p></div>
+</dialog>}
+<script>
+  // Powiększanie zegara: kliknięcie albo Enter otwiera okno z dużą kopią rysunku; Escape, przycisk i kliknięcie obok zamykają je.
+  // Natywny <dialog> sam oddaje fokus przyciskowi, który go otworzył.
+  const dialog = document.querySelector<HTMLDialogElement>('#clock-zoom');
+  if (dialog) {
+    const holder = dialog.querySelector('.zoom-clock')!;
+    let opener: HTMLElement | null = null;
+    const open = (figure: HTMLElement) => {
+      const svg = figure.querySelector('svg.kid-picture');
+      if (!svg) return;
+      opener = figure;
+      holder.innerHTML = svg.outerHTML;
+      const big = holder.querySelector('svg')!;
+      big.removeAttribute('width'); big.removeAttribute('height');
+      dialog.showModal();
+    };
+    for (const figure of document.querySelectorAll<HTMLElement>('figure[data-zoom]')) {
+      figure.addEventListener('click', () => open(figure));
+      figure.addEventListener('keydown', (event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); open(figure); } });
+    }
+    dialog.querySelector('[data-close]')!.addEventListener('click', () => dialog.close());
+    // Kliknięcie poza zawartością (na tło okna) zamyka.
+    dialog.addEventListener('click', (event) => { if (event.target === dialog) dialog.close(); });
+    dialog.addEventListener('close', () => { opener?.focus(); holder.innerHTML = ''; });
+  }
+</script>

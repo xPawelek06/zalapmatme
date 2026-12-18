@@ -92,31 +92,29 @@ const lessons: Record<string, KidContent> = {
   'zegar-wskazowkowy': {
     clock: true,
     blocks: [
-      block('Dwie wskazówki', 'Krótka wskazówka pokazuje godzinę. Długa pokazuje minuty. Gdy długa stoi na 12, jest równa godzina.', face(3), face(8)),
-      block('Wpół do', 'Gdy długa wskazówka stoi na 6, minęło pół godziny. Krótka jest wtedy w połowie drogi między dwiema liczbami. O 7:30 siódma już była, a do ósmej brakuje pół godziny. Dlatego mówisz: wpół do ósmej.', face(7, 30)),
-      block('Kwadrans', 'Kwadrans to 15 minut, czyli czwarta część godziny. Gdy długa wskazówka stoi na 3, jest kwadrans po. Gdy stoi na 9, do pełnej godziny brakuje kwadransa, więc mówisz: za kwadrans.', face(4, 15), face(4, 45)),
+      block('Dwie wskazówki', 'Krótka wskazówka pokazuje godzinę. Długa pokazuje minuty. Gdy długa stoi na [12|tarcza], jest równa godzina.', face(3), face(8)),
+      block('Wpół do', 'Gdy długa wskazówka stoi na [6|tarcza], minęło pół godziny. Krótka jest wtedy w połowie drogi między dwiema liczbami. O 7:30 siódma już była, a do ósmej brakuje pół godziny. Dlatego mówisz: wpół do ósmej.', face(7, 30)),
+      block('Kwadrans', 'Kwadrans to 15 minut, czyli czwarta część godziny. Gdy długa wskazówka stoi na [3|tarcza], jest kwadrans po. Gdy stoi na [9|tarcza], do pełnej godziny brakuje kwadransa, więc mówisz: za kwadrans.', face(4, 15), face(4, 45)),
     ],
     careful: 'Wpół do ósmej to 7:30, a nie 8:30. Zapytaj siebie: „Czy ósma już była?”. Jeśli nie, na zegarze jest jeszcze siódma.',
   },
   'godziny-i-minuty': {
     clock: true,
     blocks: [
-      block('Minuty licz piątkami', 'Od jednej liczby do następnej długa wskazówka idzie 5 minut. Gdy stoi na 1, minęło 5 minut. Na 2 to 10 minut, na 3 to 15 minut i tak dalej. Fioletowe liczby dookoła zegara to minuty.', face(10, 20)),
-      block('Małe kreski', 'Jedna mała kreska to 1 minuta. Tutaj długa wskazówka minęła 4, czyli 20 minut, i stoi o 3 kreski dalej od 4. 20 + 3 = 23, więc jest 10:23.', face(10, 23)),
-      block('Najpierw krótka wskazówka', 'Krótka wskazówka powoli przesuwa się do następnej liczby. Godzina to liczba, którą już minęła. O 7:50 krótka jest blisko 8, ale ósmej jeszcze nie ma.', face(7, 50)),
+      block('Minuty licz piątkami', 'Od jednej liczby do następnej długa wskazówka idzie 5 minut. Gdy stoi na [1|tarcza], minęło 5 minut. Na [2|tarcza] to 10 minut, na [3|tarcza] to 15 minut i tak dalej. Fioletowe liczby dookoła zegara to minuty.', face(10, 20)),
+      block('Małe kreski', 'Jedna mała kreska to 1 minuta. Tutaj długa wskazówka minęła [4|tarcza], czyli 20 minut, i stoi o 3 kreski dalej od [4|tarcza]. 20 + 3 = 23, więc jest 10:23.', face(10, 23)),
+      block('Najpierw krótka wskazówka', 'Krótka wskazówka powoli przesuwa się do następnej liczby. Godzina to liczba, którą już minęła. O 7:50 krótka jest blisko [8|tarcza], ale ósmej jeszcze nie ma.', face(7, 50)),
       block('Po południu dodaj 12', 'Zegar wskazówkowy wygląda tak samo rano i po południu. Gdy jest po południu, do godziny dodaj 12. 3:20 po południu to 15:20, bo 3 + 12 = 15.', fig(clock(at(3, 20), { size: 190, minutes: true })), fig(display(at(15, 20)), 'po południu')),
     ],
-    play: 'Kilka razy dziennie pytaj: „Która jest godzina?”. Dziecko czyta ją z zegara ze wskazówkami, a potem sprawdza na telefonie.',
-    careful: 'Nie myl wskazówek, bo 3:00 przeczytasz jako 12:15. Zawsze zaczynaj od krótkiej wskazówki.',
+    careful: 'Zacznij od krótkiej wskazówki, bo to ona pokazuje godzinę. O 3:00 krótka stoi na [3|tarcza], a długa na [12|tarcza]. Gdy je pomylisz, przeczytasz 12:15.',
   },
   'uplyw-czasu': {
-    clock: true,
     blocks: [
-      block('Skoki po osi czasu', 'Film zaczyna się o 16:40 i trwa 45 minut. O której się kończy? Skocz najpierw do pełnej godziny. Od 16:40 do 17:00 mija 20 minut. Zostaje 45 − 20 = 25 minut. Film kończy się o 17:25.', fig(timeline(['16:40', '17:00', '17:25'], ['20 min', '25 min']))),
+      block('Skoki po osi czasu', 'Film zaczyna się o 16:40 i trwa 45 minut. O której się kończy? Skocz najpierw do pełnej godziny. Od 16:40 do 17:00 mija 20 minut. Zostaje 25 minut, bo 45 − 20 = 25 minut. Film kończy się o 17:25.', fig(timeline(['16:40', '17:00', '17:25'], ['20 min', '25 min']))),
       block('Ile to trwa?', 'Trening zaczyna się o 15:30, a kończy o 17:10. Skacz: 30 minut do 16:00, potem 1 godzina do 17:00 i jeszcze 10 minut. Razem to 1 godzina i 40 minut.', fig(timeline(['15:30', '16:00', '17:00', '17:10'], ['30 min', '1 godz.', '10 min']))),
-      block('Kiedy trzeba zacząć?', 'Obiad ma być o 14:15, a gotuje się 35 minut. Cofaj się po osi. 15 minut wcześniej jest 14:00. Zostaje 35 − 15 = 20 minut, więc cofnij się jeszcze o 20 minut. Zaczynasz o 13:40.', fig(timeline(['13:40', '14:00', '14:15'], ['20 min', '15 min']))),
+      block('Kiedy trzeba zacząć?', 'Obiad ma być o 14:15, a gotuje się 35 minut. Cofaj się po osi. 15 minut wcześniej jest 14:00. Zostaje 20 minut, bo 35 − 15 = 20 minut. Cofnij się jeszcze o 20 minut. Zaczynasz o 13:40.', fig(timeline(['13:40', '14:00', '14:15'], ['20 min', '15 min']))),
     ],
-    play: 'Przed wyjściem z domu policzcie: „Autobus jest o 16:10, a droga trwa 25 minut. O której wychodzimy?”. Narysujcie oś czasu na kartce.',
+    game: 'ktora-godzina',
     careful: 'Nie dodawaj czasu jak zwykłych liczb, bo wyjdzie 16:85. Godzina ma 60 minut, więc po 16:59 jest 17:00. Skok do pełnej godziny chroni przed tym błędem.',
   },
   'jednostki-czasu': {
