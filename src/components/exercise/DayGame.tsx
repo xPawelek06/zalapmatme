@@ -24,7 +24,7 @@ export default function DayGame() {
   return <div className="day-game">
     <p className="q">{promptOf(question)}</p>
     <ul className="day-tiles" aria-label="Dni tygodnia">{DAY_NAMES.map((name, day) => {
-      const isToday = day === question.today, state = day === answer ? 'answer' : day === picked ? 'bad' : isToday ? 'today' : '';
+      const isToday = day === question.today, state = day === answer ? 'answer' : isToday ? 'today' : day === picked ? 'bad' : '';
       const inside = <><span>{name}</span>{isToday && <small>dzisiaj</small>}</>;
       return <li key={name}>{question.kind === 'which'
         ? <button type="button" className={`day-tile ${state}`} disabled={!clickable && state === ''} aria-label={isToday ? `${name}, dzisiaj` : name} onClick={() => pick(day)}>{inside}</button>
