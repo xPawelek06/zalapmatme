@@ -33,7 +33,20 @@ const fullHour: PictureLevel = (random) => {
   if (random.int(0, 2) > 0) return { prompt: 'Która jest godzina?', picture: clock(time), options: withWrong(random, dial(time), [hour % 12 + 1, (hour + 10) % 12 + 1, ...shuffle(random, range(1, 12))].map((h) => dial(at(h)))), answers: [dial(time)], explain: fullWhy(time), explainPicture: explained(time) };
   return { prompt: `Który zegar pokazuje godzinę ${dial(time)}?`, options: clockOptions(random, time, [at(hour + 1), at(hour + 11), ...sample(random, range(1, 12), 4).map((h) => at(h))]), answers: [dial(time)], explain: fullWhy(time), explainPicture: explained(time) };
 };
-// Poziom 2: te same dwie formy co na poziomie 1, ale z kwadransami, „wpół do” i co 5 minut. Odpowiedzi cyframi.
+// Poziom 2: 4 na 10 zadań to „wpół do” i kwadranse słowami, reszta to dwie formy z poziomu 1 co 5 minut, z odpowiedziami cyframi.
+/** „Za 30 minut będzie ósma, więc…”: jedno stałe zdanie dla „wpół do” i „za kwadrans”. */
+const wordsWhy = (time: number) => {
+  const hour = dialHour(time), next = hour % 12 + 1, minute = minuteOf(time), words = spoken(time);
+  if (minute === 15) return `Kwadrans to 15 minut. Była ${hourName(hour)} i minęło 15 minut, więc jest ${dial(time)}. Mówisz: ${words}. Długa wskazówka stoi na 3.`;
+  return `${minute === 30 ? 'Za 30 minut' : 'Kwadrans to 15 minut. Za 15 minut'} będzie ${hourName(next)}, więc teraz jest ${dial(time)}. Mówisz: ${words}. Długa wskazówka stoi na ${minute / 5}, a krótka ${minute === 30 ? `w połowie drogi między ${hour} i ${next}` : `jest już blisko ${next}`}.`;
+};
+const handsWords: PictureLevel = (random) => {
+  const time = at(random.int(1, 12), pick(random, [15, 30, 30, 45])), minute = minuteOf(time);
+  // Typowe pomyłki: godzina o 1 większa albo mniejsza (7:30 jako „wpół do siódmej”) i kwadrans po zamiast za.
+  const wrong = [time + 60, time + 660, minute === 30 ? time + 30 : minute === 15 ? time + 30 : time - 30];
+  if (random.int(0, 1) === 0) return { prompt: 'Która jest godzina?', picture: clock(time), options: withWrong(random, spoken(time), shuffle(random, wrong).map(spoken)), answers: [spoken(time)], stacked: true, explain: wordsWhy(time), explainPicture: explained(time) };
+  return { prompt: `Który zegar pokazuje ${spoken(time)}?`, options: clockOptions(random, time, shuffle(random, wrong)), answers: [dial(time)], explain: wordsWhy(time), explainPicture: explained(time) };
+};
 const MEDIUM_MINUTES = [...Array(4).fill([15, 30, 45]).flat(), 5, 10, 20, 25, 35, 40, 50, 55, 0];
 /** Zamienione wskazówki: krótka stoi tam, gdzie powinna długa, i odwrotnie (3:00 odczytane jako 12:15). */
 const swapped = (time: number) => at(minuteOf(time) / 5 || 12, dialHour(time) % 12 * 5);
@@ -56,4 +69,5 @@ export const clockLessons: PictureLevels[] = [
   [readDisplay, afternoonDisplay, overTheHour],
 ];
 /** Lekcja 8: poziomy 1 i 2 to wybór odpowiedzi (poziom 3 to wpisywanie, czas.ts). */
-export const handsPictureLevels: [PictureLevel, PictureLevel] = [fullHour, handsDigits];
+const handsMedium: PictureLevel = (random) => random.int(0, 9) < 4 ? handsWords(random) : handsDigits(random);
+export const handsPictureLevels: [PictureLevel, PictureLevel] = [fullHour, handsMedium];

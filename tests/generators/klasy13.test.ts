@@ -182,14 +182,21 @@ describe('zegary', () => {
     const good = task.options.filter(({ label, svg }) => (svg ? handsTime(svg, at) : read(label)) === asked).map((option) => option.id);
     expect(good, at).toEqual(task.answers);
   }));
-  it('zegar wskazówkowy, poziom 2: kwadranse, wpół do i co 5 minut, pełne godziny rzadko, odpowiedzi cyframi', () => {
-    let full = 0, quarters = 0, other = 0;
+  it('zegar wskazówkowy, poziom 2: kwadranse, wpół do i co 5 minut, pełne godziny rzadko, cyframi albo słowami', () => {
+    let full = 0, quarters = 0, other = 0, wordsPicked = 0, wordsShown = 0;
     each(['l8-2'], (task, at) => {
-      const minute = task.picture ? Math.round(handsTime(task.picture, at) % 60) : clockText(task.prompt) % 60;
+      const asked = task.prompt.match(/pokazuje ([^\d?]+)\?/)?.[1], byWords = asked !== undefined && !/godzinę$/.test(asked);
+      const minute = task.picture ? Math.round(handsTime(task.picture, at) % 60) : (byWords ? heard(asked) : clockText(task.prompt)) % 60;
+      const spokenOptions = !task.options[0]!.svg && !/\d/.test(task.answers[0]!);
+      if (byWords || spokenOptions) { expect([15, 30, 45], at).toContain(minute); expect(task.options.length, at).toBeGreaterThanOrEqual(3); }
+      if (byWords) wordsShown++;
+      if (spokenOptions) wordsPicked++;
       if (minute === 0) full++; else if (minute % 15 === 0) quarters++; else other++;
       expect(minute % 5, at).toBe(0);
-      for (const { label } of task.options) if (!task.options[0]!.svg) expect(label, at).toMatch(/^\d+:\d\d$/);
+      for (const { label } of task.options) if (!task.options[0]!.svg) expect(label, at).toMatch(spokenOptions ? /^(wpół do |za kwadrans |kwadrans po |[a-ząćęłńóśźż]+$)/ : /^\d+:\d\d$/);
     });
+    expect(wordsShown / SEEDS.length).toBeGreaterThan(0.1);
+    expect(wordsPicked / SEEDS.length).toBeGreaterThan(0.1);
     expect(full / SEEDS.length).toBeLessThan(0.15);
     expect(quarters).toBeGreaterThan(other / 2);
     expect(other).toBeGreaterThan(0);
