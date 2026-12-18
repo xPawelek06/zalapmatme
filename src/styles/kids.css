@@ -25,6 +25,12 @@
 .kid-lesson .pics figure { max-width: 100%; margin: 0; text-align: center; }
 .kid-lesson .pics figcaption { margin-top: 6px; font-weight: 700; }
 
+/* kolorowe słowa w tekście: ten sam kolor co pole na rysunku */
+.kid-lesson .tone { font-weight: 700; }
+.kid-lesson .tone-fiolet { color: var(--color-accent); }
+.kid-lesson .tone-zielony { color: var(--color-mark-2); }
+.kid-lesson .tone-niebieski { color: var(--color-mark-3); }
+
 /* ruchomy zegar (klasy 1–3) */
 .clock-play { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 20px 36px; }
 .clock-play > svg { flex: none; width: min(320px, 100%); height: auto; cursor: grab; touch-action: none; user-select: none; }

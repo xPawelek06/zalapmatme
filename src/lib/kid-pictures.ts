@@ -4,6 +4,9 @@
 export const INK = '#1F2430';
 export const COLORS = { red: '#DC2626', blue: '#2563EB', green: '#15803D', yellow: '#FACC15', violet: '#6D28D9', orange: '#EA580C' } as const;
 export type Color = keyof typeof COLORS;
+/** Kolory dni i słów w lekcjach klas 1–3 (ramka, jasne tło, napis). Niebieski to --color-mark-3 z tokens.css. */
+export const TONES = { fiolet: { bg: '#EDE9FE', fg: '#6D28D9' }, zielony: { bg: '#DCFCE7', fg: '#15803D' }, niebieski: { bg: '#DBEAFE', fg: '#1D4ED8' } } as const;
+export type Tone = keyof typeof TONES;
 
 const line = `stroke="${INK}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"`;
 const eyes = (y = 50, gap = 15) => `<circle cx="${50 - gap}" cy="${y}" r="4.5" fill="${INK}"/><circle cx="${50 + gap}" cy="${y}" r="4.5" fill="${INK}"/>`;
@@ -161,11 +164,11 @@ export const dominoChain = (tiles: ([number, number] | null)[], size = 48) => sv
 }).join(''), 'rząd kostek domina');
 
 /** Kratki z liczbami albo słowami, null to znak zapytania. */
-export function boxes(values: (string | number | null)[], options: { width?: number; mark?: number; size?: number } = {}): string {
+export function boxes(values: (string | number | null)[], options: { width?: number; mark?: number; size?: number; tones?: Record<number, Tone> } = {}): string {
   const width = options.width ?? 58, height = 58, size = options.size ?? 28;
   return svg(values.length * width + 4, height + 4, values.map((value, i) => {
-    const x = 2 + i * width, active = value === null || options.mark === i;
-    return `<rect${value === null ? '' : ` data-cell="${value}"`} x="${x}" y="2" width="${width}" height="${height}" fill="${active ? '#EDE9FE' : '#fff'}" stroke="${active ? '#6D28D9' : INK}" stroke-width="${active ? 3 : 2}"/>${text(value ?? '?', x + width / 2, 2 + height / 2, size, { color: active ? '#6D28D9' : INK })}`;
+    const x = 2 + i * width, name = options.tones?.[i] ?? (value === null || options.mark === i ? 'fiolet' : undefined), tone = name && TONES[name];
+    return `<rect${value === null ? '' : ` data-cell="${value}"`} x="${x}" y="2" width="${width}" height="${height}" fill="${tone ? tone.bg : '#fff'}" stroke="${tone ? tone.fg : INK}" stroke-width="${tone ? 3 : 2}"/>${text(value ?? '?', x + width / 2, 2 + height / 2, size, { color: tone ? tone.fg : INK })}`;
   }).join(''), 'rząd kratek');
 }
 
