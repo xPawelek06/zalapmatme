@@ -43,7 +43,7 @@ export default function PictureTaskView({ task, onNext }: { task: PictureTask; o
     <button type="button" className="other" onClick={onNext}>Inne zadanie</button>
     <p className="q">{keepTogether(task.prompt)}</p>
     {task.picture && <Picture html={task.picture} />}
-    <div className={`answers${task.stacked ? ' stacked' : ''}`} role="group" aria-label="Odpowiedzi">
+    <div className={`answers${task.stacked ? ' stacked' : ''}${task.compact ? ' compact' : ''}`} role="group" aria-label="Odpowiedzi">
       {task.options.map((option) => <button type="button" key={option.id} data-option={option.id} className={look(option.id)} aria-label={option.label}
         aria-pressed={state.chosen.includes(option.id)} onClick={() => choose(option.id)}>
         {option.svg ? <span dangerouslySetInnerHTML={{ __html: option.svg }} /> : option.label}

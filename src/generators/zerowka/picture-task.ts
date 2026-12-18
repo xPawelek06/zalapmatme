@@ -22,6 +22,8 @@ export interface PictureDraft {
   many?: true;
   /** odpowiedzi jedna pod drugą, np. ołówki zaczynające się w tym samym miejscu */
   stacked?: true;
+  /** ciaśniejszy układ odpowiedzi (do 8 w jednym ekranie telefonu), pola dotyku dalej min. 44 px */
+  compact?: true;
   explain: string;
   explainPicture?: string;
 }

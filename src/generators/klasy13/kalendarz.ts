@@ -4,6 +4,7 @@ import { at, digital, display } from '../../lib/clock';
 import { addDays, daysIn, inDigits, inRoman, inWords, knuckles, MONTH_DAYS, MONTHS_GEN, roman, type CalendarDate } from '../../lib/dates';
 import type { RandomSource } from '../../lib/random';
 import { plural } from '../../lib/fraction-words';
+import { planIsSensible } from '../../lib/plan-day';
 import { DAYS, kalendarz as kidCalendar, MONTHS, week, year } from '../zerowka/kalendarz';
 import { numberOptions, pick, range, sample, shuffle, textOptions, type PictureLevel, type PictureLevels } from '../zerowka/picture-task';
 
@@ -55,16 +56,37 @@ const partOfHour: PictureLevel = (random) => {
   const { name, hours } = pick(random, DAY_PARTS), time = pickTime(random, hours, name);
   return { prompt: 'Zegar elektroniczny pokazuje taką godzinę. Jaka to pora dnia?', picture: display(time), options: withWrong(random, name, shuffle(random, PARTS)), answers: [name], explain: `${span(name)} Godzina ${digital(time)} to ${name}.` };
 };
-const EVENTS = ['basen', 'angielski', 'trening', 'wizyta u babci', 'film', 'zakupy', 'urodziny kolegi', 'spacer z psem', 'wizyta u dentysty'];
-const ORDINAL = ['pierwsza', 'druga', 'trzecia', 'czwarta', 'piąta, czyli ostatnia'];
+// Poziom 3: plan na losowy dzień tygodnia, od 4 do 8 czynności. W dni szkolne jest szkoła, w weekend jej nie ma.
+// Ile czynności mieści się na ekranie telefonu: docs/content.md, „Poprawki Pawła 2026-12-18”.
+const SCHOOL_DAY: [string, number, number][] = [
+  ['śniadanie', at(6, 45), at(7, 45)], ['wyjście do szkoły', at(7, 30), at(8)], ['lekcja WF', at(9), at(12, 30)], ['drugie śniadanie', at(10), at(11, 30)],
+  ['obiad', at(13), at(15, 30)], ['odrabianie lekcji', at(15), at(18, 30)], ['trening piłki', at(15, 30), at(18)], ['angielski', at(14, 30), at(18)],
+  ['basen', at(16), at(19)], ['spacer z psem', at(16), at(20)], ['kolacja', at(18), at(19, 30)], ['kąpiel', at(19), at(20, 30)], ['czytanie przed snem', at(20), at(21, 30)],
+];
+const FREE_DAY: [string, number, number][] = [
+  ['śniadanie', at(8), at(10)], ['sprzątanie pokoju', at(10), at(12)], ['wizyta u babci', at(10), at(18)], ['zakupy z mamą', at(10), at(17)],
+  ['zabawa na podwórku', at(10), at(18)], ['mecz z kolegami', at(11), at(17)], ['obiad', at(13), at(15, 30)], ['urodziny kolegi', at(14), at(17)],
+  ['jazda na rowerze', at(10), at(18)], ['film', at(15), at(20)], ['spacer z psem', at(16), at(20)], ['kolacja', at(18), at(19, 30)], ['kąpiel', at(19), at(20, 30)], ['czytanie przed snem', at(20), at(21, 30)],
+];
+export const PLAN_ITEMS = { min: 4, max: 8 };
+const ON_DAY = ['na poniedziałek', 'na wtorek', 'na środę', 'na czwartek', 'na piątek', 'na sobotę', 'na niedzielę'];
+const ORDINAL = ['pierwsza', 'druga', 'trzecia', 'czwarta', 'piąta', 'szósta', 'siódma', 'ósma'];
+/** Plan dnia: godziny różne, kolejność zajęć sensowna, a dwie rzeczy w tej samej godzinie, żeby trzeba było porównać minuty. */
+function dayPlan(random: RandomSource, free: boolean, count: number): { name: string; time: number }[] {
+  const pool = free ? FREE_DAY : SCHOOL_DAY;
+  let items: { name: string; time: number }[] = [];
+  for (let attempt = 0; attempt < 5000; attempt++) {
+    items = sample(random, pool, count).map(([name, from, to]) => ({ name, time: from + random.int(0, (to - from) / 5) * 5 }));
+    const sameHour = new Set(items.map(({ time }) => Math.floor(time / 60))).size < items.length;
+    if (sameHour && planIsSensible(items)) break;
+  }
+  return items;
+}
 const firstEvent: PictureLevel = (random) => {
-  // Dwie rzeczy w tej samej godzinie, żeby trzeba było porównać minuty.
-  const hours = sample(random, range(8, 20), 4), times = [...hours, hours[0]!].map((hour, i) => at(hour, i === 4 ? 0 : 15)), minutes = sample(random, [5, 10, 20, 25, 35, 40, 50, 55], 2);
-  times[0] = at(hours[0]!, minutes[0]!); times[4] = at(hours[0]!, minutes[1]!);
-  const rest = times.slice(1, 4).map((time) => time + pick(random, [0, 15, 30, 45]) - 15);
-  const all = [times[0]!, ...rest, times[4]!], names = sample(random, EVENTS, 5);
-  const plan = shuffle(random, names.map((name, i) => ({ label: `${digital(all[i]!)} ${name}`, time: all[i]! }))), ordered = [...plan].sort((a, b) => a.time - b.time), place = random.int(0, 4), answer = ordered[place]!.label;
-  return { prompt: `To plan na sobotę. Która rzecz będzie ${ORDINAL[place]} z kolei?`, options: textOptions(plan.map(({ label }) => label)), answers: [answer], stacked: true, explain: `Najpierw porównaj godziny, a gdy są takie same, minuty. Po kolei: ${ordered.map(({ label }, i) => `${i + 1}. ${label}`).join(', ')}.` };
+  const dayIndex = random.int(0, 6), count = random.int(PLAN_ITEMS.min, PLAN_ITEMS.max), items = dayPlan(random, dayIndex >= 5, count);
+  const plan = shuffle(random, items.map(({ name, time }) => ({ label: `${digital(time)} ${name}`, time }))), ordered = [...plan].sort((a, b) => a.time - b.time), place = random.int(0, count - 1), answer = ordered[place]!.label;
+  const ordinal = place === count - 1 ? `${ORDINAL[place]}, czyli ostatnia` : ORDINAL[place];
+  return { prompt: `To plan ${ON_DAY[dayIndex]}. Która rzecz będzie ${ordinal} z kolei?`, options: textOptions(plan.map(({ label }) => label)), answers: [answer], stacked: true, compact: true, explain: `Najpierw porównaj godziny, a gdy są takie same, minuty. Po kolei: ${ordered.map(({ label }, i) => `${i + 1}. ${label}`).join(', ')}.` };
 };
 
 // ---- 2. Dni tygodnia ----

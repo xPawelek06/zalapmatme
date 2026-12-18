@@ -93,14 +93,29 @@ describe('cały dział', () => {
 
 describe('kalendarz', () => {
   it('plan dnia i pory dnia', () => {
-    const ORD = ['pierwsza', 'druga', 'trzecia', 'czwarta', 'piąta'];
+    const ORD = ['pierwsza', 'druga', 'trzecia', 'czwarta', 'piąta', 'szósta', 'siódma', 'ósma'];
+    const ON = ['na poniedziałek', 'na wtorek', 'na środę', 'na czwartek', 'na piątek', 'na sobotę', 'na niedzielę'];
+    const seen = { days: new Set<number>(), counts: new Set<number>(), places: new Set<number>() };
     each(['l1-3'], (task, at) => {
-      const list = task.options.map(({ label }) => clockText(label)).sort((a, b) => a - b), place = ORD.findIndex((word) => task.prompt.includes(`będzie ${word}`));
-      expect(task.options, at).toHaveLength(5); expect(new Set(list).size, at).toBe(5); expect(place, at).toBeGreaterThanOrEqual(0);
+      const list = task.options.map(({ label }) => clockText(label)).sort((a, b) => a - b), count = list.length;
+      const day = ON.findIndex((phrase) => task.prompt.startsWith(`To plan ${phrase}.`)), place = ORD.findIndex((word) => task.prompt.includes(`będzie ${word}`));
+      expect(count, at).toBeGreaterThanOrEqual(4); expect(count, at).toBeLessThanOrEqual(8); expect(new Set(list).size, at).toBe(count);
+      expect(day, at).toBeGreaterThanOrEqual(0); expect(place, at).toBeGreaterThanOrEqual(0); expect(place, at).toBeLessThan(count);
+      expect(task.prompt.includes('czyli ostatnia'), at).toBe(place === count - 1);
       expect(clockText(right(task).label), at).toBe(list[place]);
       // co najmniej dwie rzeczy w tej samej godzinie, żeby porównać minuty
-      expect(new Set(list.map((t) => Math.floor(t / 60))).size, at).toBeLessThan(5);
+      expect(new Set(list.map((t) => Math.floor(t / 60))).size, at).toBeLessThan(count);
+      const names = task.options.map(({ label }) => label.replace(/^\d+:\d\d /, '')), time = (name: string) => clockText(task.options.find(({ label }) => label.replace(/^\d+:\d\d /, '') === name)!.label);
+      // weekend bez szkoły, dni szkolne ze szkołą tylko tam, gdzie pasuje
+      if (day >= 5) for (const name of names) expect(name, at).not.toMatch(/szkoł|lekcj|odrabian|drugie śniadanie/);
+      if (names.includes('śniadanie') && names.includes('wyjście do szkoły')) expect(time('śniadanie'), at).toBeLessThan(time('wyjście do szkoły'));
+      if (names.includes('lekcja WF') && names.includes('wyjście do szkoły')) expect(time('lekcja WF'), at).toBeGreaterThan(time('wyjście do szkoły'));
+      expect(task.compact, at).toBe(true);
+      seen.days.add(day); seen.counts.add(count); seen.places.add(place);
     });
+    expect([...seen.days].sort(), 'każdy dzień tygodnia').toEqual([0, 1, 2, 3, 4, 5, 6]);
+    expect([...seen.counts].sort(), 'od 4 do 8 czynności').toEqual([4, 5, 6, 7, 8]);
+    expect([...seen.places].sort(), 'pytanie o każde miejsce, także 6., 7. i 8.').toEqual([0, 1, 2, 3, 4, 5, 6, 7]);
     // pora dnia liczona niezależnie od generatora: widełki z docs/content.md
     const part = (t: number) => { const h = Math.floor(t / 60); return t === 720 ? 'południe' : h >= 6 && h < 10 ? 'ranek' : h >= 10 && h < 12 ? 'przedpołudnie' : h >= 12 && h < 18 ? 'popołudnie' : h >= 18 && h < 22 ? 'wieczór' : 'noc'; };
     each(['l1-1'], (task, at) => { const [hh, mm] = task.prompt.match(/Jest (\d+):(\d+)/)!.slice(1).map(Number); expect(part(hh! * 60 + mm!), at).toBe(task.answers[0]); });
