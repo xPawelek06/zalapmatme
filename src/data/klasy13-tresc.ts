@@ -92,7 +92,7 @@ const lessons: Record<string, KidContent> = {
     clock: true,
     blocks: [
       block('Minuty licz piątkami', 'Od jednej liczby do następnej długa wskazówka idzie 5 minut. Gdy stoi na 1, minęło 5 minut. Na 2 to 10 minut, na 3 to 15 minut i tak dalej. Fioletowe liczby dookoła zegara to minuty.', face(10, 20)),
-      block('Małe kreski', 'Jedna mała kreska to 1 minuta. Tutaj długa wskazówka minęła 4, czyli 20 minut, i stoi jeszcze 3 kreski dalej. 20 + 3 = 23, więc jest 10:23.', face(10, 23)),
+      block('Małe kreski', 'Jedna mała kreska to 1 minuta. Tutaj długa wskazówka minęła 4, czyli 20 minut, i stoi o 3 kreski dalej od 4. 20 + 3 = 23, więc jest 10:23.', face(10, 23)),
       block('Najpierw krótka wskazówka', 'Krótka wskazówka powoli przesuwa się do następnej liczby. Godzina to liczba, którą już minęła. O 7:50 krótka jest blisko 8, ale ósmej jeszcze nie ma.', face(7, 50)),
       block('Po południu dodaj 12', 'Zegar wskazówkowy wygląda tak samo rano i po południu. Gdy jest po południu, do godziny dodaj 12. 3:20 po południu to 15:20, bo 3 + 12 = 15.', fig(clock(at(3, 20), { size: 190, minutes: true })), fig(display(at(15, 20)), 'po południu')),
     ],
