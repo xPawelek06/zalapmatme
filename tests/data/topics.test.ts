@@ -13,6 +13,7 @@ describe('topics', () => {
       'ulamki',
       'potegi',
       'procenty',
+      'wyrazenia',
     ]);
   });
 

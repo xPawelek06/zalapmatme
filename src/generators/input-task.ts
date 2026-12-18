@@ -1,6 +1,7 @@
 // Zadanie z polami do wpisania (od lekcji 1 działu Ułamki, makieta docs/mockups/ulamki-lekcja-1.html).
 // Teksty (prompt, steps, hint) mogą zawierać ułamki w zapisie „{{3/8}}” (patrz richText).
 
+import { isReduced, parseExpression, sameExpression } from '../lib/algebra';
 import { joinThousands, normalizeDecimal, parseDecimal } from '../lib/decimal';
 
 export type InputField =
@@ -21,6 +22,9 @@ export type InputField =
   | { kind: 'mixed'; label: string; answer: [number, number, number]; step: number; maybeWhole?: true }
   /** ułamek dziesiętny, odpowiedź z przecinkiem, np. „0,75” (0,750 i 0.75 też uznane) */
   | { kind: 'dec'; label: string; answer: string; step: number }
+  /** wyrażenie algebraiczne, np. „3x − 5y + 2”, wyrazy w dowolnej kolejności. Domyślnie po redukcji,
+      open: wystarczy bez nawiasów. short: pole na jeden wyraz. almost: typowa pomyłka z własnym komunikatem */
+  | { kind: 'expr'; label: string; answer: string; step: number; open?: true; short?: true; almost?: { value: string; note: string } }
   /** wybór jednej z odpowiedzi przyciskiem */
   | { kind: 'choice'; label: string; options: string[]; answer: string; step: number };
 
@@ -117,6 +121,12 @@ function checkPair(field: Extract<InputField, { kind: 'power' | 'root' | 'sci' }
   return result;
 }
 
+function checkExpression(field: Extract<InputField, { kind: 'expr' }>, text: string): FieldResult {
+  const given = parseExpression(text), same = (answer: string) => !!given && sameExpression(given.terms, parseExpression(answer)!.terms);
+  const value = same(field.answer), ok = value && !given!.brackets && (!!field.open || isReduced(given!.terms));
+  return { ok, parts: [ok], missingDiacritics: false, ...(value && !ok ? { sameValue: true as const } : {}), ...(!value && field.almost && same(field.almost.value) ? { note: field.almost.note } : {}) };
+}
+
 /** Sprawdza jedno pole. values: wartości kolejnych okienek pola. */
 export function checkField(field: InputField, values: string[]): FieldResult {
   if (field.kind === 'frac' || field.kind === 'mixed') {
@@ -133,6 +143,7 @@ export function checkField(field: InputField, values: string[]): FieldResult {
     return result;
   }
   if (field.kind === 'power' || field.kind === 'root' || field.kind === 'sci') return checkPair(field, values);
+  if (field.kind === 'expr') return checkExpression(field, values[0] ?? '');
   if (field.kind === 'int') {
     const ok = parseInteger(values[0] ?? '') === field.answer;
     return { ok, parts: [ok], missingDiacritics: false };

@@ -509,6 +509,16 @@ Spis jak w `curriculum.ts` (klasy 7–8) bez diagramów procentowych, lokat i VA
 | 6 `punkty-procentowe` | o ile procent podrożał / potaniał | „więcej niż” i „mniej niż” | punkty procentowe i procent zmiany |
 | 7 `powtorzenie` | poziom 1 z lekcji 1–6 | poziom 2 | poziom 3 |
 
+## Dział: Wyrażenia algebraiczne (klasy 7–8, 4 lekcje, 2026-12-18)
+Pierwsze 4 tematy działu IV z podręcznika klasy 7. Treść: `src/data/wyrazenia-tresc.ts`, zadania: `src/generators/wyrazenia/`, rysunki wzorków: `src/lib/patterns.ts`, test niezależny: `tests/generators/wyrazenia.test.ts`. Uczeń wpisuje całe wyrażenie (pole `expr`, `src/lib/algebra.ts`): wyrazy w dowolnej kolejności, spacje bez znaczenia. Dobra wartość bez redukcji albo z nawiasem daje komunikat o zapisie, typowa pomyłka (`almost`) ma własny komunikat. Nie mówimy „jabłka i gruszki”: litera to liczba, nie rzecz.
+
+| Lekcja | Poziom 1 | Poziom 2 | Poziom 3 |
+|---|---|---|---|
+| 1 `od-wzorkow-do-wzorow` | wartość wyrażenia (też dla liczby ujemnej) | opis słowny → wyrażenie | wzór dla figury n z rysunku i liczba dla podanego numeru |
+| 2 `suma-algebraiczna` | wypisz wyrazy ze znakami | współczynniki (zawsze jeden 1 albo −1) i wyraz wolny | znajdź wyrazy podobne |
+| 3 `opuszczanie-nawiasow` | jeden nawias, 2 wyrazy, sprawdzenie na liczbie | minus przed nawiasem z 3 wyrazami, też na początku | dwa nawiasy |
+| 4 `porzadkowanie-wyrazow` | jedna litera i liczby | dwie litery, w tym niewidoczna jedynka | najpierw dwa nawiasy, potem redukcja |
+
 ## Klasy 1–3: działy 1–8 (2026-12-15 wieczór)
 Kod: `src/data/k13/<dział>.ts`, typy zadań `k13-<dział>-l<lekcja>-<poziom>`. Zasady wspólne:
 - Teksty pisane do ucznia, który uczy się sam (bez „zabawy w grupie”). Każda lekcja: wyjaśnienie z przykładem, ramka „Na co uważać” z typowym błędem, 3 poziomy.

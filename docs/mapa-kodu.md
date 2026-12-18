@@ -7,7 +7,7 @@
 ## Gdzie szukać czego
 - Spis działów i lekcji (adresy, poziomy, typy zadań): `src/data/topics.ts` (Ułamki, Potęgi, Procenty, zbiór `topics`), `src/data/zerowka.ts`, `src/data/klasy13.ts` (Kalendarz i czas), `src/data/k13/index.ts` (pozostałe działy klas 1–3).
 - Teksty lekcji klas 1–3: `src/data/klasy13-tresc.ts` (Kalendarz i czas), `src/data/k13/*.ts`, `src/data/zerowka-tresc.ts` (Zerówka, typy `KidBlock`/`KidContent`). Układ strony tych lekcji: `src/components/lessons/KidLesson.astro`.
-- Teksty lekcji klas 4–8: `src/components/lessons/*.astro` (po jednym pliku na lekcję), Procenty: `src/data/procenty-tresc.ts` + `ProcentyLesson.astro`. Przykłady do wyjaśnień: `src/data/examples/`.
+- Teksty lekcji klas 4–8: `src/components/lessons/*.astro` (po jednym pliku na lekcję), Procenty i Wyrażenia algebraiczne: `src/data/procenty-tresc.ts`, `src/data/wyrazenia-tresc.ts` + wspólny układ `DataLesson.astro`. Przykłady do wyjaśnień: `src/data/examples/`.
 - Generatory zadań: `src/generators/<dział>/`, rejestr `src/generators/index.ts` (`inputGenerators`, `generateInputTask`), obrazkowe `src/generators/zerowka/index.ts` (`pictureLevels`, `generatePictureTask`).
 - Rodzaje ćwiczeń i poziomy: wpisywanie `LessonExercise.tsx` + `CheckTask.tsx`, wybór `PictureExercise.tsx` + `PictureTaskView.tsx`.
 - Zabawy na ekranie: plan dnia `PlanDay.tsx` (+ `lib/plan-day.ts`), dni tygodnia `DayGame.tsx` (+ `lib/day-game.ts`), ruchomy zegar i „Która godzina będzie?” `ClockPlay.tsx` (+ `lib/clock-game.ts`).
@@ -39,10 +39,12 @@
 - `curriculum.ts`: spis klas na stronie głównej. `paths.ts`: ścieżki tematów. `examples/`: przykłady kroków do wyjaśnień.
 
 ## src/generators
-- `index.ts`: `generateTask`, `generateInputTask`, `inputGenerators`, `hasGenerators`. `input-task.ts`: `InputTask`, `InputField` (num, frac, int, power, root, sci, text, mixed, dec, choice), `checkField`, `FieldResult`.
+- `index.ts`: `generateTask`, `generateInputTask`, `inputGenerators`, `hasGenerators`. `input-task.ts`: `InputTask`, `InputField` (num, frac, int, power, root, sci, text, mixed, dec, expr, choice), `checkField`, `FieldResult`.
 - `zerowka/picture-task.ts`: `PictureTask`, `checkChoice`, pomocnicze losowanie (`pick`, `shuffle`, `sample`, `range`, `textOptions`). `zerowka/*.ts`: lekcje Zerówki, `zerowka/kalendarz.ts`: `week`, `DAYS`, `year`.
 - `klasy13/`: `kalendarz.ts` (lekcje 1–6, `partOf`, `DAY_PARTS`), `zegar.ts` (7 i 8: `clockLessons`), `czas.ts` (9–11: `timeLessons`), `powtorzenie.ts` (12: `reviewLesson`), `index.ts` (`timePictureLevels`).
 - `ulamki/`, `ulamki-lekcje/`, `potegi/`, `potegi-lekcje/`, `kolejnosc-dzialan/`, `procenty/`: generatory starszych działów (`level1–3.ts`, `shared.ts`, po jednym pliku na lekcję).
+
+- `wyrazenia/`: `wyrazenia.ts` (4 lekcje, `algebraGenerators`, `checks`), `opisy.ts` (zadania z opisem słownym).
 
 ## src/components
 - `exercise/`: `CheckTask` (pola, werdykt, kroki), `LessonExercise`, `PictureExercise`, `PictureTaskView`, `ZoomPicture`, `Exercise` (stare tematy), `StepVisual`, `Uwaga`, `ClockPlay`, `PlanDay`, `DayGame`.
@@ -52,6 +54,8 @@
 - `clock.ts`: `at`, `faceBody`/`clock` (zegar, `ghost`), `display`, `timeline`, `spoken`, `official`, `howToSet`, `howToSetDigits`, `dayPart`, `lasting`. `clock-game.ts`: `drawQuestion`, `explainOf`, `drawWords`, `drawDigits`.
 - `kid-pictures.ts`: `boxes`, `text`, `svg`, `TONES`, rysunki rzeczy. `colored-text.ts`: `colorParts`, `plainText`. `day-scenes.ts`/`day-photos.ts`: sceny pór dnia. `dates.ts`: daty, rzymskie, kostki dłoni.
 - `plan-day.ts`, `day-game.ts`: logika zabaw. `fraction*.ts`, `decimal.ts`, `answers.ts`, `lesson-text.ts` (`lessonText`), `uwaga.ts`, `path-state.ts`, `random.ts` (`createRandom`).
+
+- `algebra.ts`: `sum`, `reduceTerms`, `parseExpression` (odpowiedź ucznia „3x − 5y”), `sameExpression`. `patterns.ts`: `PATTERNS`, `patternSvg` (wzorki z zapałek, kropek i stołów).
 
 ## tests i e2e
 - `tests/generators/`: jeden plik na dział (`klasy13.test.ts` to Kalendarz i czas, wartości liczone osobno od generatora). `tests/lib/`: zegary, zabawy, kolory, sceny. `tests/data/`: spis lekcji.

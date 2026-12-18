@@ -1,0 +1,137 @@
+// Dział „Wyrażenia algebraiczne”. Wartości liczone osobno: polecenie i odpowiedź zamieniane na działanie JS i liczone dla kilku liczb.
+import { describe, expect, it } from 'vitest';
+import { algebraContent } from '../../src/data/wyrazenia-tresc';
+import { generateInputTask } from '../../src/generators';
+import { checkField, type InputField, type InputTask } from '../../src/generators/input-task';
+import { checks } from '../../src/generators/wyrazenia/wyrazenia';
+import { PATTERNS, patternSvg } from '../../src/lib/patterns';
+
+const TYPES = [1, 2, 3, 4].flatMap((l) => [1, 2, 3].map((k) => `wyrazenia-l${l}-${k}`));
+const tasks = (type: string): InputTask[] => Array.from({ length: 1000 }, (_, i) => generateInputTask(type, i + 1));
+const POINTS = [{ a: 2, b: 7, c: 5, m: 3, n: 11, x: 5, y: 13, z: 17 }, { a: -3, b: 4, c: 9, m: 19, n: -6, x: 8, y: -9, z: 2 }, { a: 10, b: -1, c: -8, m: -7, n: 4, x: -12, y: 6, z: 23 }];
+
+/** „3x − (2y + 1)” → liczba. Osobno od src/lib/algebra.ts. */
+function evaluate(text: string, at: Record<string, number> = {}): number {
+  const js = text.replace(/\s/g, '').replace(/−/g, '-').replace(/·/g, '*').replace(/([\da-z)])(?=[a-z(])/g, '$1*').replace(/[a-z]/g, (v) => `(${at[v]})`);
+  if (!/^[-+*()\d]+$/.test(js)) throw new Error(`Nie umiem policzyć: ${text}`);
+  return Number(new Function(`return ${js}`)()) + 0;
+}
+const same = (one: string, two: string) => POINTS.every((at) => evaluate(one, at) === evaluate(two, at));
+const answer = (field: InputField) => String(field.answer).replace('-', '−');
+const number = (text: string) => Number(text.replace('−', '-'));
+const ok = (field: InputField, text: string) => checkField(field, [text]).ok;
+const expr = (text: string, extra = {}): InputField => ({ kind: 'expr', label: '', answer: text, step: 0, ...extra });
+const splitTerms = (text: string) => text.replace(/\s/g, '').match(/[+−]?[^+−]+/g)!.map((s) => s.replace('+', ''));
+const letters = (text: string) => text.replace(/[^a-z]/g, '');
+
+describe('pole z wyrażeniem', () => {
+  it('uznaje każdy poprawny zapis', () => {
+    for (const text of ['7x + 2y − 5', '7x+2y-5', '2y - 5 + 7x', '-5+2Y+7X', '7*x + 2·y – 5', '+7x+2y-5']) expect(ok(expr('7x + 2y − 5'), text), text).toBe(true);
+    expect(ok(expr('3ab + a'), '3ba + 1a')).toBe(true);
+  });
+  it('dobra wartość w złej postaci to nie zwykły błąd', () => {
+    for (const text of ['3x + 4x', '7x + 0', '(7x)', '7x + 2 - 2']) expect(checkField(expr('7x'), [text]), text).toMatchObject({ ok: false, sameValue: true });
+    const open = expr('7 − x + 3', { open: true });
+    expect(ok(open, '10 - x')).toBe(true);
+    expect(ok(open, '7-x+3')).toBe(true);
+    expect(checkField(open, ['7-(x-3)'])).toMatchObject({ ok: false, sameValue: true });
+  });
+  it('odrzuca złe i nieczytelne odpowiedzi', () => {
+    for (const text of ['', 'x', '7x + 2', '7y', '7x +', '(7x', 'x7', '7x2', '991', '7x)', '++7x', '∞']) expect(checkField(expr('7x'), [text]), text).toEqual({ ok: false, parts: [false], missingDiacritics: false });
+  });
+});
+
+describe('zadania', () => {
+  it('każde pole przyjmuje swoją odpowiedź, a typowa pomyłka jest zła i ma komunikat', () => {
+    for (const task of [...TYPES.flatMap(tasks), ...checks]) {
+      const all = [task.prompt, task.hint, ...task.steps.map((s) => `${s.label} ${s.text}`)].join(' ');
+      expect(all).not.toMatch(/undefined|NaN|\+\s−|−\s−|−\s\+|(?<![\d,])0[a-z]/);
+      expect(all.replace(/to 1[a-z]\./g, ''), '1x zamiast x').not.toMatch(/(?<!\d)1[a-z]/);
+      for (const field of task.fields) {
+        expect(ok(field, answer(field)), task.prompt).toBe(true);
+        expect(field.step, task.prompt).toBeLessThan(task.steps.length);
+        if (field.kind === 'expr' && field.almost) expect(checkField(field, [field.almost.value]), task.prompt).toMatchObject({ ok: false, note: field.almost.note });
+      }
+    }
+  });
+
+  it('lekcja 1: wartość wyrażenia', () => {
+    for (const task of tasks('wyrazenia-l1-1')) {
+      const [, text, v, n] = task.prompt.match(/wyrażenia (.+) dla ([a-z]) = (−?\d+)\./)!;
+      expect(task.fields[0]!.answer, task.prompt).toBe(evaluate(text!, { [v!]: number(n!) }));
+    }
+  });
+
+  it('lekcja 1: opis słowny policzony na liczbach', () => {
+    const at = { x: 37, y: 11, a: 5, b: 3 };
+    const RULES: [RegExp, (k: number, m: number) => number][] = [
+      [/^Zapisz liczbę o \d+ większą|starszy/, (k) => 37 + k], [/^Zapisz liczbę o \d+ mniejszą|młodszy/, (k) => 37 - k], [/razy większą/, (k) => 37 * k],
+      [/^Bilet/, (k, m) => 37 * k + m], [/^Zeszyt/, (k, m) => 37 * k + 11 * m], [/^Tomek/, (k, m) => k - 37 * m],
+      [/kwadratu/, () => 20], [/równobocznego/, () => 15], [/prostokąta/, () => 16], [/bokach a, a i b/, () => 13],
+    ];
+    for (const task of tasks('wyrazenia-l1-2')) {
+      const [k = 0, m = 0] = [...task.prompt.matchAll(/\d+/g)].map(Number), rule = RULES.find(([pattern]) => pattern.test(task.prompt))!;
+      expect(evaluate(answer(task.fields[0]!), at), task.prompt).toBe(rule[1](k, m));
+    }
+  });
+
+  it('lekcja 1: wzory zgadzają się z liczbą narysowanych rzeczy', () => {
+    const count = (svg: string) => svg.match(/data-item/g)!.length;
+    for (const p of PATTERNS) {
+      for (const n of [1, 2, 3, 4, 7]) expect(count(p.draw(n)), `${p.id}, figura ${n}`).toBe(p.a * n + p.b);
+      const items = [...p.draw(3).matchAll(/data-item (.*?) (?:stroke|r)=/g)].map((m) => m[1]);
+      expect(new Set(items).size, `${p.id}: jedna rzecz na drugiej`).toBe(count(p.draw(3)));
+      expect(patternSvg(p)).not.toContain('NaN');
+      expect(Number(patternSvg(p).match(/width="([\d.]+)"/)![1]), p.id).toBeLessThanOrEqual(375);
+    }
+    for (const task of tasks('wyrazenia-l1-3')) {
+      const rule = answer(task.fields[0]!), n = Number(task.prompt.match(/figura numer (\d+)/)![1]);
+      for (const k of [1, 2, 3]) expect(evaluate(rule, { n: k }), task.prompt).toBe(count(task.picture!.split(`data-figure="${k}"`)[1]!.split('</g>')[0]!));
+      expect(task.fields[1]!.answer).toBe(evaluate(rule, { n }));
+    }
+  });
+
+  it('lekcja 2: wyrazy, współczynniki i wyrazy podobne', () => {
+    for (const task of tasks('wyrazenia-l2-1')) expect(task.fields.map(answer), task.prompt).toEqual(splitTerms(task.prompt.match(/sumy (.+)\.$/)![1]!));
+    for (const task of tasks('wyrazenia-l2-2')) {
+      const source = task.prompt.match(/sumie (.+)\.$/)![1]!, [first, second, free] = task.fields as [InputField, InputField, InputField];
+      expect(same(`${first.label.slice(-1)} · (${answer(first)}) + ${second.label.slice(-1)} · (${answer(second)}) + (${answer(free)})`, source), task.prompt).toBe(true);
+    }
+    for (const task of tasks('wyrazenia-l2-3')) {
+      const [, source, main] = task.prompt.match(/sumie (.+) znajdź dwa wyrazy podobne do (\S+)\. W/)!;
+      expect(splitTerms(source!).slice(1).filter((s) => letters(s) === letters(main!)), task.prompt).toEqual(task.fields.map(answer));
+    }
+  });
+
+  it('lekcje 3 i 4: odpowiedź i kroki równe wyrażeniu z polecenia', () => {
+    for (const type of TYPES.slice(6)) for (const task of tasks(type)) {
+      const source = task.prompt.split(': ')[1]!, result = answer(task.fields[0]!);
+      expect(result).not.toContain('(');
+      expect(same(result, source), task.prompt).toBe(true);
+      expect(task.steps.some(({ text }) => text === `${result}.`), task.prompt).toBe(true);
+      if (type.includes('l4')) expect(new Set(splitTerms(result).map(letters)).size, task.prompt).toBe(splitTerms(result).length);
+      for (const { label, text } of task.steps) {
+        if (label === 'Sprawdź na liczbie') for (const part of text.split(/: | i |\. /).filter((s) => / = /.test(s) && !/x/.test(s))) expect(evaluate(part.split(' = ')[0]!), text).toBe(number(part.split(' = ')[1]!));
+        if (label === 'Dodaj współczynniki') for (const part of text.slice(0, -1).split('. ')) { const [left, right] = part.split(': ')[1]!.split(' = '); expect(evaluate(left!), text).toBe(number(right!)); }
+      }
+    }
+  });
+
+  it('zadania są różnorodne', () => {
+    const least: Record<string, number> = { 'wyrazenia-l1-3': 150, 'wyrazenia-l1-2': 200 };
+    for (const type of TYPES) expect(new Set(tasks(type).map(({ prompt }) => prompt)).size, type).toBeGreaterThanOrEqual(least[type] ?? 300);
+  });
+});
+
+it('równości w wyjaśnieniach są prawdziwe', () => {
+  let count = 0;
+  const lines = Object.values(algebraContent).flatMap((lesson) => [lesson.formal, lesson.bigline, ...lesson.sections.flatMap((s) => [...s.text, ...(s.recipe ?? []).map(([, text]) => text), s.notice ?? '', s.careful ?? ''])]);
+  // Najdłuższy kawałek bez słów po obu stronach znaku „=”: liczby, pojedyncze litery, działania, nawiasy.
+  const PIECE = String.raw`(?:(?<![a-zA-Ząćęłńóśźż])(?:\d*(?:ab|[abcmnxyz])|\d+)(?![a-ząćęłńóśźż])|[(−)·+]|[\s\u00A0](?=[(−)·+\d]|[abcmnxyz](?:[\s\u00A0][·+−=]|[.,)])))+`;
+  for (const line of lines) for (const [chain] of line.matchAll(new RegExp(`${PIECE}(?: = ${PIECE})+`, 'g'))) {
+    const sides = chain.split(' = ').map((s) => s.trim());
+    if (/^[a-z]$/.test(sides[0]!)) continue; // „x = 5” podaje wartość, to nie równość do sprawdzenia
+    for (const side of sides.slice(1)) { expect(same(sides[0]!, side), `${chain} | ${line}`).toBe(true); count++; }
+  }
+  expect(count).toBeGreaterThan(18);
+});

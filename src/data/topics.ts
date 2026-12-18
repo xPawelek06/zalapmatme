@@ -75,6 +75,16 @@ const PERCENT_ROWS: [string, string, string][] = [
 export const percentLessons: Lesson[] = PERCENT_ROWS.map(([slug, title, description], i) =>
   ({ number: i + 1, slug, title, description, ready: true, inputLevels: [1, 2, 3].map((l) => `procenty-l${i + 1}-${l}`) as [string, string, string] }));
 
+/** Lekcje działu „Wyrażenia algebraiczne”, tabela w docs/content.md („Dział: Wyrażenia algebraiczne”). */
+const ALGEBRA_ROWS: [string, string, string][] = [
+  ['od-wzorkow-do-wzorow', 'Od wzorków do wzorów', 'co znaczy litera, zapisywanie i obliczanie wyrażeń'],
+  ['suma-algebraiczna', 'Suma algebraiczna i jej wyrazy', 'wyraz ze znakiem, współczynnik, wyrazy podobne'],
+  ['opuszczanie-nawiasow', 'Opuszczanie nawiasów', 'plus i minus przed nawiasem'],
+  ['porzadkowanie-wyrazow', 'Porządkowanie wyrazów w sumach algebraicznych', 'redukcja wyrazów podobnych'],
+];
+export const algebraLessons: Lesson[] = ALGEBRA_ROWS.map(([slug, title, description], i) =>
+  ({ number: i + 1, slug, title, description, ready: true, inputLevels: [1, 2, 3].map((l) => `wyrazenia-l${i + 1}-${l}`) as [string, string, string] }));
+
 export const topics: Topic[] = [
   ...kidTopics,
   timeTopic,
@@ -116,5 +126,14 @@ export const topics: Topic[] = [
     order: 4,
     description: '7 lekcji: od tego, czym jest procent, do punktów procentowych',
     lessons: percentLessons,
+  },
+  {
+    slug: 'wyrazenia',
+    title: 'Wyrażenia algebraiczne',
+    grades: '7–8',
+    section: 'Wyrażenia algebraiczne',
+    order: 5,
+    description: '4 lekcje: od tego, co znaczy litera, do porządkowania długich sum',
+    lessons: algebraLessons,
   },
 ];

@@ -30,6 +30,7 @@ import * as power9 from './potegi-lekcje/potegi-i-pierwiastki';
 import * as power10 from './potegi-lekcje/powtorzenie';
 import { timeLessons } from './klasy13/czas';
 import { percentGenerators } from './procenty/procenty';
+import { algebraGenerators } from './wyrazenia/wyrazenia';
 import { k13InputGenerators } from '../data/k13';
 import type { InputGenerator, InputTask } from './input-task';
 import type { Answer } from '../lib/answers';
@@ -115,6 +116,7 @@ export const inputGenerators: Record<string, InputGenerator> = {
   ...powerGenerators,
   ...timeLessons,
   ...percentGenerators,
+  ...algebraGenerators,
   ...k13InputGenerators,
 };
 

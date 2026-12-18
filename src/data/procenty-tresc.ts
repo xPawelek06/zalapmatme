@@ -1,6 +1,7 @@
 // Treść lekcji działu „Procenty” (docs/content.md, „Dział: Procenty”). Zapis {{3/4}} to ułamek, ** to pogrubienie.
 // Ramka `careful` = typowy błąd („Na co uważać”), `notice` = spostrzeżenie („Zwróć uwagę”).
-export interface PercentSection { id: string; title: string; text: string[]; recipe?: [string, string][]; careful?: string; notice?: string; bigline?: string }
+/** Lekcja opisana danymi, wspólna dla działów „Procenty” i „Wyrażenia algebraiczne” (DataLesson.astro). */
+export interface PercentSection { id: string; title: string; text: string[]; recipe?: [string, string][]; careful?: string; notice?: string; picture?: string }
 export interface PercentLesson { formal: string; simple: string; bigline: string; sections: PercentSection[] }
 
 export const percentContent: Record<string, PercentLesson> = {

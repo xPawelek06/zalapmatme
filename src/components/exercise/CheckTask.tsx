@@ -73,7 +73,7 @@ const Rich = ({ text, as: Tag = 'span', className }: { text: string; as?: 'span'
 
 /** Klawiatura na telefonie. Cyfrowa na iPhonie nie ma minusa, dlatego przy liczbach ujemnych jest zwykła. */
 function keyboard(field: InputField, part: number): 'text' | 'decimal' | 'numeric' {
-  if (field.kind === 'text' || field.kind === 'int' || (field.kind === 'sci' && part === 1)) return 'text';
+  if (field.kind === 'text' || field.kind === 'expr' || field.kind === 'int' || (field.kind === 'sci' && part === 1)) return 'text';
   return field.kind === 'dec' || field.kind === 'sci' ? 'decimal' : 'numeric';
 }
 
@@ -126,6 +126,7 @@ export default function CheckTask({ task, onNext }: Props) {
       className={`${wide ? 'wide' : ''} ${state === undefined ? '' : state ? 'ok' : 'bad'}`}
       inputMode={keyboard(field, part)}
       autoComplete="off"
+      {...(field.kind === 'expr' ? { autoCapitalize: 'none', autoCorrect: 'off', spellCheck: false } : {})}
       aria-label={label}
       value={values[fieldIndex]?.[part] ?? ''}
       onChange={(event) => setValue(fieldIndex, part, event.target.value)}
@@ -156,7 +157,7 @@ export default function CheckTask({ task, onNext }: Props) {
             ? <span className={`choice ${results?.[index] ? (results[index]!.ok ? 'okc' : 'badc') : ''}`} role="group" aria-label={field.label}>
                 {field.options.map((option) => <button type="button" key={option} aria-label={SIGN_NAMES[option]} aria-pressed={values[index]?.[0] === option} onClick={() => setValue(index, 0, option)}>{option}</button>)}
               </span>
-            : input(index, 0, field.label, field.kind === 'text')}
+            : input(index, 0, field.label, field.kind === 'text' || (field.kind === 'expr' && !field.short))}
       {mark(index)}
     </span>
     {results?.[index]?.sameValue && results.length > 1 && <span className="field-note">Dobra wartość, popraw zapis.</span>}
@@ -171,6 +172,7 @@ export default function CheckTask({ task, onNext }: Props) {
       ? <div className="fields division">{fieldView(task.fields[0]!, 0)}<span className="divsign">:</span>{fieldView(task.fields[1]!, 1)}</div>
       : <div className="fields">{task.fields.map(fieldView)}</div>}
     {task.fields.some((field) => field.kind === 'mixed' && field.maybeWhole) && <p className="note">Gdy wynik nie ma całości, zostaw pierwsze okienko puste.</p>}
+    {task.fields.some((field) => field.kind === 'expr') && <p className="note">Wpisuj tak: 3x − 2y + 5. Minus to zwykła kreska z klawiatury.</p>}
     {task.fields.some((field) => field.kind === 'root') && <p className="note">Gdy przed pierwiastkiem nie ma liczby, zostaw pierwsze okienko puste.</p>}
     <div aria-live="polite">
       {verdict && <VerdictView verdict={verdict} />}

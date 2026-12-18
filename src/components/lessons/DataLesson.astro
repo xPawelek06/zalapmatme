@@ -1,17 +1,15 @@
 ---
-// Lekcja działu „Procenty”. Treść: src/data/procenty-tresc.ts, zadania: src/generators/procenty/.
+// Lekcja opisana danymi: „Procenty” (data/procenty-tresc.ts) i „Wyrażenia algebraiczne” (data/wyrazenia-tresc.ts).
 import CheckTask from '../exercise/CheckTask';
 import Uwaga from '../Uwaga.astro';
 import Definicja from './Definicja.astro';
 import Recipe from './Recipe.astro';
-import { percentContent } from '../../data/procenty-tresc';
-import { checks } from '../../generators/procenty/procenty';
+import type { PercentLesson } from '../../data/procenty-tresc';
+import type { InputTask } from '../../generators/input-task';
 import { lessonText as t } from '../../lib/lesson-text';
 
-interface Props { slug: string; number: number }
-const lesson = percentContent[Astro.props.slug];
-if (!lesson) throw new Error(`Brak treści lekcji ${Astro.props.slug}`);
-const check = checks[Astro.props.number - 1]!;
+interface Props { lesson: PercentLesson; check: InputTask }
+const { lesson, check } = Astro.props;
 ---
 <nav class="anchors" aria-label="Sekcje lekcji">
   <a href="#definicja">Definicja</a>{lesson.sections.map(({ id, title }) => <a href={`#${id}`}>{title}</a>)}<a href="#sprawdz">Sprawdź się</a><a href="#cwiczenia">Ćwiczenia</a>
@@ -21,9 +19,10 @@ const check = checks[Astro.props.number - 1]!;
 <Definicja formal={[lesson.formal]} simple={lesson.simple} />
 <div class="card"><p class="bigline" set:html={t(lesson.bigline)} /></div>
 
-{lesson.sections.map(({ id, title, text, recipe, careful, notice }) => <>
+{lesson.sections.map(({ id, title, text, picture, recipe, careful, notice }) => <>
   <h2 id={id}>{title}</h2>
   {text.map((line) => <p set:html={t(line)} />)}
+  {picture && <div class="picture" set:html={picture} />}
   {recipe && <Recipe steps={recipe} />}
   {careful && <Uwaga kind="uwazaj"><Fragment set:html={t(careful)} /></Uwaga>}
   {notice && <Uwaga kind="zwroc"><Fragment set:html={t(notice)} /></Uwaga>}
