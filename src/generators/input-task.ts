@@ -4,7 +4,8 @@
 import { joinThousands, normalizeDecimal, parseDecimal } from '../lib/decimal';
 
 export type InputField =
-  | { kind: 'num'; label: string; answer: number; step: number }
+  /** alsoRight: inne uznane odpowiedzi (godzina 10 i 22 bez pory dnia); almost: typowa pomyłka z własnym komunikatem zamiast zwykłego „źle” */
+  | { kind: 'num'; label: string; answer: number; step: number; alsoRight?: number[]; almost?: { value: number; note: string } }
   /** denominators: przy dobrej wartości uznany każdy z tych mianowników, np. 9/10 i 90/100 */
   | { kind: 'frac'; label: string; answer: [number, number]; step: number; denominators?: number[] }
   /** liczba całkowita, która może być ujemna */
@@ -57,6 +58,8 @@ export function parseInteger(value: string): number | null {
 }
 
 export interface FieldResult { ok: boolean; parts: boolean[]; missingDiacritics: boolean;
+  /** komunikat o typowej pomyłce (pole `almost` w InputField) */
+  note?: string;
   /** zła postać, ale dobra wartość, np. 6/8 zamiast 3/4 */
   sameValue?: true }
 
@@ -144,8 +147,9 @@ export function checkField(field: InputField, values: string[]): FieldResult {
     return { ok, parts: [ok], missingDiacritics: false };
   }
   if (field.kind === 'num') {
-    const ok = parseWholeNumber(values[0] ?? '') === field.answer;
-    return { ok, parts: [ok], missingDiacritics: false };
+    const given = parseWholeNumber(values[0] ?? '');
+    const ok = given === field.answer || (given !== null && !!field.alsoRight?.includes(given));
+    return { ok, parts: [ok], missingDiacritics: false, ...(!ok && given !== null && given === field.almost?.value ? { note: field.almost.note } : {}) };
   }
   const given = values[0] ?? '';
   const ok = normalizeWords(given) === normalizeWords(field.answer);

@@ -54,7 +54,15 @@ describe('cały dział', () => {
     expect(timeTopic.lessons).toHaveLength(12);
     expect(Object.keys(timeContent)).toEqual(timeTopic.lessons!.map(({ slug }) => `kalendarz-i-czas/${slug}`));
     const types = [...Object.keys(timePictureLevels), ...Object.keys(inputGenerators).filter((type) => type.startsWith('klasy13-'))];
-    expect(types.sort()).toEqual(timeTopic.lessons!.flatMap((lesson) => lesson.inputLevels ?? lesson.pictureLevels!).sort());
+    expect(types.sort()).toEqual(timeTopic.lessons!.flatMap((lesson) => lesson.inputLevels ?? lesson.pictureLevels ?? lesson.mixedLevels!.map(({ type }) => type)).sort());
+  });
+
+  it('lekcja 8 ma poziomy 1 i 2 z wyborem, a poziom 3 z wpisywaniem; każdy rodzaj ma swój generator', () => {
+    const lesson = timeTopic.lessons!.find(({ slug }) => slug === 'zegar-wskazowkowy')!;
+    expect(lesson.mixedLevels!.map(({ kind }) => kind)).toEqual(['picture', 'picture', 'input']);
+    for (const { type, kind } of lesson.mixedLevels!) expect(kind === 'picture' ? type in timePictureLevels : type in inputGenerators, type).toBe(true);
+    // żaden typ nie jest w obu rejestrach
+    for (const { type } of lesson.mixedLevels!) expect(type in timePictureLevels && type in inputGenerators, type).toBe(false);
   });
 
   const clean = (words: string, at: string) => {
@@ -63,7 +71,7 @@ describe('cały dział', () => {
   };
   it('teksty i odmiana', () => {
     each(Object.keys(timePictureLevels).map((type) => type.replace('klasy13-czas-', '')), (task, at) => [task.prompt, task.explain, ...task.options.map(({ label }) => label)].forEach((text) => clean(text, at)));
-    eachInput(['l9-1', 'l9-2', 'l9-3', 'l10-1', 'l10-2', 'l10-3', 'l11-1', 'l11-2', 'l11-3'], (task, at) => [task.prompt, task.hint, ...task.steps.flatMap(({ label, text }) => [label, text])].forEach((text) => clean(text, at)));
+    eachInput(['l8-3', 'l9-1', 'l9-2', 'l9-3', 'l10-1', 'l10-2', 'l10-3', 'l11-1', 'l11-2', 'l11-3'], (task, at) => [task.prompt, task.hint, ...task.steps.flatMap(({ label, text }) => [label, text])].forEach((text) => clean(text, at)));
     for (const [name, { blocks, play, careful }] of Object.entries(timeContent)) [play ?? '', careful ?? '', ...blocks.flatMap(({ title, text, pics }) => [title, text, ...pics.map(({ caption }) => caption ?? '')])].forEach((text) => clean(text, name));
   });
 
@@ -77,7 +85,7 @@ describe('cały dział', () => {
       }
     };
     each(Object.keys(timePictureLevels).map((type) => type.replace('klasy13-czas-', '')), (task, at) => verify(task.explain, at));
-    eachInput(['l9-1', 'l9-2', 'l9-3', 'l10-1', 'l10-2', 'l10-3', 'l11-1', 'l11-2', 'l11-3'], (task, at) => [task.hint, ...task.steps.map(({ text }) => text)].forEach((text) => verify(text, at)));
+    eachInput(['l8-3', 'l9-1', 'l9-2', 'l9-3', 'l10-1', 'l10-2', 'l10-3', 'l11-1', 'l11-2', 'l11-3'], (task, at) => [task.hint, ...task.steps.map(({ text }) => text)].forEach((text) => verify(text, at)));
     for (const [name, { blocks, careful }] of Object.entries(timeContent)) [careful ?? '', ...blocks.map(({ text }) => text)].forEach((text) => verify(text, name));
   });
 
@@ -168,20 +176,85 @@ describe('zegary', () => {
       expect(HOUR_WORDS.find(([pattern]) => pattern.test(first!))![1] * 60 + numberOf(rest.join(' ')), at).toBe(time);
     });
   });
-  it('zegar wskazówkowy: dobra odpowiedź zgadza się z kątami wskazówek, zła nie', () => each(['l8-1', 'l8-2', 'l8-3'], (task, at) => {
+  it('zegar wskazówkowy, wybór: dobra odpowiedź zgadza się z kątami wskazówek, zła nie', () => each(['l8-1', 'l8-2'], (task, at) => {
     const read = (label: string) => /\d:/.test(label) ? mod(clockText(label), 720) : heard(label);
     const asked = task.picture ? handsTime(task.picture, at) : read(task.prompt.match(/godzinę (\d+:\d\d)|pokazuje ([^?]+)\?|Jest ([^.]+)\./)!.slice(1).find(Boolean)!);
     const good = task.options.filter(({ label, svg }) => (svg ? handsTime(svg, at) : read(label)) === asked).map((option) => option.id);
     expect(good, at).toEqual(task.answers);
   }));
-  it('wpisywanie godziny z tarczy i ze słów', () => {
-    eachInput(['l9-1', 'l9-2'], (task, at) => {
-      const [hour] = values(task);
-      expect(hour! >= 1 && hour! <= 12, at).toBe(true);
-      expect(mod(typedTime(task), 720), at).toBe(task.picture ? handsTime(task.picture, at) : heard(task.prompt.match(/Jest ([^.]+)\./)![1]!));
+  it('zegar wskazówkowy, poziom 2: kwadranse, wpół do i co 5 minut, pełne godziny rzadko, odpowiedzi cyframi', () => {
+    let full = 0, quarters = 0, other = 0;
+    each(['l8-2'], (task, at) => {
+      const minute = task.picture ? Math.round(handsTime(task.picture, at) % 60) : clockText(task.prompt) % 60;
+      if (minute === 0) full++; else if (minute % 15 === 0) quarters++; else other++;
+      expect(minute % 5, at).toBe(0);
+      for (const { label } of task.options) if (!task.options[0]!.svg) expect(label, at).toMatch(/^\d+:\d\d$/);
     });
-    eachInput(['l9-3'], (task, at) => { expect(typedTime(task), at).toBe(handsTime(task.picture, at) + 720); expect(values(task)[0]! < 18, at).toBe(task.prompt.includes('po południu')); });
-    expect(checkField({ kind: 'num', label: 'minuty', answer: 5, step: 0 }, ['05']).ok).toBe(true);
+    expect(full / SEEDS.length).toBeLessThan(0.15);
+    expect(quarters).toBeGreaterThan(other / 2);
+    expect(other).toBeGreaterThan(0);
+  });
+  it('zegar wskazówkowy, poziom 2: błędne odpowiedzi to typowe pomyłki', () => {
+    // 3:00 przeczytane jako 12:15 (zamienione wskazówki) jest wśród złych odpowiedzi, gdy tylko pasuje do zadania
+    let swappedSeen = 0, nextHourSeen = 0;
+    each(['l8-2'], (task) => {
+      if (!task.picture) return;
+      const time = handsTime(task.picture, ''), hour = Math.floor(time / 60) || 12, minute = time % 60, labels = task.options.map(({ label }) => label);
+      if (labels.includes(`${minute / 5 || 12}:${String(hour % 12 * 5).padStart(2, '0')}`)) swappedSeen++;
+      if (labels.includes(`${hour % 12 + 1}:${String(minute).padStart(2, '0')}`)) nextHourSeen++;
+    });
+    expect(swappedSeen).toBeGreaterThan(50);
+    expect(nextHourSeen).toBeGreaterThan(50);
+  });
+  const PARTS: Record<string, [number, number]> = { rano: [5, 9], 'przed południem': [10, 11], 'po południu': [13, 17], wieczorem: [18, 21], wieczór: [18, 21] };
+  it('lekcja 8, poziom 3: sam tekst, zapis 12- i 24-godzinny uznany', () => eachInput(['l8-3'], (task, at) => {
+    expect(task.picture, at).toBeUndefined();
+    expect(task.prompt, at).toMatch(/^Jest .+\. Zapisz tę godzinę cyframi\.$/);
+    const words = task.prompt.match(/^Jest ([^.]+)\./)![1]!, [hourField, minuteField] = task.fields as [Extract<InputTask['fields'][number], { kind: 'num' }>, typeof task.fields[number]];
+    expect(heard(words), at).toBe(mod(typedTime(task), 720));
+    const hour = Number(hourField.answer);
+    expect(hour >= 1 && hour <= 12, at).toBe(true);
+    const others = hour === 12 ? [0] : [hour + 12];
+    for (const accepted of [hour, ...others]) expect(checkField(hourField, [String(accepted)]).ok, `${at}: ${accepted}`).toBe(true);
+    expect(checkField(hourField, [String(hour === 12 ? 24 : hour + 1)]).ok, at).toBe(false);
+    expect(checkField(minuteField, [String(minuteField.answer)]).ok, at).toBe(true);
+  }));
+  it('lekcja 9, poziomy 1 i 3: odczyt z zegara z porą dnia w poleceniu', () => {
+    const seenMinutes = { 1: new Set<number>(), 3: new Set<number>() };
+    for (const level of [1, 3] as const) eachInput([`l9-${level}`], (task, at) => {
+      const part = Object.keys(PARTS).find((name) => task.prompt.startsWith(name === 'wieczorem' ? 'Jest wieczór.' : `Jest ${name}.`))!;
+      expect(task.prompt, at).toMatch(/^Jest (przed południem|po południu|wieczór)\. Którą godzinę pokazuje zegar\?$/);
+      expect(task.fields.map(({ label }) => label), at).toEqual(['godzina', 'minuty']);
+      const shownTime = handsTime(task.picture, at), typed = typedTime(task), [from, to] = PARTS[part]!;
+      const [hourField] = task.fields as [Extract<InputTask['fields'][number], { kind: 'num' }>];
+      expect(mod(typed, 720), at).toBe(shownTime);
+      const hour = Math.floor(typed / 60), minute = typed % 60;
+      expect(part === 'przed południem' ? hour >= 6 && hour <= 11 : hour >= from && hour <= to, `${at}: ${hour}`).toBe(true);
+      if (level === 1) expect(minute % 5, at).toBe(0);
+      seenMinutes[level].add(minute);
+      // po południu i wieczorem godzina jest zapisana 13–21; 3:20 dostaje komunikat o dodaniu 12, nie zwykłe „źle”
+      if (hour >= 13) {
+        const result = checkField(hourField, [String(hour - 12)]);
+        expect(result.ok, at).toBe(false);
+        expect(result.note, at).toBe(`Minuty dobrze. Jest ${part === 'wieczorem' ? 'wieczorem' : 'po południu'}, więc do godziny dodaj 12: ${hour - 12} + 12 = ${hour}.`);
+      } else expect(hourField.almost, at).toBeUndefined();
+    });
+    expect(seenMinutes[1].size).toBe(12);
+    expect(seenMinutes[3].size).toBeGreaterThan(40);
+    expect([...seenMinutes[3]].some((m) => m % 5 !== 0)).toBe(true);
+  });
+  it('lekcja 9, poziom 2: sam tekst z porą dnia, godzina zgadza się z porą', () => {
+    const seen = new Set<string>();
+    eachInput(['l9-2'], (task, at) => {
+      expect(task.picture, at).toBeUndefined();
+      const [, words, part] = task.prompt.match(/^Jest (.+) (rano|przed południem|po południu|wieczorem)\. Zapisz to cyframi\.$/)!;
+      const typed = typedTime(task), hour = Math.floor(typed / 60), [from, to] = PARTS[part!]!;
+      expect(mod(typed, 720), at).toBe(heard(words!));
+      expect(hour >= from && hour <= to, `${at}: ${hour}`).toBe(true);
+      seen.add(part!);
+      if (hour >= 13) expect(checkField(task.fields[0]!, [String(hour - 12)]).note, at).toContain(`${hour - 12} + 12 = ${hour}`);
+    });
+    expect([...seen].sort()).toEqual(['po południu', 'przed południem', 'rano', 'wieczorem']);
   });
 });
 

@@ -9,7 +9,7 @@ interface Props {
   onNext?: () => void;
 }
 
-type Verdict = { kind: 'empty' } | { kind: 'form' } | { kind: 'partForm' } | { kind: 'partly' } | { kind: 'all' } | { kind: 'none' } | { kind: 'some'; good: number; total: number };
+type Verdict = { kind: 'empty' } | { kind: 'note'; text: string } | { kind: 'form' } | { kind: 'partForm' } | { kind: 'partly' } | { kind: 'all' } | { kind: 'none' } | { kind: 'some'; good: number; total: number };
 type Solution = 'none' | 'errors' | 'full';
 
 /** Każde „Sprawdź” ustawia widok kroków od nowa: część dobrze → kroki z błędem, inaczej bez kroków. */
@@ -26,6 +26,9 @@ export function verdictFor(results: boolean[]): Verdict {
 
 /** Dobra wartość w innej postaci (np. 6/8 zamiast 3/4) to nie „wszystko źle”. */
 export function verdictForFields(results: FieldResult[]): Verdict {
+  // Typowa pomyłka z własnym komunikatem (np. brak + 12), gdy reszta pól jest dobra.
+  const noted = results.filter((result) => result.note);
+  if (noted.length === 1 && results.every((result) => result.ok || result.note)) return { kind: 'note', text: noted[0]!.note! };
   const form = results.some((result) => result.sameValue);
   if (form && results.every((result) => result.ok || result.sameValue)) return { kind: 'form' };
   const verdict = verdictFor(results.map((result) => result.ok));
@@ -51,6 +54,7 @@ export function VerdictView({ verdict }: { verdict: Verdict }) {
   const bad = (text: string) => <div className="verdict"><span className="mark r">✗</span>{text}</div>;
   switch (verdict.kind) {
     case 'empty': return <p className="note">Najpierw wpisz odpowiedź w pola.</p>;
+    case 'note': return bad(verdict.text);
     case 'all': return <div className="verdict"><span className="mark g">✓</span>Dobrze!</div>;
     case 'form': return bad('Wartość jest dobra, ale zapis nie jest taki, jak w poleceniu. Popraw go i kliknij „Sprawdź”.');
     case 'partForm': return bad('Jeszcze nie. Część odpowiedzi ma dobrą wartość, ale zły zapis. Popraw i kliknij „Sprawdź” albo zobacz rozwiązanie.');

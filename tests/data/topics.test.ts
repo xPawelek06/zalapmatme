@@ -17,7 +17,7 @@ describe('topics', () => {
   });
 
   it('assigns three exercise types to every topic, or to every lesson of the youngest', () => {
-    expect(topics.every(({ grades, levels, lessons }) => grades === 'Zerówka' || grades === '1–3' ? lessons!.every(({ pictureLevels, inputLevels }) => (pictureLevels ?? inputLevels)?.length === 3) : levels?.length === 3 || (!!lessons && lessons.every(({ inputLevels }) => inputLevels?.length === 3)))).toBe(true);
+    expect(topics.every(({ grades, levels, lessons }) => grades === 'Zerówka' || grades === '1–3' ? lessons!.every(({ pictureLevels, inputLevels, mixedLevels }) => (pictureLevels ?? inputLevels ?? mixedLevels)?.length === 3) : levels?.length === 3 || (!!lessons && lessons.every(({ inputLevels }) => inputLevels?.length === 3)))).toBe(true);
   });
 
   it('shows exercises when all topic types have registered generators', () => {

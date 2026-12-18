@@ -13,6 +13,8 @@
   --color-paper: #FAF7F0;
   --color-surface: #FFFFFF;
   --color-grid: #E6E0D2;
+  /* ramka pola do wpisania: kontrast co najmniej 3:1 do tła (białe pole, kremowa strona) także bez focusu */
+  --color-input-border: #6B7280;
   --color-ink: #1F2430;
   --color-ink-muted: #5B6170;
   --color-accent: #6D28D9;

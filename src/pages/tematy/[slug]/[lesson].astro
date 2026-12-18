@@ -4,6 +4,7 @@ import { blockName, topics, type Lesson, type Topic } from '../../../data/topics
 import Exercise from '../../../components/exercise/Exercise';
 import LessonExercise from '../../../components/exercise/LessonExercise';
 import PictureExercise from '../../../components/exercise/PictureExercise';
+import MixedExercise from '../../../components/exercise/MixedExercise';
 import KidLesson from '../../../components/lessons/KidLesson.astro';
 import TopicPath from '../../../components/TopicPath.astro';
 import CzymJestUlamek from '../../../components/lessons/CzymJestUlamek.astro';
@@ -86,7 +87,7 @@ const link = (item: Lesson) => `${base}tematy/${topic.slug}/${item.slug}/`;
     </>}
     <section id="cwiczenia">
       <h2>Ćwiczenia</h2>
-      {lesson.pictureLevels ? <PictureExercise client:visible levels={lesson.pictureLevels} /> : lesson.inputLevels
+      {lesson.pictureLevels ? <PictureExercise client:visible levels={lesson.pictureLevels} /> : lesson.mixedLevels ? <MixedExercise client:visible levels={lesson.mixedLevels} /> : lesson.inputLevels
         ? <><p class="note">Wpisz odpowiedzi w pola i kliknij „Sprawdź”.</p><LessonExercise client:visible levels={lesson.inputLevels} /></>
         : <Exercise client:visible levels={topic.levels!} />}
     </section>

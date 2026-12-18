@@ -15,8 +15,24 @@ const numbers = (count: number, word: [string, string, string]) => `${count} ${p
 const inMinutes = (n: number) => minutesWord(n).replace('minuta', 'minutę');
 const inHours = (n: number) => hoursWord(n).replace('godzina', 'godzinę');
 
-// ---- 9. Godziny i minuty ----
-const DIAL = 'godzina (od 1 do 12)';
+// ---- 8 (poziom 3) i 9. Godziny i minuty ----
+const capital = (words: string) => `${words[0]!.toUpperCase()}${words.slice(1)}`;
+/** Pola „godzina : minuty”. Godzina po południu i wieczorem to zapis 13–21; zapis z tarczy (3:20) dostaje własny komunikat. */
+function timeAnswer(time: number, part: Part | undefined, hourStepIndex: number, minuteStepIndex: number): Pick<Draft, 'layout' | 'fields'> {
+  const hour = hourOf(time), afternoon = part !== undefined && part.add;
+  const almost = afternoon ? { value: hour - 12, note: `Minuty dobrze. Jest ${part.phrase}, więc do godziny dodaj 12: ${hour - 12} + 12 = ${hour}.` } : undefined;
+  return { layout: 'division', fields: [{ kind: 'num', label: 'godzina', answer: hour, step: hourStepIndex, ...(almost && { almost }) }, num('minuty', minuteOf(time), minuteStepIndex)] };
+}
+/** Pora dnia w poleceniu: rano, przed południem, po południu, wieczorem. add: do godziny z tarczy trzeba dodać 12. */
+interface Part { name: string; phrase: string; hours: [number, number]; add: boolean }
+const MORNING: Part = { name: 'rano', phrase: 'rano', hours: [5, 9], add: false };
+const BEFORE_NOON: Part = { name: 'przed południem', phrase: 'przed południem', hours: [10, 11], add: false };
+const AFTERNOON: Part = { name: 'po południu', phrase: 'po południu', hours: [13, 17], add: true };
+const EVENING: Part = { name: 'wieczór', phrase: 'wieczorem', hours: [18, 21], add: true };
+/** Poziom łatwy i trudny: „Jest przed południem. Którą godzinę pokazuje zegar?” (przed południem 6–11, po południu 13–17, wieczór 18–21). */
+const READ_PARTS: Part[] = [{ ...BEFORE_NOON, hours: [6, 11] }, AFTERNOON, EVENING];
+const askPart = (part: Part) => part.name === 'wieczór' ? 'Jest wieczór.' : `Jest ${part.phrase}.`;
+
 function hourStep(time: number): InputStep {
   const hour = dialHour(time), next = hour % 12 + 1, minute = minuteOf(time);
   return { label: 'Odczytaj godzinę z krótkiej wskazówki', text: minute === 0 ? `Krótka wskazówka stoi dokładnie na ${hour}. Godzina to ${hour}.` : `Krótka wskazówka minęła ${hour}, a do ${next} jeszcze nie doszła. Godzina to ${hour}.` };
@@ -28,20 +44,39 @@ function minuteStep(time: number): InputStep {
   return { label, text: five === 0 ? `Długa wskazówka minęła 12 i stoi ${numbers(rest, ['kreskę', 'kreski', 'kresek'])} dalej. Jedna kreska to 1 minuta, więc minut jest ${minute}.` : `Długa wskazówka minęła ${five}, a ${five} · 5 = ${five * 5}. Stoi jeszcze ${numbers(rest, ['kreskę', 'kreski', 'kresek'])} dalej, więc ${five * 5} + ${rest} = ${minute}.` };
 }
 const NEAR_FULL = 'Tuż przed pełną godziną krótka wskazówka prawie dotyka następnej liczby. O 7:55 wygląda, jakby stała na 8, ale ósmej jeszcze nie ma.';
-const readClock = (time: number, hint: string): Draft => ({ prompt: 'Która jest godzina?', picture: clock(time, { size: 220 }), ...timeFields(dialHour(time), minuteOf(time), DIAL), steps: [hourStep(time), minuteStep(time)], hint });
-const fives: Level = (random) => readClock(at(random.int(1, 12), random.int(0, 11) * 5), 'Długa wskazówka na 4 to nie 4 minuty, tylko 20, bo 4 · 5 = 20.');
-const anyMinute: Level = (random) => readClock(at(random.int(1, 12), random.int(0, 11) * 5 + random.int(1, 4)), NEAR_FULL);
-const fromWords: Level = (random) => {
-  const time = at(random.int(1, 12), pick(random, [5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55])), minute = minuteOf(time), hour = dialHour(time), next = hour % 12 + 1;
-  const before = minute >= 30, missing = 60 - minute;
-  return { prompt: `Jest ${spoken(time)}. Zapisz to cyframi.`, ...timeFields(hour, minute, DIAL), steps: [
-    { label: 'Znajdź godzinę', text: before ? `${hourAfter(next)[0]!.toUpperCase()}${hourAfter(next).slice(1)} jeszcze nie ma. Trwa godzina wcześniejsza, czyli ${hour}.` : `${hour}:00 już minęła, a ${next}:00 jeszcze nie. Godzina to ${hour}.` },
-    { label: 'Policz minuty', text: minute === 30 ? 'Wpół to pół godziny, czyli 30 minut.' : before ? `${minute === 45 ? 'Kwadrans to 15 minut. ' : ''}Do ${next}:00 brakuje ${missing}, a godzina ma 60 minut: 60 − ${missing} = ${minute}.` : `${minute === 15 ? 'Kwadrans to 15 minut. Tyle' : `Tyle`} minęło od ${hour}:00, więc minut jest ${minute}.` },
-  ], hint: '„Wpół do ósmej” i „za pięć ósma” to jeszcze godzina 7, bo ósma dopiero będzie.' };
+const PLUS_TWELVE = '12 dodajesz tylko do godziny. Minuty zostają takie same.';
+/** Odczyt z zegara z porą dnia w poleceniu; minute: jak losować minuty. */
+const readClock = (minute: (random: RandomSource) => number, hint: string): Level => (random) => {
+  const part = pick(random, READ_PARTS), time = at(random.int(...part.hours), minute(random)), hour = hourOf(time);
+  return { prompt: `${askPart(part)} Którą godzinę pokazuje zegar?`, picture: clock(time, { size: 220 }), ...timeAnswer(time, part, part.add ? 1 : 0, part.add ? 2 : 1), steps: [
+    hourStep(time), ...(part.add ? [{ label: 'Dodaj 12 do godziny', text: `Jest ${part.phrase}, a po dwunastej w południe liczysz dalej: 13, 14, 15. ${hour - 12} + 12 = ${hour}.` }] : []), minuteStep(time),
+  ], hint: part.add ? `${PLUS_TWELVE} ${hint}` : hint };
 };
-const afternoonClock: Level = (random) => {
-  const hour = random.int(13, 22), time = at(hour, random.int(0, 11) * 5), part = hour < 18 ? 'po południu' : 'wieczorem';
-  return { prompt: `Jest ${part}. Zapisz godzinę tak, jak pokaże ją zegar elektroniczny.`, picture: clock(time, { size: 220 }), ...timeFields(hour, minuteOf(time), 'godzina (od 13 do 23)', 1, 2), steps: [hourStep(time), { label: 'Dodaj 12 do godziny', text: `Jest ${part}, a po dwunastej w południe liczysz dalej: 13, 14, 15. ${hour - 12} + 12 = ${hour}.` }, minuteStep(time)], hint: '12 dodajesz tylko do godziny. Minuty zostają takie same.' };
+const fives = readClock((random) => random.int(0, 11) * 5, 'Długa wskazówka na 4 to nie 4 minuty, tylko 20, bo 4 · 5 = 20.');
+const anyMinute = readClock((random) => random.int(0, 59), NEAR_FULL);
+
+/** Godzina słowami („pięć po ósmej”, „za dziesięć czwarta”) i jej zapis. Kroki rozwiązania wspólne dla lekcji 8 i 9. */
+function wordSteps(time: number): InputStep[] {
+  const minute = minuteOf(time), hour = dialHour(time), next = hour % 12 + 1, before = minute >= 30, missing = 60 - minute;
+  return [
+    { label: 'Znajdź godzinę', text: before ? `${capital(hourAfter(next))} jeszcze nie ma. Trwa godzina wcześniejsza, czyli ${hour}.` : `${hour}:00 już minęła, a ${next}:00 jeszcze nie. Godzina to ${hour}.` },
+    { label: 'Policz minuty', text: minute === 30 ? 'Wpół to pół godziny, czyli 30 minut.' : before ? `${minute === 45 ? 'Kwadrans to 15 minut. ' : ''}Do ${next}:00 brakuje ${missing}, a godzina ma 60 minut: 60 − ${missing} = ${minute}.` : `${minute === 15 ? 'Kwadrans to 15 minut. Tyle' : 'Tyle'} minęło od ${hour}:00, więc minut jest ${minute}.` },
+  ];
+}
+const WORD_MINUTES = [5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55];
+/** Poziom średni lekcji 9: sam tekst z porą dnia, zapis cyframi. Rano 5–9, przed południem 10–11, po południu 13–17, wieczorem 18–21. */
+const fromWordsWithPart: Level = (random) => {
+  const part = pick(random, [MORNING, BEFORE_NOON, AFTERNOON, EVENING]), time = at(random.int(...part.hours), pick(random, WORD_MINUTES.concat(0, 0))), hour = hourOf(time);
+  return { prompt: `Jest ${spoken(time)} ${part.phrase}. Zapisz to cyframi.`, ...timeAnswer(time, part, part.add ? 2 : 0, 1), steps: [
+    ...wordSteps(time),
+    ...(part.add ? [{ label: 'Dodaj 12 do godziny', text: `Jest ${part.phrase}, a po dwunastej w południe liczysz dalej: 13, 14, 15. ${hour - 12} + 12 = ${hour}.` }] : []),
+  ], hint: part.add ? `${PLUS_TWELVE} „Wpół do ósmej” i „za pięć ósma” to jeszcze godzina 7, bo ósma dopiero będzie.` : '„Wpół do ósmej” i „za pięć ósma” to jeszcze godzina 7, bo ósma dopiero będzie.' };
+};
+/** Lekcja 8, poziom 3: sam tekst bez pory dnia. Uznajemy zapis 12- i 24-godzinny (10:05 i 22:05; 12:05 i 0:05). */
+const fromWordsNoPart: Level = (random) => {
+  const time = at(random.int(1, 12), pick(random, WORD_MINUTES)), hour = dialHour(time);
+  return { prompt: `Jest ${spoken(time)}. Zapisz tę godzinę cyframi.`, layout: 'division', fields: [{ kind: 'num', label: 'godzina', answer: hour, step: 0, alsoRight: [hour === 12 ? 0 : hour + 12] }, num('minuty', minuteOf(time), 1)], steps: wordSteps(time),
+    hint: '„Wpół do ósmej”, „kwadrans po ósmej” i „za pięć ósma” to różne godziny. Policz, ile minut minęło od pełnej godziny, a której godziny jeszcze nie ma.' };
 };
 
 // ---- 10. Upływ czasu ----
@@ -76,10 +111,12 @@ const storyEnd: Level = (random) => {
 };
 const storyLength: Level = (random) => {
   const start = random.int(8, 17), minute = random.int(2, 11) * 5, hours = random.int(0, 2), end = random.int(1, 10) * 5, left = 60 - minute, from = at(start, minute), full = start + 1, to = at(full + hours, end), total = to - from;
-  return { prompt: `${pick(random, EVENTS)} zaczyna się o ${digital(from)}, a kończy o ${digital(to)}. Ile trwa?`, picture: timeline([digital(from), `${full}:00`, ...(hours ? [`${full + hours}:00`] : []), digital(to)], Array.from({ length: hours ? 3 : 2 }, () => '?')), fields: [num('godziny (może być 0)', Math.floor(total / 60), 1), num('minuty', total % 60, 1)], steps: [
+  // Krócej niż godzina: jedno pole „minuty”. Godzina albo dłużej: dwa pola „godziny” i „minuty”.
+  const short = total < 60;
+  return { prompt: `${pick(random, EVENTS)} zaczyna się o ${digital(from)}, a kończy o ${digital(to)}. Ile ${short ? 'minut ' : ''}trwa?`, picture: timeline([digital(from), `${full}:00`, ...(hours ? [`${full + hours}:00`] : []), digital(to)], Array.from({ length: hours ? 3 : 2 }, () => '?')), fields: short ? [num('minuty', total, 1)] : [num('godziny', Math.floor(total / 60), 1), num('minuty', total % 60, 1)], steps: [
     { label: 'Podziel czas na skoki', text: `Od ${digital(from)} do ${full}:00 mija ${left} minut. ${hours ? `Od ${full}:00 do ${full + hours}:00 ${plural(hours, 'mija', 'mijają', 'mija')} ${hoursWord(hours)}. ` : ''}Od ${full + hours}:00 do ${digital(to)} mija ${end} minut.` },
     { label: 'Dodaj skoki', text: `Minuty: ${left} + ${end} = ${left + end}.${left + end >= 60 ? ` 60 minut to 1 godzina, więc zamień: ${left + end} − 60 = ${left + end - 60}.` : ''} Razem trwa to ${lasting(total)}.` },
-  ], hint: 'Gdy trwa krócej niż godzinę, w okienko godzin wpisz 0.' };
+  ], hint: short ? 'Skoki dodajesz jak zwykłe liczby. Wyszło mniej niż 60 minut, więc odpowiedzią są same minuty.' : 'Godzina ma 60 minut, a nie 100. Gdy minut wyjdzie 60 albo więcej, zamień 60 minut na 1 godzinę.' };
 };
 const storyStart: Level = (random) => {
   const end = random.int(10, 20), minute = random.int(1, 8) * 5, before = random.int(1, 9) * 5, length = minute + before, to = at(end, minute), from = to - length;
@@ -129,6 +166,9 @@ const compareTimes: Level = (random) => {
   return { prompt: `Wstaw znak: ${name} □ ${right} min`, fields: [{ kind: 'choice', label: 'znak', options: ['<', '=', '>'], answer: sign, step: 1 }], steps: [{ label: 'Zamień na minuty', text: `${name} to ${hours * 60}${minutes ? ` + ${minutes} = ${left}` : ''} min.` }, { label: 'Porównaj', text: `${left} ${sign} ${right}` }], hint: 'Porównujesz dopiero wtedy, gdy po obu stronach są te same jednostki.' };
 };
 
-export const timeLessons: Record<string, InputGenerator> = Object.fromEntries((
-  [[9, [fives, oneOf(anyMinute, anyMinute, fromWords), afternoonClock]], [10, [fullHours, insideHour, oneOf(storyEnd, storyLength, storyStart)]], [11, [fact, toSmaller, oneOf(toBigger, compareTimes)]]] as [number, Level[]][]
-).flatMap(([lesson, levels]) => levels.map((make, index) => { const type = `klasy13-czas-l${lesson}-${index + 1}`; return [type, level(type, make)]; })));
+/** Lekcja 8, poziom 3 (wpisywanie godziny z tekstu) mieszka tu, bo poziomy 1 i 2 tej lekcji to wybór odpowiedzi (zegar.ts). */
+const handsText: [string, InputGenerator] = ['klasy13-czas-l8-3', level('klasy13-czas-l8-3', fromWordsNoPart)];
+
+export const timeLessons: Record<string, InputGenerator> = Object.fromEntries([handsText, ...(
+  [[9, [fives, fromWordsWithPart, anyMinute]], [10, [fullHours, insideHour, oneOf(storyEnd, storyLength, storyStart)]], [11, [fact, toSmaller, oneOf(toBigger, compareTimes)]]] as [number, Level[]][]
+).flatMap(([lesson, levels]) => levels.map((make, index) => { const type = `klasy13-czas-l${lesson}-${index + 1}`; return [type, level(type, make)]; }))]);

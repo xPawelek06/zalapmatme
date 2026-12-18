@@ -114,7 +114,7 @@ button.day-tile:focus-visible { outline: 3px solid var(--color-accent); outline-
 .day-tile.bad { border: 3px solid var(--color-mark-cut); background: #FEF2F2; color: var(--color-mark-cut); }
 .day-answer { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin: 14px 0 0; }
 .day-answer label { display: flex; align-items: center; gap: 10px; font-size: 20px; font-weight: 700; }
-.day-answer input { width: 72px; min-height: 48px; padding: 4px 10px; border: 3px solid var(--color-grid); border-radius: 10px; background: #fff; color: var(--color-ink); font: 700 24px var(--font-heading); text-align: center; }
+.day-answer input { width: 72px; min-height: 48px; padding: 4px 10px; border: 3px solid var(--color-input-border); border-radius: 10px; background: #fff; color: var(--color-ink); font: 700 24px var(--font-heading); text-align: center; }
 .day-answer input:focus-visible { outline: 3px solid var(--color-accent); outline-offset: 2px; }
 .day-game button.primary, .day-answer button { min-height: 48px; padding: 8px 18px; border: 2px solid var(--color-accent); border-radius: 8px; background: var(--color-accent); color: var(--color-accent-ink); font: 700 18px var(--font-body); cursor: pointer; }
 .day-game button.primary:focus-visible { outline: 3px solid var(--color-accent); outline-offset: 2px; }
