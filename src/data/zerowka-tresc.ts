@@ -19,8 +19,8 @@ export interface KidContent { blocks: KidBlock[];
   play?: string; careful?: string;
   /** zabawa na ekranie dla ucznia, który uczy się sam (klasy 1–3) */
   game?: 'plan-dnia' | 'jaki-dzien' | 'ktora-godzina';
-  /** ruchomy zegar pod wyjaśnieniem (klasy 1–3) */
-  clock?: true }
+  /** ruchomy zegar pod wyjaśnieniem (klasy 1–3): godzina słowami, cyframi albo wszystkie rodzaje zadań */
+  clock?: 'words' | 'digits' | 'mixed' }
 
 const fig = (svg: string, caption?: string): Figure => ({ svg, caption });
 const block = (title: string, text: string, ...pics: Figure[]): KidBlock => ({ title, text, pics });

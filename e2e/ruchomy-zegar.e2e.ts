@@ -211,3 +211,99 @@ test('liczby z tarczy w tekście wyglądają jak liczby na zegarze', async ({ pa
   const dialStyle = await dial.evaluate((el) => { const css = getComputedStyle(el); return { color: css.fill, family: css.fontFamily }; });
   expect(style).toEqual(dialStyle);
 });
+
+// ---- każda lekcja z ruchomym zegarem ma inne zadania (ten sam zegar, inne losowanie i polecenie) ----
+const LESSONS = {
+  words: 'tematy/kalendarz-i-czas/zegar-wskazowkowy/',
+  digits: 'tematy/kalendarz-i-czas/godziny-i-minuty/',
+  mixed: 'tematy/kalendarz-i-czas/powtorzenie/',
+};
+const HOURS_WORDS: [RegExp, number][] = [[/dwunast/, 12], [/jedenast/, 11], [/dziesiąt/, 10], [/dziewiąt/, 9], [/ósm/, 8], [/siódm/, 7], [/szóst/, 6], [/piąt/, 5], [/czwart/, 4], [/trzeci/, 3], [/drug/, 2], [/pierwsz/, 1]];
+/** Godzina z polecenia słowami, minuty od 12:00 (pełne godziny, wpół do, kwadranse): liczona osobno od kodu strony. */
+function wordsToMinutes(words: string): number {
+  const hour = HOURS_WORDS.find(([pattern]) => pattern.test(words.split(' ').at(-1)!))![1] % 12 * 60;
+  const shift = /^wpół do/.test(words) ? -30 : /^za kwadrans/.test(words) ? -15 : /^kwadrans po/.test(words) ? 15 : 0;
+  return ((hour + shift) % 720 + 720) % 720;
+}
+async function setTo(play: import('@playwright/test').Locator, from: number, to: number) {
+  await moveBy(play, ((to - from) % 720 + 720) % 720);
+}
+
+test('Zegar wskazówkowy: zadanie słowami (pełna godzina, wpół do, kwadrans), ustawienie i sprawdzenie', async ({ page }) => {
+  await page.goto(LESSONS.words);
+  const play = page.locator('#zegar .clock-play');
+  await play.scrollIntoViewIfNeeded();
+  await expect(page.locator('#zegar astro-island')).not.toHaveAttribute('ssr');
+  await expect(page.locator('#zegar > p')).toContainText('godzinę podaną słowami');
+  for (let round = 0; round < 6; round++) {
+    await play.getByRole('button', { name: round === 0 ? 'Daj mi godzinę do ustawienia' : 'Inna godzina', exact: true }).click();
+    const goal = (await play.locator('.clock-goal').innerText()).replace('Ustaw zegar: ', '');
+    expect(goal).not.toMatch(/\d/);
+    const target = wordsToMinutes(goal);
+    expect([0, 15, 30, 45]).toContain(target % 60);
+    const current = Number(await play.locator('svg [data-hand="minute"]').getAttribute('data-angle')) / 6 + 60 * (Number(await play.locator('svg [data-hand="hour"]').getAttribute('data-angle')) / 30 | 0);
+    await setTo(play, current, target);
+    await play.getByRole('button', { name: 'Sprawdź', exact: true }).click();
+    await expect(play.locator('.verdict')).toContainText('Dobrze!');
+  }
+});
+
+test('Godziny i minuty: godzina cyframi co do minuty, także po południu; dobra odpowiedź; tarcza 12-godzinna', async ({ page }) => {
+  await page.goto(LESSONS.digits);
+  const play = page.locator('#zegar .clock-play');
+  await play.scrollIntoViewIfNeeded();
+  await expect(page.locator('#zegar astro-island')).not.toHaveAttribute('ssr');
+  await expect(page.locator('#zegar > p')).toContainText('godzinę zapisaną cyframi');
+  const seen = { afternoon: 0, odd: 0, total: 0 };
+  for (let round = 0; round < 12; round++) {
+    await play.getByRole('button', { name: round === 0 ? 'Daj mi godzinę do ustawienia' : 'Inna godzina', exact: true }).click();
+    const [, hour, minute] = (await play.locator('.clock-goal').innerText()).match(/Ustaw zegar: (\d+):(\d\d)$/)!.map(Number) as [unknown, number, number];
+    seen.total++; if (hour >= 13) seen.afternoon++; if (minute % 5) seen.odd++;
+    const shownHand = Number(await play.locator('svg [data-hand="hour"]').getAttribute('data-angle')), shownMinute = Number(await play.locator('svg [data-hand="minute"]').getAttribute('data-angle')) / 6;
+    await setTo(play, Math.floor(shownHand / 30) * 60 + shownMinute, hour * 60 + minute); // tarcza ma 12 godzin: 15:20 ustawia się jak 3:20
+    await play.getByRole('button', { name: 'Sprawdź', exact: true }).click();
+    await expect(play.locator('.verdict')).toContainText('Dobrze!');
+  }
+  expect(seen.odd).toBeGreaterThan(5);
+});
+
+test('Godziny i minuty: po dwóch błędach wytłumaczenie z odjęciem 12, na telefonie da się ustawić pojedynczą minutę', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(LESSONS.digits);
+  const play = page.locator('#zegar .clock-play'), button = (name: string) => play.getByRole('button', { name, exact: true });
+  await play.scrollIntoViewIfNeeded();
+  await expect(page.locator('#zegar astro-island')).not.toHaveAttribute('ssr');
+  await button('Daj mi godzinę do ustawienia').click();
+  const [, hour, minute] = (await play.locator('.clock-goal').innerText()).match(/(\d+):(\d\d)$/)!.map(Number) as [unknown, number, number];
+  // przyciski ± 1 min mieszczą się na ekranie i mają co najmniej 44 px
+  const plus = (await button('+ 1 min').boundingBox())!;
+  expect(plus.height).toBeGreaterThanOrEqual(44);
+  expect(plus.x + plus.width).toBeLessThanOrEqual(390);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
+  // pojedyncza minuta: z 7:30 o jedną minutę dalej
+  await button('+ 1 min').click();
+  expect(Number(await play.locator('svg [data-hand="minute"]').getAttribute('data-angle'))).toBe(31 * 6);
+  // dwa błędy
+  await button('Sprawdź').click();
+  await button('+ 1 min').click();
+  await button('Sprawdź').click();
+  const text = await play.locator('.clock-answer').innerText();
+  if (hour >= 13) expect(text).toContain(`${hour} − 12 = ${hour - 12}`);
+  else expect(text).not.toContain('Odejmij');
+  expect(text).toMatch(minute === 0 ? /stoi na 12/ : minute % 5 === 0 ? /bo \d+ · 5 = \d+/ : /kresk/);
+});
+
+test('Powtórzenie: zadania wszystkich trzech rodzajów', async ({ page }) => {
+  await page.goto(LESSONS.mixed);
+  const play = page.locator('#zegar .clock-play');
+  await play.scrollIntoViewIfNeeded();
+  await expect(page.locator('#zegar astro-island')).not.toHaveAttribute('ssr');
+  await expect(page.locator('#zegar > p')).toContainText('słowami, raz cyframi');
+  const kinds = new Set<string>();
+  for (let round = 0; round < 40 && kinds.size < 3; round++) {
+    await play.getByRole('button', { name: round === 0 ? 'Daj mi godzinę do ustawienia' : 'Inne zadanie', exact: true }).click();
+    const goal = await play.locator('.clock-goal').innerText();
+    kinds.add(/^Jest \d+:\d\d\./.test(goal) ? 'za' : /\d:\d\d$/.test(goal) ? 'cyframi' : 'słowami');
+  }
+  expect([...kinds].sort()).toEqual(['cyframi', 'słowami', 'za']);
+});

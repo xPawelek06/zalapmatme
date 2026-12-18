@@ -1,6 +1,6 @@
 // Zabawa „Która godzina będzie?” (lekcja Upływ czasu): zegar stoi na godzinie startowej, uczeń ustawia godzinę za jakiś czas.
 // Czysta logika, bez Reacta, żeby dało się ją przetestować na wielu ziarnach.
-import { digital, minuteOf, wrapDay } from './clock';
+import { at, digital, minuteOf, wrapDay } from './clock';
 import { plural } from './fraction-words';
 import type { RandomSource } from './random';
 
@@ -74,3 +74,20 @@ export function explainOf(question: Question): string {
 }
 
 export const praiseOf = (question: Question): string => `Dobrze! Będzie ${digital(answerOf(question))}.`;
+
+// ---- „Ustaw zegar” w lekcjach 8 i 9 oraz w powtórzeniu: losowanie godziny do ustawienia ----
+/** Lekcja „Zegar wskazówkowy”: pełne godziny, wpół do i kwadranse (po i za), podawane słowami. Wynik: minuty od północy (godzina 0–11). */
+export function drawWords(random: RandomSource): number {
+  return at(random.int(0, 11), [0, 15, 30, 45][random.int(0, 3)]!);
+}
+
+/**
+ * Lekcja „Godziny i minuty”: godzina cyframi, co do minuty. Mniej więcej połowa po 12:59 (13:00–21:59),
+ * reszta 1:00–12:59. Większość minut spoza wielokrotności 5 (około 70%).
+ */
+export function drawDigits(random: RandomSource): number {
+  const hour = random.int(0, 1) === 0 ? random.int(13, 21) : random.int(1, 12);
+  // k = 0…47 daje minuty 1…59 bez wielokrotności 5 (1, 2, 3, 4, 6, 7…).
+  const k = random.int(0, 47), minute = random.int(0, 9) < 7 ? k + 1 + Math.floor(k / 4) : random.int(0, 11) * 5;
+  return at(hour, minute);
+}

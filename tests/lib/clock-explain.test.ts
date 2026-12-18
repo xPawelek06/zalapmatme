@@ -45,3 +45,62 @@ describe('howToSet', () => {
     expect(howToSet(at(11, 45))).toContain('Do dwunastej brakuje kwadransa');
   });
 });
+
+// ---- godzina cyframi: „Ustaw zegar: 15:20” (lekcja Godziny i minuty, powtórzenie) ----
+import { howToSetDigits } from '../../src/lib/clock';
+import { drawDigits, drawWords } from '../../src/lib/clock-game';
+import { createRandom } from '../../src/lib/random';
+
+describe('howToSetDigits', () => {
+  // wszystkie godziny, które mogą paść: 0:00 (nie losujemy, ale też ma działać) do 21:59, każda minuta
+  const ALL = Array.from({ length: 22 * 60 }, (_, time) => time);
+  it('przykłady z lekcji', () => {
+    expect(howToSetDigits(at(15, 20))).toBe('15:20 to po południu. Odejmij 12: 15 − 12 = 3, więc na tarczy ustawiasz 3:20. Długa wskazówka stoi na 4, bo 4 · 5 = 20. Krótka jest już za 3, ale jeszcze nie doszła do 4.');
+    expect(howToSetDigits(at(10, 23))).toBe('Długa wskazówka jest 3 kreski za 4, bo 20 + 3 = 23. Krótka jest już za 10, ale jeszcze nie doszła do 11.');
+  });
+  it('liczby w tekście zgadzają się z wskazówkami na rysunku dla każdej godziny i minuty', () => {
+    const texts = new Set<string>();
+    for (const time of ALL) {
+      const text = howToSetDigits(time), face = clock(time), at$ = `${Math.floor(time / 60)}:${String(time % 60).padStart(2, '0')} → ${text}`;
+      texts.add(text);
+      expect(text, at$).not.toMatch(/undefined|NaN| [–—-] |\s{2}|\.\./);
+      const minutes = angle(face, 'minute') / 6, dialHour = Math.floor(angle(face, 'hour') / 30) || 12, hour = Math.floor(time / 60);
+      // minuty: piątki albo kreski za liczbą z tarczy (0–4 kresek za 12 też)
+      const fives = text.match(/stoi na (\d+), bo (\d+) · 5 = (\d+)\./), lines = text.match(/jest (\d) (kreska|kreski|kresek) za (\d+), bo (\d+) \+ (\d) = (\d+)\.|jest (\d) (kreska|kreski|kresek) za 12, więc minut jest (\d+)\./);
+      if (minutes === 0) expect(text, at$).toContain('Długa wskazówka stoi na 12, bo jest równa godzina.');
+      else if (minutes % 5 === 0) { expect(Number(fives![1]) * 5, at$).toBe(minutes); expect(Number(fives![3]), at$).toBe(minutes); }
+      else if (lines![1]) { expect(Number(lines![3]) * 5 + Number(lines![1]), at$).toBe(minutes); expect(Number(lines![6]), at$).toBe(minutes); expect(lines![2], at$).toBe(Number(lines![1]) === 1 ? 'kreska' : 'kreski'); }
+      else { expect(Number(lines![7]), at$).toBe(minutes); expect(minutes, at$).toBeLessThan(5); }
+      // krótka wskazówka: już za godziną z tarczy, jeszcze nie doszła do następnej
+      if (minutes > 0) expect(text, at$).toContain(`Krótka jest już za ${dialHour}, ale jeszcze nie doszła do ${dialHour % 12 + 1}.`);
+      else expect(text, at$).toContain(`Krótka stoi prosto na ${dialHour}.`);
+      // odejmowanie 12 tylko po 12:59, dla 12:xx nic nie odejmujemy
+      if (hour >= 13) { expect(text, at$).toContain(`${hour} − 12 = ${hour - 12}`); expect(text, at$).toContain(`ustawiasz ${dialHour}:${String(minutes).padStart(2, '0')}`); expect(text, at$).toContain(hour < 18 ? 'po południu' : 'wieczorem'); }
+      else expect(text, at$).not.toContain('Odejmij');
+    }
+    expect(texts.size).toBeGreaterThan(1200);
+  });
+});
+
+describe('losowanie godziny do ustawienia', () => {
+  const seeds = Array.from({ length: 6000 }, (_, i) => i * 104729 + 3);
+  it('„Zegar wskazówkowy”: tylko pełne godziny, wpół do i kwadranse', () => {
+    const seen = new Set<number>();
+    for (const seed of seeds) { const time = drawWords(createRandom(seed)); expect([0, 15, 30, 45], `${seed}`).toContain(time % 60); expect(time, `${seed}`).toBeLessThan(720); seen.add(time); }
+    expect(seen.size).toBe(48);
+  });
+  it('„Godziny i minuty”: połowa po 12:59, większość minut spoza piątek, każda godzina 1–12 i 13–21', () => {
+    let afternoon = 0, odd = 0; const hours = new Set<number>(), minutes = new Set<number>();
+    for (const seed of seeds) {
+      const time = drawDigits(createRandom(seed)), hour = Math.floor(time / 60);
+      expect((hour >= 1 && hour <= 12) || (hour >= 13 && hour <= 21), `${seed}: ${hour}`).toBe(true);
+      if (hour >= 13) afternoon++;
+      if (time % 5 !== 0) odd++;
+      hours.add(hour); minutes.add(time % 60);
+    }
+    expect(afternoon / seeds.length).toBeGreaterThan(0.45); expect(afternoon / seeds.length).toBeLessThan(0.55);
+    expect(odd / seeds.length).toBeGreaterThan(0.6);
+    expect([...hours].sort((a, b) => a - b)).toEqual([...Array(21)].map((_, i) => i + 1));
+    expect(minutes.size).toBe(60);
+  });
+});

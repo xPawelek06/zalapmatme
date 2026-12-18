@@ -129,3 +129,20 @@ export function dayPart(time: number): string {
   if (wrapDay(time) === 0) return 'północ';
   return hour < 5 || hour >= 22 ? 'noc' : hour < 12 ? 'przed południem' : hour < 18 ? 'po południu' : 'wieczór';
 }
+
+/**
+ * Wyjaśnienie, jak ustawić zegar na godzinę zapisaną cyframi (np. 15:20, 10:23, 12:07).
+ * Po 12:59 najpierw odejmujemy 12, dla 12:xx nic się nie odejmuje. Minuty: piątki i małe kreski.
+ */
+export function howToSetDigits(time: number): string {
+  const hour = hourOf(time), minute = minuteOf(time), shown = dialHour(time), next = shown % 12 + 1;
+  const subtract = hour >= 13 ? `${digital(time)} to ${hour < 18 ? 'po południu' : 'wieczorem'}. Odejmij 12: ${hour} − 12 = ${hour - 12}, więc na tarczy ustawiasz ${dial(time)}. ` : '';
+  const five = Math.floor(minute / 5), rest = minute % 5;
+  const lines = plural(rest, 'kreska', 'kreski', 'kresek');
+  const long = minute === 0 ? 'Długa wskazówka stoi na 12, bo jest równa godzina.'
+    : rest === 0 ? `Długa wskazówka stoi na ${five}, bo ${five} · 5 = ${minute}.`
+      : five === 0 ? `Długa wskazówka jest ${rest} ${lines} za 12, więc minut jest ${minute}.`
+        : `Długa wskazówka jest ${rest} ${lines} za ${five}, bo ${five * 5} + ${rest} = ${minute}.`;
+  const short = minute === 0 ? `Krótka stoi prosto na ${shown}.` : `Krótka jest już za ${shown}, ale jeszcze nie doszła do ${next}.`;
+  return `${subtract}${long} ${short}`;
+}

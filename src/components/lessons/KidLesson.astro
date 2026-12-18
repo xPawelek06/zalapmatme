@@ -14,6 +14,12 @@ interface Props { id: string }
 const younger = Astro.props.id in kidContent;
 const content = { ...kidContent, ...timeContent, ...k13Content }[Astro.props.id];
 if (!content) throw new Error(`Brak treści lekcji ${Astro.props.id}`);
+/** Zdanie nad ruchomym zegarem, dopasowane do lekcji. */
+const CLOCK_LEAD = {
+  words: 'Złap wskazówkę i obracaj. Ustaw zegar na godzinę podaną słowami. Patrz, co robi druga wskazówka.',
+  digits: 'Przesuń wskazówki tak, żeby pokazały godzinę zapisaną cyframi. Palcem ustawisz minutę, a przyciski „± 1 min” pomogą trafić w dokładną kreskę.',
+  mixed: 'Raz godzina słowami, raz cyframi, raz „która godzina będzie…”. Ustaw zegar tak, jak mówi polecenie.',
+} as const;
 const spaced = (text: string) => text.replace(/ ([+−=]) /g, '\u00a0$1\u00a0');
 /** Zegary ze wskazówkami w wyjaśnieniach działu „Kalendarz i czas” można powiększyć (okno <dialog>, skrypt na dole). */
 const zoomable = (svg: string) => Astro.props.id.startsWith('kalendarz-i-czas/') && svg.includes('data-hand');
@@ -34,11 +40,11 @@ const anyZoom = content.blocks.some(({ pics }) => pics.some(({ svg }) => zoomabl
 </section>
 {content.clock && <section id="zegar">
   <h2>Ruchomy zegar</h2>
-  <p>Złap wskazówkę i obracaj. Patrz, co robi druga wskazówka.</p>
-  <ClockPlay client:visible />
+  <p>{CLOCK_LEAD[content.clock!]}</p>
+  <ClockPlay client:visible kind={content.clock!} />
 </section>}
 {(content.game || content.play) && <section id="zabawa">
-  {content.game === 'plan-dnia' ? <><h2>Zabawa: ułóż plan dnia</h2><PlanDay client:visible /></> : content.game === 'jaki-dzien' ? <><h2>Zabawa: jaki to będzie dzień?</h2><DayGame client:visible /></> : content.game === 'ktora-godzina' ? <><h2>Zabawa: która godzina będzie?</h2><p>Zegar stoi na godzinie z polecenia. Ustaw wskazówki na godzinę, która będzie po tym czasie, i kliknij „Sprawdź”.</p><ClockPlay client:visible game="later" /></> : <><h2>Zabawa bez ekranu</h2><p>{content.play}</p></>}
+  {content.game === 'plan-dnia' ? <><h2>Zabawa: ułóż plan dnia</h2><PlanDay client:visible /></> : content.game === 'jaki-dzien' ? <><h2>Zabawa: jaki to będzie dzień?</h2><DayGame client:visible /></> : content.game === 'ktora-godzina' ? <><h2>Zabawa: która godzina będzie?</h2><p>Zegar stoi na godzinie z polecenia. Ustaw wskazówki na godzinę, która będzie po tym czasie, i kliknij „Sprawdź”.</p><ClockPlay client:visible kind="later" /></> : <><h2>Zabawa bez ekranu</h2><p>{content.play}</p></>}
 </section>}
 
 {anyZoom && <dialog id="clock-zoom" class="zoom-dialog" aria-label="Powiększony zegar">

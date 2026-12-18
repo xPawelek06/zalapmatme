@@ -90,7 +90,7 @@ const lessons: Record<string, KidContent> = {
     careful: 'Nie czytaj 15:00 jako piątej, choć w liczbie 15 widać 5. Odejmujesz 12, a nie 10, więc to trzecia po południu.',
   },
   'zegar-wskazowkowy': {
-    clock: true,
+    clock: 'words',
     blocks: [
       block('Dwie wskazówki', 'Krótka wskazówka pokazuje godzinę. Długa pokazuje minuty. Gdy długa stoi na [12|tarcza], jest równa godzina.', face(3), face(8)),
       block('Wpół do', 'Gdy długa wskazówka stoi na [6|tarcza], minęło pół godziny. Krótka jest wtedy w połowie drogi między dwiema liczbami. O 7:30 siódma już była, a do ósmej brakuje pół godziny. Dlatego mówisz: wpół do ósmej.', face(7, 30)),
@@ -99,7 +99,7 @@ const lessons: Record<string, KidContent> = {
     careful: 'Wpół do ósmej to 7:30, a nie 8:30. Zapytaj siebie: „Czy ósma już była?”. Jeśli nie, na zegarze jest jeszcze siódma.',
   },
   'godziny-i-minuty': {
-    clock: true,
+    clock: 'digits',
     blocks: [
       block('Minuty licz piątkami', 'Od jednej liczby do następnej długa wskazówka idzie 5 minut. Gdy stoi na [1|tarcza], minęło 5 minut. Na [2|tarcza] to 10 minut, na [3|tarcza] to 15 minut i tak dalej. Fioletowe liczby dookoła zegara to minuty.', face(10, 20)),
       block('Małe kreski', 'Jedna mała kreska to 1 minuta. Tutaj długa wskazówka minęła [4|tarcza], czyli 20 minut, i stoi o 3 kreski dalej od [4|tarcza]. 20 + 3 = 23, więc jest 10:23.', face(10, 23)),
@@ -127,7 +127,7 @@ const lessons: Record<string, KidContent> = {
     careful: 'Godzina ma 60 minut, a nie 100. Dlatego 130 minut to 2 godziny i 10 minut, a nie 1 godzina i 30 minut.',
   },
   'powtorzenie': {
-    clock: true,
+    clock: 'mixed',
     blocks: [
       block('Kalendarz w skrócie', 'Tydzień ma 7 dni. Rok ma 12 miesięcy i 365 dni, a przestępny 366. Na kostkach dłoni są miesiące z 31 dniami. Datę piszesz w kolejności: dzień, miesiąc, rok.', fig(knuckles())),
       block('Zegar w skrócie', 'Krótka wskazówka to godziny, a długa to minuty. Wpół do ósmej to 7:30. Godzina ma 60 minut, kwadrans 15 minut, a doba 24 godziny. Po południu do godziny na tarczy dodaj 12.', face(7, 30), fig(display(at(19, 30)), 'wieczorem')),
