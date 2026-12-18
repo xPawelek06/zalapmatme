@@ -76,7 +76,8 @@ test('jaki to będzie dzień: dobre i złe odpowiedzi, wiele pytań z rzędu', a
 
 test('plan dnia: od 5 do 8 zajęć, godziny różne, ułożenie po kolei daje brawo', async ({ page }) => {
   const errors = collectErrors(page);
-  const game = await openIsland(page, `${BASE}pory-dnia/`, '.plan-day');
+  await openIsland(page, `${BASE}pory-dnia/`, '#zabawa');
+  const game = page.locator('.plan-day');
   const counts = new Set<number>();
   for (let round = 0; round < 40; round++) {
     await game.getByRole('button', { name: /Wylosuj/ }).click();
@@ -106,8 +107,8 @@ test('ćwiczenie z planem dnia: 8 czynności mieści się na ekranie telefonu', 
     seen.add(count);
     expect(count).toBeGreaterThanOrEqual(4); expect(count).toBeLessThanOrEqual(8);
     const top = (await view.locator('.other').boundingBox())!, last = (await options.last().boundingBox())!;
-    expect(last.y + last.height - top.y, `${count} odpowiedzi`).toBeLessThanOrEqual(640);
-    for (const box of await options.evaluateAll((els) => els.map((el) => el.getBoundingClientRect().height))) expect(box).toBeGreaterThanOrEqual(44);
+    expect(last.y + last.height - top.y, `${count} odpowiedzi`).toBeLessThanOrEqual(600);
+    for (const box of await options.evaluateAll((els) => els.map((el) => el.getBoundingClientRect().height))) expect(box).toBeGreaterThanOrEqual(48);
     expect(await options.first().evaluate((el) => parseFloat(getComputedStyle(el).fontSize))).toBeGreaterThanOrEqual(16);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
     await options.nth(round % count).click(); // dobra albo zła, obie nie psują ekranu

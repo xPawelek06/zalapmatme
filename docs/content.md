@@ -383,7 +383,7 @@ Lista lekcji: `src/data/klasy13.ts`, treść: `src/data/klasy13-tresc.ts` (ukła
 
 | Lekcja | Poziom 1 | Poziom 2 | Poziom 3 |
 |---|---|---|---|
-| 1 pory dnia | kiedy to robimy | pora dnia z godziny | co w planie jest najpierw, co na końcu |
+| 1 pory dnia | kiedy to robimy | pora dnia z godziny | plan na losowy dzień (4–8 czynności), które miejsce z kolei |
 | 2 dni tygodnia | którego brakuje, po i przed | przedwczoraj, wczoraj, jutro, pojutrze | za 3–14 dni i tyle dni temu |
 | 3 miesiące | którego brakuje, po i przed | numer miesiąca | za kilka miesięcy, przez koniec roku |
 | 4 ile dni | długość miesiąca | wskaż wszystkie z 30 albo 31 dniami | rok przestępny, dwa miesiące razem, dzień po końcu miesiąca |
@@ -410,10 +410,20 @@ Lista lekcji: `src/data/klasy13.ts`, treść: `src/data/klasy13-tresc.ts` (ukła
 - Pory dnia z widełkami godzin. Urzędowej normy nie ma (sprawdzone 2026-12-15, brak w poradniach językowych), więc podział szkolny: ranek 6:00–10:00, przedpołudnie 10:00–12:00, południe 12:00, popołudnie 12:00–18:00, wieczór 18:00–22:00, noc 22:00–6:00. Zadania podają godzinę.
 - Pytanie „Jaka to pora dnia?” ma odpowiedzi rzeczownikami: ranek, przedpołudnie, południe, popołudnie, wieczór, noc.
 - Przykład porównania minut przy tej samej godzinie (13:20 i 13:45).
-- Poziom 3: plan z 5 rzeczami, pytanie o miejsce z kolei (pierwsza … piąta, czyli ostatnia), dwie rzeczy w tej samej godzinie.
+- Poziom 3: plan z kilkoma rzeczami, pytanie o miejsce z kolei, dwie rzeczy w tej samej godzinie (od 2026-12-18 losowy dzień i 4–8 czynności, patrz niżej).
 - Ramki „Na co uważać” pisane do ucznia, nie do dorosłego (cały dział).
-- Zamiast „Zabawy bez ekranu” w lekcji 1 zabawa na ekranie: „Wylosuj plan dnia”, 5 zajęć, uczeń klika od najwcześniejszego (`PlanDay.tsx`). Uczeń uczy się sam, zabaw grupowych nie planujemy.
-- Zdjęcia pór dnia: czekają (Canva dała miniatury 199×150 i skończyły się kredyty AI). Do tego czasu rysunki nieba, także nowe dla przedpołudnia i popołudnia (`src/lib/day-photos.ts`).
+- Zamiast „Zabawy bez ekranu” w lekcji 1 zabawa na ekranie: „Wylosuj plan dnia”, uczeń klika zajęcia od najwcześniejszego (`PlanDay.tsx`; od 2026-12-18 5–8 zajęć). Uczeń uczy się sam, zabaw grupowych nie planujemy.
+- Zdjęcia pór dnia: czekają (Canva dała miniatury 199×150 i skończyły się kredyty AI). Do tego czasu sceny narysowane w kodzie (od 2026-12-18 `src/lib/day-scenes.ts`, wcześniej proste rysunki nieba); zdjęcie wchodzi przez `HAS_PHOTO` w `src/lib/day-photos.ts`.
+
+### Poprawki Pawła 2026-12-18 (Kalendarz i czas, etap 9)
+- **Pory dnia, rysunki:** jeden krajobraz (niebo, wzgórza, dom, drzewo, chmury, ścieżka) o sześciu porach (`day-scenes.ts`, 4:3, bez obrysów). Zmienia się niebo, słońce albo księżyc, kierunek i długość cieni (ranek i przedpołudnie w prawo, popołudnie i wieczór w lewo, w południe krótki), okna (wieczorem dwa, w nocy jedno zapalone). Numery gradientów są unikalne na stronie. Stare `sky()` zostaje w Zerówce (tam kwadraty 1:1 i prosty rysunek dla młodszych dzieci).
+- **Zabawa „Ułóż plan dnia”:** 5–8 zajęć (każda liczba możliwa), godziny różne, kolejność sensowna (`plan-day.ts`): śniadanie przed wyjściem do szkoły, WF po wyjściu, obiad przed podwieczorkiem, kolacja przed kąpielą, kąpiel przed czytaniem; szkoła nie miesza się z wizytą u babci i zakupami.
+- **Pory dnia, poziom 3:** losowy dzień tygodnia (wszystkie 7, „na środę”), 4–8 czynności, pytanie o dowolne miejsce. W dni szkolne jest szkoła, w sobotę i niedzielę jej nie ma (osobne listy czynności). Układ `compact`: odpowiedzi min. 48 px wysokości (reguła testu telefonu), tekst 18 px, 8 czynności mieści się na ekranie 390×844 razem z poleceniem (ok. 510 px od „Inne zadanie” do końca odpowiedzi).
+- **Dni tygodnia, kolory:** środa fioletowa, poniedziałek zielony, piątek niebieski (pasek i tekst); we wtorek fioletowy, piątek zielony (blok „Za 10 dni”). Niebieski to `--color-mark-3` (#1D4ED8, kontrast do tła #DBEAFE ok. 5,5:1). W tekście lekcji znacznik `[wtorek|fiolet]` (kolory: fiolet, zielony, niebieski), `src/lib/colored-text.ts`, renderowany jako `<span>`; surowy znacznik się nie pokazuje (test).
+- **Dni tygodnia, zabawa „Jaki to będzie dzień?”** zamiast „Zabawy bez ekranu” (`DayGame.tsx`, logika `day-game.ts`): pytanie A „Jaki dzień będzie za N dni?” (N 1–20, po równo z przedziałów 1–6, 7–13, 14–20, uczeń klika dzień na pasku) i B „Za ile dni będzie najbliższy …?” (odpowiedź 1–6, uczeń wpisuje liczbę). Zły wybór: od razu tłumaczenie, dobry dzień zielony, dzisiejszy fioletowy. Gdy dobry dzień to dzisiejszy (N = 7 albo 14), pole jest zielone z podpisem „dzisiaj”. Puste pole to prośba o liczbę, nie błąd. B: dobra odpowiedź + 7 albo + 14 dostaje zdanie „też będzie, ale najbliższa jest wcześniej”.
+- **Zegar wskazówkowy, „Ustaw zegar” (we wszystkich lekcjach z ruchomym zegarem):** po 1. błędnej próbie zapowiedź „Jeśli się nie uda, pokażę Ci, jak to ustawić”, po 2. rysunek z poprawną godziną i wytłumaczenie (`howToSet` w `clock.ts`) plus „Następna godzina”. Próba liczy się tylko, gdy wskazówki ruszyły od poprzedniego „Sprawdź” (bez ruchu: „Najpierw przesuń wskazówki”). Licznik zeruje się przy nowej godzinie.
+- **Zegar wskazówkowy:** usunięta „Zabawa bez ekranu” (zegar z pokrętłem).
+- **Godziny i minuty:** „i tak dalej” przy piątkach, „stoi o 3 kreski dalej od 4”.
 
 ## Dział: Potęgi i pierwiastki (10 lekcji, Etap 5b, 2026-12-13)
 Lekcje według spisu na stronie (`docs/spis-klas.md`), układ według „Schemat każdej lekcji” z działu Ułamki. Treść stron: `src/components/lessons/<Nazwa>.astro`, generatory: `src/generators/potegi-lekcje/<nazwa>.ts`, typy zadań `potegi-l<lekcja>-<poziom>`. Dawny osobny temat „Pierwiastki” to teraz lekcje 7, 8 i 9.
