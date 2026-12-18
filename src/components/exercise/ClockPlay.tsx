@@ -109,6 +109,7 @@ export default function ClockPlay({ kind }: { kind: ClockKind }) {
       </div>
     </div>
     {showing && task && <div className="clock-answer" aria-live="polite">
+      <p className="clock-legend"><span className="swatch good" aria-hidden="true" />Kolorowe wskazówki to poprawna odpowiedź.</p>
       <p className="clock-legend"><span className="swatch" aria-hidden="true" />Szare wskazówki to Twoje ustawienie.</p>
       <p>{task.explain}</p>
     </div>}

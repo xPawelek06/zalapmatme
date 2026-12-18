@@ -43,17 +43,29 @@ function minuteStep(time: number): InputStep {
   if (rest === 0) return { label, text: `Między sąsiednimi liczbami jest 5 minut. Długa wskazówka stoi na ${five}, więc licz piątkami: ${five} · 5 = ${minute}.` };
   return { label, text: five === 0 ? `Długa wskazówka minęła 12 i stoi ${numbers(rest, ['kreskę', 'kreski', 'kresek'])} dalej. Jedna kreska to 1 minuta, więc minut jest ${minute}.` : `Długa wskazówka minęła ${five}, a ${five} · 5 = ${five * 5}. Stoi jeszcze ${numbers(rest, ['kreskę', 'kreski', 'kresek'])} dalej, więc ${five * 5} + ${rest} = ${minute}.` };
 }
-const NEAR_FULL = 'Tuż przed pełną godziną krótka wskazówka prawie dotyka następnej liczby. O 7:55 wygląda, jakby stała na 8, ale ósmej jeszcze nie ma.';
+/** „Na co uważać” zawsze na liczbach z tego zadania, nie z innego przykładu. */
+const fivesHint = (time: number) => { const minute = minuteOf(time), five = minute / 5; return minute === 0 ? 'Długa wskazówka na 12 to nie 12 minut, tylko pełna godzina, czyli 00.' : `Długa wskazówka na ${five} to nie ${minutesWord(five)}, tylko ${minute}, bo ${five} · 5 = ${minute}.`; };
+const anyMinuteHint = (time: number) => {
+  const minute = minuteOf(time), five = Math.floor(minute / 5), next = dialHour(time) % 12 + 1;
+  if (minute >= 45) return `Krótka wskazówka jest już blisko ${next}, ale godziny ${next} jeszcze nie ma.`;
+  if (minute % 5 === 0) return fivesHint(time);
+  return five === 0 ? 'Długa wskazówka jest tuż za 12. Policz same kreski od 12, jedna kreska to 1 minuta.' : `Liczba ${five}, którą minęła długa wskazówka, to nie ${minutesWord(five)}, tylko ${five * 5}. Dolicz jeszcze kreski.`;
+};
+const wordsHint = (time: number) => {
+  const hour = dialHour(time), minute = minuteOf(time);
+  if (minute === 0) return 'Jest równa godzina, więc w polu minut wpisujesz 00.';
+  return minute >= 30 ? `„${capital(spoken(time))}” to jeszcze godzina ${hour}, bo ${hourName(hour % 12 + 1)} dopiero będzie.` : `„${capital(spoken(time))}” to godzina ${hour}, bo ${hourName(hour)} już była.`;
+};
 const PLUS_TWELVE = '12 dodajesz tylko do godziny. Minuty zostają takie same.';
 /** Odczyt z zegara z porą dnia w poleceniu; minute: jak losować minuty. */
-const readClock = (minute: (random: RandomSource) => number, hint: string): Level => (random) => {
+const readClock = (minute: (random: RandomSource) => number, hint: (time: number) => string): Level => (random) => {
   const part = pick(random, READ_PARTS), time = at(random.int(...part.hours), minute(random)), hour = hourOf(time);
   return { prompt: `${askPart(part)} Którą godzinę pokazuje zegar?`, picture: clock(time, { size: 220 }), ...timeAnswer(time, part, part.add ? 1 : 0, part.add ? 2 : 1), steps: [
     hourStep(time), ...(part.add ? [{ label: 'Dodaj 12 do godziny', text: `Jest ${part.phrase}, a po dwunastej w południe liczysz dalej: 13, 14, 15. ${hour - 12} + 12 = ${hour}.` }] : []), minuteStep(time),
-  ], hint: part.add ? `${PLUS_TWELVE} ${hint}` : hint };
+  ], hint: part.add ? `${PLUS_TWELVE} ${hint(time)}` : hint(time) };
 };
-const fives = readClock((random) => random.int(0, 11) * 5, 'Długa wskazówka na 4 to nie 4 minuty, tylko 20, bo 4 · 5 = 20.');
-const anyMinute = readClock((random) => random.int(0, 59), NEAR_FULL);
+const fives = readClock((random) => random.int(0, 11) * 5, fivesHint);
+const anyMinute = readClock((random) => random.int(0, 59), anyMinuteHint);
 
 /** Godzina słowami („pięć po ósmej”, „za dziesięć czwarta”) i jej zapis. Kroki rozwiązania wspólne dla lekcji 8 i 9. */
 function wordSteps(time: number): InputStep[] {
@@ -71,13 +83,13 @@ const fromWordsWithPart: Level = (random) => {
   return { prompt: `Jest ${spoken(time)} ${part.phrase}. Zapisz to cyframi.`, ...timeAnswer(time, part, part.add ? 2 : 0, 1), steps: [
     ...wordSteps(time),
     ...(part.add ? [{ label: 'Dodaj 12 do godziny', text: `Jest ${part.phrase}, a po dwunastej w południe liczysz dalej: 13, 14, 15. ${hour - 12} + 12 = ${hour}.` }] : []),
-  ], hint: part.add ? `${PLUS_TWELVE} „Wpół do ósmej” i „za pięć ósma” to jeszcze godzina 7, bo ósma dopiero będzie.` : '„Wpół do ósmej” i „za pięć ósma” to jeszcze godzina 7, bo ósma dopiero będzie.' };
+  ], hint: part.add ? `${PLUS_TWELVE} ${wordsHint(time)}` : wordsHint(time) };
 };
 /** Lekcja 8, poziom 3: sam tekst bez pory dnia. Uznajemy zapis 12- i 24-godzinny (10:05 i 22:05; 12:05 i 0:05). */
 const fromWordsNoPart: Level = (random) => {
   const time = at(random.int(1, 12), pick(random, WORD_MINUTES)), hour = dialHour(time);
   return { prompt: `Jest ${spoken(time)}. Zapisz tę godzinę cyframi.`, layout: 'division', fields: [{ kind: 'num', label: 'godzina', answer: hour, step: 0, alsoRight: [hour === 12 ? 0 : hour + 12] }, num('minuty', minuteOf(time), 1)], steps: wordSteps(time),
-    hint: '„Wpół do ósmej”, „kwadrans po ósmej” i „za pięć ósma” to różne godziny. Policz, ile minut minęło od pełnej godziny, a której godziny jeszcze nie ma.' };
+    hint: wordsHint(time) };
 };
 
 // ---- 10. Upływ czasu ----

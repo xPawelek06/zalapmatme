@@ -42,15 +42,25 @@
 /* liczba z tarczy zegara w tekście: taki sam krój, kolor i grubość jak liczby na rysunku zegara (clock.ts, DIAL_COLOR) */
 .kid-lesson .tone-tarcza { color: #0B1220; font-family: var(--font-heading); font-size: 1.05em; -webkit-text-stroke: 0.5px #0B1220; }
 
-/* zegar w wyjaśnieniu można powiększyć */
-.kid-lesson figure.zoomable { cursor: zoom-in; border-radius: 12px; }
-.kid-lesson figure.zoomable:hover { background: var(--color-accent-soft); }
-.kid-lesson figure.zoomable:focus-visible { outline: 3px solid var(--color-accent); outline-offset: 4px; }
-.zoom-hint { display: inline-flex; align-items: center; gap: 4px; margin-top: 4px; color: var(--color-accent); font-size: 15px; font-weight: 700; }
-.zoom-dialog { width: min(94vw, 640px); max-height: 96vh; padding: 0; border: 3px solid var(--color-ink); border-radius: 16px; background: #fff; color: var(--color-ink); }
+/* zegary w wyjaśnieniu i w ćwiczeniach można powiększyć; podpowiedź tylko po najechaniu albo z klawiatury */
+.lesson .zoomable { position: relative; width: fit-content; cursor: zoom-in; border-radius: 12px; }
+.lesson .zoomable svg.kid-picture { display: block; margin-inline: auto; }
+.lesson .zoomable:hover { background: var(--color-accent-soft); }
+.lesson .zoomable:focus-visible { outline: 3px solid var(--color-accent); outline-offset: 4px; }
+.zoom-hint { position: absolute; bottom: 100%; left: 50%; z-index: 2; padding: 4px 10px; border-radius: 8px; background: var(--color-ink); color: #fff; font-size: 15px; font-weight: 700; white-space: nowrap; transform: translateX(-50%); visibility: hidden; pointer-events: none; }
+.zoomable:focus-visible .zoom-hint { visibility: visible; }
+@media (hover: hover) { .zoomable:hover .zoom-hint { visibility: visible; } }
+/* zegar do wyboru: kliknięcie wybiera odpowiedź, więc powiększa osobna lupa w rogu (na dotyku widoczna zawsze, bo nie ma najechania) */
+.zoom-option { position: relative; }
+.picture-task .answers button.zoom-mini { position: absolute; top: 0; right: 0; min-width: 44px; min-height: 44px; padding: 8px; place-items: start end; align-content: start; border: 0; background: none; color: var(--color-accent); cursor: zoom-in; opacity: 0; }
+.picture-task .answers .zoom-option:hover .zoom-mini, .picture-task .answers .zoom-mini:focus-visible { opacity: 1; }
+@media (hover: none) { .picture-task .answers button.zoom-mini { opacity: 1; } }
+/* mniejsze odpowiedzi z napisami w „Porach dnia” i „Dniach tygodnia” (na razie tylko tu, pozostałe lekcje po sprawdzeniu) */
+.picture-task:is([data-type^='klasy13-czas-l1-'], [data-type^='klasy13-czas-l2-']) .answers { gap: 8px; }
+.picture-task:is([data-type^='klasy13-czas-l1-'], [data-type^='klasy13-czas-l2-']) .answers button:not(:has(svg, img)) { min-width: 0; min-height: 48px; padding: 6px 14px; border-width: 2px; border-radius: 10px; font-size: 18px; }
+.zoom-dialog { width: min(94vw, 640px); max-height: 96vh; margin: auto; padding: 0; border: 3px solid var(--color-ink); border-radius: 16px; background: #fff; color: var(--color-ink); }
 .zoom-dialog::backdrop { background: rgb(31 36 48 / 0.65); }
 .zoom-body { display: grid; justify-items: center; gap: 8px; padding: 14px; }
-.zoom-body p { margin: 0; font-size: 18px; }
 .zoom-clock svg { display: block; width: min(86vw, 70vh, 560px); height: auto; }
 .zoom-close { justify-self: end; min-height: 44px; padding: 8px 16px; border: 2px solid var(--color-accent); border-radius: 8px; background: var(--color-accent); color: var(--color-accent-ink); font: 700 16px var(--font-body); cursor: pointer; }
 .zoom-close:focus-visible { outline: 3px solid var(--color-accent); outline-offset: 2px; }
@@ -71,6 +81,7 @@
 .clock-answer p:last-child { margin: 0; }
 .clock-legend { display: flex; align-items: center; gap: 8px; font-weight: 700; }
 .clock-legend .swatch { flex: none; width: 28px; height: 6px; border-radius: 3px; background: #8C93A3; }
+.clock-legend .swatch.good { background: linear-gradient(90deg, #C2410C 50%, #6D28D9 50%); }
 .clock-play > svg.locked { cursor: default; }
 .clock-play button:disabled { opacity: 0.45; cursor: default; }
 .clock-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }

@@ -22,7 +22,7 @@
 - Komunikat po złej odpowiedzi w polach: `CheckTask.tsx` (`VerdictView`), typowa pomyłka z własnym komunikatem: pole `almost` w `generators/input-task.ts`.
 - Wygląd ramek pól do wpisania: `--color-input-border` w `tokens.css`, układ „godzina : minuty”: `lesson.css` (`.fields.division`).
 - Wygląd i zachowanie ruchomego zegara (szare wskazówki, przyciski): `ClockPlay.tsx`, `faceBody` w `lib/clock.ts`, style `.clock-*` w `kids.css`.
-- Powiększanie zegara w wyjaśnieniu (okno `<dialog>`): `KidLesson.astro` (skrypt na dole), style `.zoom-*` w `kids.css`.
+- Powiększanie zegara (okno `<dialog>`, wyjaśnienia i ćwiczenia Kalendarza i czasu): `KidLesson.astro` (skrypt na dole), w ćwiczeniach `exercise/ZoomPicture.tsx`, style `.zoom-*` w `kids.css`.
 - Nowa lekcja w dziale: wiersz w spisie (`klasy13.ts` itp.), treść, generatory, wpis w `inputGenerators` albo `pictureLevels`, test.
 
 ## Korzeń

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { canZoom, Picture, ZoomButton } from './ZoomPicture';
 import { checkChoice, type PictureTask, type Result } from '../../generators/zerowka/picture-task';
 
 interface State { task: PictureTask; chosen: string[]; wrong: string[]; result: Result | 'empty' | null; explained: boolean }
@@ -10,8 +11,6 @@ const MESSAGES = {
   right: 'Dobrze!', wrong: 'Jeszcze nie. Spróbuj jeszcze raz.', missing: 'To, co zaznaczone, pasuje. Poszukaj jeszcze.',
   extra: 'Coś tu nie pasuje. Popraw i sprawdź jeszcze raz.', empty: 'Najpierw zaznacz obrazki.',
 } as const;
-
-const Picture = ({ html, className = 'picture' }: { html: string; className?: string }) => <div className={className} dangerouslySetInnerHTML={{ __html: html }} />;
 
 /** Zadanie dla zerówki: klikanie obrazków i liczb, bez pisania. */
 export default function PictureTaskView({ task, onNext }: { task: PictureTask; onNext: () => void }) {
@@ -39,21 +38,24 @@ export default function PictureTaskView({ task, onNext }: { task: PictureTask; o
 
   const look = (id: string) => done && task.answers.includes(id) ? 'ok' : state.wrong.includes(id) ? 'bad' : '';
 
-  return <div className="check-task picture-task">
+  return <div className="check-task picture-task" data-type={task.type}>
     <button type="button" className="other" onClick={onNext}>Inne zadanie</button>
     <p className="q">{keepTogether(task.prompt)}</p>
-    {task.picture && <Picture html={task.picture} />}
+    {task.picture && <Picture html={task.picture} zoom={canZoom(task.type, task.picture)} />}
     <div className={`answers${task.stacked ? ' stacked' : ''}${task.compact ? ' compact' : ''}`} role="group" aria-label="Odpowiedzi">
-      {task.options.map((option) => <button type="button" key={option.id} data-option={option.id} className={look(option.id)} aria-label={option.label}
+      {task.options.map((option, index) => {
+        const answer = <button type="button" key={option.id} data-option={option.id} className={look(option.id)} aria-label={option.label}
         aria-pressed={state.chosen.includes(option.id)} onClick={() => choose(option.id)}>
         {option.svg ? <span dangerouslySetInnerHTML={{ __html: option.svg }} /> : option.label}
         {option.caption && <span className="caption">{option.label}</span>}
-      </button>)}
+      </button>;
+        return canZoom(task.type, option.svg) ? <div className="zoom-option" key={option.id}>{answer}<ZoomButton name={`Powiększ zegar ${index + 1}`} /></div> : answer;
+      })}
     </div>
     <div aria-live="polite">
       {state.result && (state.result === 'empty' ? <p className="note">{MESSAGES.empty}</p>
         : <div className="verdict"><span className={`mark ${done ? 'g' : 'again'}`} aria-hidden="true">{done ? '✓' : '↻'}</span>{MESSAGES[state.result]}</div>)}
-      {state.explained && <div className="explain"><p>{keepTogether(task.explain)}</p>{task.explainPicture && <Picture html={task.explainPicture} />}</div>}
+      {state.explained && <div className="explain"><p>{keepTogether(task.explain)}</p>{task.explainPicture && <Picture html={task.explainPicture} zoom={canZoom(task.type, task.explainPicture)} />}</div>}
     </div>
     <div className="actions">
       {task.many && !done && <button type="button" className="primary" onClick={check}>Sprawdź</button>}

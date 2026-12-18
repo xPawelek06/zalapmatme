@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { checkField, fieldParts, partNames, type FieldResult, type InputField, type InputTask } from '../../generators/input-task';
 import Uwaga from './Uwaga';
+import { canZoom, Picture } from './ZoomPicture';
 import { richText } from '../../lib/fraction-pictures';
 
 interface Props {
@@ -165,7 +166,7 @@ export default function CheckTask({ task, onNext }: Props) {
   return <div className="check-task">
     {onNext && <button type="button" className="other" onClick={onNext}>Inne zadanie</button>}
     <Rich as="p" className="q" text={task.prompt} />
-    {task.picture && <div className="picture" dangerouslySetInnerHTML={{ __html: task.picture }} />}
+    {task.picture && <Picture html={task.picture} zoom={canZoom(task.type, task.picture)} />}
     {task.layout === 'division'
       ? <div className="fields division">{fieldView(task.fields[0]!, 0)}<span className="divsign">:</span>{fieldView(task.fields[1]!, 1)}</div>
       : <div className="fields">{task.fields.map(fieldView)}</div>}

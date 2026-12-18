@@ -24,7 +24,7 @@ export function phraseOf({ kind, add }: Question): string {
   }
 }
 
-export const promptOf = (question: Question): string => `Jest ${digital(question.start)}. Ustaw na zegarze, która godzina będzie ${phraseOf(question)}.`;
+export const promptOf = (question: Question): string => `Jest ${digital(question.start)}. Ustaw na zegarze godzinę, która będzie ${phraseOf(question)}.`;
 export const answerOf = ({ start, add }: Question): number => wrapDay(start + add);
 
 const ADD: Record<Exclude<Kind, 'minutes' | 'hourAndMinutes'>, number> = { quarter: 15, half: 30, threeQuarters: 45, hour: 60, twoHours: 120 };

@@ -106,7 +106,7 @@ const lessons: Record<string, KidContent> = {
       block('Najpierw krótka wskazówka', 'Krótka wskazówka powoli przesuwa się do następnej liczby. Godzina to liczba, którą już minęła. O 7:50 krótka jest blisko [8|tarcza], ale ósmej jeszcze nie ma.', face(7, 50)),
       block('Po południu dodaj 12', 'Zegar wskazówkowy wygląda tak samo rano i po południu. Gdy jest po południu, do godziny dodaj 12. 3:20 po południu to 15:20, bo 3 + 12 = 15.', fig(clock(at(3, 20), { size: 190, minutes: true })), fig(display(at(15, 20)), 'po południu')),
     ],
-    careful: 'Zacznij od krótkiej wskazówki, bo to ona pokazuje godzinę. O 3:00 krótka stoi na [3|tarcza], a długa na [12|tarcza]. Gdy je pomylisz, przeczytasz 12:15.',
+    careful: 'Zacznij od krótkiej wskazówki, bo to ona pokazuje godzinę. O 3:20 krótka minęła [3|tarcza], a długa stoi na [4|tarcza]. Gdy je pomylisz, przeczytasz 4:15 zamiast 3:20.',
   },
   'uplyw-czasu': {
     blocks: [

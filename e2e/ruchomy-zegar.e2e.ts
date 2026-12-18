@@ -44,7 +44,7 @@ test('wskazówki chodzą razem, a ustawiona godzina jest sprawdzana', async ({ p
   await expect(play.locator('svg')).toHaveCount(1);
   await expect(play.locator('svg [data-hand]')).toHaveCount(2);
   await expect(play.locator('svg [data-ghost]')).toHaveCount(2);
-  await expect(play.locator('.clock-legend')).toHaveText('Szare wskazówki to Twoje ustawienie.');
+  await expect(play.locator('.clock-legend')).toHaveText(['Kolorowe wskazówki to poprawna odpowiedź.', 'Szare wskazówki to Twoje ustawienie.']);
   expect(await play.locator('svg [data-hand="minute"]').getAttribute('data-angle')).toBe('180');
   expect(await play.locator('svg [data-ghost="minute"]').getAttribute('data-angle')).toBe('90'); // dziecko ustawiło 6:15
   await expect(button('Sprawdź')).toHaveCount(0);
@@ -53,7 +53,7 @@ test('wskazówki chodzą razem, a ustawiona godzina jest sprawdzana', async ({ p
   await play.locator('svg').click({ position: { x: 200, y: 40 }, force: true });
   expect(await play.locator('svg [data-ghost="minute"]').getAttribute('data-angle')).toBe('90');
   // legenda jest pod zegarem, nie z boku
-  const clockBox = (await play.locator('svg').boundingBox())!, legend = (await play.locator('.clock-legend').boundingBox())!;
+  const clockBox = (await play.locator('svg').boundingBox())!, legend = (await play.locator('.clock-legend').first().boundingBox())!;
   expect(legend.y).toBeGreaterThan(clockBox.y + clockBox.height - 1);
 
   // Następna godzina zeruje próby: jeden błąd znowu daje tylko zapowiedź.
@@ -117,7 +117,7 @@ async function openGame(page: import('@playwright/test').Page) {
 /** Ustawia zegar na godzinę startową + minuty, licząc prawdziwą datą. Zwraca godzinę poprawną i polecenie. */
 async function plan(play: import('@playwright/test').Locator) {
   const prompt = (await play.locator('.clock-goal').innerText()).trim();
-  const [, hour, minute, phrase] = prompt.match(/^Jest (\d+):(\d\d)\. Ustaw na zegarze, która godzina będzie (.+)\.$/)!;
+  const [, hour, minute, phrase] = prompt.match(/^Jest (\d+):(\d\d)\. Ustaw na zegarze godzinę, która będzie (.+)\.$/)!;
   const end = new Date(2026, 0, 1, Number(hour), Number(minute) + addedMinutes(phrase!));
   return { prompt, add: addedMinutes(phrase!), end, text: `${end.getHours()}:${String(end.getMinutes()).padStart(2, '0')}` };
 }
@@ -157,7 +157,7 @@ test('Która godzina będzie: pierwszy błąd daje zapowiedź, drugi pokazuje po
   await expect(play.locator('svg [data-ghost]')).toHaveCount(2);
   const explain = play.locator('.clock-answer');
   await expect(explain).toContainText('Szare wskazówki to Twoje ustawienie.');
-  await expect(explain).toContainText(`Będzie ${text}`);
+  await expect(explain).toContainText(`będzie ${text}`, { ignoreCase: true });
   // poprawna minuta na zegarze zgadza się z liczoną datą
   const minute = Number(text.split(':')[1]);
   expect(Number(await play.locator('svg [data-hand="minute"]').getAttribute('data-angle'))).toBe(minute * 6);
@@ -183,10 +183,14 @@ test('zegar w wyjaśnieniu da się powiększyć: Enter, Escape, przycisk, klikni
   await page.goto('tematy/kalendarz-i-czas/godziny-i-minuty/');
   const figure = page.locator('figure[data-zoom]').first(), dialog = page.locator('#clock-zoom');
   await figure.scrollIntoViewIfNeeded();
-  await expect(figure.locator('.zoom-hint')).toContainText('Kliknij, żeby powiększyć');
+  await expect(figure.locator('.zoom-hint')).toBeHidden();
   await figure.focus();
   await page.keyboard.press('Enter');
   await expect(dialog).toBeVisible();
+  await expect(dialog).not.toContainText('kreski');
+  const box = (await dialog.boundingBox())!, size = page.viewportSize()!;
+  expect(Math.abs(box.x + box.width / 2 - size.width / 2)).toBeLessThan(12);
+  expect(Math.abs(box.y + box.height / 2 - size.height / 2)).toBeLessThan(12);
   const small = (await figure.locator('svg.kid-picture').boundingBox())!, big = (await dialog.locator('svg').boundingBox())!;
   expect(big.width).toBeGreaterThan(small.width * 1.8);
   await expect(dialog.locator('svg [data-hand]')).toHaveCount(2);
@@ -201,6 +205,35 @@ test('zegar w wyjaśnieniu da się powiększyć: Enter, Escape, przycisk, klikni
   await page.mouse.click(5, 5); // poza oknem
   await expect(dialog).toBeHidden();
   await expect(figure).toBeFocused();
+});
+
+test('zegary w ćwiczeniach: zegar z zadania powiększa kliknięcie, zegar do wyboru lupa, która nie wybiera odpowiedzi', async ({ page }) => {
+  const dialog = page.locator('#clock-zoom'), tasks = page.locator('#cwiczenia'), other = tasks.getByRole('button', { name: 'Inne zadanie' });
+  await page.goto('tematy/kalendarz-i-czas/godziny-i-minuty/');
+  await tasks.scrollIntoViewIfNeeded();
+  await expect(async () => { await tasks.locator('.levels button').nth(2).click(); await expect(tasks.locator('.levels button').nth(2)).toHaveAttribute('aria-pressed', 'true', { timeout: 300 }); }).toPass();
+  const picture = tasks.locator('.picture[data-zoom]');
+  const angle = await picture.locator('svg.kid-picture [data-hand="minute"]').getAttribute('data-angle');
+  await picture.click();
+  await expect(dialog).toBeVisible();
+  expect(await dialog.locator('[data-hand="minute"]').getAttribute('data-angle')).toBe(angle);
+  await page.keyboard.press('Escape');
+  await expect(picture).toBeFocused();
+
+  await page.goto('tematy/kalendarz-i-czas/zegar-wskazowkowy/');
+  await tasks.scrollIntoViewIfNeeded();
+  const zooms = tasks.locator('.zoom-option .zoom-mini');
+  // Zmiana poziomu dopiero po uruchomieniu ćwiczenia: pierwsze zadanie ze strony jest wtedy podmieniane na wylosowane.
+  await expect(async () => { await tasks.locator('.levels button').nth(1).click(); await expect(tasks.locator('.levels button').nth(1)).toHaveAttribute('aria-pressed', 'true', { timeout: 300 }); }).toPass();
+  await expect(async () => { if (await zooms.count() === 0) await other.click(); await expect(zooms.first()).toBeAttached({ timeout: 300 }); }).toPass();
+  await zooms.nth(1).click();
+  await expect(dialog).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(tasks.locator('[data-option][aria-pressed="true"]')).toHaveCount(0);
+  await expect(tasks.locator('.verdict')).toHaveCount(0);
+  await tasks.locator('[data-option]').first().click();
+  await expect(dialog).toBeHidden();
+  await expect(tasks.locator('.verdict')).toHaveCount(1);
 });
 
 test('liczby z tarczy w tekście wyglądają jak liczby na zegarze', async ({ page }) => {

@@ -22,7 +22,7 @@ describe('Która godzina będzie?', () => {
   it('wszystkie rodzaje zadań, polecenie według wzoru i poprawna odmiana', () => {
     const kinds = new Set(questions.map(({ question }) => question.kind));
     expect([...kinds].sort()).toEqual(['half', 'hour', 'hourAndMinutes', 'minutes', 'quarter', 'threeQuarters', 'twoHours']);
-    expect(promptOf({ kind: 'quarter', start: at(13, 15), add: 15 })).toBe('Jest 13:15. Ustaw na zegarze, która godzina będzie za kwadrans.');
+    expect(promptOf({ kind: 'quarter', start: at(13, 15), add: 15 })).toBe('Jest 13:15. Ustaw na zegarze godzinę, która będzie za kwadrans.');
     const phrases = new Set(questions.map(({ question }) => phraseOf(question)));
     for (const expected of ['za minutę', 'za 2 minuty', 'za 5 minut', 'za 22 minuty', 'za 12 minut', 'za godzinę i 5 minut', 'za godzinę i 25 minut']) expect(phrases, expected).toContain(expected);
     for (const phrase of phrases) {
