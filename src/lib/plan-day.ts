@@ -12,6 +12,8 @@ export const ACTIVITIES: [string, number, number][] = [
 ];
 /** Pary „najpierw to, potem tamto”: plan ma być sensowny, więc pierwsze zawsze wcześniej. */
 export const ORDER: [string, string][] = [['śniadanie', 'wyjście do szkoły'], ['wyjście do szkoły', 'lekcja WF'], ['obiad', 'podwieczorek'], ['kolacja', 'kąpiel'], ['kąpiel', 'czytanie przed snem']];
+/** Zajęcia, które nie mieszczą się w jednym dniu: w dzień szkolny nie ma wizyty u babci o 10:00. */
+const SCHOOL = ['wyjście do szkoły', 'lekcja WF'], FREE_TIME = ['wizyta u babci', 'zakupy z mamą'];
 export const MIN_ITEMS = 5, MAX_ITEMS = 8;
 
 export interface PlanItem { name: string; time: number }
@@ -25,6 +27,8 @@ const shuffled = <T,>(random: RandomSource, list: T[]): T[] => {
 /** Czy godziny są różne i każda para z ORDER (gdy obie rzeczy są w planie) ma właściwą kolejność. */
 export function planIsSensible(items: PlanItem[], order: [string, string][] = ORDER): boolean {
   if (new Set(items.map(({ time }) => time)).size !== items.length) return false;
+  const names = items.map((item) => item.name);
+  if (names.some((name) => SCHOOL.includes(name)) && names.some((name) => FREE_TIME.includes(name))) return false;
   const time = (name: string) => items.find((item) => item.name === name)?.time;
   return order.every(([first, second]) => time(first) === undefined || time(second) === undefined || time(first)! < time(second)!);
 }

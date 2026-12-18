@@ -35,6 +35,12 @@ describe('drawPlan', () => {
     expect(both).toBeGreaterThan(50);
     expect(wf).toBeGreaterThan(50);
   });
+  it('szkoła i wizyta u babci albo zakupy o 10:00 nie trafiają do jednego planu', () => {
+    for (const { seed, plan } of plans) {
+      const names = plan.map(({ name }) => name);
+      expect(names.some((name) => ['wyjście do szkoły', 'lekcja WF'].includes(name)) && names.some((name) => ['wizyta u babci', 'zakupy z mamą'].includes(name)), `ziarno ${seed}`).toBe(false);
+    }
+  });
   it('zajęcia są zróżnicowane: każde trafia do jakiegoś planu', () => {
     const seen = new Set(plans.flatMap(({ plan }) => plan.map(({ name }) => name)));
     expect(seen.size).toBe(ACTIVITIES.length);
