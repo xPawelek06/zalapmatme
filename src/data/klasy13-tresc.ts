@@ -85,7 +85,6 @@ const lessons: Record<string, KidContent> = {
       block('Wpół do', 'Gdy długa wskazówka stoi na 6, minęło pół godziny. Krótka jest wtedy w połowie drogi między dwiema liczbami. O 7:30 siódma już była, a do ósmej brakuje pół godziny. Dlatego mówisz: wpół do ósmej.', face(7, 30)),
       block('Kwadrans', 'Kwadrans to 15 minut, czyli czwarta część godziny. Gdy długa wskazówka stoi na 3, jest kwadrans po. Gdy stoi na 9, do pełnej godziny brakuje kwadransa, więc mówisz: za kwadrans.', face(4, 15), face(4, 45)),
     ],
-    play: 'Weźcie prawdziwy zegar z pokrętłem. Dorosły mówi godzinę, dziecko ją ustawia. Potem zamiana ról, a dorosły czasem celowo się myli.',
     careful: 'Wpół do ósmej to 7:30, a nie 8:30. Zapytaj siebie: „Czy ósma już była?”. Jeśli nie, na zegarze jest jeszcze siódma.',
   },
   'godziny-i-minuty': {
