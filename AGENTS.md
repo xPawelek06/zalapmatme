@@ -13,11 +13,17 @@ Pełny plan i etapy: `docs/plan.md`. Bieżący etap zawsze jest w `docs/plan.md`
 sekcja „Etapy”.
 
 ## Kolejność czytania dokumentacji
+Przy nowym etapie (duże zlecenie) po kolei:
 1. `docs/plan.md`: etapy, kryteria „gotowe”, czego nie robimy.
 2. `docs/architecture.md`: stos, foldery, model danych, interfejs generatora.
 3. `docs/content.md`: treści matematyczne, generatory zadań każdego tematu.
 4. `docs/ui-design.md`: wygląd, tokeny, widoki, dostępność.
 5. `docs/development.md`: komendy, kontrole, commity.
+Przy drobnym zleceniu obowiązuje „Mapa kodu i tryb małej poprawki” niżej: tych plików `docs/` w całości nie czytasz.
+
+## Mapa kodu i tryb małej poprawki
+- Przy drobnym zleceniu czytasz `AGENTS.md`, `docs/mapa-kodu.md` i tylko wskazane przez mapę fragmenty plików (grep + offset zamiast całych plików). `docs/content.md`, `docs/ui-design.md` i `docs/plan.md` czytasz tylko grepem po potrzebnym punkcie (np. nazwa działu albo „Styl tłumaczenia”).
+- Zmiana, która dodaje, usuwa albo przenosi plik lub ważny eksport, aktualizuje `docs/mapa-kodu.md` w tym samym commicie. Nieaktualna mapa jest gorsza niż żadna.
 
 ## Stos (nie zmieniaj, nie dodawaj alternatyw)
 - Astro (aktualna stabilna wersja) + TypeScript w trybie `strict`.

@@ -379,7 +379,7 @@ Lista lekcji: `src/data/zerowka.ts`, treść stron: `src/data/zerowka-tresc.ts` 
 ## Dział: Kalendarz i czas (klasy 1–3, 12 lekcji, Etap 6, 2026-12-14)
 Lista lekcji: `src/data/klasy13.ts`, treść: `src/data/klasy13-tresc.ts` (układ `KidLesson.astro`), zadania: `src/generators/klasy13/`, zegary i słowa do godzin: `src/lib/clock.ts`, daty i znaki rzymskie: `src/lib/dates.ts`. Typy zadań: `klasy13-czas-l<lekcja>-<poziom>`.
 
-**Dla kogo:** uczeń klasy 1–3, który już czyta. Lekcje 1–8 i 12 mają wybór odpowiedzi, lekcje 9–11 pola do wpisania.
+**Dla kogo:** uczeń klasy 1–3, który już czyta. Lekcje 1–7 i 12 mają wybór odpowiedzi, lekcje 9–11 pola do wpisania, lekcja 8 ma poziomy 1 i 2 z wyborem i poziom 3 z wpisywaniem (`mixedLevels` w `src/data/topics.ts`, komponent `MixedExercise.tsx`; typy `klasy13-czas-l8-1` i `-2` w `generators/klasy13/zegar.ts`, `-3` w `czas.ts`).
 
 | Lekcja | Poziom 1 | Poziom 2 | Poziom 3 |
 |---|---|---|---|
@@ -390,9 +390,9 @@ Lista lekcji: `src/data/klasy13.ts`, treść: `src/data/klasy13-tresc.ts` (ukła
 | 5 daty | słowa na cyfry | cyfry na słowa | która wcześniejsza, data za kilka dni |
 | 6 znaki rzymskie | odczytaj 1–12 | zapisz 1–20 | poprawny zapis, data z miesiącem rzymskim |
 | 7 zegar elektroniczny | odczytaj słowami | godziny 13–23 | za kilka minut, przez pełną godzinę |
-| 8 zegar wskazówkowy | pełna godzina | wpół do | kwadrans po i za kwadrans |
-| 9 godziny i minuty | co 5 minut | każda minuta, godzina ze słów | po południu, zapis 13–22 |
-| 10 upływ czasu | pełne godziny | minuty w jednej godzinie | z treścią: koniec, czas trwania, początek |
+| 8 zegar wskazówkowy (poziomy z różnymi rodzajami zadań) | wybór: pełne godziny (która jest godzina, który zegar pokazuje) | wybór: kwadranse, wpół do i co 5 minut, odpowiedzi cyframi | wpisywanie: godzina z tekstu („Jest pięć po dziesiątej”), zapis 12- i 24-godzinny |
+| 9 godziny i minuty | wpisywanie: odczyt z zegara co 5 minut, pora dnia w poleceniu | wpisywanie: tekst z porą dnia („Jest pięć po ósmej rano”) bez zegara | wpisywanie: odczyt z zegara co do minuty, pora dnia w poleceniu |
+| 10 upływ czasu | pełne godziny | minuty w jednej godzinie | z treścią: koniec, czas trwania (poniżej godziny jedno pole „minuty”, inaczej „godziny” i „minuty”), początek |
 | 11 jednostki | ile ma godzina, kwadrans, doba | na mniejsze jednostki | na godziny i minuty, porównywanie |
 | 12 powtórzenie | poziom 1 z lekcji 1–11 | poziom 2 | poziom 3 |
 
@@ -424,6 +424,17 @@ Lista lekcji: `src/data/klasy13.ts`, treść: `src/data/klasy13-tresc.ts` (ukła
 - **Zegar wskazówkowy, „Ustaw zegar” (we wszystkich lekcjach z ruchomym zegarem):** po 1. błędnej próbie zapowiedź „Jeśli się nie uda, pokażę Ci, jak to ustawić”, po 2. rysunek z poprawną godziną i wytłumaczenie (`howToSet` w `clock.ts`) plus „Następna godzina”. Próba liczy się tylko, gdy wskazówki ruszyły od poprzedniego „Sprawdź” (bez ruchu: „Najpierw przesuń wskazówki”). Licznik zeruje się przy nowej godzinie.
 - **Zegar wskazówkowy:** usunięta „Zabawa bez ekranu” (zegar z pokrętłem).
 - **Godziny i minuty:** „i tak dalej” przy piątkach, „stoi o 3 kreski dalej od 4”.
+
+### Poprawki Pawła 2026-12-18, druga partia (etap 10)
+- **Pory dnia:** sześć scen w równych rzędach (3 + 3 na komputerze, 2 × 3 na telefonie, `layout: 'grid'` w bloku), podpis w dwóch liniach („ranek” i godziny). Plan dnia: kafelki 48 px, tekst 18 px, 8 zajęć z przyciskiem „Sprawdź” mieści się na 390×844 i 1280×720.
+- **Dni tygodnia:** `week()` rysuje dwa układy (4 + 3 na szerokim ekranie, 3 + 3 + 1 na telefonie, napisy min. 14 px, przełączane w `kids.css`), kafelki zabawy 4 + 3 (na telefonie 3 kolumny). Blok „Skróty dni” przed „Przedwczoraj i pojutrze” (skrót z pełną nazwą). Paski w „Przedwczoraj i pojutrze” i „Za 10 dni” to wszystkie 7 skrótów w jednej linii (kolory bez zmian).
+- **Ruchomy zegar, po 2. błędzie:** na jednym zegarze poprawne wskazówki w kolorach i pod nimi szare wskazówki ucznia (`ghost` w `faceBody`, atrybut `data-ghost`, szary `#8C93A3`, węższe od poprawnych), legenda „Szare wskazówki to Twoje ustawienie.” i wytłumaczenie pod zegarem. Wskazówek wtedy nie da się ruszyć. Równo 12:00 to „południe”, 0:00 „północ”.
+- **Lekcja 8, poziomy:** łatwy tylko pełne godziny (dwie formy), średni te same formy z kwadransami, „wpół do” i co 5 minut (pełne godziny rzadko, odpowiedzi cyframi, złe odpowiedzi: zamienione wskazówki, godzina o 1 większa przy „za…”, minuty odczytane jako liczba z tarczy), trudny sam tekst bez zegara.
+- **Lekcja 9, poziomy:** łatwy odczyt co 5 minut z porą dnia w poleceniu (przed południem 6:00–11:55, po południu 13:00–17:55, wieczór 18:00–21:55), średni sam tekst z porą (rano 5–9, przed południem 10–11, po południu 13–17, wieczorem 18–21), trudny odczyt co do minuty. Po południu i wieczorem godzinę zapisuje się 13–21; wpisanie 3:20 daje komunikat „Minuty dobrze. Jest po południu, więc do godziny dodaj 12: 3 + 12 = 15.” (pole `almost` w `InputField`). Pola „godzina : minuty” bez dopisków, blisko siebie, etykieta nad polem.
+- **Godziny i minuty:** nowe „Na co uważać”, usunięta „Zabawa bez ekranu”, zegary w wyjaśnieniach można powiększyć (`<dialog>`, `KidLesson.astro`), liczby z tarczy (`[4|tarcza]` w `colored-text.ts`) wyglądają w tekście tak samo jak na zegarze.
+- **Upływ czasu:** zdania „Zostaje 25 minut, bo 45 − 20 = 25 minut.” i „Zostaje 20 minut, bo 35 − 15 = 20 minut. Cofnij się jeszcze o 20 minut.”, usunięta „Zabawa bez ekranu”, ruchomy zegar zastąpiony zabawą „Która godzina będzie?” (`clock-game.ts`: za kwadrans, pół godziny, trzy kwadranse, godzinę, 2 godziny, 1–59 minut, godzinę i N minut; przejście przez pełną godzinę w ok. 60%). Zadanie „ile trwa”: poniżej godziny jedno pole „minuty”, inaczej „godziny” i „minuty”.
+- **Ruchomy zegar, inne zadania w każdej lekcji (`kind` w `ClockPlay`):** „Zegar wskazówkowy” słowami (pełne godziny, wpół do, kwadranse), „Godziny i minuty” cyframi co do minuty (połowa po 12:59, ok. 70% minut spoza piątek, wytłumaczenie `howToSetDigits` z odjęciem 12), „Upływ czasu” zabawa „Która godzina będzie?”, „Powtórzenie” losowo wszystkie trzy. Zdanie nad zegarem dopasowane do lekcji.
+- **Pola do wpisania:** ramka `--color-input-border` (#6B7280, kontrast ponad 4,5:1 do białego i do papieru) w ćwiczeniach i zabawie z dniami.
 
 ## Dział: Potęgi i pierwiastki (10 lekcji, Etap 5b, 2026-12-13)
 Lekcje według spisu na stronie (`docs/spis-klas.md`), układ według „Schemat każdej lekcji” z działu Ułamki. Treść stron: `src/components/lessons/<Nazwa>.astro`, generatory: `src/generators/potegi-lekcje/<nazwa>.ts`, typy zadań `potegi-l<lekcja>-<poziom>`. Dawny osobny temat „Pierwiastki” to teraz lekcje 7, 8 i 9.

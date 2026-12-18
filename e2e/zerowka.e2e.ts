@@ -82,6 +82,7 @@ for (const { topic, lesson, path } of lessons) {
         const problems = await view(page).evaluate((root) => {
           const card = root.getBoundingClientRect();
           return [...root.querySelectorAll('svg, [data-option]')].flatMap((node) => {
+            if (node.getClientRects().length === 0) return []; // ukryty układ tygodnia (4 + 3 na telefonie się nie pokazuje)
             const box = node.getBoundingClientRect(), small = node.matches('[data-option]') && (box.width < 64 || box.height < 48);
             return box.right > card.right + 1 || box.left < card.left - 1 || small || box.width < 10 ? [`${node.tagName} ${Math.round(box.width)}×${Math.round(box.height)}`] : [];
           });
