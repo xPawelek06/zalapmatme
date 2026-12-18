@@ -25,10 +25,41 @@ test('dni tygodnia: kolory w tekście i na pasku, bez surowych znaczników', asy
   await expect(page.locator('#wyjasnienie .tone-zielony').first()).toHaveText('poniedziałek');
   await expect(page.locator('#wyjasnienie .tone-niebieski').first()).toHaveText('piątek');
   expect(await page.locator('body').innerText()).not.toMatch(/\[[^\]]*\|(fiolet|zielony|niebieski)\]|\|fiolet|\|zielony|\|niebieski/);
-  // pole „środa” fioletowe, „pon.” zielone, „pt.” niebieskie
-  const stroke = (label: string) => page.locator(`#wyjasnienie rect[data-cell="${label}"]`).getAttribute('stroke');
-  expect([await stroke('pon.'), await stroke('środa'), await stroke('pt.')]).toEqual(['#15803D', '#6D28D9', '#1D4ED8']);
-  expect(await stroke('wt.')).toBe('#1F2430');
+  // pasek dni: wszystkie 7 skrótami w jednej linii; pon. zielone, śr. fioletowe, pt. niebieskie
+  const block = (title: string) => page.locator('#wyjasnienie .block', { has: page.getByRole('heading', { name: title, exact: true }) });
+  const SHORT = ['pon.', 'wt.', 'śr.', 'czw.', 'pt.', 'sob.', 'ndz.'];
+  const strip = async (title: string) => {
+    const cells = block(title).locator('rect[data-cell]');
+    expect(await cells.evaluateAll((all) => all.map((cell) => cell.getAttribute('data-cell')))).toEqual(SHORT);
+    expect(new Set(await cells.evaluateAll((all) => all.map((cell) => cell.getAttribute('y')))).size).toBe(1);
+    return cells.evaluateAll((all) => all.map((cell) => cell.getAttribute('stroke')));
+  };
+  expect(await strip('Przedwczoraj i pojutrze')).toEqual(['#15803D', '#1F2430', '#6D28D9', '#1F2430', '#1D4ED8', '#1F2430', '#1F2430']);
+  // „Za 10 dni”: wt. fioletowy, pt. zielony
+  expect(await strip('Za 10 dni')).toEqual(['#1F2430', '#6D28D9', '#1F2430', '#1F2430', '#15803D', '#1F2430', '#1F2430']);
+  await expect(block('Za 10 dni').locator('td, table')).toHaveCount(0);
+  // blok „Skróty dni” stoi przed „Przedwczoraj i pojutrze”, każdy skrót z pełną nazwą
+  const titles = await page.locator('#wyjasnienie .block h3').allInnerTexts();
+  expect(titles.indexOf('Skróty dni')).toBe(titles.indexOf('Przedwczoraj i pojutrze') - 1);
+  await expect(block('Skróty dni')).toContainText('Skrót to krótszy zapis słowa. Zamiast „poniedziałek” możesz napisać „pon.”. Tak zapisujesz dni w kalendarzu i w planie lekcji.');
+  const named = await block('Skróty dni').locator('g[data-short]').evaluateAll((all) => all.map((g) => `${g.getAttribute('data-short')} ${g.querySelectorAll('text')[1]!.textContent}`));
+  expect(named).toEqual(['pon. poniedziałek', 'wt. wtorek', 'śr. środa', 'czw. czwartek', 'pt. piątek', 'sob. sobota', 'ndz. niedziela']);
+});
+
+test('tydzień: na komputerze 4 dni na górze i 3 na dole, na telefonie 3 + 3 + 1 z czytelnymi napisami', async ({ page }) => {
+  await page.goto(`${BASE}dni-tygodnia/`);
+  const rows = async (selector: string) => { const ys = await page.locator(selector).first().locator('rect').evaluateAll((all) => all.map((rect) => Number(rect.getAttribute('y')))); return [...new Set(ys)].map((y) => ys.filter((value) => value === y).length); };
+  expect(await rows('.week-wide')).toEqual([4, 3]);
+  expect(await rows('.week-narrow')).toEqual([3, 3, 1]);
+  await expect(page.locator('.week-wide').first()).toBeVisible();
+  await expect(page.locator('.week-narrow').first()).toBeHidden();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(page.locator('.week-narrow').first()).toBeVisible();
+  const svg = page.locator('.week-narrow svg').first(), box = (await svg.boundingBox())!, viewBox = (await svg.getAttribute('viewBox'))!.split(' ').map(Number);
+  expect(16 * box.width / viewBox[2]!).toBeGreaterThanOrEqual(14); // napis 16 px w rysunku, efektywnie min. 14 px
+  // paski ze skrótami też są czytelne na 390 px
+  const strip = (await page.locator('#wyjasnienie .block svg', { has: page.locator('rect[data-cell="pon."]') }).last().boundingBox())!;
+  expect(strip.width).toBeLessThanOrEqual(390);
 });
 
 test('jaki to będzie dzień: dobre i złe odpowiedzi, wiele pytań z rzędu', async ({ page }) => {

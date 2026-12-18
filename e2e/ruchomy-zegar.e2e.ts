@@ -46,12 +46,12 @@ test('wskazówki chodzą razem, a ustawiona godzina jest sprawdzana', async ({ p
   await expect(play.locator('svg [data-ghost]')).toHaveCount(2);
   await expect(play.locator('.clock-legend')).toHaveText('Szare wskazówki to Twoje ustawienie.');
   expect(await play.locator('svg [data-hand="minute"]').getAttribute('data-angle')).toBe('180');
-  expect(await play.locator('svg [data-ghost="minute"]').getAttribute('data-angle')).toBe('30'); // dziecko ustawiło 6:05
+  expect(await play.locator('svg [data-ghost="minute"]').getAttribute('data-angle')).toBe('90'); // dziecko ustawiło 6:15
   await expect(button('Sprawdź')).toHaveCount(0);
   // w tym stanie wskazówek nie da się ruszyć
   await expect(button('+ 5 min')).toBeDisabled();
   await play.locator('svg').click({ position: { x: 200, y: 40 }, force: true });
-  expect(await play.locator('svg [data-ghost="minute"]').getAttribute('data-angle')).toBe('30');
+  expect(await play.locator('svg [data-ghost="minute"]').getAttribute('data-angle')).toBe('90');
   // legenda jest pod zegarem, nie z boku
   const clockBox = (await play.locator('svg').boundingBox())!, legend = (await play.locator('.clock-legend').boundingBox())!;
   expect(legend.y).toBeGreaterThan(clockBox.y + clockBox.height - 1);

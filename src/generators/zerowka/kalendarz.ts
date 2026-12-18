@@ -48,10 +48,10 @@ const DAYS_INSTR = ['poniedziałkiem', 'wtorkiem', 'środą', 'czwartkiem', 'pi�
 export function week(options: { hide?: number; today?: number; answer?: number } = {}): string {
   const layout = (columns: number) => {
     const rowCount = Math.ceil(DAYS.length / columns);
-    return svg(columns * 113 + 5, rowCount * 57 + 5, DAYS.map((day, i) => {
-      const x = 4 + (i % columns) * 113, y = 4 + Math.floor(i / columns) * 57, hidden = options.hide === i, strong = hidden || options.today === i || options.answer === i;
+    return svg(columns * 114 + 5, rowCount * 57 + 5, DAYS.map((day, i) => {
+      const x = 4 + (i % columns) * 114, y = 4 + Math.floor(i / columns) * 57, hidden = options.hide === i, strong = hidden || options.today === i || options.answer === i;
       const paint = options.answer === i ? ['#DCFCE7', '#15803D'] : strong ? ['#EDE9FE', '#6D28D9'] : ['#fff', INK];
-      return `<g${hidden ? '' : ` data-day="${day}"`}${options.today === i ? ' data-today="1"' : ''}><rect x="${x}" y="${y}" width="108" height="50" rx="8" fill="${paint[0]}" stroke="${paint[1]}" stroke-width="${strong ? 4 : 2}"/>${text(hidden ? '?' : day, x + 54, y + 26, hidden ? 28 : 15, { color: strong ? paint[1] : INK })}</g>`;
+      return `<g${hidden ? '' : ` data-day="${day}"`}${options.today === i ? ' data-today="1"' : ''}><rect x="${x}" y="${y}" width="110" height="50" rx="8" fill="${paint[0]}" stroke="${paint[1]}" stroke-width="${strong ? 4 : 2}"/>${text(hidden ? '?' : day, x + 55, y + 26, hidden ? 28 : 16, { color: strong ? paint[1] : INK })}</g>`;
     }).join(''), 'dni tygodnia po kolei');
   };
   return `<div class="week"><div class="week-wide">${layout(4)}</div><div class="week-narrow">${layout(3)}</div></div>`;
@@ -112,7 +112,7 @@ const MONTHS_INSTR = ['styczniem', 'lutym', 'marcem', 'kwietniem', 'majem', 'cze
 export function year(options: { mark?: number; hide?: number } = {}): string {
   return svg(344, 232, MONTHS.map((month, i) => {
     const x = 4 + (i % 3) * 113, y = 4 + Math.floor(i / 3) * 57, hidden = options.hide === i, strong = hidden || options.mark === i;
-    return `<g${hidden ? '' : ` data-month="${month}"`}><rect x="${x}" y="${y}" width="108" height="50" rx="8" fill="${strong ? '#EDE9FE' : '#fff'}" stroke="${strong ? '#6D28D9' : INK}" stroke-width="${strong ? 4 : 2}"/>${text(i + 1, x + 14, y + 13, 12, { color: '#5B6170' })}${text(hidden ? '?' : month, x + 56, y + 29, hidden ? 26 : 15, { color: strong ? '#6D28D9' : INK })}</g>`;
+    return `<g${hidden ? '' : ` data-month="${month}"`}><rect x="${x}" y="${y}" width="110" height="50" rx="8" fill="${strong ? '#EDE9FE' : '#fff'}" stroke="${strong ? '#6D28D9' : INK}" stroke-width="${strong ? 4 : 2}"/>${text(i + 1, x + 14, y + 13, 12, { color: '#5B6170' })}${text(hidden ? '?' : month, x + 56, y + 29, hidden ? 26 : 15, { color: strong ? '#6D28D9' : INK })}</g>`;
   }).join(''), 'miesiące po kolei');
 }
 const monthOptions = (random: RandomSource, answer: number, ...near: number[]) => {
