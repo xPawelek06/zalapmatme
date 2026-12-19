@@ -1,5 +1,6 @@
 ---
 import katex from 'katex';
+import Blokada from '../../components/Blokada.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { topics } from '../../data/topics';
 import { generateTask, hasGenerators } from '../../generators';
@@ -30,6 +31,7 @@ const math = (latex: string) => katex.renderToString(latex, { throwOnError: fals
 <BaseLayout title="Podgląd zadań | Załap Matmę" noindex>
   <main id="tresc" class="wrap preview">
     <h1>Podgląd zadań</h1>
+    <Blokada />
     <p>Każdy typ zadania, 30 przykładów z kolejnymi ziarnami.</p>
     <nav aria-label="Typy zadań">
       <ul>{inputTypes.map((type) => <li><a href={`#${type}`}>{lessonName(type)}, poziom {type.at(-1)}</a></li>)}{pictureTypes.map((type) => <li><a href={`#${type}`}>{lessonName(type)}, poziom {type.at(-1)}</a></li>)}{availableTopics.flatMap((topic) => topic.levels!.map((type) => <li><a href={`#${type}`}>{topic.title}, poziom {type.at(-1)}</a></li>))}</ul>

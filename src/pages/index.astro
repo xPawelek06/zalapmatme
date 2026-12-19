@@ -2,6 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { curriculum } from '../data/curriculum';
 import { topics } from '../data/topics';
+import { isReviewed } from '../data/sprawdzone';
 import { hasGenerators } from '../generators';
 import LessonList from '../components/LessonList.astro';
 import '../styles/lesson.css';
@@ -29,7 +30,7 @@ const readyTopic = (slug?: string) => topics.find((topic) => topic.slug === slug
               <small>{topic.description}</small>
             </div></li>;
             return <li class="has-lessons"><details class="dzial" id={topic?.slug}>
-              <summary><span class="t">{unit.title}</span>{topic ? <small>{topic.description}</small> : <>{' '}<span class="soonbadge">wkrótce</span></>}<span class="chev" aria-hidden="true">⌄</span></summary>
+              <summary><span class="t">{unit.title}</span>{topic ? <>{!topic.lessons?.some(({ slug }) => isReviewed(topic.slug, slug)) && <>{' '}<span class="soonbadge">w trakcie sprawdzania</span></>}<small>{topic.description}</small></> : <>{' '}<span class="soonbadge">wkrótce</span></>}<span class="chev" aria-hidden="true">⌄</span></summary>
               {topic?.lessons && <LessonList topicSlug={topic.slug} lessons={topic.lessons} />}
               {topic && !topic.lessons && <p class="practice"><a href={`${base}tematy/${topic.slug}/`}>{topic.title}: wyjaśnienie i ćwiczenia</a></p>}
               {topic && unit.lessons.length > 0 && <p class="planned-head">Lekcje w przygotowaniu</p>}

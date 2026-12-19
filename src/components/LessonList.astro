@@ -1,5 +1,6 @@
 ---
 import type { Lesson } from '../data/topics';
+import { isReviewed } from '../data/sprawdzone';
 
 interface Props { topicSlug: string; lessons: Lesson[] }
 const { topicSlug, lessons } = Astro.props;
@@ -7,6 +8,6 @@ const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL :
 ---
 <ol class="lessons">
   {lessons.map((lesson) => lesson.ready
-    ? <li><span class="ln">{lesson.number}</span><div><a href={`${base}tematy/${topicSlug}/${lesson.slug}/`}>{lesson.title}</a><small>{lesson.description}</small></div></li>
+    ? <li><span class="ln">{lesson.number}</span><div><a href={`${base}tematy/${topicSlug}/${lesson.slug}/`}>{lesson.title}</a>{!isReviewed(topicSlug, lesson.slug) && <>{' '}<span class="soonbadge">w trakcie sprawdzania</span></>}<small>{lesson.description}</small></div></li>
     : <li class="soon"><span class="ln">{lesson.number}</span><div><b>{lesson.title}</b><span class="soonbadge">wkrótce</span><small>{lesson.description}</small></div></li>)}
 </ol>

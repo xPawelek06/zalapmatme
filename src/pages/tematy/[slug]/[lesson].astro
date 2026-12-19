@@ -1,6 +1,8 @@
 ---
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import { blockName, topics, type Lesson, type Topic } from '../../../data/topics';
+import Blokada from '../../../components/Blokada.astro';
+import { isReviewed } from '../../../data/sprawdzone';
 import Exercise from '../../../components/exercise/Exercise';
 import LessonExercise from '../../../components/exercise/LessonExercise';
 import PictureExercise from '../../../components/exercise/PictureExercise';
@@ -85,8 +87,9 @@ const link = (item: Lesson) => `${base}tematy/${topic.slug}/${item.slug}/`;
 <BaseLayout title={`${lesson.title} | ${topic.title} | Załap Matmę`}>
   <main id="tresc" class:list={["wrap", "lesson", kids && "kid-lesson"]}>
     <p class="crumbs"><a href={base}>Tematy</a> / {blockName(topic)} / <a href={`${base}tematy/${topic.slug}/`}>{topic.title}</a> / {lesson.title}</p>
-    <p class="lesson-meta">{topic.title}, lekcja {lesson.number} z {lessons.length}</p>
+    <p class="lesson-meta">{topic.title}, lekcja {lesson.number} z {lessons.length}{!isReviewed(topic.slug, lesson.slug) && <>{' '}<span class="soonbadge">w trakcie sprawdzania</span></>}</p>
     <h1>{lesson.title}</h1>
+    {!isReviewed(topic.slug, lesson.slug) && <Blokada />}
     {kids && <KidLesson id={`${topic.slug}/${lesson.slug}`} />}
     {Content && <Content />}
     {data && <DataLesson lesson={data.content[lesson.slug]!} check={data.checks[lesson.number - 1]!} />}

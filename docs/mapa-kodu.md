@@ -16,6 +16,7 @@
 - Testy: `tests/` (Vitest, `npm test`), klikane `e2e/` (Playwright, `npm run e2e`). Publikacja: `.github/workflows/deploy.yml` (GitHub Pages). Specyfikacja: `docs/`.
 
 ## Chcesz zmienić X, idź do Y
+- Lekcja sprawdzona przez Pawła (otwarta dla każdego, bez dopisku): dopisz adres w `src/data/sprawdzone.ts` (`reviewed`). Tam też skrót hasła do reszty (`PASSWORD_HASH`). Zasłona: `components/Blokada.astro`, zapamiętanie otwarcia: `BaseLayout.astro`, testy: `e2e/blokada.e2e.ts`, `tests/data/sprawdzone.test.ts`.
 - Tekst wyjaśnienia lub „Na co uważać” w lekcji klas 1–3: `klasy13-tresc.ts` (`blocks`, `careful`), liczba z tarczy: `[4|tarcza]`, kolorowe słowo: `[wtorek|fiolet]`.
 - Polecenie, odpowiedzi albo zakres liczb zadania: generator danej lekcji (`generators/klasy13/{kalendarz,zegar,czas,powtorzenie}.ts`), typ `klasy13-czas-l<lekcja>-<poziom>`.
 - Który poziom wybiera, a który wpisuje: `src/data/klasy13.ts` (`inputLevels`, `pictureLevels`).
