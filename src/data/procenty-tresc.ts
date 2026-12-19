@@ -7,6 +7,8 @@ export interface PercentSection { id: string; title: string; text: string[]; rec
   /** kroki do przeklikiwania zamiast recipe */
   steps?: InputStep[];
   /** dwie kolumny przykładów z powodem: pasuje / nie pasuje */
+  /** sposoby obok siebie, każdy z ponumerowanymi krokami, i zdania pod nimi */
+  ways?: { title: string; items: string[] }[]; after?: string[];
   compare?: { yes: [string, [string, string][]]; no: [string, [string, string][]] } }
 /** biglineSteps: przykład spod „Prościej” do przeklikiwania (wtedy bigline tylko opisuje wynik i go nie widać) */
 export interface PercentLesson { formal: string; simple: string; bigline: string; biglineSteps?: InputStep[]; sections: PercentSection[] }

@@ -515,9 +515,17 @@ Pierwsze 4 tematy działu IV z podręcznika klasy 7. Treść: `src/data/wyrazeni
 | Lekcja | Poziom 1 | Poziom 2 | Poziom 3 |
 |---|---|---|---|
 | 1 `od-wzorkow-do-wzorow` | wartość wyrażenia (też dla liczby ujemnej) | opis słowny → wyrażenie | wzór dla figury n z rysunku i liczba dla podanego numeru |
-| 2 `suma-algebraiczna` | wypisz wyrazy ze znakami | współczynniki (zawsze jeden 1 albo −1) i wyraz wolny | znajdź wyrazy podobne |
+| 2 `suma-algebraiczna` | wypisz wyrazy ze znakami (kolejność dowolna) | współczynniki (zawsze jeden 1 albo −1) i wyraz wolny | znajdź wyrazy podobne |
 | 3 `opuszczanie-nawiasow` | jeden nawias, 2 wyrazy, sprawdzenie na liczbie | minus przed nawiasem z 3 wyrazami, też na początku | dwa nawiasy |
-| 4 `porzadkowanie-wyrazow` | jedna litera i liczby | dwie litery, w tym niewidoczna jedynka | najpierw dwa nawiasy, potem redukcja |
+| 4 `porzadkowanie-wyrazow` | jedna litera i liczby | jeden nawias, 3–4 wyrazy, potem redukcja | dwa nawiasy, potem redukcja |
+
+Zasady po przeglądzie Pawła (2026-12-19):
+- Wszędzie, gdzie zapis się zmienia, kroki przeklikuje się po kolei („Dalej”, „Wstecz”, „Pokaż wszystko”), a wcześniejsze zostają na ekranie. Definicje i porównania zostają zwykłe.
+- Każdy wyraz ma ramkę w swoim kolorze razem ze znakiem. Przy redukcji jeden kolor to wyrazy podobne. W poleceniu ramki widać dopiero z rozwiązaniem.
+- Lekcja 1, poziomy 2 i 3: po 20 historii i wzorków bez powtórek, druga runda to podobne, ale rosnące inaczej.
+- Redukcja z nawiasem ma dwa pola: zapis po opuszczeniu nawiasu i wynik.
+- Najpierw wynik, potem działanie: „kosztuje 5 zł, bo 7 − 2 = 5”. W jednym przykładzie ta sama litera nie znaczy dwóch różnych rzeczy.
+- Przypadkowe znaki dostają podpowiedź, jak pisać. Przy jednym polu komunikat to „Źle”, a nie „Wszystko źle”.
 
 ## Klasy 1–3: działy 1–8 (2026-12-15 wieczór)
 Kod: `src/data/k13/<dział>.ts`, typy zadań `k13-<dział>-l<lekcja>-<poziom>`. Zasady wspólne:

@@ -21,12 +21,17 @@ const paw = check.type.startsWith('wyrazenia');
 <Definicja formal={[lesson.formal]} simple={lesson.simple} />
 {lesson.biglineSteps ? <StepPlayer client:visible steps={lesson.biglineSteps} /> : <div class="card"><p class="bigline" set:html={t(lesson.bigline)} /></div>}
 
-{lesson.sections.map(({ id, title, text, picture, recipe, steps, compare, careful, notice }) => <>
+{lesson.sections.map(({ id, title, text, picture, recipe, steps, compare, ways, after, careful, notice }) => <>
   <h2 id={id}>{title}</h2>
   {text.map((line) => <p set:html={t(line)} />)}
   {picture && <div class="picture" set:html={picture} />}
   {recipe && <Recipe steps={recipe} />}
   {steps && <StepPlayer client:visible steps={steps} />}
+  {ways && <div class="compare">{ways.map((way) => <div class="way">
+    <h3>{way.title}</h3>
+    <ol>{way.items.map((item) => <li set:html={t(item)} />)}</ol>
+  </div>)}</div>}
+  {after?.map((line) => <p set:html={t(line)} />)}
   {compare && <div class="compare">{(['yes', 'no'] as const).map((side) => <div class={side}>
     <h3>{compare[side][0]}</h3>
     <ul>{compare[side][1].map(([pair, why]) => <li><b set:html={t(pair)} /><small set:html={t(why)} /></li>)}</ul>

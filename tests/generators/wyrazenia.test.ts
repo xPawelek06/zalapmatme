@@ -142,10 +142,14 @@ describe('zadania', () => {
 
   it('lekcje 3 i 4: odpowiedź i kroki równe wyrażeniu z polecenia', () => {
     for (const type of TYPES.slice(6)) for (const task of tasks(type)) {
-      const source = task.prompt.split(': ')[1]!, result = answer(task.fields[0]!);
+      const source = task.prompt.split(': ')[1]!, result = answer(task.fields.at(-1)!);
+      expect(same(answer(task.fields[0]!), source), task.prompt).toBe(true);
+      // Każdy zapis po drodze ma tę samą wartość co polecenie.
+      for (const { line } of task.steps) if (line) expect(same(unmark(line), source), `${task.prompt} | ${line}`).toBe(true);
       expect(result).not.toContain('(');
       expect(same(result, source), task.prompt).toBe(true);
-      expect(task.steps.some(({ text }) => text === `${result}.`), task.prompt).toBe(true);
+      const squeeze = (text: string) => text.replace(/\s+/g, ' ');
+      expect(task.steps.some(({ line }) => line && squeeze(unmark(line)) === squeeze(result)), task.prompt).toBe(true);
       if (type.includes('l4')) expect(new Set(splitTerms(result).map(letters)).size, task.prompt).toBe(splitTerms(result).length);
       for (const { label, text } of task.steps) {
         if (label === 'Sprawdź na liczbie') for (const part of text.split(/: | i |\. /).filter((s) => / = /.test(s) && !/x/.test(s))) expect(evaluate(part.split(' = ')[0]!), text).toBe(number(part.split(' = ')[1]!));
@@ -160,9 +164,18 @@ describe('zadania', () => {
   });
 });
 
+it('zapisy w krokach lekcji 3 i 4 mają tę samą wartość co przykład', () => {
+  for (const slug of ['opuszczanie-nawiasow', 'porzadkowanie-wyrazow']) for (const { text, steps, id } of algebraContent[slug]!.sections) {
+    // W „7 − (x − 3)” krok drugi pokazuje zapis w połowie, bez +3.
+    const source = text[0]!.match(/Przykład: ([^.]+)\./)?.[1];
+    if (source && steps) for (const [i, { line }] of steps.entries()) if (!(id === 'minus' && i === 1)) expect(same(unmark(line!), source), `${id}: ${line}`).toBe(true);
+  }
+  for (const { line } of algebraContent['porzadkowanie-wyrazow']!.biglineSteps!) expect(same(unmark(line!), '3x + 2y + 4x')).toBe(true);
+});
+
 it('równości w wyjaśnieniach są prawdziwe', () => {
   let count = 0;
-  const lines = Object.values(algebraContent).flatMap((lesson) => [lesson.formal, lesson.bigline, ...(lesson.biglineSteps ?? []).flatMap(({ text, line }) => [text, line ?? '']), ...lesson.sections.flatMap((s) => [...s.text, ...(s.recipe ?? []).map(([, text]) => text), ...(s.steps ?? []).flatMap(({ text, line }) => [text, line ?? '']), s.notice ?? '', s.careful ?? ''])]).map(unmark);
+  const lines = Object.values(algebraContent).flatMap((lesson) => [lesson.formal, lesson.bigline, ...(lesson.biglineSteps ?? []).flatMap(({ text, line }) => [text, line ?? '']), ...lesson.sections.flatMap((s) => [...s.text, ...(s.recipe ?? []).map(([, text]) => text), ...(s.steps ?? []).flatMap(({ text, line }) => [text, line ?? '']), ...(s.ways ?? []).flatMap(({ items }) => items), ...(s.after ?? []), s.notice ?? '', s.careful ?? ''])]).map(unmark);
   // Najdłuższy kawałek bez słów po obu stronach znaku „=”: liczby, pojedyncze litery, działania, nawiasy.
   const PIECE = String.raw`(?:(?<![a-zA-Ząćęłńóśźż])(?:\d*(?:ab|[abcmnxyz])|\d+)(?![a-ząćęłńóśźż])|[(−)·+]|[\s\u00A0](?=[(−)·+\d]|[abcmnxyz](?:[\s\u00A0][·+−=]|[.,)])))+`;
   for (const line of lines) for (const [chain] of line.matchAll(new RegExp(`${PIECE}(?: = ${PIECE})+`, 'g'))) {

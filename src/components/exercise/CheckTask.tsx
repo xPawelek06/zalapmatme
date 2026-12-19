@@ -30,7 +30,7 @@ export function verdictFor(results: boolean[]): Verdict {
 export function verdictForFields(results: FieldResult[]): Verdict {
   // Typowa pomyłka z własnym komunikatem (np. brak + 12), gdy reszta pól jest dobra.
   const noted = results.filter((result) => result.note);
-  if (noted.length === 1 && results.every((result) => result.ok || result.note)) return { kind: 'note', text: noted[0]!.note! };
+  if (new Set(noted.map(({ note }) => note)).size === 1 && results.every((result) => result.ok || result.note)) return { kind: 'note', text: noted[0]!.note! };
   // Same przypadkowe znaki: podpowiedź, jak pisać.
   const strange = results.find((result) => result.unreadable);
   if (strange && results.every((result) => !result.ok)) return { kind: 'note', text: strange.unreadable! };

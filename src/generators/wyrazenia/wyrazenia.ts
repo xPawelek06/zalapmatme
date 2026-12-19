@@ -128,11 +128,28 @@ const bracketStep = (part: Bracket): [string, string] => [`Nawias (${sum(part.in
   ? `Stoi przed nim minus, więc każdy wyraz zmienia znak: ${part.inside.map((one) => `${withSign(one)} → ${withSign(flip(one))}`).join(', ')}.`
   : 'Stoi przed nim plus, więc znaki zostają.'];
 
+/** Działanie, w którym pierwsze `done` nawiasów jest już opuszczonych. Każdy nawias ma swój kolor, także po opuszczeniu. */
+function coloredState(parts: Part[], done: number): string {
+  let color = 0;
+  return parts.map((part, i) => {
+    if (!isBracket(part)) return (i ? next(part) : term(part)).trim();
+    color++;
+    if (color > done) return mark(color, showBracket(part, i === 0).trim());
+    return opened([part]).map((one, k) => mark(color, (i + k ? next(one) : term(one)).trim())).join(' ');
+  }).join(' ');
+}
+/** Kroki: pokaż nawiasy, potem opuszczaj po jednym. */
+const openSteps = (parts: Part[]): InputStep[] => {
+  const brackets = parts.filter(isBracket);
+  return lines(['Popatrz na znak przed nawiasem', brackets.length > 1 ? 'Każdy nawias ma swój kolor. Opuszczasz je po kolei i patrzysz tylko na znak przed danym nawiasem.' : `Przed nawiasem stoi ${brackets[0]!.sign < 0 ? 'minus' : 'plus'}.`, coloredState(parts, 0)],
+    ...brackets.map((part, i): [string, string, string] => [...bracketStep(part), coloredState(parts, i + 1)]));
+};
+
 function openTask(type: string, seed: number, parts: Part[], extra: [string, string][] = []): InputTask {
   const brackets = parts.filter(isBracket), negative = brackets.find(({ sign }) => sign < 0), answer = sum(opened(parts));
-  return makeTask(type, seed, `Opuść ${brackets.length > 1 ? 'nawiasy' : 'nawias'}: ${show(parts)}`, [exprF(answer, brackets.length, 'Bez nawiasów', { open: true, ...(negative ? { almost: { value: sum(onlyFirst(parts)), note: FIRST_ONLY } } : {}) })], [
-    ...brackets.map(bracketStep), ['Zapisz bez nawiasów', `${answer}.`], ...extra,
-  ], negative ? `Minus zmienia znak każdego wyrazu w nawiasie (${sum(negative.inside)}). Jego drugi wyraz to teraz ${withSign(flip(negative.inside[1]!))}, a nie ${withSign(negative.inside[1]!)}.` : 'Gdy przed nawiasem stoi plus, znaki w nawiasie się nie zmieniają. Zmienia je tylko minus.');
+  return { ...makeTask(type, seed, `Opuść ${brackets.length > 1 ? 'nawiasy' : 'nawias'}: ${show(parts)}`, [exprF(answer, brackets.length + 1, 'Bez nawiasów', { open: true, ...(negative ? { almost: { value: sum(onlyFirst(parts)), note: FIRST_ONLY } } : {}) })], [],
+    negative ? `Minus zmienia znak każdego wyrazu w nawiasie (${sum(negative.inside)}). Jego drugi wyraz to teraz ${withSign(flip(negative.inside[1]!))}, a nie ${withSign(negative.inside[1]!)}.` : 'Gdy przed nawiasem stoi plus, znaki w nawiasie się nie zmieniają. Zmienia je tylko minus.'),
+  steps: [...openSteps(parts), ...lines(['Zapisz wynik', 'Nie ma już nawiasów, więc to koniec.', answer]), ...extra.map(([label, text]) => ({ label, text }))] };
 }
 
 export function l3Level1(seed: number): InputTask {
@@ -161,15 +178,24 @@ export function l3Level3(seed: number): InputTask {
 
 // ---- Lekcja 4: Porządkowanie wyrazów ----
 const total = (list: Term[]) => list.reduce((value, { c }) => value + c, 0);
-/** Kroki redukcji: które wyrazy są podobne, dodawanie współczynników, wynik. */
-function reduceSteps(terms: Term[]): [string, string][] {
+/** Kroki redukcji: podobne w jednym kolorze, ustawione obok siebie, dodane. */
+function reduceSteps(terms: Term[]): InputStep[] {
   const letters = [...new Set(terms.map(({ v }) => v))].sort((a, b) => Number(a === '') - Number(b === ''));
-  const groups = letters.map((v) => ({ v, list: terms.filter((one) => one.v === v) }));
-  return [
-    ['Znajdź wyrazy podobne, razem ze znakami', `${groups.map(({ v, list }) => `${v ? `Z literą ${v}` : 'Bez litery'}: ${list.map(term).join(', ')}`).join('. ')}.`],
-    ['Dodaj współczynniki', `${groups.filter(({ list }) => list.length > 1).map(({ v, list }) => `${v ? `Przy ${v}` : 'Bez litery'}: ${sum(list.map(({ c }) => t(c)))} = ${minus(total(list))}`).join('. ')}.`],
-    ['Zapisz wynik', `${sum(reduceTerms(terms))}.`],
-  ];
+  const groups = letters.map((v) => ({ v, list: terms.filter((one) => one.v === v) })), color = ({ v }: Term) => letters.indexOf(v) + 1;
+  return lines(
+    ['Znajdź wyrazy podobne, razem ze znakami', `Ten sam kolor to wyrazy podobne. ${groups.map(({ v, list }) => `${v ? `Z literą ${v}` : 'Bez litery'}: ${list.map(term).join(', ')}`).join('. ')}.`, markedSum(terms, color)],
+    ['Ustaw podobne obok siebie', 'Przesuwasz każdy wyraz razem z jego znakiem. Wartość się nie zmienia.', markedSum(groups.flatMap(({ list }) => list), color)],
+    ['Dodaj współczynniki', `${groups.filter(({ list }) => list.length > 1).map(({ v, list }) => `${v ? `Przy ${v}` : 'Bez litery'}: ${sum(list.map(({ c }) => t(c)))} = ${minus(total(list))}`).join('. ')}.`, markedSum(reduceTerms(terms), color)],
+  );
+}
+/** Najpierw nawiasy, potem redukcja. Dwa pola: zapis bez nawiasów i wynik. */
+function openAndReduce(type: string, seed: number, parts: Part[], hint: string): InputTask {
+  const terms = opened(parts), result = sum(reduceTerms(terms)), count = parts.filter(isBracket).length, shows = mistakeShows(parts);
+  const almost = (value: string) => (shows ? { almost: { value, note: FIRST_ONLY } } : {}), steps = [...openSteps(parts), ...reduceSteps(terms)];
+  return { ...makeTask(type, seed, `Opuść ${count > 1 ? 'nawiasy' : 'nawias'} i zredukuj wyrazy podobne: ${show(parts)}`, [
+    exprF(sum(terms), count, count > 1 ? 'Po opuszczeniu nawiasów' : 'Po opuszczeniu nawiasu', { open: true, ...almost(sum(onlyFirst(parts))) }),
+    exprF(result, steps.length - 1, 'Wynik', almost(sum(reduceTerms(onlyFirst(parts))))),
+  ], [], hint), steps };
 }
 /** Każdy rodzaj wyrazu zostaje w wyniku, a liczby są nieduże. */
 const niceResult = (terms: Term[], kinds: number) => { const result = reduceTerms(terms); return result.length === kinds && result.every(({ c }) => Math.abs(c) <= 20); };
@@ -179,26 +205,25 @@ export function l4Level1(seed: number): InputTask {
   const random = createRandom(seed), v = pick(random, ['x', 'a', 'n', 'y']);
   const terms = drawUntil(() => shuffle(random, [t(random.int(2, 9), v), t(signed(random, 9, 2), v), t(signed(random, 12)), t(signed(random, 12))]), (list) => niceResult(list, 2) && mixedUp(list), [t(3, v), t(5), t(4, v), t(-2)]);
   const result = reduceTerms(terms), [letter, free] = result as [Term, Term];
-  return makeTask('wyrazenia-l4-1', seed, `Zredukuj wyrazy podobne: ${sum(terms)}`, [exprF(sum(result), 2, 'Wynik')], reduceSteps(terms), `Wynik ${sum(result)} to już koniec. ${term(letter)} i ${term(free)} nie są podobne, więc ich nie łączysz.`);
+  return { ...makeTask('wyrazenia-l4-1', seed, `Zredukuj wyrazy podobne: ${sum(terms)}`, [exprF(sum(result), 2, 'Wynik')], [], `Wynik ${sum(result)} to już koniec. ${term(letter)} i ${term(free)} nie są podobne, więc ich nie łączysz.`), steps: reduceSteps(terms) };
 }
 
 export function l4Level2(seed: number): InputTask {
-  const random = createRandom(seed), [p, q] = pick(random, LETTERS);
-  const make = () => shuffle(random, [t(random.int(2, 9), p), t(coin(random) ? 1 : -1, p), t(signed(random, 9, 2), q), t(signed(random, 9, 2), q), t(signed(random, 12)), ...(coin(random) ? [t(signed(random, 12))] : [])]);
-  const terms = drawUntil(make, (list) => niceResult(list, 3) && mixedUp(list), [t(5, p), t(-2, q), t(3), t(-1, p), t(6, q)]);
-  const [big, one] = terms.filter(({ v }) => v === p).sort((a, b) => Math.abs(b.c) - Math.abs(a.c)) as [Term, Term];
-  return makeTask('wyrazenia-l4-2', seed, `Zredukuj wyrazy podobne: ${sum(terms)}`, [exprF(sum(reduceTerms(terms)), 2, 'Wynik')], reduceSteps(terms),
-    `Samo ${p} to 1${p}. Dlatego ${sum([big, one])} = ${term(t(big.c + one.c, p))}, a nie ${one.c < 0 ? big.c : term(big)}.`);
+  const random = createRandom(seed), [p, q] = pick(random, LETTERS), other = coin(random) ? q : '', four = random.int(0, 2) > 0;
+  const make = (): Part[] => [t(random.int(2, 9), p), { sign: random.int(0, 3) ? -1 : 1, inside: [t(random.int(1, 9), p), t(signed(random, 9), other)] }, ...(four ? [t(signed(random, 12), other)] : [])];
+  const parts = drawUntil<Part[]>(make, (list) => niceResult(opened(list), 2) && (mistakeShows(list) || (list[1] as Bracket).sign > 0), [t(8, p), { sign: -1, inside: [t(3, p), t(-2, other)] }, t(5, other)]);
+  const { sign, inside } = parts[1] as Bracket, [letter, rest] = reduceTerms(opened(parts)) as [Term, Term];
+  return openAndReduce('wyrazenia-l4-2', seed, parts, sign < 0
+    ? `Zacznij od nawiasu. Po minusie drugi wyraz z nawiasu to ${withSign(flip(inside[1]!))}, a nie ${withSign(inside[1]!)}.`
+    : `Wynik ${sum([letter, rest])} to już koniec. ${term(letter)} i ${term(rest)} nie są podobne, więc ich nie łączysz.`);
 }
 
 export function l4Level3(seed: number): InputTask {
   const random = createRandom(seed), [p, q] = pick(random, LETTERS);
   const make = (): [Term, Bracket, Bracket] => [t(random.int(2, 9), p), { sign: -1, inside: [t(random.int(1, 9), p), t(signed(random, 9), q), t(signed(random, 9))] }, { sign: coin(random) ? 1 : -1, inside: [t(random.int(1, 9), q), t(signed(random, 12))] }];
   const parts = drawUntil<[Term, Bracket, Bracket]>(make, (list) => niceResult(opened(list), 3) && mistakeShows(list), [t(6, p), { sign: -1, inside: [t(2, p), t(-3, q), t(5)] }, { sign: 1, inside: [t(4, q), t(-1)] }]);
-  const terms = opened(parts), { inside } = parts[1];
-  return makeTask('wyrazenia-l4-3', seed, `Opuść nawiasy i zredukuj wyrazy podobne: ${show(parts)}`, [exprF(sum(reduceTerms(terms)), 3, 'Wynik', { almost: { value: sum(reduceTerms(onlyFirst(parts))), note: FIRST_ONLY } })], [
-    ['Opuść nawiasy', `Minus przed nawiasem zmienia w nim wszystkie znaki, a plus niczego nie zmienia: ${sum(terms)}.`], ...reduceSteps(terms),
-  ], `Zacznij od nawiasów. Po minusie ostatni wyraz z nawiasu (${sum(inside)}) to ${withSign(flip(inside[2]!))}, a nie ${withSign(inside[2]!)}.`);
+  const { inside } = parts[1];
+  return openAndReduce('wyrazenia-l4-3', seed, parts, `Zacznij od nawiasów. Po minusie ostatni wyraz z nawiasu (${sum(inside)}) to ${withSign(flip(inside[2]!))}, a nie ${withSign(inside[2]!)}.`);
 }
 
 const LEVELS = [[l1Level1, l1Level2, l1Level3], [l2Level1, l2Level2, l2Level3], [l3Level1, l3Level2, l3Level3], [l4Level1, l4Level2, l4Level3]];
@@ -213,5 +238,5 @@ export const checks: InputTask[] = [
   { ...makeTask('wyrazenia-l2-sprawdz', 0, `Wypisz wyrazy sumy ${sum(CHECK_2)}. Jaki współczynnik stoi przy b?`, [...CHECK_2.map((one, i) => exprF(term(one), i + 1, 'Wyraz', { short: true, ...lostMinus(one) })), intF(-1, 4, 'Współczynnik przy b')], [NEW_TERM, ...termSteps(CHECK_2), ['Współczynnik przy b', '−b = −1 · b, więc współczynnik to −1.']], 'W tej sumie jest wyraz −b, a nie b. Znak należy do wyrazu.'),
     markedPrompt: `Wypisz wyrazy sumy ${markedSum(CHECK_2, byPlace)}. Jaki współczynnik stoi przy b?`, anyOrder: [0, 1, 2], hintField: 1 },
   openTask('wyrazenia-l3-sprawdz', 0, [t(9), { sign: -1, inside: [t(2, 'x'), t(-5)] }], [['Sprawdź na liczbie', 'Dla x = 4: 9 − (2 · 4 − 5) = 6 i 9 − 2 · 4 + 5 = 6. Zgadza się.']]),
-  makeTask('wyrazenia-l4-sprawdz', 0, `Opuść nawias i zredukuj wyrazy podobne: ${show([t(6, 'a'), { sign: -1, inside: [t(2, 'a'), t(-5)] }, t(1)])}`, [exprF('4a + 6', 3, 'Wynik', { almost: { value: '4a − 4', note: FIRST_ONLY } })], [['Opuść nawias', `Przed nawiasem stoi minus, więc znaki się zmieniają: ${sum([t(6, 'a'), t(-2, 'a'), t(5), t(1)])}.`], ...reduceSteps([t(6, 'a'), t(-2, 'a'), t(5), t(1)])], '4a + 6 to już koniec. 4a i 6 nie są podobne, więc nie łączysz ich w 10a.'),
+  openAndReduce('wyrazenia-l4-sprawdz', 0, [t(6, 'a'), { sign: -1, inside: [t(2, 'a'), t(-5)] }, t(1)], '4a + 6 to już koniec. 4a i 6 nie są podobne, więc nie łączysz ich w 10a.'),
 ];

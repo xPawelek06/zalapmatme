@@ -15,6 +15,7 @@ const glueLesson = (lesson: PercentLesson): PercentLesson => ({
     ...section, text: section.text.map(glue),
     ...(section.recipe ? { recipe: section.recipe.map(([a, b]): [string, string] => [a, glue(b)]) } : {}),
     ...(section.steps ? { steps: glueSteps(section.steps) } : {}),
+    ...(section.ways ? { ways: section.ways.map(({ title, items }) => ({ title, items: items.map(glue) })) } : {}), ...(section.after ? { after: section.after.map(glue) } : {}),
     ...(section.careful ? { careful: glue(section.careful) } : {}), ...(section.notice ? { notice: glue(section.notice) } : {}),
   })),
 });
@@ -59,20 +60,55 @@ const lessons: Record<string, PercentLesson> = {
     simple: 'Plus niczego nie zmienia. Minus odwraca wszystkie znaki w nawiasie: z plusa robi minus, a z minusa plus.',
     bigline: '7 − (x − 3) = 7 − x + 3',
     sections: [
-      { id: 'dlaczego', title: 'Dlaczego minus zmienia znaki', text: ['Masz 20 zł. Kupujesz sok za 7 zł, ale z kuponem na 2 zł zniżki. Płacisz 7 − 2, więc zostaje ci 20 − (7 − 2) = 20 − 5 = 15 zł.', 'Możesz policzyć inaczej. Oddajesz całe 7 zł, a potem dostajesz 2 zł z powrotem: 20 − 7 + 2 = 15 zł.', 'Wychodzi to samo, więc 20 − (7 − 2) = 20 − 7 + 2. Minus przy dwójce zamienił się w plus.'] },
-      { id: 'plus', title: 'Plus przed nawiasem', text: ['Przykład: 4x + (2y − 5).'], recipe: [['Popatrz na znak przed nawiasem.', 'Stoi plus, więc znaki zostają.'], ['Przepisz bez nawiasu.', '4x + 2y − 5.']] },
-      { id: 'minus', title: 'Minus przed nawiasem', text: ['Przykład: 7 − (x − 3).'], recipe: [['Popatrz na znak przed nawiasem.', 'Stoi minus, więc każdy wyraz w nawiasie zmienia znak.'], ['Zmień znaki.', 'Wyrazy w nawiasie to x i −3. Po zmianie: −x i +3.'], ['Zapisz bez nawiasu.', '7 − x + 3.'], ['Sprawdź na liczbie.', 'Dla x = 5: 7 − (5 − 3) = 5 i 7 − 5 + 3 = 5. Zgadza się.']], careful: '7 − (x − 3) to nie 7 − x − 3. Minus zmienia znak każdego wyrazu w nawiasie, nie tylko pierwszego.' },
-      { id: 'kilka', title: 'Kilka nawiasów i minus na początku', text: ['Każdy nawias opuszczasz osobno i patrzysz tylko na znak przed nim: 3a − (a − 4) + (2b − 1) = 3a − a + 4 + 2b − 1.', 'Minus na początku działa tak samo: −(x − 3) = −x + 3.'], notice: 'Pierwszy wyraz w nawiasie zwykle nie ma znaku, więc jest dodatni. Po minusie przed nawiasem staje się ujemny.' },
+      { id: 'dlaczego', title: 'Dlaczego minus zmienia znaki', text: ['Masz 20 zł. Sok kosztuje 7 zł, ale masz kupon na 2 zł zniżki. Ile pieniędzy ci zostanie? Policz to na dwa sposoby.'],
+        ways: [
+          { title: 'Sposób 1: najpierw odejmij zniżkę', items: ['Sok z kuponem kosztuje 5 zł, bo 7 − 2 = 5.', 'Zostaje ci 15 zł, bo 20 − 5 = 15.', 'W jednym zapisie: 20 − (7 − 2). Nawias pokazuje, że 7 − 2 to jedna cena.'] },
+          { title: 'Sposób 2: najpierw zapłać całe 7 zł', items: ['Zostaje ci 13 zł, bo 20 − 7 = 13.', 'Masz kupon, więc kasjer oddaje ci 2 zł. Masz teraz 15 zł, bo 13 + 2 = 15.', 'W jednym zapisie: 20 − 7 + 2.'] },
+        ],
+        after: ['**Porównaj.** W obu sposobach zostaje 15 zł, więc 20 − (7 − 2) = 20 − 7 + 2. W nawiasie przed dwójką stał minus, a teraz stoi plus, bo te 2 zł do ciebie wróciły.'] },
+      { id: 'plus', title: 'Plus przed nawiasem', text: ['Przykład: 4x + (2y − 5).'], steps: play(
+        ['Popatrz na znak przed nawiasem', 'Stoi plus, więc znaki w nawiasie zostają.', '4x [k1|+ (2y − 5)]'],
+        ['Przepisz bez nawiasu', '2y dalej ma plus, a 5 dalej ma minus.', '4x [k1|+ 2y] [k1|− 5]']) },
+      { id: 'minus', title: 'Minus przed nawiasem', text: ['Przykład: 7 − (x − 3).'], steps: play(
+        ['Popatrz na znak przed nawiasem', 'Stoi minus, więc każdy wyraz w nawiasie zmieni znak.', '7 [k1|− (x − 3)]'],
+        ['Pierwszy wyraz z nawiasu', 'W nawiasie stoi x. Nie widać przed nim znaku, czyli jest plus. Plus zmienia się w minus, więc piszesz −x.', '7 [k1|− x]'],
+        ['Drugi wyraz z nawiasu', 'W nawiasie stoi −3. Minus zmienia się w plus, więc piszesz +3.', '7 [k1|− x] [k1|+ 3]'],
+        ['Sprawdź na liczbie', 'Dla x = 5 z nawiasem wychodzi 7 − (5 − 3) = 5. Bez nawiasu wychodzi 7 − 5 + 3 = 5. Zgadza się.', '7 − x + 3']),
+        careful: '7 − (x − 3) to nie 7 − x − 3. Minus zmienia znak każdego wyrazu w nawiasie, nie tylko pierwszego.' },
+      { id: 'kilka', title: 'Kilka nawiasów i minus na początku', text: ['Przykład: 3x − (y − 4) + (2b − 1). Każdy nawias opuszczasz osobno i patrzysz tylko na znak przed nim.'], steps: play(
+        ['Znajdź nawiasy', 'Każdy nawias ma swój kolor. Przed fioletowym stoi minus, a przed zielonym plus.', '3x [k1|− (y − 4)] [k2|+ (2b − 1)]'],
+        ['Fioletowy nawias: minus', 'Zmieniasz znak każdego wyrazu w środku. y zmienia się w −y, a −4 zmienia się w +4.', '3x [k1|− y] [k1|+ 4] [k2|+ (2b − 1)]'],
+        ['Zielony nawias: plus', 'Znaki zostają. 2b i −1 przepisujesz bez zmian.', '3x [k1|− y] [k1|+ 4] [k2|+ 2b] [k2|− 1]'],
+        ['Zapisz wynik', 'Nie ma już nawiasów. Żadne dwa wyrazy z literami nie są podobne, bo litery są różne.', '3x − y + 4 + 2b − 1']),
+        after: ['Minus na początku działa tak samo: −(x − 3) = −x + 3.'],
+        notice: 'Pierwszy wyraz w nawiasie zwykle nie ma znaku, czyli jest dodatni: (y − 4) to (+y − 4). Dlatego po minusie przed nawiasem dostajesz −y.' },
     ],
   },
   'porzadkowanie-wyrazow': {
     formal: '**Redukcja wyrazów podobnych** to zastąpienie ich jednym wyrazem. Dodajesz współczynniki, a litery przepisujesz: 3x + 4x = (3 + 4)x = 7x.',
     simple: 'Łączysz tylko to, co ma takie same litery. Trzy iksy i cztery iksy to siedem iksów.',
     bigline: '3x + 2y + 4x = 7x + 2y',
+    biglineSteps: play(
+      ['Znajdź te same litery', '3x i 4x mają literę x, więc mają ten sam kolor. 2y ma inną literę.', '[k1|3x] [k2|+ 2y] [k1|+ 4x]'],
+      ['Ustaw podobne obok siebie', 'Przesuwasz 4x razem z jego plusem. W dodawaniu kolejność nie ma znaczenia.', '[k1|3x] [k1|+ 4x] [k2|+ 2y]'],
+      ['Dodaj liczby przed x', '3 + 4 = 7, więc z 3x i 4x robi się 7x.', '[k1|7x] [k2|+ 2y]'],
+      ['Koniec', '2y nie ma pary, więc zostaje bez zmian. 7x i 2y mają różne litery, dlatego ich nie łączysz.', '7x + 2y']),
     sections: [
       { id: 'dlaczego', title: 'Dlaczego tak wolno', text: ['3x to x + x + x, a 4x to x + x + x + x. Razem x występuje 7 razy, więc 3x + 4x = 7x.', 'Nie wiesz, ile to jest x, ale wiesz, ile ich masz.'], careful: '3x + 2 to nie 5x. Dla x = 10 wyrażenie 3x + 2 ma wartość 32, a 5x ma wartość 50. Liczba 2 nie ma litery, więc zostaje osobno.' },
-      { id: 'kroki', title: 'Krok po kroku', text: ['Przykład: 5x − 2y + 3 − x + 6y.'], recipe: [['Znajdź wyrazy podobne, razem ze znakami.', 'Z literą x: 5x i −x. Z literą y: −2y i 6y. Wyraz wolny: 3.'], ['Dodaj współczynniki.', 'Przy x masz 5 − 1 = 4, a przy y masz −2 + 6 = 4.'], ['Zapisz wynik.', '4x + 4y + 3. Nic więcej nie da się połączyć.']], careful: '5x − x to 4x, a nie 5. Samo x to 1x, więc liczysz 5 − 1.' },
-      { id: 'nawiasy', title: 'Najpierw nawiasy', text: ['Przykład: 8a − (3a − 2) + 5.'], recipe: [['Opuść nawias.', 'Przed nawiasem stoi minus, więc znaki się zmieniają: 8a − 3a + 2 + 5.'], ['Dodaj wyrazy podobne.', '8a − 3a = 5a oraz 2 + 5 = 7.'], ['Zapisz wynik.', '5a + 7.']], notice: 'Gdy wyrazy podobne dają razem 0, znikają: 2x − 2x + 5 = 5.' },
+      { id: 'kroki', title: 'Krok po kroku', text: ['Przykład: 5x − 2y + 3 − x + 6y.'], steps: play(
+        ['Znajdź wyrazy podobne, razem ze znakami', 'Ten sam kolor to wyrazy podobne. Z literą x: 5x i −x. Z literą y: −2y i 6y. Liczba 3 nie ma litery.', '[k1|5x] [k2|− 2y] [k3|+ 3] [k1|− x] [k2|+ 6y]'],
+        ['Ustaw podobne obok siebie', 'Każdy wyraz przesuwasz razem z jego znakiem.', '[k1|5x] [k1|− x] [k2|− 2y] [k2|+ 6y] [k3|+ 3]'],
+        ['Dodaj współczynniki przy x', 'Samo −x to −1 · x. Liczysz 5 − 1 = 4, więc masz 4x.', '[k1|4x] [k2|− 2y] [k2|+ 6y] [k3|+ 3]'],
+        ['Dodaj współczynniki przy y', 'Liczysz −2 + 6 = 4, więc masz 4y.', '[k1|4x] [k2|+ 4y] [k3|+ 3]'],
+        ['Zapisz wynik', 'Każdy kolor jest już tylko raz, więc nic więcej nie połączysz.', '4x + 4y + 3']),
+        careful: '5x − x to 4x, a nie 5. Przed x nie stoi żadna liczba, więc współczynnik wynosi 1 i liczysz 5 − 1.' },
+      { id: 'nawiasy', title: 'Najpierw nawiasy', text: ['Przykład: 8a − (3a − 2) + 5.'], steps: play(
+        ['Popatrz na znak przed nawiasem', 'Stoi minus, więc każdy wyraz w nawiasie zmieni znak.', '8a [k1|− (3a − 2)] + 5'],
+        ['Opuść nawias', '3a miało plus, więc teraz ma minus. −2 miało minus, więc teraz ma plus.', '8a [k1|− 3a] [k1|+ 2] + 5'],
+        ['Znajdź wyrazy podobne', 'Teraz kolory pokazują wyrazy podobne: 8a i −3a oraz 2 i 5.', '[k2|8a] [k2|− 3a] [k3|+ 2] [k3|+ 5]'],
+        ['Dodaj je', '8 − 3 = 5, więc masz 5a. Do tego 2 + 5 = 7.', '[k2|5a] [k3|+ 7]'],
+        ['Zapisz wynik', '5a ma literę, a 7 nie ma, więc to koniec.', '5a + 7']),
+        notice: 'Gdy wyrazy podobne dają razem 0, znikają: 2x − 2x + 5 = 5.' },
     ],
   },
 };
