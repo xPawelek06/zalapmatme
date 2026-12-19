@@ -20,6 +20,8 @@
 - Polecenie, odpowiedzi albo zakres liczb zadania: generator danej lekcji (`generators/klasy13/{kalendarz,zegar,czas,powtorzenie}.ts`), typ `klasy13-czas-l<lekcja>-<poziom>`.
 - Który poziom wybiera, a który wpisuje: `src/data/klasy13.ts` (`inputLevels`, `pictureLevels`).
 - Komunikat po złej odpowiedzi w polach: `CheckTask.tsx` (`VerdictView`), typowa pomyłka z własnym komunikatem: pole `almost` w `generators/input-task.ts`.
+- Kroki do przeklikiwania w lekcji opisanej danymi: `steps` w sekcji (`wyrazenia-tresc.ts`), w zadaniu: `line` w `InputStep`. Dwie kolumny „pasuje / nie pasuje”: `compare`.
+- Wpisywanie w dowolnej kolejności: `anyOrder`, uwaga tylko po błędzie: `hintField`, ramki w poleceniu po rozwiązaniu: `markedPrompt` (`InputTask`, sprawdza `checkFields`).
 - Wygląd ramek pól do wpisania: `--color-input-border` w `tokens.css`, układ „godzina : minuty”: `lesson.css` (`.fields.division`).
 - Wygląd i zachowanie ruchomego zegara (szare wskazówki, przyciski): `ClockPlay.tsx`, `faceBody` w `lib/clock.ts`, style `.clock-*` w `kids.css`.
 - Powiększanie zegara (okno `<dialog>`, wyjaśnienia i ćwiczenia Kalendarza i czasu): `KidLesson.astro` (skrypt na dole), w ćwiczeniach `exercise/ZoomPicture.tsx`, style `.zoom-*` w `kids.css`.
@@ -44,10 +46,10 @@
 - `klasy13/`: `kalendarz.ts` (lekcje 1–6, `partOf`, `DAY_PARTS`), `zegar.ts` (7 i 8: `clockLessons`), `czas.ts` (9–11: `timeLessons`), `powtorzenie.ts` (12: `reviewLesson`), `index.ts` (`timePictureLevels`).
 - `ulamki/`, `ulamki-lekcje/`, `potegi/`, `potegi-lekcje/`, `kolejnosc-dzialan/`, `procenty/`: generatory starszych działów (`level1–3.ts`, `shared.ts`, po jednym pliku na lekcję).
 
-- `wyrazenia/`: `wyrazenia.ts` (4 lekcje, `algebraGenerators`, `checks`), `opisy.ts` (zadania z opisem słownym).
+- `wyrazenia/`: `wyrazenia.ts` (4 lekcje, `algebraGenerators`, `checks`, `algebraPools`), `opisy.ts` (historie: `STORIES` pierwsza runda, `STORIES_2` podobne na drugą).
 
 ## src/components
-- `exercise/`: `CheckTask` (pola, werdykt, kroki), `LessonExercise`, `PictureExercise`, `PictureTaskView`, `ZoomPicture`, `Exercise` (stare tematy), `StepVisual`, `Uwaga`, `ClockPlay`, `PlanDay`, `DayGame`.
+- `exercise/`: `CheckTask` (pola, werdykt, kroki), `StepPlayer` (kroki do przeklikiwania: w lekcjach pole `steps`, w zadaniach kroki z `line`), `LessonExercise`, `PictureExercise`, `PictureTaskView`, `ZoomPicture`, `Exercise` (stare tematy), `StepVisual`, `Uwaga`, `ClockPlay`, `PlanDay`, `DayGame`.
 - `lessons/`: `KidLesson.astro` (klasy 1–3), pozostałe jedna lekcja na plik, `Definicja`, `Recipe`. Ogólne: `LessonList`, `TopicPath`, `OrderGraph`, `Uwaga.astro`.
 
 ## src/lib
@@ -55,8 +57,9 @@
 - `kid-pictures.ts`: `boxes`, `text`, `svg`, `TONES`, rysunki rzeczy. `colored-text.ts`: `colorParts`, `plainText`. `day-scenes.ts`/`day-photos.ts`: sceny pór dnia. `dates.ts`: daty, rzymskie, kostki dłoni.
 - `plan-day.ts`, `day-game.ts`: logika zabaw. `fraction*.ts`, `decimal.ts`, `answers.ts`, `lesson-text.ts` (`lessonText`), `uwaga.ts`, `path-state.ts`, `random.ts` (`createRandom`).
 
-- `algebra.ts`: `sum`, `reduceTerms`, `parseExpression` (odpowiedź ucznia „3x − 5y”), `sameExpression`. `patterns.ts`: `PATTERNS`, `patternSvg` (wzorki z zapałek, kropek i stołów).
+- `algebra.ts`: `sum`, `reduceTerms`, `parseExpression` (odpowiedź ucznia „3x − 5y”), `sameExpression`. `patterns.ts`: `PATTERNS` i `PATTERNS_2` (po 20 wzorków), `patternSvg`, `squaresInColors`.
+- `marks.ts`: `markText`, `markedSum`, `unmark` (kolorowe ramki wyrazów „[k1|3x]”, kolory `.tm.k0`–`.k4` w `lesson.css`). `task-queue.ts`: `taskQueue`, `variantOf` (zadania bez powtórek, pule w `taskPools` w `generators/index.ts`).
 
 ## tests i e2e
 - `tests/generators/`: jeden plik na dział (`klasy13.test.ts` to Kalendarz i czas, wartości liczone osobno od generatora). `tests/lib/`: zegary, zabawy, kolory, sceny. `tests/data/`: spis lekcji.
-- `e2e/`: `lekcje` (każda lekcja, poziomy), `zerowka` (obrazkowe), `kalendarz-zabawy`, `ruchomy-zegar` (zegar, zabawa, zoom), `krok-po-kroku`; `helpers.ts`.
+- `e2e/`: `lekcje` (każda lekcja, poziomy), `zerowka` (obrazkowe), `kalendarz-zabawy`, `ruchomy-zegar` (zegar, zabawa, zoom), `krok-po-kroku`, `wyrazenia` (przeklikiwanie, ramki, komunikaty); `helpers.ts`.

@@ -1,40 +1,57 @@
 // Treść lekcji działu „Wyrażenia algebraiczne” (docs/content.md). Układ strony: DataLesson.astro, zapis jak w procenty-tresc.ts.
-import { patternById, patternSvg } from '../lib/patterns';
+import type { InputStep } from '../generators/input-task';
+import { squaresInColors } from '../lib/patterns';
 import type { PercentLesson } from './procenty-tresc';
 
 /** Znak działania nie zostaje sam na końcu wiersza: „− 5y” trzyma się razem. */
-const glue = (text: string) => text.replace(/ ([+−]) /g, ' $1\u00A0');
+const glue = (text: string) => text.replace(/ ([+−]) /g, ' $1\u00A0').replace(/ · /g, '\u00A0·\u00A0');
+const glueSteps = (steps: InputStep[]): InputStep[] => steps.map((step) => ({ ...step, text: glue(step.text), ...(step.line ? { line: glue(step.line) } : {}) }));
+/** [tytuł, wyjaśnienie, zapis na tym etapie] */
+const play = (...list: [string, string, string][]): InputStep[] => list.map(([label, text, line]) => ({ label, text, line }));
 const glueLesson = (lesson: PercentLesson): PercentLesson => ({
   ...lesson, formal: glue(lesson.formal), simple: glue(lesson.simple), bigline: glue(lesson.bigline),
+  ...(lesson.biglineSteps ? { biglineSteps: glueSteps(lesson.biglineSteps) } : {}),
   sections: lesson.sections.map((section) => ({
     ...section, text: section.text.map(glue),
     ...(section.recipe ? { recipe: section.recipe.map(([a, b]): [string, string] => [a, glue(b)]) } : {}),
+    ...(section.steps ? { steps: glueSteps(section.steps) } : {}),
     ...(section.careful ? { careful: glue(section.careful) } : {}), ...(section.notice ? { notice: glue(section.notice) } : {}),
   })),
 });
 
 const lessons: Record<string, PercentLesson> = {
   'od-wzorkow-do-wzorow': {
-    formal: '**Wyrażenie algebraiczne** to zapis z liczb i liter połączonych znakami działań, w którym mogą być też nawiasy. Litera (**zmienna**) oznacza liczbę. Przykłady: 3n + 1, 2a + 2b, x − 5.',
+    formal: '**Wyrażenie algebraiczne** to zapis z liczb i liter połączonych znakami działań, w którym mogą być też nawiasy. Litera (**zmienna**) oznacza liczbę. Przykłady: 3n + 1, 2a + 2b, x − 5. Wyrażeniem jest też sama liczba albo sama litera, np. 7 albo x.',
     simple: 'To przepis na obliczenie. Litera trzyma miejsce dla liczby, której jeszcze nie znasz albo która może się zmieniać.',
     bigline: '20x + 15: cena x biletów po 20 zł i popcornu za 15 zł',
     sections: [
-      { id: 'zapis', title: 'Jak czytać zapis z literą', text: ['Między liczbą a literą nie piszesz kropki: 3n to 3 · n. Liczbę piszesz przed literą.', 'Jedynki nie piszesz: 1 · n to po prostu n.'], careful: '3n to mnożenie. Dla n = 5 masz 3 · 5 = 15, a nie 35.' },
-      { id: 'wartosc', title: 'Obliczanie wartości wyrażenia', text: ['Przykład: ile zapłacisz za 4 bilety i popcorn? Policz wartość wyrażenia 20x + 15 dla x = 4.'], recipe: [['Wstaw liczbę za literę.', '20 · 4 + 15.'], ['Policz, najpierw mnożenie.', '80 + 15 = 95. Zapłacisz 95 zł.']], notice: 'Liczbę ujemną wstawiasz w nawiasie. Dla x = −2 wyrażenie 3x + 1 ma wartość 3 · (−2) + 1 = −5.' },
+      { id: 'zapis', title: 'Jak czytać zapis z literą', text: ['Gdy między liczbą a literą nie ma żadnego znaku, jest tam mnożenie: 3n = 3 · n.', 'Liczbę piszesz przed literą. Jedynki nie piszesz: 1 · n = n.'], careful: 'Dla n = 5 wychodzi 3 · 5 = 15, a nie 35.' },
+      { id: 'wartosc', title: 'Obliczanie wartości wyrażenia', text: ['Przykład: ile zapłacisz za 4 bilety i popcorn? Policz wartość wyrażenia 20x + 15 dla x = 4.'], steps: play(['Popatrz, gdzie stoi litera', 'x to liczba biletów. 20x to 20 · x.', '20[k1|x] + 15'], ['Wstaw liczbę za literę', 'Biletów jest 4, więc zamiast x piszesz 4. Teraz kropkę trzeba napisać.', '20 · [k1|4] + 15'], ['Najpierw mnożenie', '20 · 4 = 80. Tyle kosztują same bilety.', '[k1|80] + 15'], ['Potem dodawanie', '80 + 15 = 95. Zapłacisz 95 zł.', '95']), notice: 'Liczbę ujemną wstawiasz w nawiasie. Dla x = −2 wyrażenie 3x + 1 ma wartość 3 · (−2) + 1 = −5.' },
       { id: 'opis', title: 'Od słów do wyrażenia', text: ['Liczba o 5 większa od x to x + 5.', 'Liczba o 5 mniejsza od x to x − 5.', 'Liczba 5 razy większa od x to 5x.', 'Liczba 5 razy mniejsza od x to x : 5.', 'Nie wiesz, czy dodać, czy odjąć? Wstaw zwykłą liczbę. Liczba o 5 mniejsza od 12 to 12 − 5, więc liczba o 5 mniejsza od x to x − 5.'], careful: '„O 5 mniejsza od x” to x − 5, a nie 5 − x. Dla x = 12 pierwsze daje 7, a drugie −7.' },
-      { id: 'wzorek', title: 'Od wzorka do wzoru', text: ['Przykład: z zapałek układamy kwadraty w jednym rzędzie. Ile zapałek ma figura numer n?'], picture: patternSvg(patternById('kwadraty')),
-        recipe: [['Policz pierwsze figury.', 'Figura 1 ma 4 zapałki, figura 2 ma 7, a figura 3 ma 10.'], ['Sprawdź, ile przybywa.', 'Za każdym razem przybywają 3 zapałki. Dlatego we wzorze jest 3n.'], ['Dopasuj resztę.', 'Dla n = 1 samo 3n daje 3, a zapałek jest 4. Brakuje 1, więc wzór to 3n + 1.'], ['Sprawdź wzór na innej figurze.', 'Dla n = 3 masz 3 · 3 + 1 = 10. Zgadza się z rysunkiem.']],
-        careful: 'Wzór n + 3 pasuje do figury 1, bo 1 + 3 = 4. Dla figury 2 daje już 5, a zapałek jest 7. Wzór zawsze sprawdź na dwóch figurach.' },
+      { id: 'wzorek', title: 'Od wzorka do wzoru', text: ['Przykład: z zapałek układamy kwadraty w jednym rzędzie. Ile zapałek ma figura numer n?', 'Popatrz na kolory. Szara zapałka stoi na początku. Każdy kwadrat to 3 nowe zapałki w jednym kolorze.'], picture: squaresInColors(),
+        steps: play(
+          ['Figura 1', 'Jedna szara zapałka i jeden kwadrat, czyli raz po 3. Razem 4.', '[k0|1] [k1|+ 3]'],
+          ['Figura 2', 'Szara zapałka i dwa kwadraty, czyli 2 razy po 3. Razem 7.', '[k0|1] [k1|+ 3] [k2|+ 3]'],
+          ['Figura 3', 'Szara zapałka i trzy kwadraty, czyli 3 razy po 3. Razem 10.', '[k0|1] [k1|+ 3] [k2|+ 3] [k3|+ 3]'],
+          ['Figura n', 'Numer figury mówi, ile razy dodajesz 3. W figurze n dodajesz 3 dokładnie n razy, czyli 3 · n. Szara zapałka dalej jest jedna.', '[k1|3n] [k0|+ 1]'],
+          ['Sprawdź wzór na rysunku', 'Dla n = 3 wychodzi 3 · 3 + 1 = 10. Na rysunku figura 3 też ma 10 zapałek.', '3 · [k1|3] + 1 = 10'],
+        ),
+        careful: 'Przybywają 3 zapałki, ale wzór to nie n + 3. Sprawdź na figurze 2: 2 + 3 = 5, a zapałek jest 7.' },
     ],
   },
   'suma-algebraiczna': {
     formal: '**Suma algebraiczna** to suma, której składnikami są liczby, litery albo ich iloczyny, np. 3x − 5y + 2. Każdy składnik razem ze swoim znakiem to **wyraz sumy**.',
     simple: 'Długie wyrażenie dzielisz na kawałki. Nowy kawałek zaczyna się przy każdym znaku + albo −, a ten znak należy do kawałka.',
-    bigline: '3x − 5y + 2 ma wyrazy: 3x, −5y, 2',
+    bigline: '[k1|3x] [k2|− 5y] [k3|+ 2]',
     sections: [
-      { id: 'wyrazy', title: 'Dlaczego minus należy do wyrazu', text: ['Odejmowanie to dodawanie liczby przeciwnej: 10 − 4 = 10 + (−4).', 'Tak samo jest z literami: 3x − 5y + 2 = 3x + (−5y) + 2. Dlatego to też jest suma, a jej drugim wyrazem jest −5y.', 'Gdy przed pierwszym wyrazem nic nie stoi, ma on znak plus.'], careful: 'W sumie 3x − 5y + 2 wyrazem jest −5y, a nie 5y. Zgubiony minus zmienia wynik.' },
-      { id: 'wspolczynnik', title: 'Współczynnik', text: ['**Współczynnik** to liczba, przez którą mnożysz litery w wyrazie, razem ze znakiem. W wyrazie −5y współczynnik to −5.', 'Wyraz bez litery, np. 2, to **wyraz wolny**.'], careful: 'Gdy przed literą nie widać liczby, współczynnik to 1, a nie 0: x = 1 · x. Tak samo −x = −1 · x, więc współczynnik to −1.' },
-      { id: 'podobne', title: 'Wyrazy podobne', text: ['**Wyrazy podobne** mają dokładnie takie same litery w takich samych potęgach. Mogą różnić się tylko współczynnikiem.', 'Podobne są: 5a i −2a, x i 7x, 3ab i ab. Dwie liczby bez liter, np. 4 i −9, też są podobne.', 'Nie są podobne: 5a i 5b, bo mają różne litery. Nie są podobne też 5a i 5 ani x^2 i x.'], careful: 'Patrzysz na litery, a nie na liczby. 5a i 5b mają tę samą liczbę, ale nie są podobne.' },
+      { id: 'wyrazy', title: 'Dlaczego minus należy do wyrazu', text: ['Odejmowanie to dodawanie liczby przeciwnej: 10 − 4 = 10 + (−4).', 'Tak samo jest z literami: 3x − 5y + 2 = 3x + (−5y) + 2. Dlatego to też jest suma, a jej drugim wyrazem jest [k2|−5y].', 'Gdy przed pierwszym wyrazem nic nie stoi, ma on znak plus.'], careful: 'W sumie 3x − 5y + 2 wyrazem jest −5y, a nie 5y. Zgubiony minus zmienia wynik.' },
+      { id: 'wspolczynnik', title: 'Współczynnik', text: ['**Współczynnik** to liczba, przez którą mnożysz litery w wyrazie, razem ze znakiem. W wyrazie −5y współczynnik to −5.', 'Wyraz bez litery, np. 2, to **wyraz wolny**.'], careful: 'Gdy przed literą nie stoi żadna liczba, współczynnik wynosi 1: x = 1 · x. Gdy stoi sam minus, współczynnik wynosi −1: −x = −1 · x.' },
+      { id: 'podobne', title: 'Wyrazy podobne', text: ['**Wyrazy podobne** mają takie same litery, a każda litera ma taką samą potęgę. Liczby przed literami mogą być różne.', 'To jak z owocami: 5 jabłek i 2 jabłka policzysz razem, a 5 jabłek i 5 bananów już nie.'],
+        compare: {
+          yes: ['Podobne', [['5a i −2a', 'W obu jest a.'], ['3ab i ab', 'W obu są litery ab.'], ['4 i −9', 'To same liczby, bez liter.']]],
+          no: ['Niepodobne', [['5a i 5b', 'Mają różne litery.'], ['5a i 5', 'Druga nie ma litery.'], ['x^2 i x', 'Litera x ma różne potęgi.']]],
+        },
+        careful: 'Porównuj litery, a nie liczby. 5a i 5b mają tę samą liczbę, ale nie są podobne.' },
     ],
   },
   'opuszczanie-nawiasow': {

@@ -3,14 +3,15 @@
 // Ten sam wygląd co exercise/Uwaga.tsx. W treści lekcji ramki opisują typowe błędy, więc domyślnie „Na co uważać”;
 // spostrzeżenie oznacz kind="zwroc". Podpowiedzi w zadaniach rozpoznaje src/lib/uwaga.ts.
 import { UWAGA_LABEL, type UwagaKind } from '../lib/uwaga';
-interface Props { kind?: UwagaKind }
+/** paw: „Zwróć uwagę” też fioletowe z łapką (Wyrażenia algebraiczne, Paweł 2026-12-19) */
+interface Props { kind?: UwagaKind; paw?: boolean }
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const html = await Astro.slots.render('default');
-const kind = Astro.props.kind ?? 'uwazaj';
+const kind = Astro.props.kind ?? 'uwazaj', paw = Astro.props.paw ?? false;
 const [top, bottom] = UWAGA_LABEL[kind];
 ---
-<div class={`uwaga ${kind}`}>
-  <img src={`${base}/logo/${kind === 'zwroc' ? 'zarowka' : 'lapka'}.svg`} alt="" width="34" height="34" />
+<div class={`uwaga ${kind}${paw ? ' paw' : ''}`}>
+  <img src={`${base}/logo/${kind === 'zwroc' && !paw ? 'zarowka' : 'lapka'}.svg`} alt="" width="34" height="34" />
   <b class="uw-lab">{top}<br />{bottom}</b>
   <div set:html={html} />
 </div>

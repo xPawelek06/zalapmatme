@@ -30,11 +30,14 @@ import * as power9 from './potegi-lekcje/potegi-i-pierwiastki';
 import * as power10 from './potegi-lekcje/powtorzenie';
 import { timeLessons } from './klasy13/czas';
 import { percentGenerators } from './procenty/procenty';
-import { algebraGenerators } from './wyrazenia/wyrazenia';
+import { algebraGenerators, algebraPools } from './wyrazenia/wyrazenia';
 import { k13InputGenerators } from '../data/k13';
 import type { InputGenerator, InputTask } from './input-task';
 import type { Answer } from '../lib/answers';
 import type { StepVisual } from './visual';
+
+/** Ile różnych rodzajów zadania ma typ (lib/task-queue.ts). Takie typy losujemy bez powtórek. */
+export const taskPools: Record<string, number> = algebraPools;
 
 export interface Step { label: string; text: string; formulaId?: string; latex?: string; visual: StepVisual }
 export interface Method { name: string; steps: Step[] }

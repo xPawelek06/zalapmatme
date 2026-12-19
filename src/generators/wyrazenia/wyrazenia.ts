@@ -1,10 +1,13 @@
 // Dział „Wyrażenia algebraiczne” (klasy 7–8). Specyfikacja: docs/content.md, „Dział: Wyrażenia algebraiczne”.
 import { bare, minus, next, reduceTerms, sameExpression, sum, term, type Term } from '../../lib/algebra';
-import { PATTERNS, patternSvg } from '../../lib/patterns';
+import { plural } from '../../lib/fraction-words';
+import { mark, markedSum } from '../../lib/marks';
+import { PATTERNS, PATTERNS_2, patternSvg } from '../../lib/patterns';
 import { createRandom, type RandomSource } from '../../lib/random';
-import type { InputField, InputTask } from '../input-task';
+import { variantOf } from '../../lib/task-queue';
+import type { InputField, InputStep, InputTask } from '../input-task';
 import { drawUntil, makeTask, pick } from '../potegi-lekcje/shared';
-import { STORIES } from './opisy';
+import { STORIES, STORIES_2 } from './opisy';
 
 type Expr = Extract<InputField, { kind: 'expr' }>;
 const exprF = (answer: string, step: number, label: string, extra: Partial<Expr> = {}): Expr => ({ kind: 'expr', label, answer, step, ...extra });
@@ -19,6 +22,8 @@ function shuffle<T>(random: RandomSource, items: readonly T[]): T[] {
   for (let i = copy.length - 1; i > 0; i--) { const j = random.int(0, i); [copy[i], copy[j]] = [copy[j]!, copy[i]!]; }
   return copy;
 }
+/** Kroki do przeklikiwania: [tytuł, wyjaśnienie, zapis na tym etapie]. */
+const lines = (...list: [string, string, string][]): InputStep[] => list.map(([label, text, line]) => ({ label, text, line }));
 const inBrackets = (n: number) => (n < 0 ? `(${minus(n)})` : String(n));
 
 // ---- Lekcja 1: Od wzorków do wzorów ----
@@ -26,53 +31,69 @@ export function l1Level1(seed: number): InputTask {
   const random = createRandom(seed), v = pick(random, ['n', 'x', 'a']), a = random.int(2, 9), form = random.int(0, 2);
   const x = form === 2 ? -random.int(2, 6) : random.int(2, 9), b = form === 1 ? -random.int(1, 9) : random.int(1, 15);
   const tail = next(t(b));
-  return makeTask('wyrazenia-l1-1', seed, `Oblicz wartość wyrażenia ${sum([t(a, v), t(b)])} dla ${v} = ${minus(x)}.`, [intF(a * x + b, 1, 'Wartość')], [
-    ['Wstaw liczbę za literę', `${a}${v} to ${a} · ${v}, więc masz ${a} · ${inBrackets(x)}${tail}.`],
-    ['Policz, najpierw mnożenie', `${a} · ${inBrackets(x)} = ${minus(a * x)}, a potem ${minus(a * x)}${tail} = ${minus(a * x + b)}.`],
-  ], x < 0 ? `Dodatnia razy ujemna daje wynik ujemny: ${a} · (${minus(x)}) = ${minus(a * x)}, a nie ${-a * x}.` : `${a}${v} to mnożenie. Dla ${v} = ${x} to ${a} · ${x} = ${a * x}, a nie ${a}${x}.`);
+  return { ...makeTask('wyrazenia-l1-1', seed, `Oblicz wartość wyrażenia ${sum([t(a, v), t(b)])} dla ${v} = ${minus(x)}.`, [intF(a * x + b, 2, 'Wartość')], [],
+    x < 0 ? `Dodatnia razy ujemna daje wynik ujemny: ${a} · (${minus(x)}) = ${minus(a * x)}, a nie ${-a * x}.` : `${a}${v} to mnożenie. Dla ${v} = ${x} to ${a} · ${x} = ${a * x}, a nie ${a}${x}.`),
+  steps: lines(
+    ['Wstaw liczbę za literę', `${a}${v} to ${a} · ${v}, więc zamiast ${v} piszesz ${inBrackets(x)}.`, `${a} · ${mark(1, inBrackets(x))}${tail}`],
+    ['Najpierw mnożenie', `${a} · ${inBrackets(x)} = ${minus(a * x)}.`, `${mark(1, minus(a * x))}${tail}`],
+    [b < 0 ? 'Potem odejmowanie' : 'Potem dodawanie', `${minus(a * x)}${tail} = ${minus(a * x + b)}.`, minus(a * x + b)],
+  ) };
 }
+
+/** Tyle jest różnych historii i wzorków. Nie powtarzają się, dopóki uczeń nie zobaczy wszystkich (lib/task-queue.ts). */
+export const algebraPools: Record<string, number> = { 'wyrazenia-l1-2': STORIES.length, 'wyrazenia-l1-3': PATTERNS.length };
+const fromPool = <T>(seed: number, first: T[], second: T[]): T => { const v = variantOf(seed, first.length); return (v.second ? second : first)[v.index]!; };
 
 export function l1Level2(seed: number): InputTask {
-  const random = createRandom(seed), { prompt, answer, steps, hint, almost } = pick(random, STORIES)(random);
-  return makeTask('wyrazenia-l1-2', seed, prompt, [exprF(answer, 1, 'Wyrażenie', almost ? { almost } : {})], steps, hint);
+  const { prompt, answer, steps, hint, almost } = fromPool(seed, STORIES, STORIES_2)(createRandom(seed));
+  return { ...makeTask('wyrazenia-l1-2', seed, prompt, [exprF(answer, steps.length - 1, 'Wyrażenie', almost ? { almost } : {})], [], hint), steps };
 }
 
+const THINGS: Record<string, [string, string, string]> = { zapałek: ['zapałka', 'zapałki', 'zapałek'], kropek: ['kropka', 'kropki', 'kropek'], krzeseł: ['krzesło', 'krzesła', 'krzeseł'] };
 export function l1Level3(seed: number): InputTask {
-  const random = createRandom(seed), p = pick(random, PATTERNS), { a, b, things } = p, n = random.int(5, 30), f = (k: number) => a * k + b, rule = sum([t(a, 'n'), t(b)]);
-  const diff = b > 0 ? `Brakuje ${b}, więc dodajesz ${b}` : `To o ${-b} za dużo, więc odejmujesz ${-b}`;
+  const p = fromPool(seed, PATTERNS, PATTERNS_2), { a, b, things } = p, n = createRandom(seed).int(5, 30), f = (k: number) => a * k + b, rule = sum([t(a, 'n'), t(b)]);
+  const grows = `${plural(a, 'Przybywa', 'Przybywają', 'Przybywa')} ${a} ${plural(a, ...THINGS[things]!)}`, plus = mark(1, `+ ${a}`);
+  const diff = b > 0 ? `Brakuje ${b}, więc dodajesz ${b}.` : `To o ${-b} za dużo, więc odejmujesz ${-b}.`;
   const wrong = `Dla figury 2 daje ${2 + a}, a na rysunku jest ${f(2)}.`;
   return { ...makeTask('wyrazenia-l1-3', seed, `${p.intro} Ile ${things} ma figura numer n? Ile ${things} ma figura numer ${n}?`, [
     exprF(rule, 2, 'Wzór dla figury n', b === 1 ? { almost: { value: `n + ${a}`, note: `Wzór n + ${a} pasuje tylko do figury 1. ${wrong}` } } : {}),
     intF(f(n), 3, `Figura numer ${n}`),
-  ], [
-    ['Policz pierwsze figury', `Figury 1, 2 i 3 mają po kolei ${f(1)}, ${f(2)} i ${f(3)} ${things}.`],
-    ['Sprawdź, ile przybywa', `${f(2)} − ${f(1)} = ${a} i ${f(3)} − ${f(2)} = ${a}. Za każdym razem przybywa tyle samo, więc we wzorze jest ${a}n.`],
-    ['Dopasuj resztę', `Dla n = 1 samo ${a}n daje ${a}, a na rysunku jest ${f(1)}. ${diff}: ${rule}.`],
-    [`Wstaw n = ${n}`, `${a} · ${n}${next(t(b))} = ${f(n)}.`],
-  ], `Nie pisz n + ${a}. ${wrong} Wzór zawsze sprawdź na dwóch figurach.`), picture: patternSvg(p) };
+  ], [], `${grows}, ale wzór to nie n + ${a}. Sprawdź na figurze 2: 2 + ${a} = ${2 + a}, a ${things} jest ${f(2)}.`),
+  steps: lines(
+    ['Policz pierwsze figury', `Tyle ${things} mają po kolei figury 1, 2 i 3.`, `${f(1)}, ${f(2)}, ${f(3)}`],
+    ['Sprawdź, ile przybywa', `Za każdym razem przybywa tyle samo: ${a}. W figurze n jest więc n razy po ${a}, czyli ${a}n.`, `${f(1)} ${plus} → ${f(2)} ${plus} → ${f(3)}`],
+    ['Dopasuj resztę', `Dla n = 1 samo ${a}n daje ${a}, a na rysunku jest ${f(1)}. ${diff}`, `${mark(1, `${a}n`)}${next(t(b))}`],
+    [`Wstaw n = ${n}`, `${a} · ${n}${next(t(b))} = ${f(n)}.`, `${a} · ${mark(1, String(n))}${next(t(b))} = ${f(n)}`],
+  ), picture: patternSvg(p) };
 }
 
 // ---- Lekcja 2: Suma algebraiczna i jej wyrazy ----
 const LETTERS: [string, string][] = [['x', 'y'], ['a', 'b'], ['m', 'n'], ['x', 'z']];
 const ORDER = ['Pierwszy', 'Drugi', 'Trzeci', 'Czwarty'];
+/** Kolor ramki wyrazu według kolejności w sumie. */
+const byPlace = (_: Term, index: number) => index + 1;
+const NEW_TERM: [string, string] = ['Podziel sumę na wyrazy', 'Nowy wyraz zaczyna się przy każdym + albo −. Znak należy do wyrazu, który stoi za nim.'];
+const termSteps = (terms: Term[]): [string, string][] => terms.map((one, i) => [`${ORDER[i]} wyraz`, i === 0 && one.c > 0 ? `Na początku nie ma znaku, czyli jest plus. Wyraz to ${mark(1, term(one))}.` : `Stoi przed nim ${one.c < 0 ? 'minus' : 'plus'}. Wyraz to ${mark(i + 1, term(one))}.`]);
 const lostMinus = (one: Term) => one.c < 0 ? { almost: { value: bare(one), note: `Zgubiony minus. Znak należy do wyrazu, więc to nie jest ${bare(one)}.` } } : {};
 
 export function l2Level1(seed: number): InputTask {
   const random = createRandom(seed), [p, q] = pick(random, LETTERS), four = coin(random);
   const terms = drawUntil(() => shuffle(random, [t(signed(random, 9, 2), p), t(signed(random, 9), q), t(signed(random, 12)), ...(four ? [t(signed(random, 9, 2), p + q)] : [])]), (list) => list.slice(1).some(({ c }) => c < 0), [t(3, p), t(-5, q), t(2)]);
-  const lost = terms.slice(1).find(({ c }) => c < 0)!;
-  return makeTask('wyrazenia-l2-1', seed, `Wypisz po kolei wyrazy sumy ${sum(terms)}.`, terms.map((one, i) => exprF(term(one), i, `${ORDER[i]} wyraz`, { short: true, ...lostMinus(one) })),
-    terms.map((one, i): [string, string] => [`${ORDER[i]} wyraz`, i === 0 && one.c > 0 ? `Na początku nie ma znaku, czyli jest plus. Wyraz to ${term(one)}.` : `Stoi przed nim ${one.c < 0 ? 'minus' : 'plus'}. Wyraz to ${term(one)}.`]),
-    `Znak przed składnikiem należy do wyrazu. W tej sumie jest wyraz ${term(lost)}, a nie ${bare(lost)}.`);
+  const lost = terms.findIndex(({ c }, i) => i > 0 && c < 0), one = terms[lost]!;
+  return { ...makeTask('wyrazenia-l2-1', seed, `Wypisz wyrazy sumy ${sum(terms)}.`, terms.map((item, i) => exprF(term(item), i + 1, 'Wyraz', { short: true, ...lostMinus(item) })), [NEW_TERM, ...termSteps(terms)],
+    `W tej sumie jest wyraz ${term(one)}, a nie ${bare(one)}. Znak należy do wyrazu.`),
+  markedPrompt: `Wypisz wyrazy sumy ${markedSum(terms, byPlace)}.`, anyOrder: terms.map((_, i) => i), hintField: lost };
 }
 
 export function l2Level2(seed: number): InputTask {
   const random = createRandom(seed), [p, q] = pick(random, LETTERS), unit = coin(random) ? 1 : -1, other = signed(random, 12, 2), free = signed(random, 15), swap = coin(random);
   const first = t(swap ? other : unit, p), second = t(swap ? unit : other, q), hidden = swap ? second : first;
-  const why = (one: Term) => Math.abs(one.c) === 1 ? `${term(one)} = ${minus(one.c)} · ${one.v}, więc współczynnik to ${minus(one.c)}.` : `Wyraz to ${term(one)}, więc współczynnik to ${minus(one.c)}.`;
-  return makeTask('wyrazenia-l2-2', seed, `Podaj współczynniki i wyraz wolny w sumie ${sum(shuffle(random, [first, second, t(free)]))}.`, [intF(first.c, 0, `Współczynnik przy ${p}`), intF(second.c, 1, `Współczynnik przy ${q}`), intF(free, 2, 'Wyraz wolny')], [
-    [`Znajdź wyraz z literą ${p}`, why(first)], [`Znajdź wyraz z literą ${q}`, why(second)], ['Znajdź wyraz bez litery', `To ${minus(free)}, razem ze znakiem.`],
-  ], `Przed ${hidden.v} nie widać liczby, ale współczynnik to ${minus(hidden.c)}, a nie 0. Gdyby był 0, tego wyrazu by nie było.`);
+  const why = (one: Term, color: number) => `Wyraz to ${mark(color, term(one))}, ${Math.abs(one.c) === 1 ? `czyli ${minus(one.c)} · ${one.v}, ` : ''}więc współczynnik to ${minus(one.c)}.`;
+  const terms = shuffle(random, [first, second, t(free)]);
+  return { ...makeTask('wyrazenia-l2-2', seed, `Podaj współczynniki i wyraz wolny w sumie ${sum(terms)}.`, [intF(first.c, 0, `Współczynnik przy ${p}`), intF(second.c, 1, `Współczynnik przy ${q}`), intF(free, 2, 'Wyraz wolny')], [
+    [`Znajdź wyraz z literą ${p}`, why(first, 1)], [`Znajdź wyraz z literą ${q}`, why(second, 2)], ['Znajdź wyraz bez litery', `To ${mark(3, minus(free))}, razem ze znakiem.`],
+  ], `Przed ${hidden.v} nie stoi żadna liczba, więc współczynnik wynosi ${minus(hidden.c)}: ${term(hidden)} = ${minus(hidden.c)} · ${hidden.v}.`),
+  markedPrompt: `Podaj współczynniki i wyraz wolny w sumie ${markedSum(terms, (one) => (one.v === p ? 1 : one.v === q ? 2 : 3))}.` };
 }
 
 export function l2Level3(seed: number): InputTask {
@@ -80,10 +101,13 @@ export function l2Level3(seed: number): InputTask {
   const main = random.int(2, 9), [c1, c2] = drawUntil((): [number, number] => [signed(random, 9), signed(random, 9)], ([x, y]) => x !== y && x !== main && y !== main, [-1, main + 1]);
   const rest = shuffle(random, [t(c1, v), t(c2, v), t(main, trap), t(signed(random, 9, 2), q), t(signed(random, 9))]);
   const terms = [t(main, v), ...rest], found = rest.filter((one) => one.v === v);
-  return makeTask('wyrazenia-l2-3', seed, `W sumie ${sum(terms)} znajdź dwa wyrazy podobne do ${main}${v}. Wypisz je po kolei.`, found.map((one, i) => exprF(term(one), 1, `${ORDER[i]} znaleziony`, { short: true, ...lostMinus(one) })), [
+  const ask = (text: string, like: string) => `W sumie ${text} znajdź dwa wyrazy podobne do ${like}. Wypisz je ze znakami.`;
+  return { ...makeTask('wyrazenia-l2-3', seed, ask(sum(terms), `${main}${v}`), found.map((one) => exprF(term(one), 1, 'Znaleziony wyraz', { short: true, ...lostMinus(one) })), [
     ['Popatrz na litery', `W wyrazie ${main}${v} ${v.length > 1 ? `są litery ${v}` : `jest litera ${v}`}. Szukasz wyrazów, które mają dokładnie to samo po liczbie.`],
-    ['Wypisz je ze znakami', `${found.map(term).join(' oraz ')}.`],
-  ], `Liczba przed literami nie ma znaczenia. ${main}${trap} ma tę samą liczbę, ale inne litery, więc nie jest podobny do ${main}${v}.`);
+    ['Wypisz je ze znakami', `${found.map((one) => mark(1, term(one))).join(' oraz ')}.`],
+    ['Do czego to służy', `Podobne wyrazy możesz potem dodać do siebie: ${sum([t(main, v), ...found])} = ${sum(reduceTerms([t(main, v), ...found]))}. Tego nauczysz się w lekcji 4.`],
+  ], `Porównuj litery, a nie liczby. ${main}${trap} ma tę samą liczbę, ale inne litery, więc nie jest podobny do ${main}${v}.`),
+  markedPrompt: ask(markedSum(terms, (one) => (one.v === v ? 1 : 0)), mark(1, `${main}${v}`)), anyOrder: [0, 1] };
 }
 
 // ---- Lekcja 3: Opuszczanie nawiasów ----
@@ -181,10 +205,13 @@ const LEVELS = [[l1Level1, l1Level2, l1Level3], [l2Level1, l2Level2, l2Level3], 
 export const algebraGenerators: Record<string, (seed: number) => InputTask> = Object.fromEntries(
   LEVELS.flatMap((levels, lesson) => levels.map((generator, level) => [`wyrazenia-l${lesson + 1}-${level + 1}`, generator])));
 
+const CHECK_2 = [t(4, 'a'), t(-1, 'b'), t(6)];
 /** „Sprawdź się” w każdej lekcji: jedno zadanie ze stałymi liczbami. */
 export const checks: InputTask[] = [
-  makeTask('wyrazenia-l1-sprawdz', 0, 'Gra kosztuje 40 zł, a wysyłka całej paczki 12 zł. Ile złotych zapłacisz za x gier z wysyłką? Ile to jest dla x = 3?', [exprF('40x + 12', 1, 'Wyrażenie'), intF(132, 2, 'Dla x = 3')], [['Policz gry', 'x gier po 40 zł to 40x.'], ['Dodaj wysyłkę', 'Wysyłka jest jedna: 40x + 12.'], ['Wstaw x = 3', '40 · 3 + 12 = 132.']], 'Wysyłkę płacisz raz, więc 12 nie mnożysz przez x.'),
-  makeTask('wyrazenia-l2-sprawdz', 0, `Wypisz po kolei wyrazy sumy ${sum([t(4, 'a'), t(-1, 'b'), t(6)])}. Jaki współczynnik stoi przy b?`, [exprF('4a', 0, 'Pierwszy wyraz', { short: true }), exprF('−b', 1, 'Drugi wyraz', { short: true, ...lostMinus(t(-1, 'b')) }), exprF('6', 2, 'Trzeci wyraz', { short: true }), intF(-1, 3, 'Współczynnik przy b')], [['Pierwszy wyraz', 'Na początku nie ma znaku, czyli jest plus. Wyraz to 4a.'], ['Drugi wyraz', 'Stoi przed nim minus. Wyraz to −b.'], ['Trzeci wyraz', 'Stoi przed nim plus. Wyraz to 6.'], ['Współczynnik przy b', '−b = −1 · b, więc współczynnik to −1.']], 'Drugi wyraz to −b, a nie b. Znak należy do wyrazu.'),
+  { ...makeTask('wyrazenia-l1-sprawdz', 0, 'Gra kosztuje 40 zł, a wysyłka całej paczki 12 zł. Ile złotych zapłacisz za x gier z wysyłką? Ile to jest dla x = 3?', [exprF('40x + 12', 1, 'Wyrażenie'), intF(132, 3, 'Dla x = 3')], [], 'Wysyłkę płacisz raz, więc 12 nie mnożysz przez x.'),
+    steps: lines(['Policz gry', 'x gier po 40 zł to 40 · x, czyli 40x.', '[k1|40x]'], ['Dodaj wysyłkę', 'Wysyłka jest jedna, więc dodajesz 12.', '[k1|40x] [k2|+ 12]'], ['Wstaw x = 3', 'Zamiast x piszesz 3.', '40 · [k1|3] + 12'], ['Policz, najpierw mnożenie', '40 · 3 = 120, a 120 + 12 = 132.', '[k1|120] + 12 = 132']) },
+  { ...makeTask('wyrazenia-l2-sprawdz', 0, `Wypisz wyrazy sumy ${sum(CHECK_2)}. Jaki współczynnik stoi przy b?`, [...CHECK_2.map((one, i) => exprF(term(one), i + 1, 'Wyraz', { short: true, ...lostMinus(one) })), intF(-1, 4, 'Współczynnik przy b')], [NEW_TERM, ...termSteps(CHECK_2), ['Współczynnik przy b', '−b = −1 · b, więc współczynnik to −1.']], 'W tej sumie jest wyraz −b, a nie b. Znak należy do wyrazu.'),
+    markedPrompt: `Wypisz wyrazy sumy ${markedSum(CHECK_2, byPlace)}. Jaki współczynnik stoi przy b?`, anyOrder: [0, 1, 2], hintField: 1 },
   openTask('wyrazenia-l3-sprawdz', 0, [t(9), { sign: -1, inside: [t(2, 'x'), t(-5)] }], [['Sprawdź na liczbie', 'Dla x = 4: 9 − (2 · 4 − 5) = 6 i 9 − 2 · 4 + 5 = 6. Zgadza się.']]),
   makeTask('wyrazenia-l4-sprawdz', 0, `Opuść nawias i zredukuj wyrazy podobne: ${show([t(6, 'a'), { sign: -1, inside: [t(2, 'a'), t(-5)] }, t(1)])}`, [exprF('4a + 6', 3, 'Wynik', { almost: { value: '4a − 4', note: FIRST_ONLY } })], [['Opuść nawias', `Przed nawiasem stoi minus, więc znaki się zmieniają: ${sum([t(6, 'a'), t(-2, 'a'), t(5), t(1)])}.`], ...reduceSteps([t(6, 'a'), t(-2, 'a'), t(5), t(1)])], '4a + 6 to już koniec. 4a i 6 nie są podobne, więc nie łączysz ich w 10a.'),
 ];

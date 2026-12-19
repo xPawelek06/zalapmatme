@@ -24,7 +24,8 @@ async function useKnownSeeds(page: Page): Promise<void> {
   });
 }
 
-const lastSeed = (page: Page) => page.evaluate(() => (window as unknown as { lastSeed: number }).lastSeed);
+/** Numer zadania, które widać (zadania z pulą nie biorą go wprost z losowania). */
+const shownSeed = async (page: Page) => Number(await exercise(page).locator('.task').getAttribute('data-seed'));
 /** Sekcja ćwiczeń. W lekcji jest wyżej drugie zadanie („Sprawdź się”), bez losowania. */
 const exercise = (page: Page) => page.locator('.lesson-exercise');
 const button = (page: Page, name: string) => exercise(page).getByRole('button', { name, exact: true });
@@ -54,7 +55,7 @@ async function fill(view: Locator, field: InputField, values: string[]): Promise
 
 /** Świeże zadanie: widać właściwą treść i pola, wszystkie puste, bez werdyktu i rozwiązania. */
 async function expectFreshTask(page: Page, type: string): Promise<InputTask> {
-  const task = generateInputTask(type, await lastSeed(page));
+  const task = generateInputTask(type, await shownSeed(page));
   await expect(exercise(page).locator('.check-task'), `ćwiczenie zniknęło (${type}, ziarno ${task.seed})`).toBeVisible();
   await expect(exercise(page).locator('.q')).toHaveText(plainText(task.prompt));
   await expect(exercise(page).locator('.field-label')).toHaveText(task.fields.map((field) => field.label));
@@ -74,6 +75,7 @@ async function act(page: Page, task: InputTask, action: typeof ACTIONS[number]):
   }
   if (action === 'samo rozwiązanie') {
     await button(page, 'Sprawdź rozwiązanie').click();
+    if (await button(page, 'Pokaż wszystko').count() > 0) await button(page, 'Pokaż wszystko').click();
     await expect(exercise(page).locator('.steps li')).toHaveCount(task.steps.length);
     return;
   }
@@ -96,7 +98,7 @@ async function act(page: Page, task: InputTask, action: typeof ACTIONS[number]):
   await button(page, 'Sprawdź').click();
   const good = task.fields.filter((_, index) => isRight(index)).length;
   if (good === task.fields.length) await expect(verdict).toContainText('Dobrze!');
-  else if (good === 0) await expect(verdict).toContainText('Wszystko źle');
+  else if (good === 0) await expect(verdict).toContainText(task.fields.length === 1 && fieldParts(task.fields[0]!) === 1 ? /✗Źle\./ : /Wszystko źle|Nie rozumiem tego zapisu/);
   else await expect(verdict).toContainText(`${good} z ${task.fields.length} dobrze`);
 }
 
@@ -151,7 +153,7 @@ for (const lesson of lessons) {
     for (let level = 0; level < levels; level++) {
       await page.locator('#cwiczenia .levels button').nth(level).click();
       for (let round = 0; round < 12; round++) {
-        for (const label of ['Losuj zadanie', 'Pokaż rozwiązanie', 'Sprawdź rozwiązanie']) {
+        for (const label of ['Losuj zadanie', 'Pokaż rozwiązanie', 'Sprawdź rozwiązanie', 'Pokaż wszystko']) {
           const action = page.locator('#cwiczenia').getByRole('button', { name: label, exact: true });
           if (await action.count() > 0) await action.click();
         }
@@ -204,7 +206,7 @@ test('lekcja 9: po południu zapis 3:20 dostaje komunikat o dodaniu 12', async (
   await openExercises(page, 'tematy/kalendarz-i-czas/godziny-i-minuty/');
   // znajdź pierwsze ziarno poziomu łatwego z godziną po południu
   for (let round = 0; round < 30; round++) {
-    const task = generateInputTask('klasy13-czas-l9-1', await lastSeed(page)), hour = Number(task.fields[0]!.answer);
+    const task = generateInputTask('klasy13-czas-l9-1', await shownSeed(page)), hour = Number(task.fields[0]!.answer);
     if (hour < 13) { await button(page, 'Inne zadanie').click(); continue; }
     await exercise(page).locator('input').nth(0).fill(String(hour - 12));
     await exercise(page).locator('input').nth(1).fill(String(task.fields[1]!.answer));

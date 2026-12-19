@@ -28,7 +28,8 @@ export type InputField =
   /** wybór jednej z odpowiedzi przyciskiem */
   | { kind: 'choice'; label: string; options: string[]; answer: string; step: number };
 
-export interface InputStep { label: string; text: string }
+/** line: zapis na tym etapie, może mieć kolorowe ramki „[k1|3x]” (lib/marks.ts). Zadanie z takimi krokami przeklikuje się po kolei. */
+export interface InputStep { label: string; text: string; line?: string }
 
 export interface InputTask {
   type: string;
@@ -41,6 +42,12 @@ export interface InputTask {
   fields: InputField[];
   steps: InputStep[];
   hint: string;
+  /** polecenie z kolorowymi ramkami, pokazane dopiero z rozwiązaniem */
+  markedPrompt?: string;
+  /** numery pól, których odpowiedzi można wpisać w dowolnej kolejności */
+  anyOrder?: number[];
+  /** podpowiedź pokazujesz tylko, gdy w tym polu jest błąd */
+  hintField?: number;
 }
 
 export type InputGenerator = (seed: number) => InputTask;
@@ -62,6 +69,8 @@ export function parseInteger(value: string): number | null {
 }
 
 export interface FieldResult { ok: boolean; parts: boolean[]; missingDiacritics: boolean;
+  /** podpowiedź przy przypadkowych znakach (funkcja unreadable) */
+  unreadable?: string;
   /** komunikat o typowej pomyłce (pole `almost` w InputField) */
   note?: string;
   /** zła postać, ale dobra wartość, np. 6/8 zamiast 3/4 */
@@ -166,4 +175,38 @@ export function checkField(field: InputField, values: string[]): FieldResult {
   const ok = normalizeWords(given) === normalizeWords(field.answer);
   const exact = given.toLowerCase().trim().replace(/\s+/g, ' ') === field.answer;
   return { ok, parts: [ok], missingDiacritics: ok && !exact };
+}
+
+/**
+ * Sprawdza wszystkie pola. missing: pola, których odpowiedzi uczeń nie podał (przy dowolnej kolejności
+ * to nie zawsze te okienka, które są czerwone).
+ */
+export function checkFields(task: InputTask, values: string[][]): { results: FieldResult[]; missing: Set<number> } {
+  const results = task.fields.map((field, index) => checkField(field, values[index] ?? []));
+  const group = task.anyOrder ?? [], left = new Set(group), waiting: number[] = [];
+  for (const box of group) {
+    const hit = [box, ...left].find((index) => left.has(index) && checkField(task.fields[index]!, values[box] ?? []).ok);
+    if (hit === undefined) waiting.push(box);
+    else { left.delete(hit); results[box] = checkField(task.fields[hit]!, values[box] ?? []); }
+  }
+  for (const box of waiting) {
+    const own = values[box] ?? [], tries = [...left].map((index) => checkField(task.fields[index]!, own));
+    const twice = group.some((index) => !left.has(index) && checkField(task.fields[index]!, own).ok);
+    results[box] = tries.find(({ note, sameValue }) => note || sameValue) ?? { ok: false, parts: [false], missingDiacritics: false, ...(twice ? { note: 'Ten wyraz jest już wpisany w innym okienku.' } : {}) };
+  }
+  const missing = new Set(task.fields.flatMap((_, index) => (group.includes(index) ? left.has(index) : !results[index]!.ok) ? [index] : []));
+  return { results, missing };
+}
+
+/** Przypadkowe znaki zamiast odpowiedzi („ds” zamiast „38x + 6”). Wtedy podpowiadamy zapis, a nie „źle”. */
+export function unreadable(task: InputTask, index: number, text: string): string | null {
+  const field = task.fields[index]!;
+  if (text.trim() === '') return null;
+  if (field.kind === 'int') return parseInteger(text) === null ? 'Nie rozumiem tego zapisu. Wpisz liczbę cyframi.' : null;
+  if (field.kind !== 'expr') return null;
+  const lettersIn = (source: string) => [...new Set(source.toLowerCase().match(/[a-z]/g) ?? [])];
+  const allowed = [...new Set(task.fields.flatMap((one) => one.kind === 'expr' ? lettersIn(one.answer) : []))].sort();
+  if (parseExpression(text) && lettersIn(text).every((letter) => allowed.includes(letter))) return null;
+  const letters = allowed.length === 0 ? '' : allowed.length === 1 ? `, litery ${allowed[0]}` : `, liter ${allowed.slice(0, -1).join(', ')} i ${allowed.at(-1)}`;
+  return `Nie rozumiem tego zapisu. Użyj cyfr${letters} i znaków działań.`;
 }

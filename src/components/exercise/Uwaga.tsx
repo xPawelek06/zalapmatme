@@ -4,10 +4,10 @@
 import { uwagaKind, UWAGA_LABEL, type UwagaKind } from '../../lib/uwaga';
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 
-export default function Uwaga({ html, kind }: { html: string; kind?: UwagaKind }) {
+export default function Uwaga({ html, kind, paw = false }: { html: string; kind?: UwagaKind; paw?: boolean }) {
   const sort = kind ?? uwagaKind(html), [top, bottom] = UWAGA_LABEL[sort];
-  return <div className={`uwaga ${sort}`}>
-    <img src={`${base}/logo/${sort === 'zwroc' ? 'zarowka' : 'lapka'}.svg`} alt="" width={34} height={34} />
+  return <div className={`uwaga ${sort}${paw ? ' paw' : ''}`}>
+    <img src={`${base}/logo/${sort === 'zwroc' && !paw ? 'zarowka' : 'lapka'}.svg`} alt="" width={34} height={34} />
     <b className="uw-lab">{top}<br />{bottom}</b>
     <div dangerouslySetInnerHTML={{ __html: html }} />
   </div>;

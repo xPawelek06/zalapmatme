@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import { checkField, fieldParts, partNames, type FieldResult, type InputField, type InputTask } from '../../generators/input-task';
+import { checkFields, fieldParts, unreadable, partNames, type FieldResult, type InputField, type InputTask } from '../../generators/input-task';
 import Uwaga from './Uwaga';
 import { canZoom, Picture } from './ZoomPicture';
-import { richText } from '../../lib/fraction-pictures';
+import { markText } from '../../lib/marks';
+import StepPlayer from './StepPlayer';
 
 interface Props {
   task: InputTask;
@@ -30,6 +31,9 @@ export function verdictForFields(results: FieldResult[]): Verdict {
   // Typowa pomyłka z własnym komunikatem (np. brak + 12), gdy reszta pól jest dobra.
   const noted = results.filter((result) => result.note);
   if (noted.length === 1 && results.every((result) => result.ok || result.note)) return { kind: 'note', text: noted[0]!.note! };
+  // Same przypadkowe znaki: podpowiedź, jak pisać.
+  const strange = results.find((result) => result.unreadable);
+  if (strange && results.every((result) => !result.ok)) return { kind: 'note', text: strange.unreadable! };
   const form = results.some((result) => result.sameValue);
   if (form && results.every((result) => result.ok || result.sameValue)) return { kind: 'form' };
   const verdict = verdictFor(results.map((result) => result.ok));
@@ -51,7 +55,8 @@ export function partsNote(result: FieldResult, field: InputField): string | null
   return `${text.charAt(0).toUpperCase()}${text.slice(1)}.`;
 }
 
-export function VerdictView({ verdict }: { verdict: Verdict }) {
+/** single: zadanie ma jedno okienko, więc „Źle” zamiast „Wszystko źle”. */
+export function VerdictView({ verdict, single = false }: { verdict: Verdict; single?: boolean }) {
   const bad = (text: string) => <div className="verdict"><span className="mark r">✗</span>{text}</div>;
   switch (verdict.kind) {
     case 'empty': return <p className="note">Najpierw wpisz odpowiedź w pola.</p>;
@@ -60,7 +65,7 @@ export function VerdictView({ verdict }: { verdict: Verdict }) {
     case 'form': return bad('Wartość jest dobra, ale zapis nie jest taki, jak w poleceniu. Popraw go i kliknij „Sprawdź”.');
     case 'partForm': return bad('Jeszcze nie. Część odpowiedzi ma dobrą wartość, ale zły zapis. Popraw i kliknij „Sprawdź” albo zobacz rozwiązanie.');
     case 'partly': return bad('Jeszcze nie, ale część jest dobra. Popraw czerwone okienka i kliknij „Sprawdź” albo zobacz rozwiązanie.');
-    case 'none': return bad('Wszystko źle. Popraw i kliknij „Sprawdź” albo zobacz rozwiązanie.');
+    case 'none': return bad(`${single ? 'Źle' : 'Wszystko źle'}. Popraw i kliknij „Sprawdź” albo zobacz rozwiązanie.`);
     case 'some': return bad(`${verdict.good} z ${verdict.total} dobrze. Zobacz, gdzie jest błąd:`);
   }
 }
@@ -69,7 +74,7 @@ export function VerdictView({ verdict }: { verdict: Verdict }) {
 const SIGN_NAMES: Record<string, string> = { '<': 'mniejsze', '=': 'równe', '>': 'większe' };
 
 const Rich = ({ text, as: Tag = 'span', className }: { text: string; as?: 'span' | 'p' | 'div'; className?: string }) =>
-  <Tag className={className} dangerouslySetInnerHTML={{ __html: richText(text) }} />;
+  <Tag className={className} dangerouslySetInnerHTML={{ __html: markText(text) }} />;
 
 /** Klawiatura na telefonie. Cyfrowa na iPhonie nie ma minusa, dlatego przy liczbach ujemnych jest zwykła. */
 function keyboard(field: InputField, part: number): 'text' | 'decimal' | 'numeric' {
@@ -82,13 +87,15 @@ interface State {
   task: InputTask;
   values: string[][];
   results: FieldResult[] | null;
+  /** pola, których odpowiedzi brakuje (checkFields) */
+  missing: Set<number>;
   verdict: Verdict | null;
   solution: Solution;
 }
 
 function freshState(task: InputTask): State {
   const values = task.fields.map((field) => Array.from({ length: fieldParts(field) }, () => ''));
-  return { task, values, results: null, verdict: null, solution: 'none' };
+  return { task, values, results: null, missing: new Set(), verdict: null, solution: 'none' };
 }
 
 export default function CheckTask({ task, onNext }: Props) {
@@ -96,7 +103,7 @@ export default function CheckTask({ task, onNext }: Props) {
   // Nowe zadanie zaczyna od zera już przy pierwszym rysowaniu. Wyniki poprzedniego mają inną liczbę pól
   // i narysowanie nowego zadania razem z nimi kończyło się błędem, po którym ćwiczenie znikało.
   const current = (state: State) => state.task === task ? state : freshState(task);
-  const { values, results, verdict, solution } = current(saved);
+  const { values, results, missing, verdict, solution } = current(saved);
   const update = (change: Partial<State>) => setSaved((old) => ({ ...current(old), ...change }));
 
   function setValue(fieldIndex: number, part: number, value: string) {
@@ -111,12 +118,17 @@ export default function CheckTask({ task, onNext }: Props) {
       update({ verdict: { kind: 'empty' }, results: null, solution: 'none' });
       return;
     }
-    const next = task.fields.map((field, index) => checkField(field, values[index] ?? []));
+    const { results: next, missing: lacking } = checkFields(task, values);
+    for (const [index, result] of next.entries()) {
+      const note = result.ok || result.note ? null : unreadable(task, index, values[index]?.[0] ?? '');
+      if (note) next[index] = { ...result, unreadable: note };
+    }
     const verdictNow = verdictForFields(next);
-    update({ results: next, verdict: verdictNow, solution: solutionAfterCheck(verdictNow) });
+    update({ results: next, missing: lacking, verdict: verdictNow, solution: solutionAfterCheck(verdictNow) });
   }
 
-  const wrongSteps = new Set(task.fields.filter((_, index) => results && !results[index]!.ok).map((field) => field.step));
+  const wrongSteps = new Set(task.fields.filter((_, index) => results && missing.has(index)).map((field) => field.step));
+  const showHint = task.hintField === undefined || (results !== null && missing.has(task.hintField));
   const typo = results?.some((result) => result.missingDiacritics) && verdict?.kind !== 'none';
 
   const input = (fieldIndex: number, part: number, label: string, wide = false) => {
@@ -161,30 +173,33 @@ export default function CheckTask({ task, onNext }: Props) {
       {mark(index)}
     </span>
     {results?.[index]?.sameValue && results.length > 1 && <span className="field-note">Dobra wartość, popraw zapis.</span>}
+    {results?.[index]?.unreadable && results.length > 1 && verdict?.kind !== 'note' && <span className="field-note">{results[index]!.unreadable}</span>}
     {results?.[index] && partsNote(results[index]!, field) && <span className="field-note">{partsNote(results[index]!, field)}</span>}
   </div>;
 
   return <div className="check-task">
     {onNext && <button type="button" className="other" onClick={onNext}>Inne zadanie</button>}
-    <Rich as="p" className="q" text={task.prompt} />
+    <Rich as="p" className="q" text={solution !== 'none' && task.markedPrompt ? task.markedPrompt : task.prompt} />
     {task.picture && <Picture html={task.picture} zoom={canZoom(task.type, task.picture)} />}
     {task.layout === 'division'
       ? <div className="fields division">{fieldView(task.fields[0]!, 0)}<span className="divsign">:</span>{fieldView(task.fields[1]!, 1)}</div>
       : <div className="fields">{task.fields.map(fieldView)}</div>}
     {task.fields.some((field) => field.kind === 'mixed' && field.maybeWhole) && <p className="note">Gdy wynik nie ma całości, zostaw pierwsze okienko puste.</p>}
-    {task.fields.some((field) => field.kind === 'expr') && <p className="note">Wpisuj tak: 3x − 2y + 5. Minus to zwykła kreska z klawiatury.</p>}
+    {task.anyOrder && <p className="note">Kolejność wpisywania wyrazów nie ma znaczenia.</p>}
     {task.fields.some((field) => field.kind === 'root') && <p className="note">Gdy przed pierwiastkiem nie ma liczby, zostaw pierwsze okienko puste.</p>}
     <div aria-live="polite">
-      {verdict && <VerdictView verdict={verdict} />}
+      {verdict && <VerdictView verdict={verdict} single={task.fields.length === 1 && fieldParts(task.fields[0]!) === 1} />}
       {typo && <p className="note">Uznane. Pamiętaj o polskich literach: {task.fields.filter((f) => f.kind === 'text').map((f) => f.answer).join(' ')}.</p>}
       {solution !== 'none' && <>
-        <ol className="steps">{task.steps.map((step, index) => {
+        {task.steps.some(({ line }) => line)
+          ? <StepPlayer key={`${task.seed} ${solution} ${[...wrongSteps]}`} steps={task.steps} {...(solution === 'errors' ? { wrong: wrongSteps, start: Math.min(...wrongSteps) } : {})} />
+          : <ol className="steps">{task.steps.map((step, index) => {
           const wrong = solution === 'errors' && wrongSteps.has(index);
           return <li key={index} className={wrong ? 'wrong' : ''}><div>
             <b>{step.label}</b>{wrong && <span className="stepwrong">Tu jest błąd.</span>}<Rich text={step.text} />
           </div></li>;
-        })}</ol>
-        <Uwaga html={richText(task.hint)} />
+        })}</ol>}
+        {showHint && <Uwaga html={markText(task.hint)} paw={task.type.startsWith('wyrazenia')} />}
       </>}
     </div>
     <div className="actions">

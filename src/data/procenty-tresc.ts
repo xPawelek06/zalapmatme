@@ -1,8 +1,15 @@
 // Treść lekcji działu „Procenty” (docs/content.md, „Dział: Procenty”). Zapis {{3/4}} to ułamek, ** to pogrubienie.
 // Ramka `careful` = typowy błąd („Na co uważać”), `notice` = spostrzeżenie („Zwróć uwagę”).
 /** Lekcja opisana danymi, wspólna dla działów „Procenty” i „Wyrażenia algebraiczne” (DataLesson.astro). */
-export interface PercentSection { id: string; title: string; text: string[]; recipe?: [string, string][]; careful?: string; notice?: string; picture?: string }
-export interface PercentLesson { formal: string; simple: string; bigline: string; sections: PercentSection[] }
+import type { InputStep } from '../generators/input-task';
+
+export interface PercentSection { id: string; title: string; text: string[]; recipe?: [string, string][]; careful?: string; notice?: string; picture?: string;
+  /** kroki do przeklikiwania zamiast recipe */
+  steps?: InputStep[];
+  /** dwie kolumny przykładów z powodem: pasuje / nie pasuje */
+  compare?: { yes: [string, [string, string][]]; no: [string, [string, string][]] } }
+/** biglineSteps: przykład spod „Prościej” do przeklikiwania (wtedy bigline tylko opisuje wynik i go nie widać) */
+export interface PercentLesson { formal: string; simple: string; bigline: string; biglineSteps?: InputStep[]; sections: PercentSection[] }
 
 export const percentContent: Record<string, PercentLesson> = {
   'procenty-i-ulamki': {

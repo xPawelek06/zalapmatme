@@ -1,6 +1,7 @@
 ---
 // Lekcja opisana danymi: „Procenty” (data/procenty-tresc.ts) i „Wyrażenia algebraiczne” (data/wyrazenia-tresc.ts).
 import CheckTask from '../exercise/CheckTask';
+import StepPlayer from '../exercise/StepPlayer';
 import Uwaga from '../Uwaga.astro';
 import Definicja from './Definicja.astro';
 import Recipe from './Recipe.astro';
@@ -10,6 +11,7 @@ import { lessonText as t } from '../../lib/lesson-text';
 
 interface Props { lesson: PercentLesson; check: InputTask }
 const { lesson, check } = Astro.props;
+const paw = check.type.startsWith('wyrazenia');
 ---
 <nav class="anchors" aria-label="Sekcje lekcji">
   <a href="#definicja">Definicja</a>{lesson.sections.map(({ id, title }) => <a href={`#${id}`}>{title}</a>)}<a href="#sprawdz">Sprawdź się</a><a href="#cwiczenia">Ćwiczenia</a>
@@ -17,15 +19,20 @@ const { lesson, check } = Astro.props;
 
 <h2 id="definicja">Definicja</h2>
 <Definicja formal={[lesson.formal]} simple={lesson.simple} />
-<div class="card"><p class="bigline" set:html={t(lesson.bigline)} /></div>
+{lesson.biglineSteps ? <StepPlayer client:visible steps={lesson.biglineSteps} /> : <div class="card"><p class="bigline" set:html={t(lesson.bigline)} /></div>}
 
-{lesson.sections.map(({ id, title, text, picture, recipe, careful, notice }) => <>
+{lesson.sections.map(({ id, title, text, picture, recipe, steps, compare, careful, notice }) => <>
   <h2 id={id}>{title}</h2>
   {text.map((line) => <p set:html={t(line)} />)}
   {picture && <div class="picture" set:html={picture} />}
   {recipe && <Recipe steps={recipe} />}
+  {steps && <StepPlayer client:visible steps={steps} />}
+  {compare && <div class="compare">{(['yes', 'no'] as const).map((side) => <div class={side}>
+    <h3>{compare[side][0]}</h3>
+    <ul>{compare[side][1].map(([pair, why]) => <li><b set:html={t(pair)} /><small set:html={t(why)} /></li>)}</ul>
+  </div>)}</div>}
   {careful && <Uwaga kind="uwazaj"><Fragment set:html={t(careful)} /></Uwaga>}
-  {notice && <Uwaga kind="zwroc"><Fragment set:html={t(notice)} /></Uwaga>}
+  {notice && <Uwaga kind="zwroc" paw={paw}><Fragment set:html={t(notice)} /></Uwaga>}
 </>)}
 
 <h2 id="sprawdz">Sprawdź się</h2>
