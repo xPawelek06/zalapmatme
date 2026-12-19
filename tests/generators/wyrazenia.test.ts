@@ -119,6 +119,17 @@ describe('zadania', () => {
     }
   });
 
+  it('lekcja 4: „nic nie przesuwasz” dokładnie wtedy, gdy zapis się nie zmienia', () => {
+    const seen = new Set<string>();
+    for (const task of [...['wyrazenia-l4-1', 'wyrazenia-l4-2', 'wyrazenia-l4-3'].flatMap((type) => tasks(type)), checks[3]!]) {
+      const at = task.steps.findIndex(({ label }) => label === 'Ustaw podobne obok siebie'), step = task.steps[at]!;
+      expect(step.text.includes('nic nie przesuwasz'), task.prompt).toBe(step.line === task.steps[at - 1]!.line);
+      seen.add(step.text);
+    }
+    expect(seen.size).toBe(2);
+    expect(checks[3]!.steps.some(({ text }) => text.includes('nic nie przesuwasz'))).toBe(true);
+  });
+
   it('lekcja 2: kolejność wyrazów dowolna, powtórzony wyraz liczy się raz', () => {
     for (const type of ['wyrazenia-l2-1', 'wyrazenia-l2-3']) for (const task of tasks(type).slice(0, 300)) {
       const right = task.fields.map((field) => [answer(field)]);

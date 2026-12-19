@@ -182,9 +182,12 @@ const total = (list: Term[]) => list.reduce((value, { c }) => value + c, 0);
 function reduceSteps(terms: Term[]): InputStep[] {
   const letters = [...new Set(terms.map(({ v }) => v))].sort((a, b) => Number(a === '') - Number(b === ''));
   const groups = letters.map((v) => ({ v, list: terms.filter((one) => one.v === v) })), color = ({ v }: Term) => letters.indexOf(v) + 1;
+  const ordered = groups.flatMap(({ list }) => list);
+  const move = ordered.every((one, i) => one === terms[i]) ? 'W tym przykładzie podobne wyrazy stoją już obok siebie, więc nic nie przesuwasz.'
+    : 'Przesuwasz każdy wyraz razem z jego znakiem. Wartość się nie zmienia.';
   return lines(
     ['Znajdź wyrazy podobne, razem ze znakami', `Ten sam kolor to wyrazy podobne. ${groups.map(({ v, list }) => `${v ? `Z literą ${v}` : 'Bez litery'}: ${list.map(term).join(', ')}`).join('. ')}.`, markedSum(terms, color)],
-    ['Ustaw podobne obok siebie', 'Przesuwasz każdy wyraz razem z jego znakiem. Wartość się nie zmienia.', markedSum(groups.flatMap(({ list }) => list), color)],
+    ['Ustaw podobne obok siebie', move, markedSum(ordered, color)],
     ['Dodaj współczynniki', `${groups.filter(({ list }) => list.length > 1).map(({ v, list }) => `${v ? `Przy ${v}` : 'Bez litery'}: ${sum(list.map(({ c }) => t(c)))} = ${minus(total(list))}`).join('. ')}.`, markedSum(reduceTerms(terms), color)],
   );
 }
