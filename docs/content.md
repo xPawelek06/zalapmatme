@@ -521,6 +521,7 @@ Pierwsze 4 tematy działu IV z podręcznika klasy 7. Treść: `src/data/wyrazeni
 
 Zasady po przeglądzie Pawła (2026-12-19):
 - Wszędzie, gdzie zapis się zmienia, kroki przeklikuje się po kolei („Dalej”, „Wstecz”, „Pokaż wszystko”), a wcześniejsze zostają na ekranie. Definicje i porównania zostają zwykłe.
+- Uwaga pod krokami („Na co uważać”, „Zwróć uwagę”) pokazuje się dopiero, gdy uczeń odkryje wszystkie kroki.
 - Każdy wyraz ma ramkę w swoim kolorze razem ze znakiem. Przy redukcji jeden kolor to wyrazy podobne. W poleceniu ramki widać dopiero z rozwiązaniem.
 - Lekcja 1, poziomy 2 i 3: po 20 historii i wzorków bez powtórek, druga runda to podobne, ale rosnące inaczej.
 - Redukcja z nawiasem ma dwa pola: zapis po opuszczeniu nawiasu i wynik.

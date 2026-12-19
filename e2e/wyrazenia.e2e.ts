@@ -9,7 +9,9 @@ test('kroki w lekcji: Dalej, Wstecz, Pokaż wszystko, Od początku', async ({ pa
   await player.scrollIntoViewIfNeeded();
   await expect(player.locator('xpath=ancestor::astro-island')).not.toHaveAttribute('ssr');
   const shown = player.locator('.steps li'), click = (name: string) => player.getByRole('button', { name, exact: true }).click();
+  const note = player.locator('xpath=ancestor::astro-island').locator('.uwaga');
   await expect(shown).toHaveCount(1);
+  await expect(note).toHaveCount(0); // uwaga dopiero po wszystkich krokach
   await expect(player.getByRole('button', { name: 'Wstecz' })).toBeDisabled();
   await click('Dalej');
   await expect(shown).toHaveCount(2);
@@ -17,7 +19,8 @@ test('kroki w lekcji: Dalej, Wstecz, Pokaż wszystko, Od początku', async ({ pa
   await click('Wstecz');
   await expect(shown).toHaveCount(1);
   await click('Pokaż wszystko');
-  await expect(shown).toHaveCount(5);
+  await expect(shown).toHaveCount(6);
+  await expect(note).toContainText('to nie n + 3');
   await expect(player.locator('li.past')).toHaveCount(0);
   await expect(player.getByRole('button', { name: 'Dalej' })).toBeDisabled();
   await click('Od początku');

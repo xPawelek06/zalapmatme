@@ -192,14 +192,14 @@ export default function CheckTask({ task, onNext }: Props) {
       {typo && <p className="note">Uznane. Pamiętaj o polskich literach: {task.fields.filter((f) => f.kind === 'text').map((f) => f.answer).join(' ')}.</p>}
       {solution !== 'none' && <>
         {task.steps.some(({ line }) => line)
-          ? <StepPlayer key={`${task.seed} ${solution} ${[...wrongSteps]}`} steps={task.steps} {...(solution === 'errors' ? { wrong: wrongSteps, start: Math.min(...wrongSteps) } : {})} />
+          ? <StepPlayer key={`${task.seed} ${solution} ${[...wrongSteps]}`} steps={task.steps} paw={task.type.startsWith('wyrazenia')} notes={showHint ? [{ text: task.hint }] : []} {...(solution === 'errors' ? { wrong: wrongSteps, start: Math.min(...wrongSteps) } : {})} />
           : <ol className="steps">{task.steps.map((step, index) => {
           const wrong = solution === 'errors' && wrongSteps.has(index);
           return <li key={index} className={wrong ? 'wrong' : ''}><div>
             <b>{step.label}</b>{wrong && <span className="stepwrong">Tu jest błąd.</span>}<Rich text={step.text} />
           </div></li>;
         })}</ol>}
-        {showHint && <Uwaga html={markText(task.hint)} paw={task.type.startsWith('wyrazenia')} />}
+        {showHint && !task.steps.some(({ line }) => line) && <Uwaga html={markText(task.hint)} paw={task.type.startsWith('wyrazenia')} />}
       </>}
     </div>
     <div className="actions">

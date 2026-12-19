@@ -26,7 +26,7 @@ const paw = check.type.startsWith('wyrazenia');
   {text.map((line) => <p set:html={t(line)} />)}
   {picture && <div class="picture" set:html={picture} />}
   {recipe && <Recipe steps={recipe} />}
-  {steps && <StepPlayer client:visible steps={steps} />}
+  {steps && <StepPlayer client:visible steps={steps} paw={paw} notes={[...(careful ? [{ text: careful, kind: 'uwazaj' as const }] : []), ...(notice ? [{ text: notice, kind: 'zwroc' as const }] : [])]} />}
   {ways && <div class="compare">{ways.map((way) => <div class="way">
     <h3>{way.title}</h3>
     <ol>{way.items.map((item) => <li set:html={t(item)} />)}</ol>
@@ -36,8 +36,8 @@ const paw = check.type.startsWith('wyrazenia');
     <h3>{compare[side][0]}</h3>
     <ul>{compare[side][1].map(([pair, why]) => <li><b set:html={t(pair)} /><small set:html={t(why)} /></li>)}</ul>
   </div>)}</div>}
-  {careful && <Uwaga kind="uwazaj"><Fragment set:html={t(careful)} /></Uwaga>}
-  {notice && <Uwaga kind="zwroc" paw={paw}><Fragment set:html={t(notice)} /></Uwaga>}
+  {careful && !steps && <Uwaga kind="uwazaj"><Fragment set:html={t(careful)} /></Uwaga>}
+  {notice && !steps && <Uwaga kind="zwroc" paw={paw}><Fragment set:html={t(notice)} /></Uwaga>}
 </>)}
 
 <h2 id="sprawdz">Sprawdź się</h2>
