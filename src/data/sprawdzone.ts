@@ -17,5 +17,5 @@ export const reviewed = new Set([
 export const isReviewed = (topic: string, lesson?: string): boolean => reviewed.has(lesson ? `${topic}/${lesson}` : topic);
 
 /** Skrót SHA-256 hasła (małe litery, bez spacji na końcach). Zasłona dla uczniów, nie zabezpieczenie: strona i repo są publiczne. */
-export const PASSWORD_HASH = 'c6b91477569dc6b451f2e9746c005dcb1792f3856772c7b85d8794775870ce8b';
+export const PASSWORD_HASH = '5994471abb01112afcc18159f6cc74b4f511b99806da59b3caf5a9c173cacfc5';
 export const UNLOCK_KEY = 'zalapmatme-dostep';
