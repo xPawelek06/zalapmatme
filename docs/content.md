@@ -51,6 +51,14 @@ Obowiązuje przy pisaniu każdej nowej lekcji i przy każdej poprawce istniejąc
 - **Poprawność matematyczna i zapis zawsze na najwyższym poziomie**, w każdej klasie.
   Upraszczamy słowa, nigdy matematykę.
 
+### Najmniejsze kroki (Paweł, 2026-12-22)
+- Każdy przykład, „Sprawdź się” i ćwiczenie w klasach 4–8 ma kroki do przeklikania. Jeden krok to jeden mały ruch: co robisz, dlaczego („bo…”) i działanie na liczbach.
+- Ten sam kolor zawsze znaczy to samo: licznik fioletowy, mianownik zielony, mnożnik albo dzielnik pomarańczowy, całości niebieskie.
+- Rysunek pokazuje tę rzecz, o której mówi tekst (pizza to koło, nie pasek).
+- Jedno polecenie na zadanie, pełnym zdaniem: „Ułamek 3/5 rozszerz przez 3.”
+- „Na co uważać” podaje też dobry wynik, nie tylko błąd.
+- Poziom 1 sprawdza wszystkie pojęcia z lekcji.
+
 ### Zapis wzorów (KaTeX; uwaga nauczycielki matematyki, 2026-12-16)
 - Wzory „piętrowe” (ułamek w nawiasie z potęgą, pierwiastek z ułamka, ułamek
   piętrowy, nawias wokół wyrażenia z ułamkiem) piszemy w KaTeX, np.
@@ -79,6 +87,7 @@ Format: **pojęcie**: definicja. Przykład. Nie-przykład.
 ### Kolejność działań
 - **Wyrażenie**: zapis z liczb i znaków działań, który da się policzyć. Np. 5 + 3·4. Nie: „5 + =” (nie da się policzyć).
 - **Kolejność działań**: umowa, w jakiej kolejności liczymy działania, żeby każdy dostał ten sam wynik: nawiasy, potęgi, mnożenie i dzielenie, dodawanie i odejmowanie.
+- **Definicja na stronie tematu:** kolejność wykonywania działań to umowa, dzięki której każde wyrażenie ma tylko jeden wynik.
 - **Od lewej do prawej**: gdy obok siebie stoją działania z tej samej grupy (mnożenie i dzielenie albo dodawanie i odejmowanie), liczymy je w kolejności, w jakiej czytamy. Np. 12 : 3 · 2 = 4 · 2 = 8. Nie: 12 : 6 = 2.
 
 ### Ułamki

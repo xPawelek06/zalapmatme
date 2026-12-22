@@ -1,6 +1,6 @@
 # Mapa kodu Załap Matmę
 
-> Spis, żeby przy małych poprawkach nie czytać całego repo. Aktualna na gałęzi `etap-10-kalendarz-poprawki-2` po commicie 2ac950f, 2026-12-18.
+> Spis, żeby przy małych poprawkach nie czytać całego repo. Aktualna po etapie 11 (`docs/raporty/etap-11.md`), 2026-12-22.
 > Zmieniasz, dodajesz, usuwasz albo przenosisz plik lub ważny eksport: popraw tę mapę w tym samym commicie.
 > Eksporty z jednym słowem opisu, szczegóły w kodzie i komentarzach nad funkcjami.
 
@@ -24,6 +24,7 @@
 - Komunikat po złej odpowiedzi w polach: `CheckTask.tsx` (`VerdictView`), typowa pomyłka z własnym komunikatem: pole `almost` w `generators/input-task.ts`.
 - Kroki do przeklikiwania w lekcji opisanej danymi: `steps` w sekcji (`wyrazenia-tresc.ts`), w zadaniu: `line` w `InputStep`. Dwie kolumny „pasuje / nie pasuje”: `compare`.
 - Wpisywanie w dowolnej kolejności: `anyOrder`, uwaga tylko po błędzie: `hintField`, ramki w poleceniu po rozwiązaniu: `markedPrompt` (`InputTask`, sprawdza `checkFields`).
+- Kroki zadań z ułamków: `play([tytuł, tekst, linia, rysunek])` w `generators/input-task.ts`, wspólne kroki (wspólny mianownik, skracanie, liczba mieszana) w `ulamki-lekcje/shared.ts`.
 - Wygląd ramek pól do wpisania: `--color-input-border` w `tokens.css`, układ „godzina : minuty”: `lesson.css` (`.fields.division`).
 - Wygląd i zachowanie ruchomego zegara (szare wskazówki, przyciski): `ClockPlay.tsx`, `faceBody` w `lib/clock.ts`, style `.clock-*` w `kids.css`.
 - Powiększanie zegara (okno `<dialog>`, wyjaśnienia i ćwiczenia Kalendarza i czasu): `KidLesson.astro` (skrypt na dole), w ćwiczeniach `exercise/ZoomPicture.tsx`, style `.zoom-*` w `kids.css`.
@@ -51,16 +52,16 @@
 - `wyrazenia/`: `wyrazenia.ts` (4 lekcje, `algebraGenerators`, `checks`, `algebraPools`), `opisy.ts` (historie: `STORIES` pierwsza runda, `STORIES_2` podobne na drugą).
 
 ## src/components
-- `exercise/`: `CheckTask` (pola, werdykt, kroki), `StepPlayer` (kroki do przeklikiwania: w lekcjach pole `steps`, w zadaniach kroki z `line`), `LessonExercise`, `PictureExercise`, `PictureTaskView`, `ZoomPicture`, `Exercise` (stare tematy), `StepVisual`, `Uwaga`, `ClockPlay`, `PlanDay`, `DayGame`.
-- `lessons/`: `KidLesson.astro` (klasy 1–3), pozostałe jedna lekcja na plik, `Definicja`, `Recipe`. Ogólne: `LessonList`, `TopicPath`, `OrderGraph`, `Uwaga.astro`.
+- `exercise/`: `CheckTask` (pola, werdykt, kroki), `StepPlayer` (kroki do przeklikiwania: w lekcjach pole `steps`, w zadaniach kroki z `line`), `LessonExercise`, `PictureExercise`, `PictureTaskView`, `ZoomPicture`, `Exercise` (stare tematy), `ReadFraction` (czytanie ułamków, lekcja 1), `Divisibility` (cechy podzielności, lekcja 4), `StepVisual`, `Uwaga`, `ClockPlay`, `PlanDay`, `DayGame`.
+- `lessons/`: `KidLesson.astro` (klasy 1–3), pozostałe jedna lekcja na plik, `Definicja`, `Kroki` (przykład do przeklikania + „Na co uważać”), `SprawdzSie` (karty „Zadanie 1, 2…”), `Recipe`. Ogólne: `LessonList`, `TopicPath`, `OrderGraph`, `Uwaga.astro`.
 
 ## src/lib
 - `clock.ts`: `at`, `faceBody`/`clock` (zegar, `ghost`), `display`, `timeline`, `spoken`, `official`, `howToSet`, `howToSetDigits`, `dayPart`, `lasting`. `clock-game.ts`: `drawQuestion`, `explainOf`, `drawWords`, `drawDigits`.
 - `kid-pictures.ts`: `boxes`, `text`, `svg`, `TONES`, rysunki rzeczy. `colored-text.ts`: `colorParts`, `plainText`. `day-scenes.ts`/`day-photos.ts`: sceny pór dnia. `dates.ts`: daty, rzymskie, kostki dłoni.
-- `plan-day.ts`, `day-game.ts`: logika zabaw. `fraction*.ts`, `decimal.ts`, `answers.ts`, `lesson-text.ts` (`lessonText`), `uwaga.ts`, `path-state.ts`, `random.ts` (`createRandom`).
+- `plan-day.ts`, `day-game.ts`: logika zabaw. `divisibility.ts`: cechy podzielności. `fraction*.ts` (`pizza`, `picturesRow`, `denominatorReason`), `decimal.ts`, `answers.ts`, `lesson-text.ts` (`lessonText`), `uwaga.ts`, `path-state.ts`, `random.ts` (`createRandom`).
 
 - `algebra.ts`: `sum`, `reduceTerms`, `parseExpression` (odpowiedź ucznia „3x − 5y”), `sameExpression`. `patterns.ts`: `PATTERNS` i `PATTERNS_2` (po 20 wzorków), `patternSvg`, `squaresInColors`.
-- `marks.ts`: `markText`, `markedSum`, `unmark` (kolorowe ramki wyrazów „[k1|3x]”, kolory `.tm.k0`–`.k4` w `lesson.css`). `task-queue.ts`: `taskQueue`, `variantOf` (zadania bez powtórek, pule w `taskPools` w `generators/index.ts`).
+- `marks.ts`: `markText` (też ułamki w kolorach „{{*3/4}}”), `markedSum`, `unmark` (kolorowe ramki wyrazów „[k1|3x]”, kolory `.tm.k0`–`.k4` w `lesson.css`). `task-queue.ts`: `taskQueue`, `variantOf` (zadania bez powtórek, pule w `taskPools` w `generators/index.ts`).
 
 ## tests i e2e
 - `tests/generators/`: jeden plik na dział (`klasy13.test.ts` to Kalendarz i czas, wartości liczone osobno od generatora). `tests/lib/`: zegary, zabawy, kolory, sceny. `tests/data/`: spis lekcji.
