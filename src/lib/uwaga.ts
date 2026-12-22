@@ -12,4 +12,7 @@ export function uwagaKind(text: string): UwagaKind {
   return MISTAKE.some((pattern) => pattern.test(plain)) ? 'uwazaj' : 'zwroc';
 }
 
+/** Działy, w których także „Zwróć uwagę” jest fioletowe z łapką (Paweł 2026-12-19 wyrażenia, 2026-12-22 ułamki). */
+export const usesPaw = (type: string): boolean => /^(wyrazenia|ulamki)/.test(type);
+
 export const UWAGA_LABEL: Record<UwagaKind, [string, string]> = { uwazaj: ['Na co', 'uważać'], zwroc: ['Zwróć', 'uwagę'] };

@@ -1,0 +1,12 @@
+---
+// „Sprawdź się” na końcu lekcji. Każde polecenie to osobne zadanie (Paweł 2026-12-22: dwa naraz mylą).
+import CheckTask from '../exercise/CheckTask';
+import type { InputTask } from '../../generators/input-task';
+interface Props { tasks: InputTask[] }
+const { tasks } = Astro.props;
+---
+<h2 id="sprawdz">Sprawdź się</h2>
+{tasks.map((task, index) => <div class="card">
+  {tasks.length > 1 && <p class="task-no">Zadanie {index + 1}</p>}
+  <CheckTask client:visible task={task} />
+</div>)}

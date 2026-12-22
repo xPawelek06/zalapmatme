@@ -26,6 +26,7 @@ export default function StepPlayer({ steps, wrong, start = 0, notes = [], paw = 
         <b>{step.label}</b>{wrong?.has(index) && <span className="stepwrong">Tu jest błąd.</span>}
         {step.line && <p className="math-line" dangerouslySetInnerHTML={{ __html: lessonText(step.line) }} />}
         <span dangerouslySetInnerHTML={{ __html: lessonText(step.text) }} />
+        {step.picture && (index === at || all) && <div className="step-picture" dangerouslySetInnerHTML={{ __html: step.picture }} />}
       </div></li>)}
     </ol>
     {last > 0 && <div className="player-nav">

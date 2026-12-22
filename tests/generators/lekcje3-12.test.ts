@@ -6,20 +6,24 @@ import { describe, expect, it } from 'vitest';
 import CheckTask, { partsNote, verdictForFields, VerdictView } from '../../src/components/exercise/CheckTask';
 import { generateInputTask, inputGenerators } from '../../src/generators';
 import { checkField, type InputField, type InputTask } from '../../src/generators/input-task';
-import { lesson3Check } from '../../src/generators/ulamki-lekcje/rozszerzanie';
-import { lesson4Check } from '../../src/generators/ulamki-lekcje/skracanie';
-import { lesson5Check } from '../../src/generators/ulamki-lekcje/porownywanie';
-import { lesson6Check } from '../../src/generators/ulamki-lekcje/ulamki-dziesietne';
-import { lesson7Check } from '../../src/generators/ulamki-lekcje/dodawanie-odejmowanie';
-import { lesson8Check } from '../../src/generators/ulamki-lekcje/mnozenie';
-import { lesson9Check } from '../../src/generators/ulamki-lekcje/dzielenie';
-import { lesson10Check } from '../../src/generators/ulamki-lekcje/dzialania-dziesietne';
-import { lesson12Check } from '../../src/generators/ulamki-lekcje/wszystko-naraz';
+import { lesson1Checks } from '../../src/generators/ulamki-lekcje/czym-jest-ulamek';
+import { lesson2Checks } from '../../src/generators/ulamki-lekcje/wlasciwe-niewlasciwe-mieszane';
+import { columnPicture } from '../../src/generators/ulamki-lekcje/shared';
+import { unmark } from '../../src/lib/marks';
+import { lesson3Checks } from '../../src/generators/ulamki-lekcje/rozszerzanie';
+import { lesson4Checks } from '../../src/generators/ulamki-lekcje/skracanie';
+import { lesson5Checks } from '../../src/generators/ulamki-lekcje/porownywanie';
+import { lesson6Checks } from '../../src/generators/ulamki-lekcje/ulamki-dziesietne';
+import { lesson7Checks } from '../../src/generators/ulamki-lekcje/dodawanie-odejmowanie';
+import { lesson8Checks } from '../../src/generators/ulamki-lekcje/mnozenie';
+import { lesson9Checks } from '../../src/generators/ulamki-lekcje/dzielenie';
+import { lesson10Checks } from '../../src/generators/ulamki-lekcje/dzialania-dziesietne';
+import { lesson12Checks } from '../../src/generators/ulamki-lekcje/wszystko-naraz';
 
 type Q = [bigint, bigint];
 const LESSONS = [3, 4, 5, 6, 7, 8, 9, 10, 12];
 const TYPES = LESSONS.flatMap((lesson) => [1, 2, 3].map((level) => `ulamki-l${lesson}-${level}`));
-const CHECKS = [lesson3Check, lesson4Check, lesson5Check, lesson6Check, lesson7Check, lesson8Check, lesson9Check, lesson10Check, lesson12Check];
+const CHECKS = [lesson1Checks, lesson2Checks, lesson3Checks, lesson4Checks, lesson5Checks, lesson6Checks, lesson7Checks, lesson8Checks, lesson9Checks, lesson10Checks, lesson12Checks].flat();
 const cache = new Map<string, InputTask[]>();
 function tasks(type: string): InputTask[] {
   if (!cache.has(type)) cache.set(type, Array.from({ length: 1000 }, (_, i) => generateInputTask(type, i + 1)));
@@ -75,6 +79,16 @@ function checkRelations(text: string, context: string): number {
     }
   }
   return count;
+}
+
+/** Tekst z kolorami bez ramek, a ułamek z działaniem {{2 · 4|3 · 4}} policzony jako zwykły ułamek. */
+function plainMath(source: string): string {
+  // „0,□□”, „2,…” i „= 2 reszta …” to zapisy niedokończone, więc nie są równościami.
+  return unmark(source).replace(/\u00A0/g, ' ').replace(/\d+ : \d+ = \d+ reszta …/g, '').replace(/\d+,(?=[□…])/g, '□').replace(/\{\{([^{}|]+)\|([^{}|]+)\}\}/g, (whole: string, n: string, d: string) => {
+    if (/[a-z□]/.test(n + d)) return whole;
+    const [a, b] = evaluate(n), [c, e] = evaluate(d);
+    return `{{${a * e}/${b * c}}}`;
+  });
 }
 
 /** Zdania o stałym wzorze, których nie widać w równościach. Zwraca liczbę sprawdzonych zdań. */
@@ -136,6 +150,8 @@ describe('lekcje 3–12: każde zadanie', () => {
       for (const step of task.steps) {
         relations += checkRelations(step.text, context);
         checkSentences(step.text, context);
+        expect(step.line, `${context}: krok bez zapisu w kolorach`).toBeTruthy();
+        checkRelations(plainMath(step.line!), context);
         if (!type.startsWith('ulamki-l12')) expect(step.text, context).toMatch(/\d/);
       }
       checkRelations(task.hint, context);
@@ -441,7 +457,7 @@ describe('pola', () => {
   });
   it('„Sprawdź się” każdej lekcji: równości prawdziwe, odpowiedzi uznane, pola się rysują', () => {
     for (const task of CHECKS) {
-      for (const step of task.steps) { checkRelations(step.text, task.type); checkSentences(step.text, task.type); }
+      for (const step of task.steps) { checkRelations(step.text, task.type); checkSentences(step.text, task.type); expect(step.line, step.label).toBeTruthy(); checkRelations(plainMath(step.line!), task.type); }
       checkRelations(task.hint, task.type);
       for (const field of task.fields) if (field.kind !== 'choice') expect(task.steps[field.step]!.text, field.label).toContain(answerText(field));
       for (const field of task.fields) expect(checkField(field, typed(field)).ok).toBe(true);
@@ -455,25 +471,24 @@ describe('pola', () => {
 const SOURCES = import.meta.glob<string>('../../src/components/lessons/*.astro', { query: '?raw', import: 'default', eager: true });
 
 describe('treść lekcji', () => {
-  it.each(['Rozszerzanie', 'Skracanie', 'Porownywanie', 'UlamkiDziesietne', 'DodawanieOdejmowanie', 'Mnozenie', 'Dzielenie', 'DzialaniaDziesietne', 'WszystkoNaraz'])('%s: wszystkie rachunki w objaśnieniach są prawdziwe', (name) => {
+  it.each(['CzymJestUlamek', 'WlasciweNiewlasciweMieszane', 'Rozszerzanie', 'Skracanie', 'Porownywanie', 'UlamkiDziesietne', 'DodawanieOdejmowanie', 'Mnozenie', 'Dzielenie', 'DzialaniaDziesietne', 'WszystkoNaraz'])('%s: wszystkie rachunki w objaśnieniach są prawdziwe', (name) => {
     const source = SOURCES[`../../src/components/lessons/${name}.astro`]!;
-    // {{2 · 4|3 · 4}} to ułamek z działaniem: (2 · 4) : (3 · 4), tu liczony po prostu jako ułamek.
-    const text = source.replace(/\{\{([^{}|]+)\|([^{}|]+)\}\}/g, (whole: string, n: string, d: string) => {
-      if (/[a-z]/.test(n + d)) return whole;
-      const [a, b] = evaluate(n), [c, e] = evaluate(d);
-      return `{{${a * e}/${b * c}}}`;
-    });
-    expect(checkRelations(text, name)).toBeGreaterThan(5);
-    checkSentences(source, name);
+    const text = plainMath(source);
+    expect(checkRelations(text, name)).toBeGreaterThan(name === 'CzymJestUlamek' ? 2 : 5);
+    checkSentences(text, name);
   });
 
-  it('lekcja 10: rachunki w słupkach są prawdziwe', () => {
-    const source = SOURCES['../../src/components/lessons/DzialaniaDziesietne.astro']!;
-    const columns = [...source.matchAll(/^const \w+ = '(.*─.*)';/gm)].map((match) => match[1]!.replace(/<\/?b>/g, '').replace(/\\n/g, ' '));
-    expect(columns).toHaveLength(2);
-    for (const column of columns) {
-      const [, a, op, b, result] = column.match(/^\s*([\d,]+)\s+([+−])\s+([\d,]+)\s+─+\s+([\d,]+)$/)!;
-      same(OPS[op!]!(parseNumber(a!), parseNumber(b!)), parseNumber(result!), column);
+  it('rachunek w słupku: liczby, wynik i zielone zera', () => {
+    const plain = (html: string) => html.replace(/<[^>]+>/g, '');
+    expect(plain(columnPicture({ units: 6, places: 0 }, '−', { units: 235, places: 2 }))).toBe('  6,00\n− 2,35\n──────\n  3,65');
+    expect(columnPicture({ units: 35, places: 1 }, '+', { units: 127, places: 2 })).toContain('3,5<b>0</b>');
+    let count = 0;
+    for (const type of ['ulamki-l10-1', 'ulamki-l10-3', 'ulamki-l12-3']) for (const task of tasks(type)) for (const { picture } of task.steps) {
+      if (!picture?.includes('─')) continue;
+      count++;
+      const [, a, op, b, result] = plain(picture).replace(/\n/g, ' ').match(/^\s*([\d,]+)\s+([+−])\s+([\d,]+)\s+─+\s+([\d,]+)$/)!;
+      same(OPS[op!]!(parseNumber(a!), parseNumber(b!)), parseNumber(result!), task.prompt);
     }
+    expect(count).toBeGreaterThan(1000);
   });
 });

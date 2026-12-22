@@ -3,7 +3,7 @@
 import { decimalText, normalizeDecimal, padDecimal, type Decimal } from '../../lib/decimal';
 import { lcm } from '../../lib/fraction';
 import { createRandom, type RandomSource } from '../../lib/random';
-import type { InputGenerator, InputTask } from '../input-task';
+import { play, type InputGenerator, type InputTask } from '../input-task';
 import { generateLesson1Level1, generateLesson1Level2, generateLesson1Level3 } from './czym-jest-ulamek';
 import { generateLesson10Level1, generateLesson10Level2, generateLesson10Level3 } from './dzialania-dziesietne';
 import { generateLesson9Level1, generateLesson9Level2, generateLesson9Level3 } from './dzielenie';
@@ -14,7 +14,7 @@ import { generateLesson3Level1, generateLesson3Level2, generateLesson3Level3 } f
 import { generateLesson4Level1, generateLesson4Level2, generateLesson4Level3 } from './skracanie';
 import { generateLesson6Level1, generateLesson6Level2, generateLesson6Level3, randomDecimalFraction, toDecimal, toDecimalSteps } from './ulamki-dziesietne';
 import { generateLesson2Level1, generateLesson2Level2, generateLesson2Level3 } from './wlasciwe-niewlasciwe-mieszane';
-import { coprimeBelow, drawUntil, expandText, fr, MAX_DENOMINATOR, pick, pickPerson, resultField, simplifySteps, SIMPLEST, type Pair } from './shared';
+import { cf, columnPicture, commonDenominatorSteps, coprimeBelow, drawUntil, expandStep, fr, MAX_DENOMINATOR, pick, pickPerson, resultField, simplifySteps, SIMPLEST, type Pair } from './shared';
 
 const EASY: InputGenerator[] = [generateLesson1Level1, generateLesson2Level1, generateLesson3Level1, generateLesson4Level1, generateLesson5Level1, generateLesson6Level1, generateLesson7Level1, generateLesson8Level1, generateLesson9Level1, generateLesson10Level1];
 const MEDIUM: InputGenerator[] = [generateLesson1Level2, generateLesson2Level2, generateLesson3Level2, generateLesson4Level2, generateLesson5Level2, generateLesson6Level2, generateLesson7Level2, generateLesson8Level2, generateLesson9Level2, generateLesson10Level2];
@@ -54,10 +54,12 @@ function joinedDecimal(seed: number, random: RandomSource): InputTask {
   return {
     type: 'ulamki-l12-3', seed,
     prompt: `Oblicz: ${plus ? `${fr(n, d)} + ${decimalText(b)}` : `${decimalText(b)} − ${fr(n, d)}`}. Wynik zapisz z przecinkiem.`,
-    fields: [{ kind: 'dec', label: 'Wynik', answer: decimalText(result), step: 2 }],
+    fields: [{ kind: 'dec', label: 'Wynik', answer: decimalText(result), step: 4 }],
     steps: [
       ...toDecimalSteps(n, d),
-      { label: plus ? 'Dodaj' : 'Odejmij', text: `${decimalText(left)} ${op} ${decimalText(right)} = ${decimalText(raw)}${raw.places !== result.places ? ` = ${decimalText(result)}` : ''}.` },
+      ...play(
+        ['Wyrównaj liczbę cyfr po przecinku', x.places === b.places ? `Obie liczby mają po przecinku tyle samo cyfr, więc nic nie dopisujesz: ${decimalText(left)} ${op} ${decimalText(right)}.` : `Dopisz zera na końcu krótszej liczby. Liczysz ${decimalText(left)} ${op} ${decimalText(right)}.`, `${decimalText(left)} ${op} ${decimalText(right)}`],
+        [plus ? 'Dodaj' : 'Odejmij', `Przecinek stoi pod przecinkiem. ${decimalText(left)} ${op} ${decimalText(right)} = ${decimalText(raw)}${raw.places !== result.places ? ` = ${decimalText(result)}` : ''}.`, `${decimalText(left)} ${op} ${decimalText(right)} = [k1|${decimalText(result)}]`, columnPicture(...(plus ? [x, op, b] as const : [b, op, x] as const))]),
     ],
     hint: `Najpierw zapisz obie liczby w ten sam sposób: ${fr(n, d)} = ${decimalText(x)}. Dopiero potem licz.`,
   };
@@ -74,17 +76,22 @@ function joinedCommon(seed: number, random: RandomSource): InputTask {
     return common <= MAX_DENOMINATOR && (plus ? a + b !== common : a > b);
   }, { p: 2, d: 3, q: [1, 2] as Pair });
   const common = lcm(d, q[1]), a = p * common / d, b = q[0] * common / q[1], n = plus ? a + b : a - b;
-  const value = friendlyDecimal(q), target = 10 ** value.places, tail = simplifySteps(n, common);
+  const value = friendlyDecimal(q), target = 10 ** value.places;
+  const steps = [
+    ...play(
+      ['Wybierz jeden zapis', `Mianownika ${d} nie rozszerzysz do 10, 100 ani 1000, więc liczysz na ułamkach zwykłych.`, `${cf(p, d)} ${op} ${decimalText(value)}`],
+      ['Zamień drugą liczbę na ułamek zwykły', `${decimalText(value)} = ${fr(value.units, target)}${target === q[1] ? '' : ` = ${fr(...q)}`}.`, `${decimalText(value)} = ${cf(value.units, target)}${target === q[1] ? '' : ` = ${cf(...q)}`}`]),
+    ...commonDenominatorSteps([d, q[1]]),
+    expandStep('Rozszerz pierwszy ułamek', p, d, common),
+    expandStep('Rozszerz drugi ułamek', q[0], q[1], common),
+    ...play([plus ? 'Dodaj liczniki' : 'Odejmij liczniki', `${a} ${op} ${b} = ${n}. Mianownik ${common} zostaje: ${fr(n, common)}.`, `${cf(a, common)} ${op} ${cf(b, common)} = ${cf(n, common)}`]),
+    ...simplifySteps(n, common),
+  ];
   return {
     type: 'ulamki-l12-3', seed,
     prompt: `Oblicz: ${fr(p, d)} ${op} ${decimalText(value)}. ${SIMPLEST}`,
-    fields: [resultField('Wynik', n, common, 2 + tail.length)],
-    steps: [
-      { label: 'Zapisz obie liczby tak samo', text: `Mianownika ${d} nie rozszerzysz do 10, 100 ani 1000, więc liczysz na ułamkach zwykłych: ${decimalText(value)} = ${fr(value.units, target)}${target === q[1] ? '' : ` = ${fr(...q)}`}.` },
-      { label: 'Rozszerz ułamki', text: `Wspólny mianownik to ${common}. ${expandText(p, d, common)} ${expandText(q[0], q[1], common)}` },
-      { label: plus ? 'Dodaj liczniki' : 'Odejmij liczniki', text: `${a} ${op} ${b} = ${n}. Mianownik ${common} zostaje: ${fr(n, common)}.` },
-      ...tail,
-    ],
+    fields: [resultField('Wynik', n, common, steps.length - 1)],
+    steps,
     hint: `Nie zamieniaj ${fr(p, d)} na liczbę z przecinkiem. Cyfry po przecinku nigdy by się nie skończyły, a po zaokrągleniu wynik byłby niedokładny.`,
   };
 }
@@ -101,12 +108,13 @@ function twoPurchases(seed: number, random: RandomSource): InputTask {
   return {
     type: 'ulamki-l12-3', seed,
     prompt: `${name} ${she ? 'miała' : 'miał'} ${sum} zł. Na książkę ${spent} ${fr(p, d)} tej kwoty, a na prezent ${share} tego, co zostało. Ile złotych ma teraz?`,
-    fields: [{ kind: 'num', label: 'Zostało (zł)', answer: end, step: 2 }],
-    steps: [
-      { label: 'Policz cenę książki', text: `${fr(p, d)} · ${sum} = ${book}. Zostaje ${sum} − ${book} = ${left}.` },
-      { label: 'Policz cenę prezentu', text: `${share} · ${left} = ${gift}.` },
-      { label: 'Odejmij cenę prezentu', text: `${left} − ${gift} = ${end}.` },
-    ],
+    fields: [{ kind: 'num', label: 'Zostało (zł)', answer: end, step: 4 }],
+    steps: play(
+      ['Policz jedną część kwoty', `Mianownik to ${d}, więc dzielisz całą kwotę na ${d}, czyli ${sum} : ${d} = ${sum / d}.`, `${sum} : [k2|${d}] = ${sum / d}`],
+      ['Policz cenę książki', `Licznik to ${p}, więc bierzesz ${p} razy po ${sum / d}. ${p} · ${sum / d} = ${book}. Książka kosztuje ${book} zł.`, `[k1|${p}] · ${sum / d} = ${book}`],
+      ['Policz, ile zostało po książce', `${sum} − ${book} = ${left}.`, `${sum} − ${book} = [k3|${left}]`],
+      ['Policz cenę prezentu', `Bierzesz ${share} z tego, co zostało. ${share} · ${left} = ${gift}. Prezent kosztuje ${gift} zł.`, `${share} · [k3|${left}] = ${gift}`],
+      ['Odejmij cenę prezentu', `${left} − ${gift} = ${end}. Tyle złotych zostało na końcu.`, `[k3|${left}] − ${gift} = ${end}`]),
     hint: `${share} liczysz z ${left} zł, czyli z tego, co zostało, a nie z ${sum} zł.`,
   };
 }
@@ -119,16 +127,20 @@ export function generateLesson12Level3(seed: number): InputTask {
 }
 
 /** „Sprawdź się” na końcu lekcji 12. */
-export const lesson12Check: InputTask = {
+export const lesson12Checks: InputTask[] = [{
   type: 'ulamki-l12-sprawdz', seed: 0,
-  prompt: 'Oblicz {{1/4}} + 0,5. Zapisz wynik z przecinkiem i jako ułamek nieskracalny.',
+  prompt: 'Oblicz {{1/4}} + 0,5. Wynik zapisz najpierw z przecinkiem, a potem jako ułamek zwykły nieskracalny.',
   fields: [
-    { kind: 'dec', label: 'Z przecinkiem', answer: '0,75', step: 0 },
-    { kind: 'frac', label: 'Ułamek nieskracalny', answer: [3, 4], step: 1 },
+    { kind: 'dec', label: 'Z przecinkiem', answer: '0,75', step: 4 },
+    { kind: 'frac', label: 'Ułamek nieskracalny', answer: [3, 4], step: 7 },
   ],
   steps: [
-    { label: 'Policz z przecinkiem', text: '{{1/4}} = {{25/100}} = 0,25, więc 0,25 + 0,50 = 0,75.' },
-    { label: 'Zamień na ułamek zwykły', text: '0,75 = {{75/100}} = {{3/4}}.' },
+    ...toDecimalSteps(1, 4),
+    ...play(
+      ['Wyrównaj liczbę cyfr po przecinku', 'Dopisz zero na końcu, żeby po przecinku stały 2 cyfry: 0,5 = 0,50.', '0,25 + 0,5[k2|0]'],
+      ['Dodaj', 'Przecinek stoi pod przecinkiem. 0,25 + 0,50 = 0,75.', '0,25 + 0,50 = [k1|0,75]', columnPicture({ units: 25, places: 2 }, '+', { units: 5, places: 1 })],
+      ['Zapisz z kreską ułamkową', 'W 0,75 po przecinku stoją 2 cyfry, więc mianownik to 100. Wychodzi 0,75 = {{75/100}}.', '0,75 = {{*75/100}}']),
+    ...simplifySteps(75, 100),
   ],
   hint: 'Nie dodasz liczb zapisanych na dwa różne sposoby. Najpierw wybierz jeden zapis dla obu.',
-};
+}];

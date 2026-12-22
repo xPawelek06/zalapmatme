@@ -1,12 +1,14 @@
 // Lekcja 5 działu Ułamki: „Porównywanie ułamków”. Specyfikacja: docs/content.md („Lekcja 5”).
 import { lcm } from '../../lib/fraction';
 import { createRandom, type RandomSource } from '../../lib/random';
-import type { InputField, InputTask } from '../input-task';
-import { commonDenominatorStep, coprimeBelow, drawUntil, expandText, fr, MAX_DENOMINATOR, mx, type Pair, PEOPLE, pick, properFraction, wholeAndRest } from './shared';
+import { play, type InputField, type InputStep, type InputTask } from '../input-task';
+import { cf, cm, commonDenominatorSteps, coprimeBelow, drawUntil, expandStep, fr, mixedSteps, MAX_DENOMINATOR, mx, type Pair, PEOPLE, pick, properFraction, wholeAndRest } from './shared';
 
 type Sign = '<' | '=' | '>';
 const sign = (a: number, b: number): Sign => (a < b ? '<' : a > b ? '>' : '=');
 const signField = (answer: Sign, step: number): InputField => ({ kind: 'choice', label: 'Znak', options: ['<', '=', '>'], answer, step });
+
+const askSign = (a: string, b: string, what = 'ułamki') => `Wstaw znak <, > albo = między ${what}: ${a} … ${b}`;
 
 /** Poziom 1: ten sam mianownik albo ten sam licznik. */
 export function generateLesson5Level1(seed: number): InputTask {
@@ -17,12 +19,12 @@ export function generateLesson5Level1(seed: number): InputTask {
     const s = sign(p, q);
     return {
       type: 'ulamki-l5-1', seed,
-      prompt: `Wstaw znak: ${fr(p, d)} … ${fr(q, d)}`,
-      fields: [signField(s, 1)],
-      steps: [
-        { label: 'Zobacz, co jest takie samo', text: `Oba ułamki mają mianownik ${d}, więc kawałki są tej samej wielkości.` },
-        { label: 'Porównaj liczniki', text: `${p} ${s} ${q}, więc ${fr(p, d)} ${s} ${fr(q, d)}.` },
-      ],
+      prompt: askSign(fr(p, d), fr(q, d)),
+      fields: [signField(s, 2)],
+      steps: play(
+        ['Zobacz, co jest takie samo', `Oba ułamki mają mianownik ${d}, więc kawałki są tej samej wielkości.`, `{{${p}/[k2|${d}]}} … {{${q}/[k2|${d}]}}`],
+        ['Porównaj liczniki', `Licznik mówi, ile jest kawałków. ${p} ${s} ${q}.`, `[k1|${p}] ${s} [k1|${q}]`],
+        ['Wstaw znak', `Kawałki są takie same, więc większy jest ułamek z większym licznikiem: ${fr(p, d)} ${s} ${fr(q, d)}.`, `${cf(p, d)} ${s} ${cf(q, d)}`]),
       hint: `Szeroka strona znaku stoi przy większej liczbie, a czubek przy mniejszej: ${fr(Math.min(p, q), d)} < ${fr(Math.max(p, q), d)}.`,
     };
   }
@@ -31,12 +33,12 @@ export function generateLesson5Level1(seed: number): InputTask {
   const s = sign(d2, d1), small = Math.min(d1, d2), big = Math.max(d1, d2);
   return {
     type: 'ulamki-l5-1', seed,
-    prompt: `Wstaw znak: ${fr(n, d1)} … ${fr(n, d2)}`,
-    fields: [signField(s, 1)],
-    steps: [
-      { label: 'Zobacz, co jest takie samo', text: `Oba ułamki mają licznik ${n}, więc w obu bierzesz tyle samo kawałków.` },
-      { label: 'Porównaj wielkość kawałków', text: `${small} < ${big}. Im mniejszy mianownik, tym większy kawałek, więc ${fr(n, d1)} ${s} ${fr(n, d2)}.` },
-    ],
+    prompt: askSign(fr(n, d1), fr(n, d2)),
+    fields: [signField(s, 2)],
+    steps: play(
+      ['Zobacz, co jest takie samo', `Oba ułamki mają licznik ${n}, więc w obu bierzesz tyle samo kawałków.`, `{{[k1|${n}]/${d1}}} … {{[k1|${n}]/${d2}}}`],
+      ['Porównaj mianowniki', `${small} < ${big}. Gdy dzielisz całość na mniej części, każda część jest większa. Większe kawałki ma więc ułamek z mianownikiem ${small}.`, `[k2|${small}] < [k2|${big}]`],
+      ['Wstaw znak', `Kawałków jest tyle samo, więc większy jest ułamek z większymi kawałkami: ${fr(n, d1)} ${s} ${fr(n, d2)}.`, `${cf(n, d1)} ${s} ${cf(n, d2)}`]),
     hint: `Większy mianownik to mniejsze kawałki. Dlatego ${fr(n, big)} < ${fr(n, small)}, choć ${big} > ${small}.`,
   };
 }
@@ -56,6 +58,19 @@ function equalFractions(random: RandomSource): [Pair, Pair] {
   return random.int(0, 1) === 0 ? [base, expanded] : [expanded, base];
 }
 
+/** Porównanie ułamków o różnych mianownikach w sześciu małych krokach. */
+export function compareSteps([p, d1]: Pair, [q, d2]: Pair): InputStep[] {
+  const common = lcm(d1, d2), a = p * common / d1, b = q * common / d2, s = sign(a, b);
+  return [
+    ...commonDenominatorSteps([d1, d2]),
+    expandStep('Rozszerz pierwszy ułamek', p, d1, common),
+    expandStep('Rozszerz drugi ułamek', q, d2, common),
+    ...play(
+      ['Porównaj liczniki', `Teraz oba ułamki mają mianownik ${common}, więc kawałki są tej samej wielkości. Porównujesz same liczniki: ${a} ${s} ${b}.`, `${cf(a, common)} ${s} ${cf(b, common)}`],
+      ['Wróć do ułamków z zadania', `To te same liczby, tylko inaczej zapisane, więc ${fr(p, d1)} ${s} ${fr(q, d2)}.`, `${cf(p, d1)} ${s} ${cf(q, d2)}`]),
+  ];
+}
+
 /** Poziom 2: różne mianowniki, czasem ułamki równe. */
 export function generateLesson5Level2(seed: number): InputTask {
   const random = createRandom(seed);
@@ -63,13 +78,9 @@ export function generateLesson5Level2(seed: number): InputTask {
   const common = lcm(d1, d2), a = p * common / d1, b = q * common / d2, s = sign(a, b);
   return {
     type: 'ulamki-l5-2', seed,
-    prompt: `Wstaw znak: ${fr(p, d1)} … ${fr(q, d2)}`,
-    fields: [signField(s, 2)],
-    steps: [
-      commonDenominatorStep([d1, d2]),
-      { label: 'Rozszerz ułamki', text: `${expandText(p, d1, common)} ${expandText(q, d2, common)}` },
-      { label: 'Porównaj liczniki', text: `${a} ${s} ${b}, więc ${fr(p, d1)} ${s} ${fr(q, d2)}.` },
-    ],
+    prompt: askSign(fr(p, d1), fr(q, d2)),
+    fields: [signField(s, 5)],
+    steps: compareSteps([p, d1], [q, d2]),
     hint: `Nie porównuj od razu liczników ${p} i ${q}: przy mianownikach ${d1} i ${d2} kawałki mają różną wielkość.`,
   };
 }
@@ -86,16 +97,17 @@ function whoHasMore(seed: number, random: RandomSource): InputTask {
   ]);
   return {
     type: 'ulamki-l5-3', seed,
-    prompt: `${story} Sprowadź ułamki do najmniejszego wspólnego mianownika.`,
+    prompt: `${story} Najpierw rozszerz oba ułamki do najmniejszego wspólnego mianownika.`,
     fields: [
-      { kind: 'frac', label: name1, answer: [a, common], step: 1 },
-      { kind: 'frac', label: name2, answer: [b, common], step: 1 },
-      { kind: 'choice', label: 'Więcej', options: [name1, name2], answer: more, step: 2 },
+      { kind: 'frac', label: name1, answer: [a, common], step: 2 },
+      { kind: 'frac', label: name2, answer: [b, common], step: 3 },
+      { kind: 'choice', label: 'Więcej', options: [name1, name2], answer: more, step: 4 },
     ],
     steps: [
-      commonDenominatorStep([d1, d2]),
-      { label: 'Rozszerz ułamki', text: `${expandText(p, d1, common)} ${expandText(q, d2, common)}` },
-      { label: 'Porównaj liczniki', text: `${a} ${sign(a, b)} ${b}, więc większy ułamek ma ${more}.` },
+      ...commonDenominatorSteps([d1, d2]),
+      expandStep('Rozszerz pierwszy ułamek', p, d1, common),
+      expandStep('Rozszerz drugi ułamek', q, d2, common),
+      ...play(['Porównaj liczniki', `Mianowniki są takie same, więc porównujesz liczniki: ${a} ${sign(a, b)} ${b}. Większy ułamek ma ${more}.`, `${cf(a, common)} ${sign(a, b)} ${cf(b, common)}`]),
     ],
     hint: `Liczniki porównujesz dopiero przy wspólnym mianowniku ${common}. Same ${p} i ${q} nic nie mówią, bo kawałki mają różną wielkość.`,
   };
@@ -112,11 +124,13 @@ function orderThree(seed: number, random: RandomSource): InputTask {
   return {
     type: 'ulamki-l5-3', seed,
     prompt: `Ustaw od najmniejszego do największego: ${fractions.map(([n, d]) => fr(n, d)).join(', ')}. Wpisz te same ułamki, bez rozszerzania.`,
-    fields: ['Najmniejszy', 'Środkowy', 'Największy'].map((label, index) => ({ kind: 'frac' as const, label, answer: sorted[index]!, step: 2 })),
+    fields: ['Najmniejszy', 'Środkowy', 'Największy'].map((label, index) => ({ kind: 'frac' as const, label, answer: sorted[index]!, step: 6 })),
     steps: [
-      commonDenominatorStep(fractions.map(([, d]) => d)),
-      { label: 'Rozszerz ułamki', text: fractions.map(([n, d]) => expandText(n, d, common)).join(' ') },
-      { label: 'Ustaw liczniki', text: `${sorted.map(value).join(' < ')}, więc ${sorted.map(([n, d]) => fr(n, d)).join(' < ')}.` },
+      ...commonDenominatorSteps(fractions.map(([, d]) => d)),
+      ...fractions.map(([n, d], index) => expandStep(`Rozszerz ${['pierwszy', 'drugi', 'trzeci'][index]!} ułamek`, n, d, common)),
+      ...play(
+        ['Ustaw liczniki od najmniejszego', `Mianowniki są takie same, więc patrzysz na liczniki: ${sorted.map(value).join(' < ')}.`, sorted.map((pair) => cf(value(pair), common)).join(' < ')],
+        ['Wróć do ułamków z zadania', `Zapisujesz te same ułamki bez rozszerzania: ${sorted.map(([n, d]) => fr(n, d)).join(' < ')}.`, sorted.map(([n, d]) => cf(n, d)).join(' < ')]),
     ],
     hint: `Nie ustawiaj ułamków według samych mianowników ani samych liczników. Najpierw wspólny mianownik ${common}.`,
   };
@@ -131,16 +145,19 @@ function mixedAndImproper(seed: number, random: RandomSource): InputTask {
   const n2 = w2 * d2 + r2, [w, r] = wholeAndRest(n2, d2);
   const common = lcm(d1, d2), a = r1 * common / d1, b = r2 * common / d2;
   const s = w1 === w2 ? sign(a, b) : sign(w1, w2);
-  const steps = [
-    { label: 'Zamień na liczbę mieszaną', text: `${n2} : ${d2} = ${w} reszta ${r}, więc ${fr(n2, d2)} = ${mx(w, r, d2)}.` },
-    { label: 'Porównaj całości', text: w1 === w2
-      ? `W obu liczbach część całkowita to ${w1}, więc porównujesz części ułamkowe.`
-      : `${w1} ${s} ${w2}, więc ${mx(w1, r1, d1)} ${s} ${fr(n2, d2)}. Części ułamkowych nie musisz już porównywać.` },
-  ];
-  if (w1 === w2) steps.push({ label: 'Porównaj części ułamkowe', text: `${expandText(r1, d1, common)} ${expandText(r2, d2, common)} ${a} ${s} ${b}, więc ${mx(w1, r1, d1)} ${s} ${fr(n2, d2)}.` });
+  const steps: InputStep[] = [...mixedSteps(n2, d2), ...play(w1 === w2
+    ? ['Porównaj części całkowite', `W obu liczbach część całkowita to ${w1}, więc o wyniku decydują części ułamkowe.`, `{{[k4|${w1}] ${r1}/${d1}}} … {{[k4|${w}] ${r}/${d2}}}`]
+    : ['Porównaj części całkowite', `${w1} ${s} ${w2}, więc ${mx(w1, r1, d1)} ${s} ${fr(n2, d2)}. Części ułamkowych nie musisz już porównywać.`, `{{[k4|${w1}] ${r1}/${d1}}} ${s} {{[k4|${w}] ${r}/${d2}}}`])];
+  if (w1 === w2) steps.push(
+    ...commonDenominatorSteps([d1, d2]),
+    expandStep('Rozszerz pierwszą część ułamkową', r1, d1, common),
+    expandStep('Rozszerz drugą część ułamkową', r2, d2, common),
+    ...play(
+      ['Porównaj liczniki', `Mianowniki są takie same, więc porównujesz liczniki: ${a} ${s} ${b}.`, `${cf(a, common)} ${s} ${cf(b, common)}`],
+      ['Wróć do liczb z zadania', `Całości są równe, więc znak jest taki sam jak między częściami ułamkowymi: ${mx(w1, r1, d1)} ${s} ${fr(n2, d2)}.`, `${cm(w1, r1, d1)} ${s} ${cf(n2, d2)}`]));
   return {
     type: 'ulamki-l5-3', seed,
-    prompt: `Wstaw znak: ${mx(w1, r1, d1)} … ${fr(n2, d2)}`,
+    prompt: askSign(mx(w1, r1, d1), fr(n2, d2), 'liczby'),
     fields: [signField(s, steps.length - 1)],
     steps,
     hint: `Najpierw zapisz obie liczby w ten sam sposób: ${fr(n2, d2)} = ${mx(w, r, d2)}.`,
@@ -154,18 +171,21 @@ export function generateLesson5Level3(seed: number): InputTask {
 }
 
 /** „Sprawdź się” na końcu lekcji 5. */
-export const lesson5Check: InputTask = {
+export const lesson5Checks: InputTask[] = [{
   type: 'ulamki-l5-sprawdz', seed: 0,
-  prompt: 'Sprowadź oba ułamki do mianownika 15 i wstaw znak: {{2/3}} … {{3/5}}',
+  prompt: 'Porównaj ułamki {{2/3}} i {{3/5}}. Najpierw rozszerz oba do mianownika 15. Potem wstaw między nie znak <, > albo =.',
+  layout: 'compare',
   fields: [
-    { kind: 'frac', label: 'Pierwszy ułamek', answer: [10, 15], step: 0 },
-    { kind: 'frac', label: 'Drugi ułamek', answer: [9, 15], step: 1 },
+    { kind: 'frac', label: '2/3 to', answer: [10, 15], step: 0 },
     signField('>', 2),
+    { kind: 'frac', label: '3/5 to', answer: [9, 15], step: 1 },
   ],
   steps: [
-    { label: 'Rozszerz pierwszy', text: '15 : 3 = 5, więc {{2/3}} = {{10/15}}.' },
-    { label: 'Rozszerz drugi', text: '15 : 5 = 3, więc {{3/5}} = {{9/15}}.' },
-    { label: 'Porównaj liczniki', text: '10 > 9, więc {{2/3}} > {{3/5}}.' },
+    expandStep('Rozszerz pierwszy ułamek', 2, 3, 15),
+    expandStep('Rozszerz drugi ułamek', 3, 5, 15),
+    ...play(
+      ['Porównaj liczniki', 'Mianowniki są takie same, więc kawałki są tej samej wielkości. Porównujesz same liczniki: 10 > 9.', '{{*10/15}} > {{*9/15}}'],
+      ['Wróć do ułamków z zadania', 'To te same liczby, tylko inaczej zapisane, więc {{2/3}} > {{3/5}}.', '{{*2/3}} > {{*3/5}}']),
   ],
-  hint: 'Liczniki porównujesz dopiero przy tym samym mianowniku.',
-};
+  hint: 'Nie porównuj od razu liczników 2 i 3. Przy mianownikach 3 i 5 kawałki mają różną wielkość.',
+}];

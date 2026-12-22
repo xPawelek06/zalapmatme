@@ -3,7 +3,7 @@ import { createElement } from 'react';
 import { describe, expect, it } from 'vitest';
 import { generateInputTask } from '../../src/generators';
 import { checkField, type InputTask } from '../../src/generators/input-task';
-import { lesson1Check } from '../../src/generators/ulamki-lekcje/czym-jest-ulamek';
+import { lesson1Checks } from '../../src/generators/ulamki-lekcje/czym-jest-ulamek';
 import { fractionWords } from '../../src/lib/fraction-words';
 import { barSvg, pieSvg, richText } from '../../src/lib/fraction-pictures';
 import CheckTask, { solutionAfterCheck, verdictFor } from '../../src/components/exercise/CheckTask';
@@ -135,7 +135,7 @@ describe('sprawdzanie pól', () => {
     expect(checkField(field, [' 8 ']).ok).toBe(true);
   });
   it('„Sprawdź się” renderuje pola, „Sprawdź” i „Sprawdź rozwiązanie”', () => {
-    const html = renderToStaticMarkup(createElement(CheckTask, { task: lesson1Check }));
+    const html = renderToStaticMarkup(createElement(CheckTask, { task: lesson1Checks[0]! }));
     expect(count(html, /<input/g)).toBe(4);
     expect(html).toContain('>Sprawdź</button>');
     expect(html).toContain('>Sprawdź rozwiązanie</button>');

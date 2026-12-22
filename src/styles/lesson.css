@@ -227,3 +227,46 @@ table.rules th { color: var(--color-ink-muted); font-size: 14px; }
 .compare small { display: block; color: var(--color-ink-muted); font-size: 15px; }
 .compare > div.way { border: 1px solid var(--color-grid); }
 .compare .way ol { display: grid; gap: 8px; margin: 0; padding-left: 22px; list-style: decimal; }
+
+/* ułamki w kolorach, rysunki przy krokach, zabawy lekcji 1 i 4 (Paweł 2026-12-22) */
+.fr .tm, .mx > .tm { padding: 0 0.22em; border-width: 1.5px; line-height: 1.2; }
+.fr:has(.tm) > span:first-child { padding-bottom: 3px; }
+.fr:has(.tm) > span:last-child { padding-top: 3px; }
+.steps li > div { min-width: 0; }
+.step-picture { margin: 10px 0 4px; }
+.step-picture svg, .step-pics svg { max-width: 100%; height: auto; }
+.step-pics { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px 20px; }
+.step-pics figure { margin: 0; text-align: center; }
+.step-pics figcaption { margin-top: 4px; color: var(--color-ink-muted); font-size: 15px; }
+.step-picture pre { display: inline-block; margin: 0; padding: 10px 18px; border: 1px solid var(--color-grid); border-radius: var(--radius-s); background: #fff; font: 22px/1.4 Consolas, Menlo, monospace; }
+:is(.check-task, .player) .steps .step-picture pre b { display: inline; color: var(--color-mark-pairB); }
+/* długi zapis z ułamkami: na telefonie mniejszy, a gdy się złamie, wiersze się nie stykają */
+.math-line .fr { margin-block: 3px; }
+@media (max-width: 640px) { .lesson .player .math-line, .lesson .math-line { font-size: 20px; } }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 16px; }
+.lesson .task-no { margin: 0 0 6px; color: var(--color-accent); font-size: 13px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+.fields.cmp { flex-wrap: nowrap; align-items: center; justify-content: flex-start; gap: 14px; }
+.fields.cmp .field, .fields.cmp .in { align-items: center; flex-direction: column; text-align: center; }
+.fields.cmp .choice { flex-direction: column; gap: 6px; }
+.fields.cmp .choice button { min-width: 52px; padding: 6px 12px; }
+.tryout { margin: 14px 0; padding: 16px 20px; border: 1px solid var(--color-grid); border-radius: var(--radius-m); background: var(--color-surface); }
+.tryout .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+.tryout button { min-width: 44px; min-height: 44px; padding: 6px 12px; border: 2px solid var(--color-grid); border-radius: 8px; background: #fff; color: var(--color-ink); font: 700 17px var(--font-heading); cursor: pointer; }
+.tryout button[aria-pressed='true'] { border-color: var(--color-accent); background: var(--color-accent-soft); color: var(--color-accent); }
+.tryout button:disabled { opacity: 0.35; cursor: default; }
+.tryout .player button { border-color: var(--color-accent); color: var(--color-accent); font: 700 15px var(--font-body); }
+.tryout .player button.go { color: var(--color-accent-ink); background: var(--color-accent); }
+.tryout .player button.link { border: 0; color: var(--color-ink-muted); font-weight: 400; }
+.tryout input { width: 120px; min-height: 44px; padding: 6px 10px; border: 2px solid var(--color-input-border); border-radius: var(--radius-s); background: #fff; font: 22px var(--font-body); }
+.reader { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 28px; }
+.reader .big { font-family: var(--font-heading); font-size: 44px; font-weight: 700; }
+.reader .steppers { display: grid; gap: 8px; }
+.reader .stepper { display: flex; align-items: center; gap: 8px; }
+.reader .stepper span { min-width: 92px; }
+.said { font-family: var(--font-heading); font-size: 24px; font-weight: 700; }
+.rules-list { display: grid; gap: 6px; margin: 12px 0 0; padding: 0; list-style: none; }
+.rules-list li { padding: 8px 12px; border: 2px solid var(--color-grid); border-radius: 8px; }
+.rules-list li.on { border-color: var(--color-accent); background: var(--color-accent-soft); }
+.two-pics { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px 32px; }
+.two-pics figure { margin: 0; text-align: center; }
+.two-pics figcaption { font-family: var(--font-heading); font-size: 22px; font-weight: 700; }

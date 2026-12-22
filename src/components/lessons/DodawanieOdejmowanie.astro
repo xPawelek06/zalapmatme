@@ -1,10 +1,11 @@
 ---
 // Lekcja 7 działu Ułamki. Treść: docs/content.md, „Lekcja 7”.
-import CheckTask from '../exercise/CheckTask';
+import SprawdzSie from './SprawdzSie.astro';
+import Kroki from './Kroki.astro';
+import { play } from '../../generators/input-task';
 import Uwaga from '../Uwaga.astro';
 import Definicja from './Definicja.astro';
-import Recipe from './Recipe.astro';
-import { lesson7Check } from '../../generators/ulamki-lekcje/dodawanie-odejmowanie';
+import { lesson7Checks } from '../../generators/ulamki-lekcje/dodawanie-odejmowanie';
 import { pieSvg } from '../../lib/fraction-pictures';
 import { lessonText as t } from '../../lib/lesson-text';
 
@@ -28,36 +29,50 @@ const pie = (shaded: number[]) => pieSvg(8, { shaded, size: 110, label: `koło, 
   <div><Fragment set:html={pie(range(0, 5))} /><p class="eq" set:html={t('{{5/8}}')} /></div>
 </div>
 <p set:html={t('Odejmowanie działa tak samo: {{5/8}} − {{2/8}} = {{3/8}}.')} />
-<Uwaga><Fragment set:html={t('Mianowników nie dodajesz. {{3/8}} + {{2/8}} to nie {{5/16}}, bo po dodaniu kawałki nie robią się mniejsze.')} /></Uwaga>
+<Uwaga paw><Fragment set:html={t('Mianowników nie dodajesz. {{3/8}} + {{2/8}} to nie {{5/16}}, bo po dodaniu kawałki nie robią się mniejsze.')} /></Uwaga>
 
 <h2 id="rozne">Różne mianowniki</h2>
 <p set:html={t('Przykład: {{3/4}} + {{1/6}}. Czwarte i szóste to kawałki różnej wielkości, więc najpierw potrzebujesz wspólnego mianownika.')} />
-<Recipe steps={[
-  ['Znajdź wspólny mianownik.', 'Najmniejsza liczba, która dzieli się przez 4 i przez 6, to 12.'],
-  ['Rozszerz ułamki.', '{{3/4}} = {{9/12}} i {{1/6}} = {{2/12}}.'],
-  ['Dodaj liczniki.', '{{9/12}} + {{2/12}} = {{11/12}}.'],
-]} />
+<Kroki steps={play(
+  ['Znajdź wspólny mianownik', 'Wielokrotności 4 to 4, 8, 12… Wielokrotności 6 to 6, 12… Najmniejsza wspólna to 12, więc NWW(4, 6) = 12.', '4, 8, [k3|12]… oraz 6, [k3|12]…'],
+  ['Rozszerz pierwszy ułamek', '12 : 4 = 3, więc licznik i mianownik mnożysz przez 3.', '{{*3/4}} = {{*3 · [k3|3]|4 · [k3|3]}} = {{*9/12}}'],
+  ['Rozszerz drugi ułamek', '12 : 6 = 2, więc licznik i mianownik mnożysz przez 2.', '{{*1/6}} = {{*1 · [k3|2]|6 · [k3|2]}} = {{*2/12}}'],
+  ['Dodaj liczniki', 'Mianowniki są takie same, więc dodajesz tylko liczniki: 9 + 2 = 11. Mianownik 12 zostaje.', '{{*9/12}} + {{*2/12}} = {{*9 + 2|12}} = {{*11/12}}'],
+  ['Sprawdź, czy da się skrócić', '11 i 12 nie mają wspólnego dzielnika większego od 1. Licznik jest mniejszy od mianownika, więc nie ma też całości. To koniec.', '{{*3/4}} + {{*1/6}} = {{*11/12}}'],
+)} />
 <p set:html={t('Przy odejmowaniu robisz to samo, tylko na końcu odejmujesz: {{3/4}} − {{1/6}} = {{9/12}} − {{2/12}} = {{7/12}}.')} />
 
 <h2 id="wynik">Wynik w najprostszej postaci</h2>
 <p set:html={t('**Najprostsza postać** to ułamek skrócony do nieskracalnego. Gdy jest większy od 1, zapisujesz go jako liczbę mieszaną. Gdy licznik dzieli się przez mianownik bez reszty, wynik to liczba całkowita: {{6/3}} = 2.')} />
-<p set:html={t('Przykład: {{5/6}} + {{1/2}} = {{5/6}} + {{3/6}} = {{8/6}}. Skracasz przez 2, czyli {{8/6}} = {{4/3}}. Zamieniasz na liczbę mieszaną: 4 : 3 = 1 reszta 1, więc {{4/3}} = {{1 1/3}}. Taka zamiana nazywa się też wyłączaniem całości.')} />
+<p set:html={t('Przykład: {{5/6}} + {{1/2}}. Po rozszerzeniu masz {{5/6}} + {{3/6}} = {{8/6}}. Ten wynik zapisujesz prościej.')} />
+<Kroki steps={play(
+  ['Znajdź, przez co skrócić', '8 i 6 są parzyste. NWD(8, 6) = 2.', 'NWD([k1|8], [k2|6]) = [k3|2]'],
+  ['Skróć', '8 : 2 = 4 i 6 : 2 = 3, więc {{8/6}} = {{4/3}}.', '{{*8/6}} = {{*8 : [k3|2]|6 : [k3|2]}} = {{*4/3}}'],
+  ['Sprawdź, czy licznik jest większy od mianownika', '4 > 3, więc w ułamku jest całość. Zapiszesz go jako liczbę mieszaną. Mówi się też: wyłączasz całości.', '[k1|4] > [k2|3]'],
+  ['Zamień na liczbę mieszaną', '4 : 3 = 1 reszta 1. Wynik 1 to część całkowita, reszta 1 to licznik, a mianownik 3 zostaje.', '{{*4/3}} = {{*1 1/3}}'],
+)} />
 
 <h2 id="mieszane">Liczby mieszane</h2>
 <h3>Dodawanie</h3>
 <p set:html={t('Przykład: {{2 1/2}} + {{1 3/4}}. Całości dodajesz do całości, a ułamki do ułamków.')} />
-<Recipe steps={[
-  ['Rozszerz części ułamkowe.', '{{1/2}} = {{2/4}}, a {{3/4}} zostaje.'],
-  ['Dodaj całości i ułamki osobno.', '2 + 1 = 3 oraz {{2/4}} + {{3/4}} = {{5/4}}.'],
-  ['Zamień ułamek na liczbę mieszaną.', '{{5/4}} = {{1 1/4}}, więc 3 + {{1 1/4}} = {{4 1/4}}.'],
-]} />
+<Kroki steps={play(
+  ['Znajdź wspólny mianownik ułamków', 'Mianowniki to 2 i 4. Liczba 4 dzieli się przez 2 i przez 4, więc NWW(2, 4) = 4.', 'NWW([k2|2], [k2|4]) = [k3|4]'],
+  ['Rozszerz część ułamkową', '4 : 2 = 2, więc {{1/2}} mnożysz przez 2 na górze i na dole. {{3/4}} zostaje bez zmian.', '{{*1/2}} = {{*1 · [k3|2]|2 · [k3|2]}} = {{*2/4}}'],
+  ['Dodaj całości', '2 + 1 = 3.', '[k4|2] + [k4|1] = [k4|3]'],
+  ['Dodaj ułamki', '2 + 3 = 5, a mianownik 4 zostaje.', '{{*2/4}} + {{*3/4}} = {{*5/4}}'],
+  ['Zamień ułamek na liczbę mieszaną', '5 > 4, więc jest w nim całość. 5 : 4 = 1 reszta 1.', '{{*5/4}} = {{*1 1/4}}'],
+  ['Dodaj tę całość do reszty', '3 + 1 = 4, a {{1/4}} dopisujesz obok. Wynik to {{4 1/4}}.', '[k4|3] + {{*1 1/4}} = {{*4 1/4}}'],
+)} />
 <h3>Odejmowanie, gdy brakuje ułamka</h3>
 <p set:html={t('Przykład: {{3 1/4}} − {{1 3/4}}. {{1/4}} to mniej niż {{3/4}}, więc rozmieniasz jedną całość, tak jak rozmieniasz banknot na monety.')} />
-<Recipe steps={[
-  ['Rozmień jedną całość.', 'Jedna całość to {{4/4}}, więc {{3 1/4}} = 2 + {{5/4}}.'],
-  ['Odejmij całości i ułamki osobno.', '2 − 1 = 1 oraz {{5/4}} − {{3/4}} = {{2/4}}.'],
-  ['Skróć.', '{{2/4}} = {{1/2}}, więc wynik to {{1 1/2}}.'],
-]} />
+<Kroki steps={play(
+  ['Sprawdź, czy wystarczy ułamka', 'Masz {{1/4}}, a odjąć trzeba {{3/4}}. 1 < 3, więc brakuje. Musisz rozmienić jedną całość.', '{{*1/4}} < {{*3/4}}'],
+  ['Rozmień jedną całość', 'Bierzesz jedną z 3 całości, zostają 2. Ta całość to {{4/4}}.', '{{*3 1/4}} = [k4|2] + {{*4/4}} + {{*1/4}}'],
+  ['Dodaj ją do ułamka', '4 + 1 = 5, więc masz {{5/4}}. Liczba się nie zmieniła, tylko zapis.', '{{*3 1/4}} = [k4|2] + {{*5/4}}'],
+  ['Odejmij całości', '2 − 1 = 1.', '[k4|2] − [k4|1] = [k4|1]'],
+  ['Odejmij ułamki', '5 − 3 = 2, a mianownik 4 zostaje.', '{{*5/4}} − {{*3/4}} = {{*2/4}}'],
+  ['Skróć ułamek', '2 i 4 dzielisz przez 2, czyli {{2/4}} = {{1/2}}.', '{{*2/4}} = {{*2 : [k3|2]|4 : [k3|2]}} = {{*1/2}}'],
+  ['Zapisz wynik', 'Została 1 całość i {{1/2}}. Wynik to {{1 1/2}}.', '{{*3 1/4}} − {{*1 3/4}} = {{*1 1/2}}'],
+)} careful={'Po rozmienieniu całości jest o jedną mniej. Odejmujesz od 2, a nie od 3.'} />
 
-<h2 id="sprawdz">Sprawdź się</h2>
-<div class="card"><CheckTask client:visible task={lesson7Check} /></div>
+<SprawdzSie tasks={lesson7Checks} />

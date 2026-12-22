@@ -66,3 +66,12 @@ export function plural(count: number, one: string, few: string, many: string): s
 export function equalPieces(count: number): string {
   return `${count} ${plural(count, 'równy kawałek', 'równe kawałki', 'równych kawałków')}`;
 }
+
+/** Dlaczego mianownik ma taką formę, np. „Licznik to 3, a przy 2, 3, 4 mówisz «ósme».” Licznik do 99. */
+export function denominatorReason(n: number, d: number): string {
+  const word = denominatorWord(d, denominatorForm(n));
+  if (n === 1) return `Licznik to 1, więc mówisz „${word}”.`;
+  if (n <= 4) return `Licznik to ${n}, a przy 2, 3, 4 mówisz „${word}”.`;
+  if (n <= 21) return `Licznik jest od 5 do 21, więc mówisz „${word}”.`;
+  return `Licznik jest od 22 do 99, więc patrzysz na ostatnią cyfrę. To ${n % 10}, więc mówisz „${word}”.`;
+}

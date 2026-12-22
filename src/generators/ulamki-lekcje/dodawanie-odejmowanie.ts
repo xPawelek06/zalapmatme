@@ -1,8 +1,26 @@
 // Lekcja 7 działu Ułamki: „Dodawanie i odejmowanie”. Specyfikacja: docs/content.md („Lekcja 7”).
 import { lcm } from '../../lib/fraction';
 import { createRandom, type RandomSource } from '../../lib/random';
-import type { InputStep, InputTask } from '../input-task';
-import { commonDenominatorStep, coprimeBelow, drawUntil, expandText, fr, MAX_DENOMINATOR, mx, type Pair, pick, pickPerson, properFraction, reduce, resultField, simplifySteps, SIMPLEST } from './shared';
+import { play, type InputStep, type InputTask } from '../input-task';
+import { cf, cm, commonDenominatorSteps, coprimeBelow, drawUntil, expandStep, fr, MAX_DENOMINATOR, mx, type Pair, pick, pickPerson, properFraction, reduce, reduceStep, resultField, simplifySteps, SIMPLEST } from './shared';
+
+/** Działanie na licznikach przy tym samym mianowniku. */
+function sameDenominatorStep(p: number, op: '+' | '−', q: number, d: number): InputStep {
+  const n = op === '+' ? p + q : p - q;
+  return { label: op === '+' ? 'Dodaj liczniki' : 'Odejmij liczniki', text: `Mianowniki są takie same, więc ${op === '+' ? 'dodajesz' : 'odejmujesz'} tylko liczniki: ${p} ${op} ${q} = ${n}. Mianownik ${d} zostaje: ${fr(n, d)}.`, line: `{{*${p} ${op} ${q}|${d}}} = ${cf(n, d)}` };
+}
+
+/** Ułamki o różnych mianownikach: wspólny mianownik, rozszerzanie, działanie, najprostsza postać. */
+function differentSteps([p, d1]: Pair, op: '+' | '−', [q, d2]: Pair): InputStep[] {
+  const common = lcm(d1, d2), a = p * common / d1, b = q * common / d2;
+  return [
+    ...commonDenominatorSteps([d1, d2]),
+    expandStep('Rozszerz pierwszy ułamek', p, d1, common),
+    expandStep('Rozszerz drugi ułamek', q, d2, common),
+    sameDenominatorStep(a, op, b, common),
+    ...simplifySteps(op === '+' ? a + b : a - b, common),
+  ];
+}
 
 /** Poziom 1: ten sam mianownik, wynik mniejszy od 1. */
 export function generateLesson7Level1(seed: number): InputTask {
@@ -16,10 +34,7 @@ export function generateLesson7Level1(seed: number): InputTask {
     type: 'ulamki-l7-1', seed,
     prompt: `Oblicz: ${fr(p, d)} ${op} ${fr(q, d)}. ${SIMPLEST}`,
     fields: [resultField('Wynik', n, d, tail.length)],
-    steps: [
-      { label: plus ? 'Dodaj liczniki' : 'Odejmij liczniki', text: `${p} ${op} ${q} = ${n}. Mianownik ${d} zostaje: ${fr(n, d)}.` },
-      ...tail,
-    ],
+    steps: [sameDenominatorStep(p, op, q, d), ...tail],
     hint: plus
       ? `Mianowników nie dodajesz: ${fr(p, d)} + ${fr(q, d)} = ${fr(n, d)}, a nie ${fr(n, 2 * d)}.`
       : `Odejmujesz tylko liczniki. Mianownik ${d} mówi, jakiej wielkości są kawałki, i się nie zmienia.`,
@@ -38,18 +53,12 @@ export function generateLesson7Level2(seed: number): InputTask {
     () => [properFraction(random, 2, 12), properFraction(random, 2, 12)],
     ([x, y]) => x[1] !== y[1] && lcm(x[1], y[1]) <= MAX_DENOMINATOR && value(x, y) > 0 && value(x, y) % lcm(x[1], y[1]) !== 0, [[3, 4], [1, 6]]);
   const [p, d1] = first, [q, d2] = second, common = lcm(d1, d2), op = plus ? '+' : '−';
-  const a = p * common / d1, b = q * common / d2, n = value(first, second);
-  const tail = simplifySteps(n, common);
+  const n = value(first, second), steps = differentSteps(first, op, second);
   return {
     type: 'ulamki-l7-2', seed,
     prompt: `Oblicz: ${fr(p, d1)} ${op} ${fr(q, d2)}. ${SIMPLEST}`,
-    fields: [resultField('Wynik', n, common, 2 + tail.length)],
-    steps: [
-      commonDenominatorStep([d1, d2]),
-      { label: 'Rozszerz ułamki', text: `${expandText(p, d1, common)} ${expandText(q, d2, common)}` },
-      { label: plus ? 'Dodaj liczniki' : 'Odejmij liczniki', text: `${a} ${op} ${b} = ${n}. Mianownik ${common} zostaje: ${fr(n, common)}.` },
-      ...tail,
-    ],
+    fields: [resultField('Wynik', n, common, steps.length - 1)],
+    steps,
     hint: plus
       ? `To nie ${fr(p + q, d1 + d2)}. Kawałki mają różną wielkość, więc najpierw szukasz wspólnego mianownika.`
       : `Nie odejmuj od razu samych liczników ${p} i ${q}. Mianowniki ${d1} i ${d2} są różne, więc najpierw szukasz wspólnego mianownika.`,
@@ -58,41 +67,45 @@ export function generateLesson7Level2(seed: number): InputTask {
 
 interface Mixed { w: number; r: number; d: number }
 
-/** Ostatni krok: skrócona część ułamkowa razem z całościami. */
-function finalStep(w: number, r: number, d: number): InputStep {
-  const [a, b] = reduce(r, d), result = w === 0 ? fr(a, b) : mx(w, a, b);
-  return b === d
-    ? { label: 'Zapisz wynik', text: `${a} i ${b} nie mają wspólnego dzielnika większego od 1, więc nic nie skracasz. Wynik: ${result}.` }
-    : { label: 'Skróć i zapisz wynik', text: `${r} i ${d} dzielisz przez ${d / b}, czyli ${fr(r, d)} = ${fr(a, b)}. Wynik: ${result}.` };
+/** Ostatnie kroki: skrócona część ułamkowa razem z całościami. */
+function finalSteps(w: number, r: number, d: number): InputStep[] {
+  const [a, b] = reduce(r, d), result = w === 0 ? fr(a, b) : mx(w, a, b), line = w === 0 ? cf(a, b) : cm(w, a, b);
+  if (b === d) return play(['Zapisz wynik', `${a} i ${b} nie mają wspólnego dzielnika większego od 1, więc nic nie skracasz. Wynik: ${result}.`, line]);
+  return [reduceStep(r, d, d / b, 'Skróć część ułamkową'), ...play(['Zapisz wynik', w === 0 ? `Całości nie zostały, więc wynik to ${result}.` : `Całości masz ${w}, a ułamek to ${fr(a, b)}. Wynik: ${result}.`, line])];
 }
 
 /** Dodawanie i odejmowanie liczb mieszanych: całości i ułamki osobno. */
-function mixedSteps(x: Mixed, y: Mixed, plus: boolean): { steps: InputStep[]; n: number; common: number } {
+function mixedSum(x: Mixed, y: Mixed, plus: boolean): { steps: InputStep[]; n: number; common: number } {
   const common = lcm(x.d, y.d), a = x.r * common / x.d, b = y.r * common / y.d;
   const steps: InputStep[] = [];
-  if (x.d !== y.d) {
-    steps.push(commonDenominatorStep([x.d, y.d]), { label: 'Rozszerz części ułamkowe', text: `${expandText(x.r, x.d, common)} ${expandText(y.r, y.d, common)}` });
-  }
+  if (x.d !== y.d) steps.push(...commonDenominatorSteps([x.d, y.d]), expandStep('Rozszerz pierwszą część ułamkową', x.r, x.d, common), expandStep('Rozszerz drugą część ułamkową', y.r, y.d, common));
   if (plus) {
     let w = x.w + y.w, r = a + b;
-    steps.push({ label: 'Dodaj całości i ułamki osobno', text: `Całości: ${x.w} + ${y.w} = ${w}. Ułamki: ${fr(a, common)} + ${fr(b, common)} = ${fr(r, common)}.` });
+    steps.push(...play(
+      ['Dodaj całości', `${x.w} + ${y.w} = ${w}.`, `[k4|${x.w}] + [k4|${y.w}] = [k4|${w}]`],
+      ['Dodaj ułamki', `Mianowniki są takie same, więc dodajesz liczniki: ${a} + ${b} = ${r}. Wychodzi ${fr(r, common)}.`, `${cf(a, common)} + ${cf(b, common)} = ${cf(r, common)}`]));
     if (r > common) {
       r -= common;
-      steps.push({ label: 'Zamień ułamek na liczbę mieszaną', text: `${fr(r + common, common)} = ${mx(1, r, common)}, więc ${w} + ${mx(1, r, common)} = ${mx(w + 1, r, common)}.` });
+      steps.push(...play(
+        ['Wyłącz całość z ułamka', `Licznik jest większy od mianownika, więc jest tam jedna całość, czyli ${fr(common, common)}. Zostaje ${r + common} − ${common} = ${r}, więc ${fr(r + common, common)} = ${mx(1, r, common)}.`, `${cf(r + common, common)} = ${cm(1, r, common)}`],
+        ['Dodaj tę całość do reszty', `${w} + ${mx(1, r, common)} = ${mx(w + 1, r, common)}.`, `[k4|${w}] + ${cm(1, r, common)} = ${cm(w + 1, r, common)}`]));
       w += 1;
     }
-    steps.push(finalStep(w, r, common));
+    steps.push(...finalSteps(w, r, common));
     return { steps, n: w * common + r, common };
   }
   let w = x.w, top = a;
   if (a < b) {
     w -= 1; top += common;
     const borrowed = w === 0 ? fr(top, common) : `${w} + ${fr(top, common)}`;
-    steps.push({ label: 'Rozmień jedną całość', text: `${fr(a, common)} to za mało, żeby odjąć ${fr(b, common)}. Jedna całość to ${fr(common, common)}, więc ${mx(x.w, a, common)} = ${borrowed}.` });
+    steps.push(...play(
+      ['Sprawdź, czy wystarczy ułamka', `Od ${fr(a, common)} nie odejmiesz ${fr(b, common)}, bo ${a} < ${b}. Musisz rozmienić jedną całość.`, `${cf(a, common)} < ${cf(b, common)}`],
+      ['Rozmień jedną całość', `Jedna całość to ${fr(common, common)}. Dodajesz ją do ułamka: ${common} + ${a} = ${top}. Całości zostaje o jedną mniej, więc ${mx(x.w, a, common)} = ${borrowed}.`, `${cm(x.w, a, common)} = ${w === 0 ? '' : `[k4|${w}] + `}${cf(top, common)}`]));
   }
   const rest = w - y.w, r = top - b;
-  steps.push({ label: 'Odejmij całości i ułamki osobno', text: `Całości: ${w} − ${y.w} = ${rest}. Ułamki: ${fr(top, common)} − ${fr(b, common)} = ${fr(r, common)}.` });
-  steps.push(finalStep(rest, r, common));
+  steps.push(...play(
+    ['Odejmij całości', `${w} − ${y.w} = ${rest}.`, `[k4|${w}] − [k4|${y.w}] = [k4|${rest}]`],
+    ['Odejmij ułamki', `Mianowniki są takie same, więc odejmujesz liczniki: ${top} − ${b} = ${r}. Wychodzi ${fr(r, common)}.`, `${cf(top, common)} − ${cf(b, common)} = ${cf(r, common)}`]), ...finalSteps(rest, r, common));
   return { steps, n: rest * common + r, common };
 }
 
@@ -116,7 +129,7 @@ export function generateLesson7Level3(seed: number): InputTask {
   const random = createRandom(seed);
   const plus = random.int(0, 1) === 0, story = random.int(0, 1) === 0;
   const [x, y] = drawMixed(random, plus, story);
-  const { steps, n, common } = mixedSteps(x, y, plus);
+  const { steps, n, common } = mixedSum(x, y, plus);
   const A = mx(x.w, x.r, x.d), B = mx(y.w, y.r, y.d);
   const { name, she } = pickPerson(random);
   const walked = she ? 'przeszła' : 'przeszedł';
@@ -140,17 +153,20 @@ export function generateLesson7Level3(seed: number): InputTask {
   };
 }
 
-/** „Sprawdź się” na końcu lekcji 7. */
-export const lesson7Check: InputTask = {
-  type: 'ulamki-l7-sprawdz', seed: 0,
-  prompt: 'Oblicz {{1/2}} + {{1/3}} oraz {{5/6}} − {{1/3}}. Wyniki zapisz w najprostszej postaci.',
-  fields: [
-    resultField('Suma', 5, 6, 0),
-    resultField('Różnica', 1, 2, 1),
-  ],
-  steps: [
-    { label: 'Dodaj', text: 'Wspólny mianownik to 6, więc {{1/2}} + {{1/3}} = {{3/6}} + {{2/6}} = {{5/6}}.' },
-    { label: 'Odejmij i skróć', text: 'Wspólny mianownik to 6, więc {{5/6}} − {{1/3}} = {{5/6}} − {{2/6}} = {{3/6}} = {{1/2}}.' },
-  ],
-  hint: '{{1/2}} + {{1/3}} to nie {{2/5}}. {{2/5}} < {{1/2}}, a po dodaniu musi wyjść więcej niż {{1/2}}.',
-};
+/** „Sprawdź się” na końcu lekcji 7: dwa osobne zadania. */
+export const lesson7Checks: InputTask[] = [
+  {
+    type: 'ulamki-l7-sprawdz', seed: 0,
+    prompt: `Oblicz: {{1/2}} + {{1/3}}. ${SIMPLEST}`,
+    fields: [resultField('Suma', 5, 6, 4)],
+    steps: differentSteps([1, 2], '+', [1, 3]),
+    hint: '{{1/2}} + {{1/3}} to nie {{2/5}}. {{2/5}} < {{1/2}}, a po dodaniu musi wyjść więcej niż {{1/2}}.',
+  },
+  {
+    type: 'ulamki-l7-sprawdz', seed: 1,
+    prompt: `Oblicz: {{5/6}} − {{1/3}}. ${SIMPLEST}`,
+    fields: [resultField('Różnica', 1, 2, 6)],
+    steps: differentSteps([5, 6], '−', [1, 3]),
+    hint: 'Nie zatrzymuj się na {{3/6}}. Najprostsza postać to ułamek nieskracalny.',
+  },
+];

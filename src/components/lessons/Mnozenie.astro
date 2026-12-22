@@ -1,10 +1,11 @@
 ---
 // Lekcja 8 działu Ułamki. Treść: docs/content.md, „Lekcja 8”.
-import CheckTask from '../exercise/CheckTask';
+import SprawdzSie from './SprawdzSie.astro';
+import Kroki from './Kroki.astro';
+import { play } from '../../generators/input-task';
 import Uwaga from '../Uwaga.astro';
 import Definicja from './Definicja.astro';
-import Recipe from './Recipe.astro';
-import { lesson8Check } from '../../generators/ulamki-lekcje/mnozenie';
+import { lesson8Checks } from '../../generators/ulamki-lekcje/mnozenie';
 import { gridSvg } from '../../lib/fraction-pictures';
 import { lessonText as t } from '../../lib/lesson-text';
 
@@ -28,35 +29,41 @@ const area = gridSvg(3, 5, (row, col) => (col < 4 ? (row < 2 ? 0.85 : 0.2) : 0),
 </div>
 
 <h2 id="liczba">Liczba razy ułamek</h2>
-<p set:html={t('3 · {{2/7}} to {{2/7}} + {{2/7}} + {{2/7}} = {{6/7}}. Krócej: mnożysz tylko licznik, 3 · 2 = 6, a mianownik zostaje.')} />
-<p set:html={t('Pasuje to do definicji, bo 3 = {{3/1}}: {{3/1}} · {{2/7}} = {{3 · 2|1 · 7}} = {{6/7}}.')} />
+<p set:html={t('Przykład: 3 · {{2/7}}.')} />
+<Kroki steps={play(
+  ['Zapisz jako dodawanie', '3 razy {{2/7}} to {{2/7}} wzięte 3 razy.', '3 · {{*2/7}} = {{*2/7}} + {{*2/7}} + {{*2/7}}'],
+  ['Dodaj liczniki', '2 + 2 + 2 to 3 · 2, czyli 6. Mianownik 7 zostaje, bo to dalej siódme części.', '3 · {{*2/7}} = {{*[k3|3] · 2|7}} = {{*6/7}}'],
+  ['Zobacz, że pasuje to do definicji', 'Liczbę 3 zapiszesz jako {{3/1}}. Wtedy mnożysz licznik przez licznik i mianownik przez mianownik.', '{{*3/1}} · {{*2/7}} = {{*3 · 2|1 · 7}} = {{*6/7}}'],
+)} careful={'Mnożysz tylko licznik. Gdy pomnożysz też mianownik, wyjdzie {{6/21}}, a to dalej {{2/7}}, tylko rozszerzone.'} />
 
 <h2 id="na-krzyz">Skracanie na krzyż</h2>
 <p set:html={t('Licznik jednego ułamka możesz skrócić z mianownikiem drugiego, jeszcze przed mnożeniem. Liczysz wtedy na mniejszych liczbach. Przykład: {{4/9}} · {{3/8}}.')} />
-<Recipe steps={[
-  ['Skróć 4 i 8.', 'Dzielisz przez 4, czyli 4 : 4 = 1 i 8 : 4 = 2.'],
-  ['Skróć 3 i 9.', 'Dzielisz przez 3, czyli 3 : 3 = 1 i 9 : 3 = 3.'],
-  ['Pomnóż to, co zostało.', '{{1/3}} · {{1/2}} = {{1/6}}.'],
-]} />
+<Kroki steps={play(
+  ['Popatrz na pary na krzyż', 'Pierwsza para to 4 i 8, czyli pierwszy licznik i drugi mianownik. Druga para to 3 i 9.', '{{[k1|4]/[k2|9]}} · {{[k2|3]/[k1|8]}}'],
+  ['Skróć 4 i 8', 'Obie dzielą się przez 4. 4 : 4 = 1 i 8 : 4 = 2.', '{{[k1|4]/9}} · {{3/[k1|8]}} = {{[k1|1]/9}} · {{3/[k1|2]}}'],
+  ['Skróć 3 i 9', 'Obie dzielą się przez 3. 3 : 3 = 1 i 9 : 3 = 3.', '{{1/[k2|9]}} · {{[k2|3]/2}} = {{1/[k2|3]}} · {{[k2|1]/2}}'],
+  ['Pomnóż to, co zostało', 'Licznik razy licznik: 1 · 1 = 1. Mianownik razy mianownik: 3 · 2 = 6.', '{{*1 · 1|3 · 2}} = {{*1/6}}'],
+)} />
 <p set:html={t('Dlaczego wolno? Bez skracania wychodzi {{12/72}}, a po skróceniu przez 12 też {{1/6}}. Skracasz ten sam ułamek, tylko wcześniej.')} />
-<Uwaga><Fragment set:html={t('Na krzyż skracasz tylko przy mnożeniu, nigdy przy dodawaniu. I zawsze licznik z mianownikiem, nie licznik z licznikiem.')} /></Uwaga>
+<Uwaga paw><Fragment set:html={t('Na krzyż skracasz tylko przy mnożeniu, nigdy przy dodawaniu. I zawsze licznik z mianownikiem, nie licznik z licznikiem.')} /></Uwaga>
 
 <h2 id="mieszane">Liczby mieszane</h2>
 <p set:html={t('Przykład: {{2 1/4}} · {{2/3}}. Najpierw zamień liczbę mieszaną na ułamek niewłaściwy (lekcja 2).')} />
-<Recipe steps={[
-  ['Zamień na ułamek niewłaściwy.', '{{2 1/4}} = {{9/4}}, bo 2 · 4 + 1 = 9.'],
-  ['Skróć na krzyż.', '9 i 3 dzielisz przez 3, czyli 9 : 3 = 3 i 3 : 3 = 1. 2 i 4 dzielisz przez 2, czyli 2 : 2 = 1 i 4 : 2 = 2.'],
-  ['Pomnóż.', '{{3/2}} · {{1/1}} = {{3/2}}.'],
-  ['Zamień na liczbę mieszaną.', '3 : 2 = 1 reszta 1, więc wynik to {{1 1/2}}.'],
-]} />
+<Kroki steps={play(
+  ['Zamień na ułamek niewłaściwy', '2 · 4 = 8, a 8 + 1 = 9. Mianownik 4 zostaje, więc {{2 1/4}} = {{9/4}}.', '{{*2 1/4}} = {{*[k4|2] · [k2|4] + 1|4}} = {{*9/4}}'],
+  ['Skróć 9 i 3', 'Pierwszy licznik i drugi mianownik dzielą się przez 3. 9 : 3 = 3 i 3 : 3 = 1.', '{{[k1|9]/4}} · {{2/[k1|3]}} = {{[k1|3]/4}} · {{2/[k1|1]}}'],
+  ['Skróć 2 i 4', 'Drugi licznik i pierwszy mianownik dzielą się przez 2. 2 : 2 = 1 i 4 : 2 = 2.', '{{3/[k2|4]}} · {{[k2|2]/1}} = {{3/[k2|2]}} · {{[k2|1]/1}}'],
+  ['Pomnóż', '3 · 1 = 3 i 2 · 1 = 2. Wychodzi {{3/2}}.', '{{*3 · 1|2 · 1}} = {{*3/2}}'],
+  ['Zamień na liczbę mieszaną', '3 : 2 = 1 reszta 1, więc wynik to {{1 1/2}}.', '{{*3/2}} = {{*1 1/2}}'],
+)} careful={'Nie mnóż osobno całości i osobno ułamków. Najpierw zamień liczbę mieszaną na ułamek niewłaściwy.'} />
 
 <h2 id="z-liczby">Ułamek z liczby</h2>
 <p set:html={t('„{{3/4}} z 20” znaczy {{3/4}} · 20. Najprościej policzyć to w dwóch krokach:')} />
-<Recipe steps={[
-  ['Podziel przez mianownik.', '20 : 4 = 5. Tyle ma jedna czwarta.'],
-  ['Pomnóż przez licznik.', '3 · 5 = 15. Tyle mają trzy czwarte.'],
-]} />
+<Kroki steps={play(
+  ['Podziel przez mianownik', 'Mianownik to 4, więc dzielisz 20 na 4 równe części. 20 : 4 = 5. Tyle ma jedna czwarta.', '20 : [k2|4] = 5'],
+  ['Pomnóż przez licznik', 'Licznik to 3, więc bierzesz 3 takie części. 3 · 5 = 15. Tyle mają trzy czwarte.', '[k1|3] · 5 = 15'],
+  ['Zapisz wynik', '{{3/4}} z 20 to 15.', '{{*3/4}} · 20 = 15'],
+)} />
 <p set:html={t('Wynik 15 jest mniejszy niż 20. Tak jest zawsze, gdy mnożysz liczbę dodatnią przez ułamek mniejszy od 1, bo bierzesz tylko jej część.')} />
 
-<h2 id="sprawdz">Sprawdź się</h2>
-<div class="card"><CheckTask client:visible task={lesson8Check} /></div>
+<SprawdzSie tasks={lesson8Checks} />

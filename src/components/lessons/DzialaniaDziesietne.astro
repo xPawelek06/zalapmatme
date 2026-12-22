@@ -1,15 +1,14 @@
 ---
 // Lekcja 10 działu Ułamki. Treść: docs/content.md, „Lekcja 10”.
-import CheckTask from '../exercise/CheckTask';
+import SprawdzSie from './SprawdzSie.astro';
+import Kroki from './Kroki.astro';
+import { play } from '../../generators/input-task';
 import Uwaga from '../Uwaga.astro';
 import Definicja from './Definicja.astro';
-import Recipe from './Recipe.astro';
-import { lesson10Check } from '../../generators/ulamki-lekcje/dzialania-dziesietne';
+import { lesson10Checks } from '../../generators/ulamki-lekcje/dzialania-dziesietne';
+import { columnPicture } from '../../generators/ulamki-lekcje/shared';
 import { lessonText as t } from '../../lib/lesson-text';
 
-// Zielone zera to te dopisane przez ucznia.
-const addition = '    3,5<b>0</b>\n +  1,27\n ───────\n    4,77';
-const subtraction = '    6,<b>00</b>\n −  2,35\n ───────\n    3,65';
 ---
 <nav class="anchors" aria-label="Sekcje lekcji">
   <a href="#zasada">Zasada</a><a href="#dodawanie">Dodawanie i odejmowanie</a><a href="#potegi-dziesieciu">Razy i przez 10, 100, 1000</a><a href="#mnozenie">Mnożenie</a><a href="#dzielenie">Dzielenie</a><a href="#sprawdz">Sprawdź się</a><a href="#cwiczenia">Ćwiczenia</a>
@@ -18,18 +17,28 @@ const subtraction = '    6,<b>00</b>\n −  2,35\n ───────\n    3,
 <h2 id="zasada">Zasada</h2>
 <Definicja
   label="Zasada"
-  formal={['Działania na ułamkach dziesiętnych wykonujesz na tych samych cyfrach co na liczbach całkowitych. Osobno ustalasz tylko **miejsce przecinka**, a reguła zależy od działania.']}
+  formal={['Działania na ułamkach dziesiętnych wykonujesz na tych samych cyfrach co na liczbach naturalnych. Osobno ustalasz tylko **miejsce przecinka**, a reguła zależy od działania.']}
   simple="Licz tak, jak umiesz, a potem postaw przecinek w dobrym miejscu."
 />
 
 <h2 id="dodawanie">Dodawanie i odejmowanie</h2>
 <p>Zapisujesz przecinek pod przecinkiem. Wtedy części dziesiąte stoją pod dziesiątymi, a setne pod setnymi. Brakujące miejsca uzupełniasz zerami.</p>
-<div class="columns">
-  <figure><figcaption>3,5 + 1,27</figcaption><pre set:html={addition} /></figure>
-  <figure><figcaption>6 − 2,35</figcaption><pre set:html={subtraction} /></figure>
-</div>
-<p set:html={t('Liczba całkowita też ma przecinek, tylko go nie piszemy: 6 = 6,00.')} />
-<Uwaga><Fragment set:html={t('Nie wyrównuj liczb do prawej strony. W 3,5 + 1,27 piątka to części dziesiąte, a siódemka setne, więc nie mogą stać w jednej kolumnie.')} /></Uwaga>
+<p set:html={t('Przykład: 6 − 2,35.')} />
+<Kroki steps={play(
+  ['Dopisz przecinek i zera', 'Liczba naturalna też ma przecinek, tylko go nie piszesz. W 2,35 po przecinku stoją 2 cyfry, więc dopisujesz 2 zera: 6 = 6,00.', '6,[k2|00] − 2,35'],
+  ['Zapisz jedną liczbę pod drugą', 'Przecinek stoi pod przecinkiem, dziesiąte pod dziesiątymi, setne pod setnymi.', '6,00 − 2,35', '<pre>  6,<b>00</b>\n− 2,35\n──────</pre>'],
+  ['Rozmień, bo brakuje setnych', 'Od 0 nie odejmiesz 5. Dziesiątych też jest 0, więc rozmieniasz jedną całość: zostaje 5 całości i 10 dziesiątych. Potem jedną dziesiątą: zostaje 9 dziesiątych i 10 setnych.', '[k4|5] całości, [k1|9] dziesiątych, [k2|10] setnych'],
+  ['Odejmij setne', '10 − 5 = 5.', '[k2|10] − 5 = [k2|5]', '<pre>  6,00\n− 2,35\n──────\n     5</pre>'],
+  ['Odejmij dziesiąte', '9 − 3 = 6.', '[k1|9] − 3 = [k1|6]', '<pre>  6,00\n− 2,35\n──────\n    65</pre>'],
+  ['Postaw przecinek i odejmij całości', 'Przecinek w wyniku stoi pod przecinkami. 5 − 2 = 3.', '[k4|5] − 2 = [k4|3]', columnPicture({ units: 6, places: 0 }, '−', { units: 235, places: 2 })],
+  ['Sprawdź dodawaniem', '3,65 + 2,35 = 6,00. Zgadza się.', '6 − 2,35 = 3,65'],
+)} />
+<p set:html={t('Przykład: 3,5 + 1,27. Liczysz tak samo, tylko dodajesz.')} />
+<Kroki steps={play(
+  ['Dopisz zera', 'W 1,27 po przecinku stoją 2 cyfry, a w 3,5 jedna. Dopisujesz zero: 3,5 = 3,50.', '3,5[k2|0] + 1,27'],
+  ['Dodaj kolumna po kolumnie', 'Od prawej: setne 0 + 7 = 7, dziesiąte 5 + 2 = 7, jedności 3 + 1 = 4. Przecinek stoi pod przecinkami.', '3,50 + 1,27 = [k1|4,77]', columnPicture({ units: 35, places: 1 }, '+', { units: 127, places: 2 })],
+)} />
+<Uwaga paw><Fragment set:html={t('Nie wyrównuj liczb do prawej strony. W 3,5 + 1,27 piątka to części dziesiąte, a siódemka setne, więc nie mogą stać w jednej kolumnie.')} /></Uwaga>
 
 <h2 id="potegi-dziesieciu">Razy i przez 10, 100, 1000</h2>
 <table class="read">
@@ -39,35 +48,44 @@ const subtraction = '    6,<b>00</b>\n −  2,35\n ───────\n    3,
     <tr><td>: 10, 100, 1000</td><td>w lewo o tyle miejsc, ile jest zer</td><td>3,5 : 100 = 0,035</td></tr>
   </tbody>
 </table>
-<p set:html={t('Gdy brakuje cyfr, dopisujesz zera: 4,2 · 100 = 420 i 3,5 : 100 = 0,035.')} />
+<p set:html={t('Przykład: 3,5 : 100.')} />
+<Kroki steps={play(
+  ['Policz zera', '100 ma 2 zera, więc przecinek przesuwasz o 2 miejsca.', '3,5 : 1[k3|00]'],
+  ['Wybierz kierunek', 'Dzielisz, więc liczba ma być mniejsza. Przecinek idzie w lewo.', '3,5'],
+  ['Dopisz zera z przodu', 'Przed 3 brakuje cyfr, więc dopisujesz zera. Dzięki nim jest się przez co przesunąć.', '[k3|00]3,5'],
+  ['Przesuń przecinek o 2 miejsca w lewo', 'Wychodzi 0,035. Sprawdź: 0,035 · 100 = 3,5.', '3,5 : 100 = 0,035'],
+)} notice={'Przy mnożeniu brakujące zera dopisujesz na końcu: 4,2 · 100 = 420.'} />
 
 <h2 id="mnozenie">Mnożenie</h2>
 <p set:html={t('Przykład: 1,2 · 0,03.')} />
-<Recipe steps={[
-  ['Pomnóż bez przecinków.', '12 · 3 = 36.'],
-  ['Policz cyfry po przecinku w obu liczbach razem.', 'W 1,2 jest jedna, w 0,03 są dwie: 1 + 2 = 3.'],
-  ['Postaw przecinek tak, żeby w wyniku były po nim 3 cyfry.', 'Brakuje cyfr, więc z przodu dopisujesz zera: 0,036.'],
-]} />
+<Kroki steps={play(
+  ['Pomnóż bez przecinków', 'Na razie udajesz, że przecinków nie ma. Z 1,2 robi się 12, a z 0,03 robi się 3. 12 · 3 = 36.', '12 · 3 = 36'],
+  ['Policz cyfry po przecinku', 'W 1,2 jest jedna, a w 0,03 są dwie. Razem 1 + 2 = 3.', '1,[k1|2] · 0,[k2|03]'],
+  ['Odlicz 3 cyfry od prawej', '36 ma tylko 2 cyfry, a po przecinku mają stać 3. Dopisujesz zero z przodu: 036.', '[k3|0]36'],
+  ['Postaw przecinek', 'Przed przecinkiem też musi coś stać, więc piszesz 0. Wychodzi 0,036.', '1,2 · 0,03 = 0,[k3|036]'],
+)} />
 <p set:html={t('Dlaczego dodajesz cyfry? Bo {{12/10}} · {{3/100}} = {{36/1000}}. Zera z obu mianowników się zbierają: jedno i dwa to razem trzy.')} />
-<Uwaga><Fragment set:html={t('0,2 · 0,3 to nie 0,6, tylko 0,06. W obu liczbach razem po przecinku stoją 2 cyfry.')} /></Uwaga>
+<Uwaga paw><Fragment set:html={t('0,2 · 0,3 to nie 0,6, tylko 0,06. W obu liczbach razem po przecinku stoją 2 cyfry.')} /></Uwaga>
 
 <h2 id="dzielenie">Dzielenie</h2>
 <h3>Przez liczbę całkowitą</h3>
 <p set:html={t('Przykład: 7,5 : 3. Najpierw dzielisz całości, potem części dziesiąte.')} />
-<Recipe steps={[
-  ['Podziel całości.', '7 : 3 = 2 reszta 1. Przed przecinkiem stoi 2.'],
-  ['Postaw przecinek w wyniku.', 'Całości już podzielone, więc teraz dzielisz części dziesiąte.'],
-  ['Podziel części dziesiąte.', 'Reszta 1 to 10 części dziesiątych. Razem z piątką jest ich 15, a 15 : 3 = 5.'],
-  ['Zapisz wynik.', '7,5 : 3 = 2,5. Sprawdź: 2,5 · 3 = 7,5.'],
-]} />
+<Kroki steps={play(
+  ['Podziel całości', '7 : 3 = 2 reszta 1. W wyniku przed przecinkiem stoi 2.', '[k4|7],5 : 3 = [k4|2],…'],
+  ['Postaw przecinek w wyniku', 'Całości już podzielone. Teraz będziesz dzielić części dziesiąte, więc w wyniku stawiasz przecinek.', '7,5 : 3 = 2,…'],
+  ['Zamień resztę na części dziesiąte', 'Reszta 1 to jedna całość, czyli 10 części dziesiątych. W liczbie 7,5 jest jeszcze 5 dziesiątych. Razem 10 + 5 = 15.', '10 + [k1|5] = 15'],
+  ['Podziel części dziesiąte', '15 : 3 = 5. Tę piątkę piszesz po przecinku.', '7,5 : 3 = 2,[k1|5]'],
+  ['Sprawdź mnożeniem', '2,5 · 3 = 7,5. Zgadza się.', '7,5 : 3 = 2,5'],
+)} />
 <h3>Przez ułamek dziesiętny</h3>
 <p set:html={t('Najpierw usuwasz przecinek z drugiej liczby. Przykład: 4,2 : 0,03.')} />
-<Recipe steps={[
-  ['Policz cyfry po przecinku w drugiej liczbie.', 'W 0,03 są 2, więc obie liczby mnożysz przez 100.'],
-  ['Zapisz nowe działanie.', '4,2 · 100 = 420 i 0,03 · 100 = 3, więc 4,2 : 0,03 = 420 : 3.'],
-  ['Podziel.', '420 : 3 = 140. Sprawdź: 140 · 0,03 = 4,2.'],
-]} />
+<Kroki steps={play(
+  ['Policz cyfry po przecinku w drugiej liczbie', 'W 0,03 po przecinku stoją 2 cyfry. Żeby pozbyć się przecinka, mnożysz przez 100.', '4,2 : 0,[k2|03]'],
+  ['Pomnóż drugą liczbę przez 100', 'Przecinek idzie o 2 miejsca w prawo: 0,03 · 100 = 3.', '0,03 · 100 = [k2|3]'],
+  ['Pomnóż pierwszą liczbę przez 100', 'Tak samo: 4,2 · 100 = 420. Brakującą cyfrę uzupełniasz zerem.', '4,2 · 100 = [k1|420]'],
+  ['Podziel', 'Teraz dzielisz liczby naturalne: 420 : 3 = 140.', '4,2 : 0,03 = [k1|420] : [k2|3] = 140'],
+  ['Sprawdź mnożeniem', '140 · 0,03 = 4,2. Zgadza się.', '4,2 : 0,03 = 140'],
+)} careful={'Przez 100 mnożysz obie liczby, nie tylko drugą.'} />
 <p set:html={t('Dlaczego wolno? Dzielenie to ułamek: 4,2 : 0,03 = {{4,2|0,03}}. Mnożysz licznik i mianownik przez 100, czyli rozszerzasz, a wartość się nie zmienia.')} />
 
-<h2 id="sprawdz">Sprawdź się</h2>
-<div class="card"><CheckTask client:visible task={lesson10Check} /></div>
+<SprawdzSie tasks={lesson10Checks} />

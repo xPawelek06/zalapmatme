@@ -70,7 +70,7 @@ export function level3(seed: number): InputTask {
     ], `Cyfry po przecinku liczysz ze wszystkich czynników. Gdyby w wyniku była tylko jedna, wyszłoby ${decimalText({ units: raw, places: 1 })}, a to za dużo.`);
   }
   const w = random.int(1, 3), d = random.int(2, 4), r = coprimeBelow(random, d), top = w * d + r;
-  return makeTask(type, seed, `Oblicz: (${mx(w, r, d)})^2. ${SIMPLEST}`, [resultField('Wynik', top * top, d * d, 2)], [
+  return makeTask(type, seed, `Oblicz: (${mx(w, r, d)})^2. ${SIMPLEST}`, [resultField('Wynik', top * top, d * d, 3)], [
     ['Zamień na ułamek niewłaściwy', improperText(w, r, d)],
     ['Podnieś do kwadratu', `(${fr(top, d)})^2 = ${fr(top, d)} · ${fr(top, d)} = ${fr(top * top, d * d)}.`],
     ...simplifySteps(top * top, d * d).map(({ label, text }): [string, string] => [label, text]),

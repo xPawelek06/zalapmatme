@@ -28,8 +28,13 @@ export type InputField =
   /** wybór jednej z odpowiedzi przyciskiem */
   | { kind: 'choice'; label: string; options: string[]; answer: string; step: number };
 
-/** line: zapis na tym etapie, może mieć kolorowe ramki „[k1|3x]” (lib/marks.ts). Zadanie z takimi krokami przeklikuje się po kolei. */
-export interface InputStep { label: string; text: string; line?: string }
+/** line: zapis na tym etapie, może mieć kolorowe ramki „[k1|3x]” i ułamki w kolorach „{{*3/4}}” (lib/marks.ts).
+    Zadanie z takimi krokami przeklikuje się po kolei. picture: rysunek (HTML), widać go przy bieżącym kroku. */
+export interface InputStep { label: string; text: string; line?: string; picture?: string }
+
+/** Kroki z krótkiego zapisu [tytuł, wyjaśnienie, zapis, rysunek]. */
+export const play = (...list: [string, string, string?, string?][]): InputStep[] =>
+  list.map(([label, text, line, picture]) => ({ label, text, ...(line ? { line } : {}), ...(picture ? { picture } : {}) }));
 
 export interface InputTask {
   type: string;
@@ -37,8 +42,8 @@ export interface InputTask {
   prompt: string;
   /** SVG rysunku (pasek, koło), jeśli zadanie go ma */
   picture?: string;
-  /** układ pól: „row” obok siebie, „division” jako [ ] : [ ] */
-  layout?: 'row' | 'division';
+  /** układ pól: „row” obok siebie, „division” jako [ ] : [ ], „compare” jako ułamek, znak, ułamek w jednym rzędzie */
+  layout?: 'row' | 'division' | 'compare';
   fields: InputField[];
   steps: InputStep[];
   hint: string;

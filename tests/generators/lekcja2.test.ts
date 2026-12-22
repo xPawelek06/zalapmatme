@@ -5,7 +5,7 @@ import { createElement } from 'react';
 import { describe, expect, it } from 'vitest';
 import { generateInputTask } from '../../src/generators';
 import { checkField, type InputTask } from '../../src/generators/input-task';
-import { lesson2Check, mixedWords } from '../../src/generators/ulamki-lekcje/wlasciwe-niewlasciwe-mieszane';
+import { lesson2Checks, mixedWords } from '../../src/generators/ulamki-lekcje/wlasciwe-niewlasciwe-mieszane';
 import { equalPieces, plural } from '../../src/lib/fraction-words';
 import { richText } from '../../src/lib/fraction-pictures';
 import CheckTask from '../../src/components/exercise/CheckTask';
@@ -49,16 +49,23 @@ describe('lekcja 2: pola i zadania', () => {
     expect(checkField(choice, ['']).ok).toBe(false);
   });
 
-  it('poziom 1: tylko „Jaki to ułamek”, wybór zgodny z porównaniem licznika i mianownika', () => {
-    const kinds = new Set<string>();
+  it('poziom 1: właściwy, niewłaściwy albo liczba mieszana, zgodnie z liczbą w poleceniu, także duże liczby', () => {
+    const kinds = new Map<string, number>();
+    let big = 0;
     for (const task of tasks('ulamki-l2-1')) {
-      const fraction = task.prompt.match(/^Jaki to ułamek: \{\{(\d+)\/(\d+)\}\}\?$/);
-      expect(fraction).not.toBeNull();
-      const [n, d] = [Number(fraction![1]), Number(fraction![2])];
-      kinds.add(n < d ? '<' : n === d ? '=' : '>');
-      expect(answers(task)).toEqual([n < d ? 'właściwy' : 'niewłaściwy']);
+      const match = task.prompt.match(/^Co to za liczba: \{\{(?:(\d+) )?(\d+)\/(\d+)\}\}\?$/);
+      expect(match, task.prompt).not.toBeNull();
+      const [n, d] = [Number(match![2]), Number(match![3])];
+      const kind = match![1] ? 'mieszana' : n < d ? '<' : n === d ? '=' : '>';
+      kinds.set(kind, (kinds.get(kind) ?? 0) + 1);
+      if (d > 20) big++;
+      if (kind === 'mieszana') expect(n, task.prompt).toBeLessThan(d);
+      expect(answers(task), task.prompt).toEqual([kind === 'mieszana' ? 'liczba mieszana' : n < d ? 'ułamek właściwy' : 'ułamek niewłaściwy']);
+      expect((task.fields[0] as { options: string[] }).options).toHaveLength(3);
     }
-    expect(kinds.size).toBe(3);
+    expect([...kinds.values()].every((value) => value > 150)).toBe(true);
+    expect(kinds.size).toBe(4);
+    expect(big).toBeGreaterThan(300);
   });
 
   it('poziom 2: zamiany w obie strony, liczone z treści zadania', () => {
@@ -154,8 +161,8 @@ describe('lekcja 2: pola i zadania', () => {
   });
 
   it('Sprawdź się: 7/3 = 2 1/3, 2 1/5 = 11/5, render z polami', () => {
-    expect(answers(lesson2Check)).toEqual([[2, 1, 3], [11, 5]]);
-    const html = renderToStaticMarkup(createElement(CheckTask, { task: lesson2Check }));
+    expect(lesson2Checks.map(answers)).toEqual([[[2, 1, 3]], [[11, 5]]]);
+    const html = lesson2Checks.map((task) => renderToStaticMarkup(createElement(CheckTask, { task }))).join('');
     expect(count(html, /<input/g)).toBe(5);
     expect(html).toContain('Sprawdź rozwiązanie');
   });

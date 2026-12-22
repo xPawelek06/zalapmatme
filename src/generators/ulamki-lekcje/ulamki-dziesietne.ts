@@ -2,8 +2,8 @@
 import { decimalText, normalizeDecimal, padDecimal, type Decimal } from '../../lib/decimal';
 import { plural } from '../../lib/fraction-words';
 import { createRandom, type RandomSource } from '../../lib/random';
-import type { InputStep, InputTask } from '../input-task';
-import { coprimeBelow, digitsWord, drawUntil, fr, mx, type Pair, PEOPLE, pick, zerosWord } from './shared';
+import { play, type InputStep, type InputTask } from '../input-task';
+import { cf, cfBy, cm, coprimeBelow, digitsWord, drawUntil, fr, mx, type Pair, PEOPLE, pick, reduceStep, zerosWord } from './shared';
 
 /** Mianowniki, które da się rozszerzyć do 10, 100 albo 1000. */
 const DECIMAL_DENOMINATORS = [2, 4, 5, 8, 20, 25, 50];
@@ -20,13 +20,13 @@ export function toDecimal(n: number, d: number): Decimal {
   return { units: n * target / d, places };
 }
 
-/** Kroki zamiany ułamka właściwego na dziesiętny przez rozszerzenie do 10, 100 albo 1000. */
+/** Kroki zamiany ułamka właściwego na dziesiętny przez rozszerzenie do 10, 100 albo 1000. Trzy kroki. */
 export function toDecimalSteps(n: number, d: number): InputStep[] {
-  const { target } = powerOfTenFor(d), k = target / d;
-  return [
-    { label: `Rozszerz do mianownika ${target}`, text: `${target} : ${d} = ${k}, więc ${fr(n, d)} = ${fr(n * k, target)}.` },
-    { label: 'Zapisz z przecinkiem', text: `${fr(n * k, target)} = ${decimalText(toDecimal(n, d))}.` },
-  ];
+  const { target, places } = powerOfTenFor(d), k = target / d, text = decimalText(toDecimal(n, d));
+  return play(
+    ['Wybierz nowy mianownik', `Szukasz najmniejszej z liczb 10, 100, 1000, którą podzielisz przez ${d} bez reszty. To ${target}, bo ${target} : ${d} = ${k}.`, `[k2|${target}] : [k2|${d}] = [k3|${k}]`],
+    [`Rozszerz do mianownika ${target}`, `Licznik i mianownik mnożysz przez ${k}. ${n} · ${k} = ${n * k} i ${d} · ${k} = ${target}, więc ${fr(n, d)} = ${fr(n * k, target)}.`, `${cf(n, d)} = ${cfBy(n, d, '·', k)} = ${cf(n * k, target)}`],
+    ['Zapisz z przecinkiem', `${target} ma ${zerosWord(places)}, więc po przecinku ${standsWord(places)}. Wychodzi ${fr(n * k, target)} = ${text}.`, `${cf(n * k, target)} = 0,[k1|${text.split(',')[1]}]`]);
 }
 
 export function randomDecimalFraction(random: RandomSource): Pair {
@@ -49,13 +49,13 @@ export function generateLesson6Level1(seed: number): InputTask {
     return {
       type: 'ulamki-l6-1', seed,
       prompt: `Zapisz z przecinkiem: ${fr(n, d)}`,
-      fields: [{ kind: 'dec', label: 'Ułamek dziesiętny', answer: text, step: 1 }],
-      steps: [
-        { label: 'Policz zera w mianowniku', text: `${d} ma ${zerosWord(places)}, więc po przecinku ${standsWord(places)}.` },
-        { label: 'Wpisz licznik po przecinku', text: missing === 0
-          ? `Licznik ${n} ma ${plural(places, 'jedną cyfrę', digitsWord(places), digitsWord(places))}, więc ${fr(n, d)} = ${text}.`
-          : `Licznik ${n} jest za krótki, więc przed nim dopisujesz ${zerosWord(missing)}: ${fr(n, d)} = ${text}.` },
-      ],
+      fields: [{ kind: 'dec', label: 'Ułamek dziesiętny', answer: text, step: 2 }],
+      steps: play(
+        ['Policz zera w mianowniku', `${d} ma ${zerosWord(places)}, więc po przecinku ${standsWord(places)}.`, `{{${n}/[k2|${d}]}} = 0,${'□'.repeat(places)}`],
+        ['Policz cyfry licznika', missing === 0
+          ? `Licznik ${n} ma ${plural(places, 'jedną cyfrę', digitsWord(places), digitsWord(places))}. Tyle, ile trzeba.`
+          : `Licznik ${n} ma ${plural(digits, 'jedną cyfrę', digitsWord(digits), digitsWord(digits))}. To za mało, więc przed nim dopisujesz ${zerosWord(missing)}.`, `[k3|${'0'.repeat(missing)}][k1|${n}]`.replace('[k3|]', '')],
+        ['Wpisz licznik po przecinku', `Całości nie ma, więc przed przecinkiem piszesz 0. Wychodzi ${fr(n, d)} = ${text}.`, `${cf(n, d)} = 0,[k1|${text.split(',')[1]}]`]),
       hint: missing === 0
         ? `Ile zer ma mianownik, tyle cyfr stoi po przecinku. Tu ${d} ma ${zerosWord(places)}.`
         : `${fr(n, d)} to ${text}, a nie ${wrong}, bo ${wrong} = ${fr(n, 10 ** digits)}.`,
@@ -64,15 +64,27 @@ export function generateLesson6Level1(seed: number): InputTask {
   return {
     type: 'ulamki-l6-1', seed,
     prompt: `Zapisz jako ułamek o mianowniku 10, 100 albo 1000: ${text}`,
-    fields: [{ kind: 'frac', label: 'Ułamek zwykły', answer: [n, d], step: 1, denominators: [10, 100, 1000] }],
-    steps: [
-      { label: 'Policz cyfry po przecinku', text: `Po przecinku ${standsWord(places)}, więc mianownik ma ${zerosWord(places)}: ${d}.` },
-      { label: 'Zapisz ułamek', text: `Licznik to liczba po przecinku${missing > 0 ? ' bez zer z przodu' : ''}: ${n}. Wychodzi ${text} = ${fr(n, d)}.` },
-    ],
+    fields: [{ kind: 'frac', label: 'Ułamek zwykły', answer: [n, d], step: 2, denominators: [10, 100, 1000] }],
+    steps: play(
+      ['Policz cyfry po przecinku', `W ${text} po przecinku ${standsWord(places)}.`, `0,[k1|${text.split(',')[1]}]`],
+      ['Zapisz mianownik', `Ile cyfr stoi po przecinku, tyle zer ma mianownik. Więc mianownik ma ${zerosWord(places)}: ${d}.`, `{{□/[k2|${d}]}}`],
+      ['Zapisz licznik', `Licznik to liczba po przecinku${missing > 0 ? ' bez zer z przodu' : ''}: ${n}. Wychodzi ${text} = ${fr(n, d)}.`, `0,[k1|${text.split(',')[1]}] = ${cf(n, d)}`]),
     hint: missing === 0
       ? `Ile cyfr stoi po przecinku, tyle zer ma mianownik. W ${text} po przecinku ${standsWord(places)}.`
       : `Zera zaraz po przecinku też liczysz. W ${text} po przecinku ${standsWord(places)}, więc mianownik to ${d}, a nie ${10 ** digits}.`,
   };
+}
+
+/** Ułamek dziesiętny mniejszy od 1 na zwykły nieskracalny o mianowniku d. Cztery kroki. */
+function toCommonSteps(value: Decimal, d: number): InputStep[] {
+  const target = 10 ** value.places, text = decimalText(value), g = target / d;
+  return [
+    ...play(
+      ['Policz cyfry po przecinku', `W ${text} po przecinku ${standsWord(value.places)}, więc mianownik ma ${zerosWord(value.places)}: ${target}.`, `{{□/[k2|${target}]}}`],
+      ['Zapisz z kreską ułamkową', `Licznik to liczba po przecinku, czyli ${value.units}. Wychodzi ${text} = ${fr(value.units, target)}.`, `${text} = ${cf(value.units, target)}`],
+      ['Znajdź, przez co skrócić', `Największa liczba, przez którą dzielą się bez reszty ${value.units} i ${target}, to ${g}. To ich NWD.`, `NWD([k1|${value.units}], [k2|${target}]) = [k3|${g}]`]),
+    reduceStep(value.units, target, g),
+  ];
 }
 
 /** Poziom 2: ułamek zwykły na dziesiętny (rozszerzanie) i dziesiętny na nieskracalny (skracanie). */
@@ -86,7 +98,7 @@ export function generateLesson6Level2(seed: number): InputTask {
     return {
       type: 'ulamki-l6-2', seed,
       prompt: `Zamień na ułamek dziesiętny: ${fr(n, d)}`,
-      fields: [{ kind: 'dec', label: 'Ułamek dziesiętny', answer: text, step: 1 }],
+      fields: [{ kind: 'dec', label: 'Ułamek dziesiętny', answer: text, step: 2 }],
       steps: toDecimalSteps(n, d),
       hint: `${fr(n, d)} to nie ${n},${d}. Nie wstawiaj przecinka między licznik a mianownik. Najpierw potrzebujesz mianownika ${target}.`,
     };
@@ -94,11 +106,8 @@ export function generateLesson6Level2(seed: number): InputTask {
   return {
     type: 'ulamki-l6-2', seed,
     prompt: `Zamień na ułamek zwykły nieskracalny: ${text}`,
-    fields: [{ kind: 'frac', label: 'Ułamek', answer: [n, d], step: 1 }],
-    steps: [
-      { label: 'Zapisz z kreską ułamkową', text: `Po przecinku ${standsWord(value.places)}, więc mianownik to ${target}. Zapisujesz ${text} = ${fr(value.units, target)}.` },
-      { label: 'Skróć ułamek', text: `${value.units} i ${target} dzielisz przez ${k}, czyli ${fr(value.units, target)} = ${fr(n, d)}.` },
-    ],
+    fields: [{ kind: 'frac', label: 'Ułamek', answer: [n, d], step: 3 }],
+    steps: toCommonSteps(value, d),
     hint: `${fr(value.units, target)} to dobra wartość, ale ten ułamek da się jeszcze skrócić przez ${k}.`,
   };
 }
@@ -118,11 +127,11 @@ function orderDecimals(seed: number, random: RandomSource): InputTask {
   return {
     type: 'ulamki-l6-3', seed,
     prompt: `Ustaw od najmniejszego do największego: ${list.map(decimalText).join('; ')}`,
-    fields: ['Najmniejszy', 'Środkowy', 'Największy'].map((label, index) => ({ kind: 'dec' as const, label, answer: decimalText(sorted[index]!), step: 1 })),
-    steps: [
-      { label: 'Wyrównaj liczbę cyfr', text: `Dopisz zera na końcu, żeby po przecinku były 3 cyfry: ${list.map((value) => value.places === 3 ? decimalText(value) : `${decimalText(value)} = ${decimalText(padded(value))}`).join('; ')}.` },
-      { label: 'Porównaj', text: `${sorted.map((value) => decimalText(padded(value))).join(' < ')}.` },
-    ],
+    fields: ['Najmniejszy', 'Środkowy', 'Największy'].map((label, index) => ({ kind: 'dec' as const, label, answer: decimalText(sorted[index]!), step: 2 })),
+    steps: play(
+      ['Wyrównaj liczbę cyfr', `Dopisz zera na końcu, żeby po przecinku były 3 cyfry: ${list.map((value) => value.places === 3 ? decimalText(value) : `${decimalText(value)} = ${decimalText(padded(value))}`).join('; ')}. Takie zera nie zmieniają liczby.`, list.map((value) => `${decimalText(value)}${value.places < 3 ? `[k3|${'0'.repeat(3 - value.places)}]` : ''}`).join('; ')],
+      ['Ustaw liczby po dopisaniu zer', `Części przed przecinkiem są równe, więc porównujesz liczby po przecinku: ${sorted.map((value) => decimalText(padded(value))).join(' < ')}.`, sorted.map((value) => { const [whole, after] = decimalText(padded(value)).split(','); return `${whole},[k1|${after}]`; }).join(' < ')],
+      ['Zapisz liczby z zadania', `Zera na końcu możesz opuścić: ${sorted.map(decimalText).join(' < ')}.`, sorted.map(decimalText).join(' < ')]),
     hint: `Więcej cyfr po przecinku nie znaczy, że liczba jest większa. Porównujesz dopiero po dopisaniu zer: ${decimalText(shortest)} = ${decimalText(padded(shortest))}.`,
   };
 }
@@ -130,24 +139,23 @@ function orderDecimals(seed: number, random: RandomSource): InputTask {
 function mixedAndDecimal(seed: number, random: RandomSource): InputTask {
   const w = random.int(1, 9), [n, d] = randomDecimalFraction(random);
   const part = toDecimal(n, d), text = decimalText({ units: w * 10 ** part.places + part.units, places: part.places });
-  const target = 10 ** part.places, k = target / d;
   if (random.int(0, 1) === 0) {
     return {
       type: 'ulamki-l6-3', seed,
       prompt: `Zamień na ułamek dziesiętny: ${mx(w, n, d)}`,
-      fields: [{ kind: 'dec', label: 'Ułamek dziesiętny', answer: text, step: 2 }],
-      steps: [...toDecimalSteps(n, d), { label: 'Dopisz całości', text: `Część całkowita ${w} stoi przed przecinkiem: ${w} + ${decimalText(part)} = ${text}.` }],
+      fields: [{ kind: 'dec', label: 'Ułamek dziesiętny', answer: text, step: 3 }],
+      steps: [...toDecimalSteps(n, d), { label: 'Dopisz całości', text: `Część całkowita ${w} stoi przed przecinkiem: ${w} + ${decimalText(part)} = ${text}.`, line: `${cm(w, n, d)} = [k4|${w}],[k1|${text.split(',')[1]}]` }],
       hint: `Zamieniasz tylko część ułamkową ${fr(n, d)}. Część całkowita ${w} zostaje i stoi przed przecinkiem.`,
     };
   }
   return {
     type: 'ulamki-l6-3', seed,
     prompt: `Zamień na liczbę mieszaną i skróć część ułamkową: ${text}`,
-    fields: [{ kind: 'mixed', label: 'Liczba mieszana', answer: [w, n, d], step: 2 }],
+    fields: [{ kind: 'mixed', label: 'Liczba mieszana', answer: [w, n, d], step: 5 }],
     steps: [
-      { label: 'Oddziel całości', text: `Przed przecinkiem stoi ${w}, to część całkowita. Zostaje ${decimalText(part)}.` },
-      { label: 'Zapisz z kreską ułamkową', text: `${decimalText(part)} = ${fr(part.units, target)}.` },
-      { label: 'Skróć i zapisz razem', text: `${part.units} i ${target} dzielisz przez ${k}, czyli ${fr(part.units, target)} = ${fr(n, d)}. Razem ${text} = ${mx(w, n, d)}.` },
+      { label: 'Oddziel całości', text: `Przed przecinkiem stoi ${w}, to część całkowita. Zostaje ${decimalText(part)}.`, line: `[k4|${w}],[k1|${text.split(',')[1]}]` },
+      ...toCommonSteps(part, d),
+      { label: 'Zapisz razem', text: `Do części całkowitej ${w} dopisujesz ułamek. Wychodzi ${text} = ${mx(w, n, d)}.`, line: `${text} = ${cm(w, n, d)}` },
     ],
     hint: `Skracasz tylko część ułamkową. Część całkowita ${w} zostaje bez zmian.`,
   };
@@ -174,10 +182,12 @@ function whoHasMore(seed: number, random: RandomSource): InputTask {
     type: 'ulamki-l6-3', seed,
     prompt: `${name1} ${verb} ${fr(n, d)} ${unit}, a ${name2} ${decimalText(other)} ${unit}. ${question} Zapisz ${fr(n, d)} z przecinkiem i porównaj.`,
     fields: [
-      { kind: 'dec', label: `${name1} (z przecinkiem)`, answer: decimalText(value), step: 1 },
-      { kind: 'choice', label: 'Więcej', options: [name1, name2], answer: more, step: 2 },
+      { kind: 'dec', label: `${name1} (z przecinkiem)`, answer: decimalText(value), step: 2 },
+      { kind: 'choice', label: 'Więcej', options: [name1, name2], answer: more, step: 4 },
     ],
-    steps: [...toDecimalSteps(n, d), { label: 'Porównaj', text: `${decimalText(x)} ${x.units > y.units ? '>' : '<'} ${decimalText(y)}, więc większą liczbę ma ${more}.` }],
+    steps: [...toDecimalSteps(n, d), ...play(
+      ['Wyrównaj liczbę cyfr', value.places === other.places ? `Po przecinku ${standsWord(places)} w obu liczbach, więc nic nie dopisujesz.` : `Dopisz zera na końcu, żeby po przecinku było tyle samo cyfr: ${value.places < places ? `${decimalText(value)} = ${decimalText(x)}` : `${decimalText(other)} = ${decimalText(y)}`}.`, `${decimalText(x)} … ${decimalText(y)}`],
+      ['Porównaj', `${decimalText(x)} ${x.units > y.units ? '>' : '<'} ${decimalText(y)}, więc większą liczbę ma ${more}.`, `[k1|${decimalText(x)}] ${x.units > y.units ? '>' : '<'} [k1|${decimalText(y)}]`])],
     hint: `Porównujesz dopiero, gdy obie liczby są zapisane w ten sam sposób: ${decimalText(x)} i ${decimalText(y)}.`,
   };
 }
@@ -188,17 +198,20 @@ export function generateLesson6Level3(seed: number): InputTask {
   return pick(random, [orderDecimals, mixedAndDecimal, whoHasMore])(seed, random);
 }
 
-/** „Sprawdź się” na końcu lekcji 6. */
-export const lesson6Check: InputTask = {
-  type: 'ulamki-l6-sprawdz', seed: 0,
-  prompt: 'Zamień {{3/5}} na ułamek dziesiętny, a 0,08 na ułamek zwykły nieskracalny.',
-  fields: [
-    { kind: 'dec', label: 'Ułamek dziesiętny', answer: '0,6', step: 0 },
-    { kind: 'frac', label: 'Ułamek zwykły', answer: [2, 25], step: 1 },
-  ],
-  steps: [
-    { label: 'Na dziesiętny', text: '10 : 5 = 2, więc {{3/5}} = {{6/10}} = 0,6.' },
-    { label: 'Na zwykły', text: 'Po przecinku stoją 2 cyfry: 0,08 = {{8/100}}. 8 i 100 dzielisz przez 4, czyli {{8/100}} = {{2/25}}.' },
-  ],
-  hint: '0,08 to osiem setnych, a nie osiem dziesiątych. Osiem dziesiątych to 0,8.',
-};
+/** „Sprawdź się” na końcu lekcji 6: dwa osobne zadania. */
+export const lesson6Checks: InputTask[] = [
+  {
+    type: 'ulamki-l6-sprawdz', seed: 0,
+    prompt: 'Ułamek zwykły {{3/5}} zamień na ułamek dziesiętny.',
+    fields: [{ kind: 'dec', label: 'Ułamek dziesiętny', answer: '0,6', step: 2 }],
+    steps: toDecimalSteps(3, 5),
+    hint: '{{3/5}} to nie 3,5. Najpierw rozszerzasz ułamek do mianownika 10.',
+  },
+  {
+    type: 'ulamki-l6-sprawdz', seed: 1,
+    prompt: 'Ułamek dziesiętny 0,08 zamień na ułamek zwykły nieskracalny.',
+    fields: [{ kind: 'frac', label: 'Ułamek zwykły', answer: [2, 25], step: 3 }],
+    steps: toCommonSteps({ units: 8, places: 2 }, 25),
+    hint: '0,08 to osiem setnych, a nie osiem dziesiątych. Osiem dziesiątych to 0,8.',
+  },
+];

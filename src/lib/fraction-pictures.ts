@@ -11,6 +11,8 @@ export interface PictureOptions {
   colors?: string[];
   size?: number;
   label?: string;
+  /** grubsze linie: na ile części koło było pokrojone wcześniej (musi dzielić liczbę części) */
+  thick?: number;
 }
 
 function fillFor(index: number, options: PictureOptions): { fill: string; opacity: number; shaded: boolean } {
@@ -31,7 +33,11 @@ export function pieSvg(parts: number, options: PictureOptions = {}): string {
     const a1 = (-90 + ((i + 1) * 360) / parts) * Math.PI / 180;
     const { fill, opacity, shaded } = fillFor(i, options);
     const d = `M${c} ${c} L${round(c + r * Math.cos(a0))} ${round(c + r * Math.sin(a0))} A${r} ${r} 0 0 1 ${round(c + r * Math.cos(a1))} ${round(c + r * Math.sin(a1))} Z`;
-    svg += `<path data-part="${i}"${shaded ? ' data-shaded="1"' : ''} d="${d}" fill="${fill}" fill-opacity="${opacity}" stroke="${INK}" stroke-width="2"/>`;
+    svg += `<path data-part="${i}"${shaded ? ' data-shaded="1"' : ''} d="${d}" fill="${fill}" fill-opacity="${opacity}" stroke="${INK}" stroke-width="${options.thick ? 1.2 : 2}"/>`;
+  }
+  for (let i = 0; i < (options.thick ?? 0); i++) {
+    const a = (-90 + (i * 360) / options.thick!) * Math.PI / 180;
+    svg += `<line x1="${c}" y1="${c}" x2="${round(c + r * Math.cos(a))}" y2="${round(c + r * Math.sin(a))}" stroke="${INK}" stroke-width="3.5"/>`;
   }
   return `${svg}</svg>`;
 }
@@ -47,27 +53,40 @@ export function barSvg(parts: number, options: PictureOptions = {}): string {
   return `${svg}</svg>`;
 }
 
+/** Koło z n pierwszymi częściami zamalowanymi. */
+export const pizza = (n: number, d: number, size = 110, thick?: number): string =>
+  pieSvg(d, { shaded: Array.from({ length: n }, (_, i) => i), size, label: `pizza, zamalowane ${n} z ${d} równych części`, ...(thick ? { thick } : {}) });
+
+/** Rysunki obok siebie, każdy z podpisem (HTML). */
+export const picturesRow = (...items: [string, string][]): string =>
+  `<div class="step-pics">${items.map(([svg, caption]) => `<figure>${svg}<figcaption>${caption}</figcaption></figure>`).join('')}</div>`;
+
+const plain = (part: number | string) => String(part).replace(/<[^>]+>/g, '');
+
 /** Ułamek HTML (pionowy). */
 export function fractionHtml(n: number | string, d: number | string): string {
-  const plain = (part: number | string) => String(part).replace(/<[^>]+>/g, '');
   return `<span class="fr" role="math" aria-label="${plain(n)} przez ${plain(d)}"><span>${n}</span><span>${d}</span></span>`;
 }
 
 /** Liczba mieszana HTML, np. 2 i 3/4. */
 export function mixedHtml(whole: number | string, n: number | string, d: number | string): string {
-  return `<span class="mx" role="math" aria-label="${whole} i ${n} przez ${d}">${whole}${fractionHtml(n, d)}</span>`;
+  return `<span class="mx" role="math" aria-label="${plain(whole)} i ${plain(n)} przez ${plain(d)}">${whole}${fractionHtml(n, d)}</span>`;
 }
 
 // Działanie nie łamie się w połowie: „24 : 8” i „= 3” zostają w jednym wierszu. Tak samo „i 5”, „w 0,4”.
 // Liczbą jest też potęga (3^4, (−2)^3, 10^−4) i pierwiastek (√72, 6√2, √[36 · 2]).
 const NUMBER = String.raw`\d+(?:\u00A0\d{3})*(?:,\d+)?`;
-const OPERAND = String.raw`(?:\(?(?:\{\{[^{}]+\}\}|−?(?:${NUMBER})?[√∛](?:\[[^\]]+\]|${NUMBER})|−?${NUMBER})(?:\^−?[\da-z□]+)?\)?(?:\^−?[\da-z□]+)?)`;
+const OPERAND = String.raw`(?:\(?(?:\{\{[^{}]+\}\}|\uE010.\uE011|−?(?:${NUMBER})?[√∛](?:\[[^\]]+\]|${NUMBER})|−?${NUMBER})(?:\^−?[\da-z□]+)?\)?(?:\^−?[\da-z□]+)?)`;
 const EXPRESSION = new RegExp(String.raw`(?:[=<>] )?${OPERAND}(?: [·:+−…] ${OPERAND})*[.,;]?`, 'g');
+// Krótkie działanie z wynikiem („5 > 2”, „2 · 4 = 8”) stoi w całości w jednym wierszu. Dłuższe łamie się przed „=”.
+const WITH_RESULT = new RegExp(String.raw`${OPERAND}(?: [·:+−] ${OPERAND})* [=<>] ${OPERAND}(?![\d^)]|,\d| [·:+−=<>])[.,;]?|${EXPRESSION.source}`, 'g');
+const SHORT = 18;
 const OPEN = '\uE000', CLOSE = '\uE001';
 
 function keepTogether(source: string): string {
+  const parts = (text: string) => text.replace(EXPRESSION, (match) => (/ [·:+−…] |^[=<>] |^[.,;]$/.test(match.replace(/\{\{[^{}]+\}\}/g, '')) ? OPEN + match + CLOSE : match));
   return source
-    .replace(EXPRESSION, (match) => (/ [·:+−…] |^[=<>] |^[.,;]$/.test(match.replace(/\{\{[^{}]+\}\}/g, '')) ? OPEN + match + CLOSE : match))
+    .replace(WITH_RESULT, (match) => (/^[^{\uE010]+ [=<>] /.test(match) && match.length <= SHORT && !match.includes('{') ? OPEN + match + CLOSE : parts(match)))
     .replace(/(^|[\s(„])([aiouwz]) (?=\S)/gi, '$1$2\u00A0');
 }
 

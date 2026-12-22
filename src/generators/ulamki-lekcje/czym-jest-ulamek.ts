@@ -1,9 +1,10 @@
 // Lekcja 1 działu Ułamki: „Czym jest ułamek”. Specyfikacja: docs/content.md, „Ćwiczenia lekcji 1”.
 import { gcd } from '../../lib/fraction';
-import { barSvg, pieSvg } from '../../lib/fraction-pictures';
-import { denominatorForm, denominatorWord, equalPieces, fractionWords, numeratorWords } from '../../lib/fraction-words';
+import { barSvg, pieSvg, pizza } from '../../lib/fraction-pictures';
+import { denominatorForm, denominatorReason, denominatorWord, equalPieces, fractionWords, numeratorWords } from '../../lib/fraction-words';
 import { createRandom, type RandomSource } from '../../lib/random';
-import type { InputTask } from '../input-task';
+import { play, type InputTask } from '../input-task';
+import { cf } from './shared';
 
 function pickShaded(random: RandomSource, parts: number, count: number): number[] {
   const all = Array.from({ length: parts }, (_, index) => index);
@@ -33,21 +34,12 @@ export function generateLesson1Level1(seed: number): InputTask {
       { kind: 'num', label: 'Zamalowanych części', answer: p, step: 1 },
       { kind: 'frac', label: 'Ułamek', answer: [p, d], step: 2 },
     ],
-    steps: [
-      { label: 'Policz wszystkie części', text: `Wszystkich części: ${d}. To mianownik.` },
-      { label: 'Policz zamalowane części', text: `Zamalowanych części: ${p}. To licznik.` },
-      { label: 'Zapisz ułamek', text: `{{${p}/${d}}}, czyli ${fractionWords(p, d)}.` },
-    ],
+    steps: play(
+      ['Policz wszystkie części', `Figura jest podzielona na równe części. Jest ich ${d}. Mianownik mówi, na ile równych części dzielisz całość, więc mianownik to ${d}.`, `{{□/[k2|${d}]}}`],
+      ['Policz zamalowane części', `Zamalowanych części: ${p}. Licznik mówi, ile części bierzesz, więc licznik to ${p}.`, `{{[k1|${p}]/${d}}}`],
+      ['Zapisz ułamek', `Licznik piszesz nad kreską, mianownik pod kreską. Wychodzi {{${p}/${d}}}, czyli ${fractionWords(p, d)}.`, cf(p, d)]),
     hint: `Mianownik to liczba wszystkich części, nie tylko niezamalowanych. Zamalowanych części: ${p}, wszystkich: ${d}, więc {{${p}/${d}}}, a nie {{${p}/${d - p}}}.`,
   };
-}
-
-function denominatorStepText(p: number, d: number): string {
-  const word = denominatorWord(d, denominatorForm(p));
-  if (p === 1) return `Licznik to 1, więc mówisz „${word}”.`;
-  if (p <= 4) return `Licznik to ${p}, a przy 2, 3, 4 mówisz „${word}”.`;
-  if (p <= 21) return `Licznik jest od 5 do 21, więc mówisz „${word}”.`;
-  return `Licznik jest od 22 w górę, więc patrzysz na ostatnią cyfrę. To ${p % 10}, więc mówisz „${word}”.`;
 }
 
 /** Poziom 2: zapis cyframi albo słowami. */
@@ -65,11 +57,10 @@ export function generateLesson1Level2(seed: number): InputTask {
         { kind: 'num', label: 'Licznik', answer: p, step: 0 },
         { kind: 'num', label: 'Mianownik', answer: d, step: 1 },
       ],
-      steps: [
-        { label: 'Znajdź licznik', text: `„${numeratorWords(p)}” to licznik: ${p}.` },
-        { label: 'Znajdź mianownik', text: `„${denominatorWord(d, denominatorForm(p))}” to mianownik: ${d}.` },
-        { label: 'Zapisz ułamek', text: `{{${p}/${d}}}` },
-      ],
+      steps: play(
+        ['Znajdź licznik', `Licznik czytasz pierwszy, jak zwykłą liczbę. „${numeratorWords(p)}” to ${p}.`, `{{[k1|${p}]/□}}`],
+        ['Znajdź mianownik', `Mianownik czytasz drugi, jak nazwę części. „${denominatorWord(d, denominatorForm(p))}” to ${d}.`, `{{□/[k2|${d}]}}`],
+        ['Zapisz ułamek', `Licznik piszesz nad kreską, mianownik pod kreską. Wychodzi {{${p}/${d}}}.`, cf(p, d)]),
       hint: `${capitalize(name)} to {{${p}/${d}}}, a nie {{${d}/${p}}}: najpierw czytasz licznik.`,
     };
   }
@@ -82,11 +73,10 @@ export function generateLesson1Level2(seed: number): InputTask {
       { kind: 'text', label: 'Licznik słowami', answer: numeratorWords(p), step: 0 },
       { kind: 'text', label: 'Mianownik słowami', answer: denominatorWord(d, form), step: 1 },
     ],
-    steps: [
-      { label: 'Przeczytaj licznik', text: `${p} czytasz: ${numeratorWords(p)}.` },
-      { label: 'Przeczytaj mianownik', text: denominatorStepText(p, d) },
-      { label: 'Zapisz słowami', text: `${name}.` },
-    ],
+    steps: play(
+      ['Przeczytaj licznik', `Licznik to liczba nad kreską. ${p} czytasz: ${numeratorWords(p)}.`, `[k1|${numeratorWords(p)}] …`],
+      ['Przeczytaj mianownik', `Mianownik to liczba pod kreską, czyli ${d}. ${denominatorReason(p, d)}`, `… [k2|${denominatorWord(d, form)}]`],
+      ['Zapisz słowami', `Najpierw licznik, potem mianownik: ${name}.`, `[k1|${numeratorWords(p)}] [k2|${denominatorWord(d, form)}]`]),
     hint: `Forma mianownika zależy od licznika: ${name}, a nie ${numeratorWords(p)} ${denominatorWord(d, wrongForm)}.`,
   };
 }
@@ -113,11 +103,10 @@ export function generateLesson1Level3(seed: number): InputTask {
         { kind: 'num', label: 'Niezamalowanych części', answer: q, step: 1 },
         { kind: 'frac', label: 'Ułamek', answer: [q, d], step: 2 },
       ],
-      steps: [
-        { label: 'Policz wszystkie części', text: `Wszystkich części: ${d}. To mianownik.` },
-        { label: 'Policz niezamalowane części', text: `Zamalowanych części: ${p}, więc niezamalowanych: ${d} − ${p} = ${q}. To licznik.` },
-        { label: 'Zapisz ułamek', text: `{{${q}/${d}}}, czyli ${fractionWords(q, d)}.` },
-      ],
+      steps: play(
+        ['Policz wszystkie części', `Figura jest podzielona na równe części. Jest ich ${d}, więc mianownik to ${d}.`, `{{□/[k2|${d}]}}`],
+        ['Policz niezamalowane części', `Zamalowanych części: ${p}. Odejmujesz je od wszystkich: ${d} − ${p} = ${q}. Tyle części nie jest zamalowanych, więc licznik to ${q}.`, `[k2|${d}] − ${p} = [k1|${q}]`],
+        ['Zapisz ułamek', `Licznik piszesz nad kreską, mianownik pod kreską. Wychodzi {{${q}/${d}}}, czyli ${fractionWords(q, d)}.`, cf(q, d)]),
       hint: `Pytanie jest o niezamalowane części: ${d} − ${p} = ${q}, więc {{${q}/${d}}}, a nie {{${p}/${d}}}.`,
     };
   }
@@ -128,11 +117,11 @@ export function generateLesson1Level3(seed: number): InputTask {
       return {
         type: 'ulamki-l1-3', seed,
         prompt: `Zapisz jako ułamek: ${a} : ${b}`,
-        fields: [{ kind: 'frac', label: 'Ułamek', answer: [a, b], step: 1 }],
-        steps: [
-          { label: 'Kreska ułamkowa to dzielenie', text: `Kreska ułamkowa znaczy to samo co znak dzielenia.` },
-          { label: 'Zapisz ułamek', text: `Dzielna ${a} idzie do licznika, dzielnik ${b} do mianownika: ${a} : ${b} = {{${a}/${b}}}.` },
-        ],
+        fields: [{ kind: 'frac', label: 'Ułamek', answer: [a, b], step: 2 }],
+        steps: play(
+          ['Nazwij liczby w dzieleniu', `Liczba przed znakiem dzielenia to dzielna, czyli to, co dzielisz. Tutaj ${a}. Liczba po znaku dzielenia to dzielnik, czyli przez ile dzielisz. Tutaj ${b}.`, `[k1|${a}] : [k2|${b}]`],
+          ['Zamień znak dzielenia na kreskę', `Kreska ułamkowa znaczy to samo co znak dzielenia. Dzielna idzie nad kreskę, więc licznik to ${a}.`, `{{[k1|${a}]/□}}`],
+          ['Zapisz ułamek', `Dzielnik idzie pod kreskę, więc mianownik to ${b}. Wychodzi ${a} : ${b} = {{${a}/${b}}}.`, `[k1|${a}] : [k2|${b}] = ${cf(a, b)}`]),
         hint: `${a} : ${b} to {{${a}/${b}}}, a nie {{${b}/${a}}}: liczba przed znakiem dzielenia idzie do licznika.`,
       };
     }
@@ -141,13 +130,13 @@ export function generateLesson1Level3(seed: number): InputTask {
       prompt: `Zapisz jako dzielenie: {{${a}/${b}}}`,
       layout: 'division',
       fields: [
-        { kind: 'num', label: 'Dzielna', answer: a, step: 1 },
+        { kind: 'num', label: 'Dzielna', answer: a, step: 0 },
         { kind: 'num', label: 'Dzielnik', answer: b, step: 1 },
       ],
-      steps: [
-        { label: 'Kreska ułamkowa to dzielenie', text: `Kreska ułamkowa znaczy to samo co znak dzielenia.` },
-        { label: 'Zapisz dzielenie', text: `Licznik ${a} to dzielna, mianownik ${b} to dzielnik: {{${a}/${b}}} = ${a} : ${b}.` },
-      ],
+      steps: play(
+        ['Znajdź dzielną', `Dzielna to liczba, którą dzielisz. Stoi nad kreską, czyli w liczniku: ${a}.`, `{{[k1|${a}]/${b}}}`],
+        ['Znajdź dzielnik', `Dzielnik to liczba, przez którą dzielisz. Stoi pod kreską, czyli w mianowniku: ${b}.`, `{{${a}/[k2|${b}]}}`],
+        ['Zapisz dzielenie', `Kreska ułamkowa znaczy to samo co znak dzielenia. Najpierw dzielna, potem dzielnik: {{${a}/${b}}} = ${a} : ${b}.`, `${cf(a, b)} = [k1|${a}] : [k2|${b}]`]),
       hint: `{{${a}/${b}}} to ${a} : ${b}, a nie ${b} : ${a}: licznik idzie przed znak dzielenia.`,
     };
   }
@@ -163,26 +152,26 @@ export function generateLesson1Level3(seed: number): InputTask {
       { kind: 'num', label: 'Zostało kawałków', answer: q, step: 1 },
       { kind: 'frac', label: 'Ułamek', answer: [q, d], step: 2 },
     ],
-    steps: [
-      { label: 'Znajdź mianownik', text: `Wszystkich równych kawałków: ${d}. To mianownik.` },
-      { label: 'Policz, ile zostało', text: `Kawałków, które zostały: ${d} − ${p} = ${q}. To licznik.` },
-      { label: 'Zapisz ułamek', text: `{{${q}/${d}}}, czyli ${fractionWords(q, d)}.` },
-    ],
+    steps: play(
+      ['Znajdź mianownik', `Mianownik mówi, na ile równych kawałków podzielono całość. Kawałków było ${d}, więc mianownik to ${d}.`, `{{□/[k2|${d}]}}`],
+      ['Policz, ile zostało', `Od wszystkich kawałków odejmujesz zjedzone: ${d} − ${p} = ${q}. Pytanie jest o to, co zostało, więc licznik to ${q}.`, `[k2|${d}] − ${p} = [k1|${q}]`],
+      ['Zapisz ułamek', `Licznik piszesz nad kreską, mianownik pod kreską. Wychodzi {{${q}/${d}}}, czyli ${fractionWords(q, d)}.`, cf(q, d)]),
     hint: `Pytanie jest o to, co zostało: ${d} − ${p} = ${q}, więc {{${q}/${d}}}, a nie {{${p}/${d}}}.`,
   };
 }
 
-/** „Sprawdź się” na końcu lekcji 1 (stałe zadanie z docs/content.md). */
-export const lesson1Check: InputTask = {
+/** „Sprawdź się” na końcu lekcji 1. */
+export const lesson1Checks: InputTask[] = [{
   type: 'ulamki-l1-sprawdz', seed: 0,
   prompt: 'Pizza jest pokrojona na 8 równych kawałków. Zjadłeś 3. Jaką część pizzy zjadłeś, a jaka została?',
   fields: [
-    { kind: 'frac', label: 'Zjadłeś', answer: [3, 8], step: 0 },
-    { kind: 'frac', label: 'Zostało', answer: [5, 8], step: 1 },
+    { kind: 'frac', label: 'Zjadłeś', answer: [3, 8], step: 1 },
+    { kind: 'frac', label: 'Zostało', answer: [5, 8], step: 3 },
   ],
-  steps: [
-    { label: 'Zjedzona część', text: 'Pizza ma 8 kawałków, zjadłeś 3: {{3/8}}.' },
-    { label: 'Co zostało', text: '8 − 3 = 5 kawałków: {{5/8}}.' },
-  ],
+  steps: play(
+    ['Znajdź mianownik', 'Mianownik mówi, na ile równych części dzielisz całość. Pizza jest pokrojona na 8 równych kawałków, więc mianownik to 8.', '{{□/[k2|8]}}', pizza(0, 8, 130)],
+    ['Zapisz, jaką część zjadłeś', 'Licznik mówi, ile części bierzesz. Zjadłeś 3 kawałki, więc licznik to 3. Zjadłeś {{3/8}} pizzy.', '{{*3/8}}', pizza(3, 8, 130)],
+    ['Policz, ile kawałków zostało', 'Od wszystkich kawałków odejmujesz zjedzone: 8 − 3 = 5.', '[k2|8] − 3 = [k1|5]'],
+    ['Zapisz, jaka część została', 'Pizza dalej jest pokrojona na 8 równych kawałków, więc mianownik to 8. Zostało 5 kawałków, więc licznik to 5. Zostało {{5/8}} pizzy.', '{{*5/8}}', pieSvg(8, { shaded: [3, 4, 5, 6, 7], size: 130, label: 'pizza, zamalowane 5 z 8 równych części' })]),
   hint: 'Zostało to wszystkie kawałki minus zjedzone: 8 − 3 = 5, więc {{5/8}}.',
-};
+}];

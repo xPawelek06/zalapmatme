@@ -3,6 +3,7 @@ import { checkFields, fieldParts, unreadable, partNames, type FieldResult, type 
 import Uwaga from './Uwaga';
 import { canZoom, Picture } from './ZoomPicture';
 import { markText } from '../../lib/marks';
+import { usesPaw } from '../../lib/uwaga';
 import StepPlayer from './StepPlayer';
 
 interface Props {
@@ -153,7 +154,7 @@ export default function CheckTask({ task, onNext }: Props) {
   };
 
   const fieldView = (field: InputField, index: number) => <div className="field" key={index}>
-    <span className="field-label">{field.label}</span>
+    <Rich className="field-label" text={field.label.replace(/(\d+)\/(\d+)/g, '{{$1/$2}}')} />
     <span className="in">
       {field.kind === 'frac'
         ? <span className="frin">{input(index, 0, `${field.label}, licznik`)}<span className="line" />{input(index, 1, `${field.label}, mianownik`)}</span>
@@ -183,7 +184,7 @@ export default function CheckTask({ task, onNext }: Props) {
     {task.picture && <Picture html={task.picture} zoom={canZoom(task.type, task.picture)} />}
     {task.layout === 'division'
       ? <div className="fields division">{fieldView(task.fields[0]!, 0)}<span className="divsign">:</span>{fieldView(task.fields[1]!, 1)}</div>
-      : <div className="fields">{task.fields.map(fieldView)}</div>}
+      : <div className={`fields ${task.layout === 'compare' ? 'cmp' : ''}`}>{task.fields.map(fieldView)}</div>}
     {task.fields.some((field) => field.kind === 'mixed' && field.maybeWhole) && <p className="note">Gdy wynik nie ma całości, zostaw pierwsze okienko puste.</p>}
     {task.anyOrder && <p className="note">Kolejność wpisywania wyrazów nie ma znaczenia.</p>}
     {task.fields.some((field) => field.kind === 'root') && <p className="note">Gdy przed pierwiastkiem nie ma liczby, zostaw pierwsze okienko puste.</p>}
@@ -192,14 +193,14 @@ export default function CheckTask({ task, onNext }: Props) {
       {typo && <p className="note">Uznane. Pamiętaj o polskich literach: {task.fields.filter((f) => f.kind === 'text').map((f) => f.answer).join(' ')}.</p>}
       {solution !== 'none' && <>
         {task.steps.some(({ line }) => line)
-          ? <StepPlayer key={`${task.seed} ${solution} ${[...wrongSteps]}`} steps={task.steps} paw={task.type.startsWith('wyrazenia')} notes={showHint ? [{ text: task.hint }] : []} {...(solution === 'errors' ? { wrong: wrongSteps, start: Math.min(...wrongSteps) } : {})} />
+          ? <StepPlayer key={`${task.seed} ${solution} ${[...wrongSteps]}`} steps={task.steps} paw={usesPaw(task.type)} notes={showHint ? [{ text: task.hint }] : []} {...(solution === 'errors' ? { wrong: wrongSteps, start: Math.min(...wrongSteps) } : {})} />
           : <ol className="steps">{task.steps.map((step, index) => {
           const wrong = solution === 'errors' && wrongSteps.has(index);
           return <li key={index} className={wrong ? 'wrong' : ''}><div>
             <b>{step.label}</b>{wrong && <span className="stepwrong">Tu jest błąd.</span>}<Rich text={step.text} />
           </div></li>;
         })}</ol>}
-        {showHint && !task.steps.some(({ line }) => line) && <Uwaga html={markText(task.hint)} paw={task.type.startsWith('wyrazenia')} />}
+        {showHint && !task.steps.some(({ line }) => line) && <Uwaga html={markText(task.hint)} paw={usesPaw(task.type)} />}
       </>}
     </div>
     <div className="actions">

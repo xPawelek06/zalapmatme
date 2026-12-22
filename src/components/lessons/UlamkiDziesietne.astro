@@ -1,10 +1,11 @@
 ---
 // Lekcja 6 działu Ułamki. Treść: docs/content.md, „Lekcja 6”.
-import CheckTask from '../exercise/CheckTask';
+import SprawdzSie from './SprawdzSie.astro';
+import Kroki from './Kroki.astro';
+import { play } from '../../generators/input-task';
 import Uwaga from '../Uwaga.astro';
 import Definicja from './Definicja.astro';
-import Recipe from './Recipe.astro';
-import { lesson6Check } from '../../generators/ulamki-lekcje/ulamki-dziesietne';
+import { lesson6Checks } from '../../generators/ulamki-lekcje/ulamki-dziesietne';
 import { fractionHtml as fr, gridSvg } from '../../lib/fraction-pictures';
 import { lessonText as t } from '../../lib/lesson-text';
 
@@ -45,30 +46,36 @@ const common: [string, string][] = [['{{1/2}}', '0,5'], ['{{1/4}}', '0,25'], ['{
 
 <h2 id="na-zwykly">Dziesiętny na zwykły</h2>
 <p set:html={t('Przykład: 0,35.')} />
-<Recipe steps={[
-  ['Policz cyfry po przecinku.', 'Są 2, więc mianownik ma 2 zera: 100.'],
-  ['Zapisz ułamek.', '0,35 = {{35/100}}.'],
-  ['Skróć.', '35 i 100 dzielisz przez 5, czyli {{35/100}} = {{7/20}}.'],
-]} />
+<Kroki steps={play(
+  ['Policz cyfry po przecinku', 'W 0,35 po przecinku stoją 2 cyfry: 3 i 5.', '0,[k1|35]'],
+  ['Zapisz mianownik', 'Ile cyfr stoi po przecinku, tyle zer ma mianownik. Cyfry są 2, więc mianownik to 100.', '{{□/[k2|100]}}'],
+  ['Zapisz licznik', 'Licznik to liczba po przecinku, czyli 35.', '0,35 = {{*35/100}}'],
+  ['Znajdź, przez co skrócić', '35 i 100 kończą się na 5 i na 0, więc obie liczby dzielą się przez 5. NWD(35, 100) = 5.', 'NWD([k1|35], [k2|100]) = [k3|5]'],
+  ['Skróć', '35 : 5 = 7 i 100 : 5 = 20, więc {{35/100}} = {{7/20}}.', '{{*35/100}} = {{*35 : [k3|5]|100 : [k3|5]}} = {{*7/20}}'],
+)} />
 
 <h2 id="na-dziesietny">Zwykły na dziesiętny</h2>
 <p set:html={t('Przykład: {{3/4}}. Szukasz ułamka z mianownikiem 10, 100 albo 1000.')} />
-<Recipe steps={[
-  ['Sprawdź, która z liczb 10, 100, 1000 dzieli się przez 4.', '10 nie, ale 100 tak: 100 : 4 = 25.'],
-  ['Rozszerz ułamek przez 25.', '{{3/4}} = {{75/100}}.'],
-  ['Zapisz z przecinkiem.', '{{75/100}} = 0,75.'],
-]} />
+<Kroki steps={play(
+  ['Znajdź nowy mianownik', 'Sprawdzasz po kolei. 10 nie dzieli się przez 4 bez reszty. 100 tak, bo 100 : 4 = 25. Nowy mianownik to 100.', '{{*3/4}} = {{□/[k2|100]}}'],
+  ['Rozszerz ułamek przez 25', 'Licznik i mianownik mnożysz przez 25. 3 · 25 = 75 i 4 · 25 = 100.', '{{*3/4}} = {{*3 · [k3|25]|4 · [k3|25]}} = {{*75/100}}'],
+  ['Zapisz z przecinkiem', '100 ma 2 zera, więc po przecinku stoją 2 cyfry. Całości nie ma, więc przed przecinkiem piszesz 0.', '{{*75/100}} = 0,[k1|75]'],
+)} />
 <p set:html={t('Możesz też podzielić licznik przez mianownik, bo kreska ułamkowa to dzielenie: 3 : 4 = 0,75.')} />
 <p set:html={t('Nie każdy ułamek da się tak zapisać dokładnie. Mianownika 3 nie rozszerzysz do 10, 100 ani 1000, a dzielenie 1 : 3 nigdy się nie kończy: 0,333… Taki ułamek zostaw jako {{1/3}}.')} />
 <h3>Warto pamiętać</h3>
 <table class="read">
   <tbody>{[common.slice(0, 3), common.slice(3)].map((row) => <tr>{row.map(([frac, dec]) => <td><Fragment set:html={t(`${frac} = ${dec}`)} /></td>)}</tr>)}</tbody>
 </table>
-<Uwaga><Fragment set:html={t('Nie wstawiaj przecinka między licznik a mianownik: {{3/4}} to nie 3,4. Liczba 3,4 to więcej niż 3, a {{3/4}} to mniej niż 1.')} /></Uwaga>
+<Uwaga paw><Fragment set:html={t('Nie wstawiaj przecinka między licznik a mianownik: {{3/4}} to nie 3,4. Liczba 3,4 to więcej niż 3, a {{3/4}} to mniej niż 1.')} /></Uwaga>
 
 <h2 id="porownywanie">Porównywanie ułamków dziesiętnych</h2>
-<p set:html={t('Przykład: 0,5 i 0,45. Dopisz zero, żeby po przecinku było tyle samo cyfr: 0,50 i 0,45. Teraz porównujesz setne: 50 > 45, więc 0,5 > 0,45.')} />
-<Uwaga><Fragment set:html={t('Dłuższy zapis nie znaczy, że liczba jest większa. 0,45 ma więcej cyfr niż 0,5, a jest mniejsze.')} /></Uwaga>
+<p set:html={t('Przykład: 0,5 i 0,45.')} />
+<Kroki steps={play(
+  ['Porównaj całości', 'Przed przecinkiem w obu liczbach stoi 0, więc o wyniku decydują cyfry po przecinku.', '[k4|0],5 … [k4|0],45'],
+  ['Dopisz zera', 'Po przecinku ma być tyle samo cyfr. W 0,5 jest jedna, w 0,45 dwie, więc dopisujesz jedno zero na końcu: 0,5 = 0,50.', '0,5[k3|0] … 0,45'],
+  ['Porównaj liczby po przecinku', 'Teraz w obu liczbach stoją części setne: 50 > 45.', '0,[k1|50] > 0,[k1|45]'],
+  ['Wróć do liczb z zadania', 'Dopisane zero nic nie zmieniło, więc 0,5 > 0,45.', '0,5 > 0,45'],
+)} careful={'Dłuższy zapis nie znaczy, że liczba jest większa. 0,45 ma więcej cyfr niż 0,5, a jest mniejsze.'} />
 
-<h2 id="sprawdz">Sprawdź się</h2>
-<div class="card"><CheckTask client:visible task={lesson6Check} /></div>
+<SprawdzSie tasks={lesson6Checks} />

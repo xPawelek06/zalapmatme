@@ -1,8 +1,16 @@
 // Lekcja 9 działu Ułamki: „Dzielenie”. Specyfikacja: docs/content.md („Lekcja 9”).
 import { gcd } from '../../lib/fraction';
 import { createRandom } from '../../lib/random';
-import type { InputStep, InputTask } from '../input-task';
-import { drawUntil, fr, improperText, MAX_DENOMINATOR, multiplySteps, mx, type Pair, pick, properFraction, resultField, simplifySteps, SIMPLEST, wholeAndRest } from './shared';
+import { play, type InputStep, type InputTask } from '../input-task';
+import { cf, drawUntil, fr, improperStep, MAX_DENOMINATOR, multiplySteps, mx, type Pair, pick, properFraction, resultField, simplifySteps, SIMPLEST, wholeAndRest } from './shared';
+
+/** Odwrotność ułamka i sprawdzenie. */
+const inverseSteps = (n: number, d: number) => play(
+  ['Zamień miejscami licznik i mianownik', `Licznik ${n} idzie na dół, a mianownik ${d} na górę. Odwrotność ${fr(n, d)} to ${fr(d, n)}.`, `{{[k1|${n}]/[k2|${d}]}} → {{[k2|${d}]/[k1|${n}]}}`],
+  ['Sprawdź', `${fr(n, d)} · ${fr(d, n)} = ${fr(n * d, n * d)} = 1. Liczba razy jej odwrotność daje 1.`, `{{[k1|${n}]/[k2|${d}]}} · {{[k2|${d}]/[k1|${n}]}} = {{${n * d}/${n * d}}} = 1`]);
+
+/** Liczba naturalna jako ułamek z mianownikiem 1. */
+const wholeStep = (whole: number): InputStep => ({ label: 'Zapisz liczbę jako ułamek', text: `Liczbę możesz zapisać z mianownikiem 1: ${whole} = ${fr(whole, 1)}.`, line: `${whole} = ${cf(whole, 1)}` });
 
 /** Poziom 1: odwrotność ułamka, liczby całkowitej i liczby mieszanej. */
 export function generateLesson9Level1(seed: number): InputTask {
@@ -12,12 +20,12 @@ export function generateLesson9Level1(seed: number): InputTask {
   let n: number, d: number, shown: string, hint: string;
   if (form === 2) {
     n = random.int(2, 20); d = 1; shown = String(n);
-    before.push({ label: 'Zapisz liczbę jako ułamek', text: `${n} = ${fr(n, 1)}.` });
+    before.push({ label: 'Zapisz liczbę jako ułamek', text: `Każda liczba podzielona przez 1 się nie zmienia, więc możesz ją zapisać z mianownikiem 1: ${n} = ${fr(n, 1)}.`, line: `${n} = ${cf(n, 1)}` });
     hint = `${n} = ${fr(n, 1)}, więc odwrotność to ${fr(1, n)}, a nie ${n}.`;
   } else if (form === 3) {
     const [r, m] = properFraction(random, 2, 9), w = random.int(1, 5);
     n = w * m + r; d = m; shown = mx(w, r, m);
-    before.push({ label: 'Zamień na ułamek niewłaściwy', text: improperText(w, r, m) });
+    before.push(improperStep(w, r, m));
     hint = `Liczby mieszanej nie odwracasz od razu. Najpierw zapisujesz ${shown} = ${fr(n, d)}, dopiero potem odwracasz.`;
   } else {
     [n, d] = drawUntil<Pair>(() => properFraction(random, 3, 12), ([p]) => p > 1, [2, 3]);
@@ -31,8 +39,7 @@ export function generateLesson9Level1(seed: number): InputTask {
     fields: [{ kind: 'frac', label: 'Odwrotność', answer: [d, n], step: before.length }],
     steps: [
       ...before,
-      { label: 'Zamień miejscami licznik i mianownik', text: `Odwrotność ${fr(n, d)} to ${fr(d, n)}.` },
-      { label: 'Sprawdź', text: `${fr(n, d)} · ${fr(d, n)} = ${fr(n * d, n * d)} = 1. Liczba razy jej odwrotność daje 1.` },
+      ...inverseSteps(n, d),
     ],
     hint,
   };
@@ -44,7 +51,9 @@ function divideSteps(first: Pair, second: Pair): { steps: InputStep[]; result: P
   const { steps, result } = multiplySteps(first, flipped);
   return {
     steps: [
-      { label: 'Zamień dzielenie na mnożenie', text: `Pierwsza liczba zostaje, drugą odwracasz: ${fr(...first)} : ${fr(...second)} = ${fr(...first)} · ${fr(...flipped)}.` },
+      ...play(
+        ['Znajdź odwrotność drugiej liczby', `Druga liczba stoi po znaku dzielenia. To ${fr(...second)}. Zamieniasz licznik z mianownikiem i wychodzi ${fr(...flipped)}.`, `{{[k1|${second[0]}]/[k2|${second[1]}]}} → {{[k2|${second[1]}]/[k1|${second[0]}]}}`],
+        ['Zamień dzielenie na mnożenie', `Pierwsza liczba zostaje bez zmian. Zamiast dzielić, mnożysz przez odwrotność: ${fr(...first)} : ${fr(...second)} = ${fr(...first)} · ${fr(...flipped)}.`, `${fr(...first)} : {{[k1|${second[0]}]/[k2|${second[1]}]}} = ${fr(...first)} · {{[k2|${second[1]}]/[k1|${second[0]}]}}`]),
       ...steps, ...simplifySteps(...result),
     ],
     result,
@@ -68,7 +77,7 @@ export function generateLesson9Level2(seed: number): InputTask {
   }, ([x, y]) => quotientFits(x, y), fallback);
   const { steps, result } = divideSteps(first, second);
   const whole = form === 2 ? second[0] : form === 3 ? first[0] : null;
-  const all = whole === null ? steps : [{ label: 'Zapisz liczbę jako ułamek', text: `${whole} = ${fr(whole, 1)}.` }, ...steps];
+  const all = whole === null ? steps : [wholeStep(whole), ...steps];
   const show = ([n, d]: Pair) => (d === 1 ? String(n) : fr(n, d));
   return {
     type: 'ulamki-l9-2', seed,
@@ -89,11 +98,12 @@ export function generateLesson9Level3(seed: number): InputTask {
       (t) => quotientFits([t.w * t.f[1] + t.f[0], t.f[1]], [t.v * t.h[1] + t.h[0], t.h[1]]), { w: 2, f: [1, 4] as Pair, v: 1, h: [2, 3] as Pair });
     const first: Pair = [w * f[1] + f[0], f[1]], second: Pair = [v * h[1] + h[0], h[1]];
     const { steps, result } = divideSteps(first, second);
+    const all = [improperStep(w, ...f, v > 0 ? 'Zamień pierwszą liczbę na ułamek niewłaściwy' : 'Zamień na ułamek niewłaściwy'), ...(v > 0 ? [improperStep(v, ...h, 'Zamień drugą liczbę na ułamek niewłaściwy')] : []), ...steps];
     return {
       type: 'ulamki-l9-3', seed,
       prompt: `Oblicz: ${mx(w, ...f)} : ${v > 0 ? mx(v, ...h) : fr(...h)}. ${SIMPLEST}`,
-      fields: [resultField('Wynik', ...result, steps.length)],
-      steps: [{ label: 'Zamień na ułamek niewłaściwy', text: `${improperText(w, ...f)}${v > 0 ? ` ${improperText(v, ...h)}` : ''}` }, ...steps],
+      fields: [resultField('Wynik', ...result, all.length - 1)],
+      steps: all,
       hint: `Najpierw zamień ${mx(w, ...f)} na ${fr(...first)}. Dopiero potem odwróć drugą liczbę: ${fr(...second)} na ${fr(second[1], second[0])}.`,
     };
   }
@@ -107,32 +117,33 @@ export function generateLesson9Level3(seed: number): InputTask {
     [`Wstążka ma ${A} m. Tniesz ją na kawałki po ${B} m. Ile kawałków wyjdzie?`, 'Kawałków'],
     [`Masz ${A} kg cukierków. Do każdej torebki wkładasz ${B} kg. Ile torebek napełnisz?`, 'Torebek'],
   ]);
-  const { steps } = multiplySteps(total, [size[1], size[0]]);
+  const all: InputStep[] = [
+    ...play(['Zapisz działanie', `Pytanie brzmi: ile razy ${B} mieści się w ${A}? To dzielenie: ${A} : ${B}.`, `${A} : ${B}`]),
+    improperStep(w, r, total[1]), ...divideSteps(total, size).steps,
+    ...play(['Zapisz wynik', `Mianownik 1 znaczy, że to liczba naturalna: ${fr(count, 1)} = ${count}.`, `${cf(count, 1)} = ${count}`]),
+  ];
   return {
     type: 'ulamki-l9-3', seed, prompt,
-    fields: [{ kind: 'num', label, answer: count, step: 4 }],
-    steps: [
-      { label: 'Zapisz działanie', text: `Pytanie brzmi: ile razy ${B} mieści się w ${A}? To dzielenie: ${A} : ${B}.` },
-      { label: 'Zamień na mnożenie', text: `${improperText(w, r, total[1])} Drugą liczbę odwracasz: ${fr(...total)} : ${B} = ${fr(...total)} · ${fr(size[1], size[0])}.` },
-      ...steps,
-      { label: 'Zapisz wynik', text: `Mianownik 1 znaczy, że to liczba całkowita: ${fr(count, 1)} = ${count}.` },
-    ],
+    fields: [{ kind: 'num', label, answer: count, step: all.length - 1 }],
+    steps: all,
     hint: `Wynik ${count} jest większy niż ${A} i tak ma być. Porcja ${B} jest mniejsza od 1, więc mieści się wiele razy.`,
   };
 }
 
-/** „Sprawdź się” na końcu lekcji 9. */
-export const lesson9Check: InputTask = {
-  type: 'ulamki-l9-sprawdz', seed: 0,
-  prompt: 'Podaj odwrotność liczby {{4/7}}, a potem oblicz {{2/3}} : {{4/7}} w najprostszej postaci.',
-  fields: [
-    { kind: 'frac', label: 'Odwrotność', answer: [7, 4], step: 0 },
-    resultField('Wynik dzielenia', 7, 6, 2),
-  ],
-  steps: [
-    { label: 'Odwróć drugą liczbę', text: 'Odwrotność {{4/7}} to {{7/4}}.' },
-    { label: 'Zamień na mnożenie i skróć', text: '{{2/3}} : {{4/7}} = {{2/3}} · {{7/4}}. 2 i 4 dzielisz przez 2, czyli 2 : 2 = 1 i 4 : 2 = 2.' },
-    { label: 'Pomnóż i zamień na liczbę mieszaną', text: '{{1/3}} · {{7/2}} = {{7/6}} = {{1 1/6}}.' },
-  ],
-  hint: 'Odwracasz tylko drugą liczbę. {{2/3}} zostaje bez zmian.',
-};
+/** „Sprawdź się” na końcu lekcji 9: dwa osobne zadania. */
+export const lesson9Checks: InputTask[] = [
+  {
+    type: 'ulamki-l9-sprawdz', seed: 0,
+    prompt: 'Podaj odwrotność liczby {{4/7}}.',
+    fields: [{ kind: 'frac', label: 'Odwrotność', answer: [7, 4], step: 0 }],
+    steps: inverseSteps(4, 7),
+    hint: 'Liczby 4 i 7 tylko zamieniają się miejscami. Nic nie mnożysz ani nie dzielisz.',
+  },
+  {
+    type: 'ulamki-l9-sprawdz', seed: 1,
+    prompt: `Oblicz: {{2/3}} : {{4/7}}. ${SIMPLEST}`,
+    fields: [resultField('Wynik', 7, 6, 5)],
+    steps: divideSteps([2, 3], [4, 7]).steps,
+    hint: 'Odwracasz tylko drugą liczbę. {{2/3}} zostaje bez zmian.',
+  },
+];

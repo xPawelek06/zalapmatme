@@ -1,0 +1,9 @@
+---
+// Przykład do przeklikiwania w treści lekcji: „Dalej” dokłada krok. Uwagi pokazują się po ostatnim kroku.
+import StepPlayer from '../exercise/StepPlayer';
+import type { InputStep } from '../../generators/input-task';
+interface Props { steps: InputStep[]; careful?: string; notice?: string }
+const { steps, careful, notice } = Astro.props;
+const notes = [...(careful ? [{ text: careful, kind: 'uwazaj' as const }] : []), ...(notice ? [{ text: notice, kind: 'zwroc' as const }] : [])];
+---
+<StepPlayer client:visible steps={steps} notes={notes} paw />

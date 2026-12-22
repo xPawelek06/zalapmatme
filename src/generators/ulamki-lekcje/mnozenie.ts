@@ -2,8 +2,8 @@
 import { gcd } from '../../lib/fraction';
 import { plural } from '../../lib/fraction-words';
 import { createRandom } from '../../lib/random';
-import type { InputTask } from '../input-task';
-import { coprimeBelow, drawUntil, fr, improperText, MAX_DENOMINATOR, multiplySteps, mx, type Pair, pick, pickPerson, properFraction, resultField, simplifySteps, SIMPLEST } from './shared';
+import { play, type InputTask } from '../input-task';
+import { cf, coprimeBelow, drawUntil, fr, improperStep, MAX_DENOMINATOR, multiplySteps, mx, type Pair, pick, pickPerson, properFraction, resultField, simplifySteps, SIMPLEST } from './shared';
 
 /** Poziom 1: liczba razy ułamek albo dwa ułamki, w których nic się nie skraca. */
 export function generateLesson8Level1(seed: number): InputTask {
@@ -16,7 +16,7 @@ export function generateLesson8Level1(seed: number): InputTask {
       type: 'ulamki-l8-1', seed,
       prompt: `Oblicz: ${k} · ${fr(p, d)}. ${SIMPLEST}`,
       fields: [resultField('Wynik', n, d, tail.length)],
-      steps: [{ label: 'Pomnóż licznik', text: `${k} · ${p} = ${n}. Mianownik ${d} zostaje: ${fr(n, d)}.` }, ...tail],
+      steps: [...play(['Pomnóż licznik', `Liczbę mnożysz tylko przez licznik: ${k} · ${p} = ${n}. Mianownik ${d} zostaje: ${fr(n, d)}.`, `[k3|${k}] · ${cf(p, d)} = {{*[k3|${k}] · ${p}|${d}}} = ${cf(n, d)}`]), ...tail],
       hint: `Przez ${k} mnożysz tylko licznik. Gdy pomnożysz też mianownik, wyjdzie ${fr(n, k * d)}, a to dalej ${fr(p, d)}, tylko rozszerzone.`,
     };
   }
@@ -26,11 +26,10 @@ export function generateLesson8Level1(seed: number): InputTask {
     type: 'ulamki-l8-1', seed,
     prompt: `Oblicz: ${fr(p, d)} · ${fr(q, e)}`,
     fields: [{ kind: 'frac', label: 'Wynik', answer: [p * q, d * e], step: 2 }],
-    steps: [
-      { label: 'Pomnóż liczniki', text: `${p} · ${q} = ${p * q}.` },
-      { label: 'Pomnóż mianowniki', text: `${d} · ${e} = ${d * e}.` },
-      { label: 'Zapisz wynik', text: `${fr(p, d)} · ${fr(q, e)} = ${fr(p * q, d * e)}.` },
-    ],
+    steps: play(
+      ['Pomnóż liczniki', `Licznik mnożysz przez licznik: ${p} · ${q} = ${p * q}. To nowy licznik.`, `[k1|${p}] · [k1|${q}] = [k1|${p * q}]`],
+      ['Pomnóż mianowniki', `Mianownik mnożysz przez mianownik: ${d} · ${e} = ${d * e}. To nowy mianownik.`, `[k2|${d}] · [k2|${e}] = [k2|${d * e}]`],
+      ['Zapisz wynik', `${fr(p, d)} · ${fr(q, e)} = ${fr(p * q, d * e)}.`, `${cf(p, d)} · ${cf(q, e)} = {{*${p} · ${q}|${d} · ${e}}} = ${cf(p * q, d * e)}`]),
     hint: `Przy mnożeniu nie szukasz wspólnego mianownika. Mnożysz ${p} · ${q} na górze i ${d} · ${e} na dole.`,
   };
 }
@@ -47,11 +46,16 @@ export function generateLesson8Level2(seed: number): InputTask {
   return {
     type: 'ulamki-l8-2', seed,
     prompt: `Oblicz: ${fr(a, b)} · ${fr(c, d)}. ${SIMPLEST}`,
-    fields: [resultField('Wynik', ...result, 1)],
+    fields: [resultField('Wynik', ...result, steps.length - 1)],
     steps,
     hint: `Na krzyż sprawdzasz pary licznik i mianownik: ${a} i ${d} oraz ${c} i ${b}. Skracasz tę, która ma wspólny dzielnik większy od 1. Liczników ${a} i ${c} nie skracasz ze sobą.`,
   };
 }
+
+/** Ułamek z liczby: jedna część, potem tyle części, ile mówi licznik. */
+const ofNumberSteps = (p: number, d: number, total: number) => play(
+  ['Policz jedną część', `Mianownik to ${d}, więc dzielisz ${total} na ${plural(d, `${d} równą część`, `${d} równe części`, `${d} równych części`)}. ${total} : ${d} = ${total / d}. Tyle ma jedna część.`, `${total} : [k2|${d}] = ${total / d}`],
+  ['Weź tyle części, ile mówi licznik', `Licznik to ${p}, więc bierzesz ${p} razy po ${total / d}. ${p} · ${total / d} = ${p * total / d}.`, `[k1|${p}] · ${total / d} = ${p * total / d}`]);
 
 /** Poziom 3: liczby mieszane oraz ułamek z liczby (z treścią). */
 export function generateLesson8Level3(seed: number): InputTask {
@@ -66,15 +70,12 @@ export function generateLesson8Level3(seed: number): InputTask {
     }, { w: 2, r: 1, d: 4, v: 0, q: 2, e: 5 });
     const first: Pair = [w * d + r, d], second: Pair = [v * e + q, e];
     const { steps, result } = multiplySteps(first, second);
-    const tail = simplifySteps(...result);
+    const all = [improperStep(w, r, d, v > 0 ? 'Zamień pierwszą liczbę na ułamek niewłaściwy' : 'Zamień na ułamek niewłaściwy'), ...(v > 0 ? [improperStep(v, q, e, 'Zamień drugą liczbę na ułamek niewłaściwy')] : []), ...steps, ...simplifySteps(...result)];
     return {
       type: 'ulamki-l8-3', seed,
       prompt: `Oblicz: ${mx(w, r, d)} · ${v > 0 ? mx(v, q, e) : fr(q, e)}. ${SIMPLEST}`,
-      fields: [resultField('Wynik', ...result, 2 + tail.length)],
-      steps: [
-        { label: 'Zamień na ułamek niewłaściwy', text: `${improperText(w, r, d)}${v > 0 ? ` ${improperText(v, q, e)}` : ''}` },
-        ...steps, ...tail,
-      ],
+      fields: [resultField('Wynik', ...result, all.length - 1)],
+      steps: all,
       hint: `Nie mnóż osobno całości i osobno ułamków. Najpierw zamień ${mx(w, r, d)} na ${fr(...first)}.`,
     };
   }
@@ -94,25 +95,25 @@ export function generateLesson8Level3(seed: number): InputTask {
   return {
     type: 'ulamki-l8-3', seed, prompt,
     fields: [{ kind: 'num', label, answer: part * p, step: 1 }],
-    steps: [
-      { label: 'Policz jedną część', text: `Dzielisz ${total} na ${plural(d, `${d} równą część`, `${d} równe części`, `${d} równych części`)}, czyli ${total} : ${d} = ${part}.` },
-      { label: 'Weź tyle części, ile mówi licznik', text: `${p} · ${part} = ${p * part}.` },
-    ],
+    steps: ofNumberSteps(p, d, total),
     hint: `Ułamek z liczby to mnożenie: ${fr(p, d)} · ${total}. Dzielisz przez mianownik ${d}, a mnożysz przez licznik ${p}, nie odwrotnie.`,
   };
 }
 
-/** „Sprawdź się” na końcu lekcji 8. */
-export const lesson8Check: InputTask = {
-  type: 'ulamki-l8-sprawdz', seed: 0,
-  prompt: 'Oblicz {{5/6}} · {{3/10}} w najprostszej postaci oraz {{2/3}} z liczby 24.',
-  fields: [
-    resultField('Iloczyn', 1, 4, 0),
-    { kind: 'num', label: 'Ułamek z liczby', answer: 16, step: 1 },
-  ],
-  steps: [
-    { label: 'Skróć na krzyż i pomnóż', text: '5 i 10 dzielisz przez 5, czyli 5 : 5 = 1 i 10 : 5 = 2. 3 i 6 dzielisz przez 3, czyli 3 : 3 = 1 i 6 : 3 = 2. {{1/2}} · {{1/2}} = {{1/4}}.' },
-    { label: 'Policz ułamek z liczby', text: '24 : 3 = 8, potem 2 · 8 = 16.' },
-  ],
-  hint: 'Gdy wyszło {{15/60}}, wartość jest dobra, tylko trzeba ją jeszcze skrócić. Po skróceniu na krzyż liczysz na mniejszych liczbach.',
-};
+/** „Sprawdź się” na końcu lekcji 8: dwa osobne zadania. */
+export const lesson8Checks: InputTask[] = [
+  {
+    type: 'ulamki-l8-sprawdz', seed: 0,
+    prompt: `Oblicz: {{5/6}} · {{3/10}}. ${SIMPLEST}`,
+    fields: [resultField('Iloczyn', 1, 4, 2)],
+    steps: multiplySteps([5, 6], [3, 10]).steps,
+    hint: 'Gdy wyszło {{15/60}}, wartość jest dobra, ale trzeba ją jeszcze skrócić. Po skróceniu na krzyż liczysz na mniejszych liczbach.',
+  },
+  {
+    type: 'ulamki-l8-sprawdz', seed: 1,
+    prompt: 'Oblicz {{2/3}} z liczby 24.',
+    fields: [{ kind: 'num', label: 'Wynik', answer: 16, step: 1 }],
+    steps: ofNumberSteps(2, 3, 24),
+    hint: 'Dzielisz przez mianownik 3, a mnożysz przez licznik 2, nie odwrotnie.',
+  },
+];

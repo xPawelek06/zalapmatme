@@ -2,10 +2,16 @@
 import { gcd } from '../../lib/fraction';
 import { plural } from '../../lib/fraction-words';
 import { createRandom } from '../../lib/random';
-import type { InputStep, InputTask } from '../input-task';
-import { drawUntil, fr, mx, pick, pickPerson, properFraction, reduce, simplifySteps, wholeAndRest } from './shared';
+import { play, type InputStep, type InputTask } from '../input-task';
+import { cf, cfBy, drawUntil, fr, mx, pick, pickPerson, properFraction, reduce, reduceStep, simplifySteps, wholeAndRest } from './shared';
 
 const PRIMES = [2, 3, 5, 7, 11];
+
+/** Skrócenie przez podaną liczbę w trzech małych krokach. */
+const byDivisorSteps = (n: number, d: number, k: number) => play(
+  ['Podziel licznik', `Skrócić przez ${k} to podzielić licznik i mianownik przez ${k}. Najpierw licznik: ${n} : ${k} = ${n / k}.`, `{{*${n} : [k3|${k}]|□}}`],
+  ['Podziel mianownik', `Mianownik też dzielisz przez ${k}, czyli ${d} : ${k} = ${d / k}.`, cfBy(n, d, ':', k)],
+  ['Zapisz ułamek', `Licznik to ${n / k}, a mianownik to ${d / k}. Wychodzi ${fr(n, d)} = ${fr(n / k, d / k)}.`, `${cf(n, d)} = ${cfBy(n, d, ':', k)} = ${cf(n / k, d / k)}`]);
 
 /** Poziom 1: skróć przez podaną liczbę. */
 export function generateLesson4Level1(seed: number): InputTask {
@@ -14,23 +20,27 @@ export function generateLesson4Level1(seed: number): InputTask {
   const k = random.int(2, 10), n = a * k, d = b * k;
   return {
     type: 'ulamki-l4-1', seed,
-    prompt: `Skróć ${fr(n, d)} przez ${k}.`,
+    prompt: `Ułamek ${fr(n, d)} skróć przez ${k}.`,
     fields: [{ kind: 'frac', label: 'Ułamek', answer: [a, b], step: 2 }],
-    steps: [
-      { label: 'Podziel licznik', text: `${n} : ${k} = ${a}.` },
-      { label: 'Podziel mianownik', text: `${d} : ${k} = ${b}.` },
-      { label: 'Zapisz ułamek', text: `${fr(n, d)} = ${fr(a, b)}.` },
-    ],
-    hint: `Dzielisz i licznik, i mianownik. Gdy podzielisz sam licznik, wyjdzie ${fr(a, d)}, a gdy sam mianownik, ${fr(n, b)}. To już inne liczby niż ${fr(n, d)}.`,
+    steps: byDivisorSteps(n, d, k),
+    hint: `Dzielisz i licznik, i mianownik, więc wychodzi ${fr(a, b)}. Gdy podzielisz sam licznik, wyjdzie ${fr(a, d)}, a gdy sam mianownik, ${fr(n, b)}. Oba te wyniki są błędne.`,
   };
 }
 
 const divisors = (n: number) => Array.from({ length: n }, (_, i) => i + 1).filter((value) => n % value === 0);
 
-/** „Dzielniki 16 to 1, 2, 4, 8, 16. … więc NWD(16, 20) = 4.” */
-function gcdStep(n: number, d: number): InputStep {
-  const g = gcd(n, d);
-  return { label: 'Znajdź NWD', text: `Dzielniki ${n} to ${divisors(n).join(', ')}. Dzielniki ${d} to ${divisors(d).join(', ')}. Największy wspólny to ${g}, więc NWD(${n}, ${d}) = ${g}.` };
+/** Skracanie przez NWD: dzielniki obu liczb, wybór największego wspólnego, dzielenie, sprawdzenie. */
+export function gcdSteps(n: number, d: number): InputStep[] {
+  const g = gcd(n, d), [a, b] = reduce(n, d);
+  const list = (value: number, color: number) => divisors(value).map((x) => (x === g ? `[k3|${x}]` : value === x ? `[k${color}|${x}]` : String(x))).join(', ');
+  return [
+    ...play(
+      ['Wypisz dzielniki licznika', `Dzielnik to liczba, przez którą dzielisz bez reszty. Dzielniki ${n} to ${divisors(n).join(', ')}.`, list(n, 1)],
+      ['Wypisz dzielniki mianownika', `Dzielniki ${d} to ${divisors(d).join(', ')}.`, list(d, 2)],
+      ['Znajdź największy wspólny dzielnik', `Szukasz największej liczby, która stoi na obu listach. To ${g}, więc NWD(${n}, ${d}) = ${g}.`, `NWD([k1|${n}], [k2|${d}]) = [k3|${g}]`]),
+    reduceStep(n, d, g, 'Podziel licznik i mianownik przez NWD'),
+    ...play(['Sprawdź, czy to koniec', `${a} i ${b} nie mają wspólnego dzielnika większego od 1, więc ${fr(a, b)} jest nieskracalny.`, cf(a, b)]),
+  ];
 }
 
 /** Poziom 2: NWD licznika i mianownika, potem ułamek nieskracalny. */
@@ -44,18 +54,14 @@ export function generateLesson4Level2(seed: number): InputTask {
   const first = PRIMES.find((prime) => g % prime === 0)!;
   return {
     type: 'ulamki-l4-2', seed,
-    prompt: `Podaj NWD licznika i mianownika ułamka ${fr(n, d)}. Potem skróć ten ułamek do nieskracalnego.`,
+    prompt: `Znajdź NWD licznika i mianownika ułamka ${fr(n, d)}. Potem skróć ten ułamek do ułamka nieskracalnego.`,
     fields: [
-      { kind: 'num', label: 'NWD', answer: g, step: 0 },
-      { kind: 'frac', label: 'Ułamek nieskracalny', answer: [a, b], step: 1 },
+      { kind: 'num', label: 'NWD', answer: g, step: 2 },
+      { kind: 'frac', label: 'Ułamek nieskracalny', answer: [a, b], step: 3 },
     ],
-    steps: [
-      gcdStep(n, d),
-      { label: 'Skróć przez NWD', text: `${n} : ${g} = ${a} i ${d} : ${g} = ${b}, więc ${fr(n, d)} = ${fr(a, b)}.` },
-      { label: 'Sprawdź, czy to koniec', text: `${a} i ${b} nie mają wspólnego dzielnika większego od 1, więc ${fr(a, b)} jest nieskracalny.` },
-    ],
+    steps: gcdSteps(n, d),
     hint: first === g
-      ? `Przez ${g} dzielisz i licznik, i mianownik. Gdy podzielisz sam licznik, wyjdzie ${fr(a, d)}, a gdy sam mianownik, ${fr(n, b)}. To już inne liczby niż ${fr(n, d)}.`
+      ? `Przez ${g} dzielisz i licznik, i mianownik, więc wychodzi ${fr(a, b)}. Gdy podzielisz sam licznik, wyjdzie ${fr(a, d)}, a to błędny wynik.`
       : `${first} to wspólny dzielnik, ale nie największy. Po skróceniu przez ${first} wychodzi ${fr(n / first, d / first)}, a ${n / first} i ${d / first} dalej mają wspólny dzielnik.`,
   };
 }
@@ -83,12 +89,14 @@ export function generateLesson4Level3(seed: number): InputTask {
       type: 'ulamki-l4-3', seed,
       prompt: `${scenes[scene]!} Najpierw zapisz ułamek z liczb podanych w zadaniu. Potem skróć go do ułamka nieskracalnego.`,
       fields: [
-        { kind: 'frac', label: 'Ułamek z liczb z zadania', answer: [count, total], step: 0 },
-        { kind: 'frac', label: 'Ułamek nieskracalny', answer: [a, b], step: 1 },
+        { kind: 'frac', label: 'Ułamek z liczb z zadania', answer: [count, total], step: 1 },
+        { kind: 'frac', label: 'Ułamek nieskracalny', answer: [a, b], step: 3 },
       ],
       steps: [
-        { label: 'Zapisz, jaka to część', text: `Wszystkich jest ${total}, to mianownik. Pytanie dotyczy ${count} z nich, więc ${count} to licznik: ${fr(count, total)}.` },
-        { label: 'Skróć ułamek', text: `${count} i ${total} dzielisz przez ${g}, czyli ${fr(count, total)} = ${fr(a, b)}.` },
+        ...play(
+          ['Znajdź mianownik', `Mianownik mówi, ile jest wszystkich. Wszystkich jest ${total}.`, `{{□/[k2|${total}]}}`],
+          ['Znajdź licznik', `Pytanie dotyczy ${count} z nich, więc licznik to ${count}. Wychodzi ${fr(count, total)}.`, cf(count, total)]),
+        ...simplifySteps(count, total),
       ],
       hint: `W mianowniku stoi liczba wszystkich, czyli ${total}, a nie to, co zostaje po odjęciu (${total} − ${count} = ${total - count}).`,
     };
@@ -98,27 +106,30 @@ export function generateLesson4Level3(seed: number): InputTask {
   const [whole, rest] = wholeAndRest(a, b);
   return {
     type: 'ulamki-l4-3', seed,
-    prompt: `Skróć ${fr(a * g, b * g)} do ułamka nieskracalnego i zamień na liczbę mieszaną.`,
+    prompt: `Skróć ułamek ${fr(a * g, b * g)} do ułamka nieskracalnego. Potem zamień go na liczbę mieszaną.`,
     fields: [
-      { kind: 'frac', label: 'Po skróceniu', answer: [a, b], step: 0 },
-      { kind: 'mixed', label: 'Liczba mieszana', answer: [whole, rest, b], step: 1 },
+      { kind: 'frac', label: 'Po skróceniu', answer: [a, b], step: 1 },
+      { kind: 'mixed', label: 'Liczba mieszana', answer: [whole, rest, b], step: 3 },
     ],
     steps: simplifySteps(a * g, b * g),
     hint: `Najpierw skróć, potem dziel: ${a} : ${b} liczy się łatwiej niż ${a * g} : ${b * g}. Wynik jest ten sam, ${mx(whole, rest, b)}.`,
   };
 }
 
-/** „Sprawdź się” na końcu lekcji 4. */
-export const lesson4Check: InputTask = {
-  type: 'ulamki-l4-sprawdz', seed: 0,
-  prompt: 'Skróć {{10/15}} przez 5, a {{24/36}} do ułamka nieskracalnego.',
-  fields: [
-    { kind: 'frac', label: 'Pierwszy ułamek', answer: [2, 3], step: 0 },
-    { kind: 'frac', label: 'Drugi ułamek', answer: [2, 3], step: 1 },
-  ],
-  steps: [
-    { label: 'Skróć przez 5', text: '10 : 5 = 2 i 15 : 5 = 3, więc {{10/15}} = {{2/3}}.' },
-    { label: 'Skróć do końca', text: '24 i 36 dzielisz przez 12, czyli {{24/36}} = {{2/3}}. Możesz też po kolei: przez 2, jeszcze raz przez 2 i przez 3.' },
-  ],
-  hint: 'Oba wyniki są takie same, więc {{10/15}} i {{24/36}} to ta sama liczba.',
-};
+/** „Sprawdź się” na końcu lekcji 4: dwa osobne zadania. */
+export const lesson4Checks: InputTask[] = [
+  {
+    type: 'ulamki-l4-sprawdz', seed: 0,
+    prompt: 'Ułamek {{10/15}} skróć przez 5.',
+    fields: [{ kind: 'frac', label: 'Ułamek', answer: [2, 3], step: 2 }],
+    steps: byDivisorSteps(10, 15, 5),
+    hint: 'Przez 5 dzielisz i licznik, i mianownik, a nie tylko jedną z tych liczb.',
+  },
+  {
+    type: 'ulamki-l4-sprawdz', seed: 1,
+    prompt: 'Ułamek {{24/36}} skróć do ułamka nieskracalnego.',
+    fields: [{ kind: 'frac', label: 'Ułamek nieskracalny', answer: [2, 3], step: 3 }],
+    steps: gcdSteps(24, 36),
+    hint: 'Możesz też skracać po kolei: przez 2, jeszcze raz przez 2 i przez 3. Wynik będzie ten sam, {{2/3}}.',
+  },
+];

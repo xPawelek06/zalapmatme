@@ -1,25 +1,17 @@
 ---
 // Lekcja 4 działu Ułamki. Treść: docs/content.md, „Lekcja 4”.
-import CheckTask from '../exercise/CheckTask';
+import SprawdzSie from './SprawdzSie.astro';
+import Kroki from './Kroki.astro';
+import { play } from '../../generators/input-task';
+import Divisibility from '../exercise/Divisibility';
 import Uwaga from '../Uwaga.astro';
 import Definicja from './Definicja.astro';
-import Recipe from './Recipe.astro';
-import { lesson4Check } from '../../generators/ulamki-lekcje/skracanie';
-import { barSvg, fractionHtml as fr } from '../../lib/fraction-pictures';
+import { lesson4Checks } from '../../generators/ulamki-lekcje/skracanie';
+import { picturesRow, pizza } from '../../lib/fraction-pictures';
 import { lessonText as t } from '../../lib/lesson-text';
 
-const bar = (n: number, d: number) => barSvg(d, { shaded: Array.from({ length: n }, (_, i) => i), label: `pasek, zamalowane ${n} z ${d} równych części` });
-const rules: [string, string, string][] = [
-  ['2', 'ostatnia cyfra to 0, 2, 4, 6 albo 8', '36, 70'],
-  ['3', 'suma cyfr dzieli się przez 3', '48, bo 4 + 8 = 12'],
-  ['4', 'dwie ostatnie cyfry tworzą liczbę, która dzieli się przez 4', '316, bo 16 : 4 = 4'],
-  ['5', 'ostatnia cyfra to 0 albo 5', '45, 60'],
-  ['6', 'dzieli się przez 2 i przez 3', '42, bo jest parzyste i 4 + 2 = 6'],
-  ['9', 'suma cyfr dzieli się przez 9', '63, bo 6 + 3 = 9'],
-  ['10', 'ostatnia cyfra to 0', '30, 120'],
-  ['25', 'dwie ostatnie cyfry to 00, 25, 50 albo 75', '175, 350'],
-  ['100', 'dwie ostatnie cyfry to 00', '300, 1200'],
-];
+// Ta sama pizza: 12 małych kawałków, a potem po 4 złączone w jeden duży.
+const small = pizza(8, 12, 130, 3), big = pizza(2, 3, 130);
 ---
 <nav class="anchors" aria-label="Sekcje lekcji">
   <a href="#definicja">Definicja</a><a href="#krok-po-kroku">Skracanie krok po kroku</a><a href="#nwd">Jednym ruchem</a><a href="#podzielnosc">Przez co dzielić</a><a href="#sprawdz">Sprawdź się</a><a href="#cwiczenia">Ćwiczenia</a>
@@ -35,38 +27,41 @@ const rules: [string, string, string][] = [
 />
 <div class="card">
   <p class="bigline" set:html={t('{{8/12}} = {{8 : 4|12 : 4}} = {{2/3}}')} />
-  <div class="bars">
-    <div><Fragment set:html={fr(8, 12)} /><Fragment set:html={bar(8, 12)} /></div>
-    <div><Fragment set:html={fr(2, 3)} /><Fragment set:html={bar(2, 3)} /></div>
-  </div>
-  <p class="figcap">Zamalowana część jest tak samo długa.</p>
+  <Fragment set:html={picturesRow([small, t('{{8/12}} pizzy')], [big, t('{{2/3}} pizzy')])} />
+  <p class="figcap">Po 4 małe kawałki łączysz w 1 duży. Pizzy jest tyle samo.</p>
 </div>
 
 <h2 id="krok-po-kroku">Skracanie krok po kroku</h2>
 <p set:html={t('Przykład: skróć {{18/24}} do ułamka nieskracalnego.')} />
-<Recipe steps={[
-  ['Znajdź liczbę, przez którą dzielą się 18 i 24.', 'Obie są parzyste, więc dzielą się przez 2, więc {{18/24}} = {{9/12}}.'],
-  ['Sprawdź, czy da się dalej.', '9 i 12 dzielą się przez 3, więc {{9/12}} = {{3/4}}.'],
-  ['Zatrzymaj się, gdy obie liczby dzielą się już tylko przez 1.', 'Nie ma większej liczby, przez którą dzieli się i 3, i 4, więc {{3/4}} jest nieskracalny.'],
-]} />
+<Kroki steps={play(
+  ['Znajdź liczbę, przez którą dzielą się 18 i 24', 'Obie liczby są parzyste, więc obie dzielą się przez 2.', '{{*18/24}}'],
+  ['Podziel licznik przez 2', '18 : 2 = 9. To nowy licznik.', '{{*18 : [k3|2]|□}} = {{[k1|9]/□}}'],
+  ['Podziel mianownik przez 2', 'Mianownik dzielisz przez tę samą liczbę: 24 : 2 = 12. Wychodzi {{18/24}} = {{9/12}}.', '{{*18 : [k3|2]|24 : [k3|2]}} = {{*9/12}}'],
+  ['Sprawdź, czy da się dalej', '9 nie jest parzyste, więc przez 2 już nie. Sprawdzasz 3: 9 : 3 = 3 i 12 : 3 = 4, bez reszty. Da się skrócić przez 3.', '{{*9/12}}'],
+  ['Skróć przez 3', 'Licznik i mianownik dzielisz przez 3. Wychodzi {{9/12}} = {{3/4}}.', '{{*9 : [k3|3]|12 : [k3|3]}} = {{*3/4}}'],
+  ['Sprawdź, czy to koniec', '3 dzieli się tylko przez 1 i 3. Liczba 4 nie dzieli się przez 3 bez reszty. Nie ma więc wspólnego dzielnika większego od 1, a {{3/4}} jest nieskracalny.', '{{*18/24}} = {{*9/12}} = {{*3/4}}'],
+)} />
 
 <h2 id="nwd">Jednym ruchem</h2>
-<p set:html={t('Możesz od razu podzielić przez największą liczbę, przez którą dzielą się licznik i mianownik. **Wspólny dzielnik** to liczba, przez którą obie dzielą się bez reszty. Największa z nich nazywa się **największym wspólnym dzielnikiem**, w skrócie NWD.')} />
+<Definicja
+  formal={['**Dzielnik** liczby to liczba, przez którą dzieli się ona bez reszty. **Największy wspólny dzielnik** dwóch liczb, w skrócie **NWD**, to największa liczba, przez którą obie dzielą się bez reszty.']}
+  simple="Zamiast dzielić po trochu, dzielisz raz, ale przez największą możliwą liczbę."
+/>
 <p set:html={t('Przykład: skróć {{18/24}} jednym ruchem.')} />
-<Recipe steps={[
-  ['Wypisz dzielniki obu liczb.', 'Dzielniki 18 to 1, 2, 3, 6, 9, 18. Dzielniki 24 to 1, 2, 3, 4, 6, 8, 12, 24.'],
-  ['Wybierz największy wspólny.', 'To 6. Zapisujesz tak: NWD(18, 24) = 6.'],
-  ['Podziel licznik i mianownik przez NWD.', '18 : 6 = 3 i 24 : 6 = 4, więc {{18/24}} = {{3/4}}.'],
-]} />
+<Kroki steps={play(
+  ['Wypisz dzielniki licznika', 'Szukasz liczb, przez które 18 dzieli się bez reszty. To 1, 2, 3, 6, 9, 18.', '1, 2, 3, 6, 9, [k1|18]'],
+  ['Wypisz dzielniki mianownika', 'Tak samo z 24. To 1, 2, 3, 4, 6, 8, 12, 24.', '1, 2, 3, 4, 6, 8, 12, [k2|24]'],
+  ['Znajdź wspólne dzielniki', 'Na obu listach stoją 1, 2, 3 i 6.', '[k0|1], [k0|2], [k0|3], [k0|6]'],
+  ['Wybierz największy', 'Największa z nich to 6. Zapisujesz NWD(18, 24) = 6.', 'NWD([k1|18], [k2|24]) = [k3|6]'],
+  ['Podziel licznik przez NWD', '18 : 6 = 3. To nowy licznik.', '[k1|18] : [k3|6] = [k1|3]'],
+  ['Podziel mianownik przez NWD', '24 : 6 = 4. To nowy mianownik.', '[k2|24] : [k3|6] = [k2|4]'],
+  ['Zapisz ułamek', 'Wychodzi {{18/24}} = {{3/4}}. Po skróceniu przez NWD ułamek jest od razu nieskracalny.', '{{*18/24}} = {{*18 : [k3|6]|24 : [k3|6]}} = {{*3/4}}'],
+)} />
 <p>Wynik jest ten sam co przy skracaniu po kolei. Wybierz sposób, który jest dla Ciebie łatwiejszy.</p>
-<Uwaga><Fragment set:html={t('Skracać możesz tylko dzieląc i licznik, i mianownik. Nie skreślaj takich samych cyfr. Gdy w {{12/24}} skreślisz dwójki, zostanie {{1/4}}, a {{12/24}} to {{1/2}}.')} /></Uwaga>
+<Uwaga paw><Fragment set:html={t('Skracać możesz tylko dzieląc i licznik, i mianownik. Nie skreślaj takich samych cyfr. Gdy w {{12/24}} skreślisz dwójki, zostanie {{1/4}}, a {{12/24}} to {{1/2}}.')} /></Uwaga>
 
 <h2 id="podzielnosc">Przez co dzielić</h2>
-<p>Te reguły mówią od razu, czy liczba dzieli się bez reszty:</p>
-<table class="read">
-  <thead><tr><th>Dzieli się przez</th><th>Kiedy</th><th>Przykład</th></tr></thead>
-  <tbody>{rules.map(([n, when, example]) => <tr><td>{n}</td><td>{when}</td><td>{example}</td></tr>)}</tbody>
-</table>
+<p>Żeby skrócić ułamek, musisz wiedzieć, przez co dzielą się licznik i mianownik. Są na to reguły. Nazywają się <b>cechy podzielności</b>. Wybierz liczbę, przez którą chcesz podzielić, i przejdź sprawdzanie krok po kroku.</p>
+<Divisibility client:visible />
 
-<h2 id="sprawdz">Sprawdź się</h2>
-<div class="card"><CheckTask client:visible task={lesson4Check} /></div>
+<SprawdzSie tasks={lesson4Checks} />

@@ -1,8 +1,12 @@
 ---
 // Lekcja 1 działu Ułamki. Treść dosłownie z docs/content.md, wygląd z docs/mockups/ulamki-lekcja-1.html.
-import CheckTask from '../exercise/CheckTask';
-import { lesson1Check } from '../../generators/ulamki-lekcje/czym-jest-ulamek';
+import SprawdzSie from './SprawdzSie.astro';
+import Kroki from './Kroki.astro';
+import { play } from '../../generators/input-task';
+import ReadFraction from '../exercise/ReadFraction';
+import { lesson1Checks } from '../../generators/ulamki-lekcje/czym-jest-ulamek';
 import { PERSON_COLORS, pieSvg } from '../../lib/fraction-pictures';
+import { lessonText as t } from '../../lib/lesson-text';
 
 const fr = (n: number | string, d: number | string) => `<span class="fr" role="math" aria-label="${n} przez ${d}"><span>${n}</span><span>${d}</span></span>`;
 const unequal = `<svg width="110" height="110" viewBox="0 0 110 110" role="img" aria-label="koło pocięte na cztery nierówne kawałki">
@@ -10,12 +14,9 @@ const unequal = `<svg width="110" height="110" viewBox="0 0 110 110" role="img" 
   <path d="M55 55 L55 5 A50 50 0 0 1 103.3 42 Z" fill="#EDE9FE" stroke="#1F2430" stroke-width="2"/>
   <path d="M55 55 L103.3 42 A50 50 0 0 1 20 90 Z" fill="#EDE9FE" stroke="#1F2430" stroke-width="2"/>
   <path d="M55 55 L20 90 A50 50 0 0 1 10 35 Z" fill="#EDE9FE" stroke="#1F2430" stroke-width="2"/></svg>`;
-const pizzaColors = PERSON_COLORS;
-const reading: [number, number, string][] = [
-  [1, 2, 'jedna druga (inaczej połowa)'], [1, 3, 'jedna trzecia'], [1, 4, 'jedna czwarta (inaczej ćwierć)'],
-  [2, 5, 'dwie piąte'], [5, 8, 'pięć ósmych'], [1, 10, 'jedna dziesiąta'], [7, 10, 'siedem dziesiątych'], [3, 100, 'trzy setne'],
-];
-const people = ['Ania', 'Bartek', 'Ola', 'Kuba'];
+// Trzy pizze pokrojone na 4 części. people: ile osób dostało już swoje kawałki.
+const pizzas = (people: number) => `<div class="step-pics">${[1, 2, 3].map(() => pieSvg(4, { colors: PERSON_COLORS.slice(0, people), size: 96, label: `pizza podzielona na 4 części, rozdane kawałki: ${people}` })).join('')}</div>`;
+const names = `<p class="legend">${['Ania', 'Bartek', 'Ola', 'Kuba'].map((name, i) => `<span><span style="color:${PERSON_COLORS[i]}" aria-hidden="true">■</span> ${name}</span>`).join('')}</p>`;
 ---
 <nav class="anchors" aria-label="Sekcje lekcji">
   <a href="#definicja">Definicja</a><a href="#czytanie">Jak czytać</a><a href="#dzielenie">Ułamek to dzielenie</a><a href="#calosc">Wszystkie części i żadna</a><a href="#sprawdz">Sprawdź się</a><a href="#cwiczenia">Ćwiczenia</a>
@@ -56,32 +57,27 @@ const people = ['Ania', 'Bartek', 'Ola', 'Kuba'];
 </div>
 
 <h2 id="czytanie">Jak czytać ułamek</h2>
-<p>Licznik czytasz jak liczbę: jedna, dwie, trzy. Mianownik czytasz jak część: druga, trzecia, czwarta.</p>
-<table class="read">
-  <thead><tr><th>Ułamek</th><th>Czytasz</th></tr></thead>
-  <tbody>{reading.map(([n, d, text]) => <tr><td><Fragment set:html={fr(n, d)} /></td><td>{text}</td></tr>)}</tbody>
-</table>
-<h3>Dlaczego raz „ósme”, a raz „ósmych”?</h3>
-<p>Mianownik mówisz w różnej formie. Forma zależy od licznika:</p>
-<table class="read">
-  <thead><tr><th>Licznik</th><th>Mianownik mówisz tak</th><th>Przykłady</th></tr></thead>
-  <tbody>
-    <tr><td>1</td><td>ósma, setna</td><td><Fragment set:html={fr(1, 8)} /> jedna ósma</td></tr>
-    <tr><td>2, 3, 4</td><td>ósme, setne</td><td><Fragment set:html={fr(3, 8)} /> trzy ósme</td></tr>
-    <tr><td>od 5 do 21</td><td>ósmych, setnych</td><td><Fragment set:html={fr(5, 8)} /> pięć ósmych, <Fragment set:html={fr(12, 100)} /> dwanaście setnych</td></tr>
-    <tr><td>od 22 w górę</td><td>patrzysz na ostatnią cyfrę: 2, 3, 4 to setne, inna to setnych</td><td><Fragment set:html={fr(22, 100)} /> dwadzieścia dwie setne, <Fragment set:html={fr(25, 100)} /> dwadzieścia pięć setnych</td></tr>
-  </tbody>
-</table>
+<p>Licznik czytasz jak liczbę: jedna, dwie, trzy. Mianownik czytasz jak część: druga, trzecia, czwarta. Forma mianownika zależy od licznika, dlatego raz mówisz „ósme”, a raz „ósmych”.</p>
+<p>Kliknij przykład albo zmieniaj liczby przyciskami. Pod spodem zobaczysz, jak czytać ułamek i dlaczego właśnie tak.</p>
+<ReadFraction client:visible />
+<p set:html={t('Dwa ułamki mają też krótsze nazwy: {{1/2}} to jedna druga, czyli **połowa**, a {{1/4}} to jedna czwarta, czyli **ćwierć**.')} />
 
 <h2 id="dzielenie">Ułamek to dzielenie</h2>
-<p>Kreska ułamkowa znaczy to samo co znak dzielenia: <Fragment set:html={fr(3, 4)} /> = 3 : 4.</p>
-<p>3 pizze dzielisz równo między 4 osoby. Każdą pizzę kroisz na 4 części i każda osoba bierze po jednej części z każdej pizzy. Każda dostaje 3 części, czyli <Fragment set:html={fr(3, 4)} /> pizzy.</p>
-<div class="row-pics">
-  {[0, 1, 2].map(() => <Fragment set:html={pieSvg(4, { colors: pizzaColors, size: 110, label: 'pizza podzielona na 4 części, każda część dla innej osoby' })} />)}
-  <div class="people">
-    {people.map((name, index) => <div><span style={`color:${pizzaColors[index]}`} aria-hidden="true">■</span> {name}: <Fragment set:html={fr(3, 4)} /></div>)}
-  </div>
-</div>
+<p set:html={t('W dzieleniu 3 : 4 każda liczba ma swoją nazwę:')} />
+<ul>
+  <li set:html={t('[k1|3] to **dzielna**, czyli liczba, którą dzielisz,')} />
+  <li set:html={t('[k2|4] to **dzielnik**, czyli liczba, przez którą dzielisz,')} />
+  <li set:html={t('wynik dzielenia to **iloraz**.')} />
+</ul>
+<p set:html={t('Kreska ułamkowa znaczy to samo co znak dzielenia. Dzielna to licznik, a dzielnik to mianownik: [k1|3] : [k2|4] = {{*3/4}}.')} />
+<p>Przykład: 3 pizze dzielisz równo między 4 osoby. Ile pizzy dostanie każda?</p>
+<Kroki steps={play(
+  ['Zapisz dzielenie', 'Dzielisz 3 pizze, więc dzielna to 3. Dzielisz je między 4 osoby, więc dzielnik to 4.', '[k1|3] : [k2|4]'],
+  ['Pokrój każdą pizzę na 4 równe części', 'Osoby są 4, więc z każdej pizzy każdy dostanie jedną część. Jedna część to {{1/4}} pizzy.', '{{1/[k2|4]}}', pizzas(0)],
+  ['Daj Ani po jednej części z każdej pizzy', 'Pizze są 3, więc Ania dostaje 3 części. Każda to {{1/4}} pizzy, więc razem ma {{3/4}} pizzy.', '{{*3/4}}', pizzas(1)],
+  ['Rozdaj resztę', 'Bartek, Ola i Kuba też dostają po jednej części z każdej pizzy. Każdy ma {{3/4}} pizzy.', '{{*3/4}}', pizzas(4) + names],
+  ['Porównaj dzielenie i ułamek', '3 pizze podzielone między 4 osoby dały każdemu {{3/4}} pizzy. Dlatego 3 : 4 = {{3/4}}.', '[k1|3] : [k2|4] = {{*3/4}}'],
+)} careful={'Kolejność ma znaczenie. 3 : 4 to {{3/4}}, a nie {{4/3}}. Dzielna stoi na górze, a dzielnik na dole.'} />
 
 <h2 id="calosc">Wszystkie części i żadna</h2>
 <div class="row-pics">
@@ -90,5 +86,4 @@ const people = ['Ania', 'Bartek', 'Ola', 'Kuba'];
   <p style="flex:1 1 260px"><Fragment set:html={fr(4, 4)} /> to wszystkie 4 części, czyli cała pizza. <Fragment set:html={fr(0, 4)} /> to żadna część. Ułamki większe od całości, jak <Fragment set:html={fr(5, 4)} />, poznasz w lekcji 2.</p>
 </div>
 
-<h2 id="sprawdz">Sprawdź się</h2>
-<div class="card"><CheckTask client:visible task={lesson1Check} /></div>
+<SprawdzSie tasks={lesson1Checks} />
