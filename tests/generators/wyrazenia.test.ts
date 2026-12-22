@@ -188,7 +188,7 @@ it('równości w wyjaśnieniach są prawdziwe', () => {
   let count = 0;
   const lines = Object.values(algebraContent).flatMap((lesson) => [lesson.formal, lesson.bigline, ...(lesson.biglineSteps ?? []).flatMap(({ text, line }) => [text, line ?? '']), ...lesson.sections.flatMap((s) => [...s.text, ...(s.recipe ?? []).map(([, text]) => text), ...(s.steps ?? []).flatMap(({ text, line }) => [text, line ?? '']), ...(s.ways ?? []).flatMap(({ items }) => items), ...(s.after ?? []), s.notice ?? '', s.careful ?? ''])]).map(unmark);
   // Najdłuższy kawałek bez słów po obu stronach znaku „=”: liczby, pojedyncze litery, działania, nawiasy.
-  const PIECE = String.raw`(?:(?<![a-zA-Ząćęłńóśźż])(?:\d*(?:ab|[abcmnxyz])|\d+)(?![a-ząćęłńóśźż])|[(−)·+]|[\s\u00A0](?=[(−)·+\d]|[abcmnxyz](?:[\s\u00A0][·+−=]|[.,)])))+`;
+  const PIECE = String.raw`(?:(?<![a-zA-Ząćęłńóśźż])(?:\d*(?:ab|[abcmnxyz])|\d+)(?![a-ząćęłńóśźż])|[(−)·+]|[\s\u00A0](?=[(−)·+\d]|[abcmnxyz](?:[\s\u00A0][·+−=]|[.,)]|$)))+`;
   for (const line of lines) for (const [chain] of line.matchAll(new RegExp(`${PIECE}(?: = ${PIECE})+`, 'g'))) {
     const sides = chain.split(' = ').map((s) => s.trim());
     if (/^[a-z]$/.test(sides[0]!)) continue; // „x = 5” podaje wartość, to nie równość do sprawdzenia

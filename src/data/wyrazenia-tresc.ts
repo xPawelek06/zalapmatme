@@ -47,8 +47,16 @@ const lessons: Record<string, PercentLesson> = {
     bigline: '[k1|3x] [k2|− 5y] [k3|+ 2]',
     sections: [
       { id: 'wyrazy', title: 'Dlaczego minus należy do wyrazu', text: ['Odejmowanie to dodawanie liczby przeciwnej: 10 − 4 = 10 + (−4).', 'Tak samo jest z literami: 3x − 5y + 2 = 3x + (−5y) + 2. Dlatego to też jest suma, a jej drugim wyrazem jest [k2|−5y].', 'Gdy przed pierwszym wyrazem nic nie stoi, ma on znak plus.'], careful: 'W sumie 3x − 5y + 2 wyrazem jest −5y, a nie 5y. Zgubiony minus zmienia wynik.' },
-      { id: 'wspolczynnik', title: 'Współczynnik', text: ['**Współczynnik** to liczba, przez którą mnożysz litery w wyrazie, razem ze znakiem. W wyrazie −5y współczynnik to −5.', 'Wyraz bez litery, np. 2, to **wyraz wolny**.'], careful: 'Gdy przed literą nie stoi żadna liczba, współczynnik wynosi 1: x = 1 · x. Gdy stoi sam minus, współczynnik wynosi −1: −x = −1 · x.' },
-      { id: 'podobne', title: 'Wyrazy podobne', text: ['**Wyrazy podobne** mają takie same litery, a każda litera ma taką samą potęgę. Liczby przed literami mogą być różne.', 'To jak z owocami: 5 jabłek i 2 jabłka policzysz razem, a 5 jabłek i 5 bananów już nie.'],
+      { id: 'wspolczynnik', title: 'Współczynnik', text: ['**Współczynnik** to liczba, przez którą mnożysz litery w wyrazie, razem ze znakiem. W wyrazie −5y współczynnik to −5.', 'Wyraz bez litery, np. 2, to **wyraz wolny**.', 'Przykład: 3x − y + 2.'], steps: play(
+        ['Podziel sumę na wyrazy', 'Nowy wyraz zaczyna się przy każdym znaku + albo −. Są tu trzy wyrazy.', '[k1|3x] [k2|− y] [k3|+ 2]'],
+        ['Pierwszy wyraz', 'Przed x stoi liczba 3. Współczynnik to 3.', '3x = [k1|3] · x'],
+        ['Drugi wyraz', 'Przed y stoi sam minus. −y to −1 · y, więc współczynnik to −1.', '−y = [k2|−1] · y'],
+        ['Trzeci wyraz', '2 nie ma litery, więc to wyraz wolny.', '[k3|2]']),
+        careful: 'Gdy przed literą nie stoi żadna liczba, współczynnik wynosi 1: x = 1 · x. Gdy stoi sam minus, współczynnik wynosi −1: −x = −1 · x.' },
+      { id: 'podobne', title: 'Wyrazy podobne', text: ['**Wyrazy podobne** mają takie same litery, a każda litera ma taką samą potęgę. Liczby przed literami mogą być różne.', 'To jak z owocami: 5 jabłek i 2 jabłka policzysz razem, a 5 jabłek i 5 bananów już nie.', 'Przykład: 5a + 2b − 2a + 4.'], steps: play(
+        ['Sprawdź litery w każdym wyrazie', 'Wyraz 5a ma literę a, 2b ma literę b, −2a ma literę a. Wyraz 4 nie ma litery.', '[k1|5a] [k2|+ 2b] [k1|− 2a] [k3|+ 4]'],
+        ['Znajdź takie same litery', 'Literę a mają 5a i −2a. To wyrazy podobne. Liczby 5 i −2 mogą być różne.', '[k1|5a] i [k1|−2a]'],
+        ['Sprawdź pozostałe', '2b ma inną literę, a 4 nie ma żadnej. Te wyrazy nie mają pary.', '[k2|2b] i [k3|4]']),
         compare: {
           yes: ['Podobne', [['5a i −2a', 'W obu jest a.'], ['3ab i ab', 'W obu są litery ab.'], ['4 i −9', 'To same liczby, bez liter.']]],
           no: ['Niepodobne', [['5a i 5b', 'Mają różne litery.'], ['5a i 5', 'Druga nie ma litery.'], ['x^2 i x', 'Litera x ma różne potęgi.']]],

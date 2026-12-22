@@ -94,7 +94,7 @@ const lessons: Record<string, KidContent> = {
     blocks: [
       block('Dwie wskazówki', 'Krótka wskazówka pokazuje godzinę. Długa pokazuje minuty. Gdy długa stoi na [12|tarcza], jest równa godzina.', face(3), face(8)),
       block('Wpół do', 'Gdy długa wskazówka stoi na [6|tarcza], minęło pół godziny. Krótka jest wtedy w połowie drogi między dwiema liczbami. O 7:30 siódma już była, a do ósmej brakuje pół godziny. Dlatego mówisz: wpół do ósmej.', face(7, 30)),
-      block('Kwadrans', 'Kwadrans to 15 minut, czyli czwarta część godziny. Gdy długa wskazówka stoi na [3|tarcza], jest kwadrans po. Gdy stoi na [9|tarcza], do pełnej godziny brakuje kwadransa, więc mówisz: za kwadrans.', face(4, 15), face(4, 45)),
+      block('Kwadrans', 'Kwadrans to 15 minut, czyli czwarta część godziny. Gdy długa wskazówka stoi na [3|tarcza], minął kwadrans. O 4:15 mówisz: kwadrans po czwartej. Gdy stoi na [9|tarcza], do pełnej godziny brakuje kwadransa. O 4:45 mówisz: za kwadrans piąta, bo do piątej brakuje 15 minut.', face(4, 15), face(4, 45)),
       block('Co do minuty', 'Między liczbami są małe kreski. Jedna kreska to 1 minuta, a od liczby do liczby jest 5 minut. O 2:12 długa wskazówka minęła [2|tarcza], czyli 10 minut, i stoi 2 kreski dalej. 10 + 2 = 12.', face(2, 12)),
     ],
     careful: 'Wpół do ósmej to 7:30, a nie 8:30. Zapytaj siebie: „Czy ósma już była?”. Jeśli nie, na zegarze jest jeszcze siódma.',
@@ -105,7 +105,7 @@ const lessons: Record<string, KidContent> = {
       block('Minuty licz piątkami', 'Od jednej liczby do następnej długa wskazówka idzie 5 minut. Gdy stoi na [1|tarcza], minęło 5 minut. Na [2|tarcza] to 10 minut, na [3|tarcza] to 15 minut i tak dalej. Fioletowe liczby dookoła zegara to minuty.', face(10, 20)),
       block('Małe kreski', 'Jedna mała kreska to 1 minuta. Tutaj długa wskazówka minęła [4|tarcza], czyli 20 minut, i stoi o 3 kreski dalej od [4|tarcza]. 20 + 3 = 23, więc jest 10:23.', face(10, 23)),
       block('Najpierw krótka wskazówka', 'Krótka wskazówka powoli przesuwa się do następnej liczby. Godzina to liczba, którą już minęła. O 7:50 krótka jest blisko [8|tarcza], ale ósmej jeszcze nie ma.', face(7, 50)),
-      block('Po południu dodaj 12', 'Zegar wskazówkowy wygląda tak samo rano i po południu. Gdy jest po południu, do godziny dodaj 12. 3:20 po południu to 15:20, bo 3 + 12 = 15.', fig(clock(at(3, 20), { size: 190, minutes: true })), fig(display(at(15, 20)), 'po południu')),
+      block('Po południu dodaj 12', 'Zegar wskazówkowy wygląda tak samo rano i po południu. Gdy jest rano, nic nie dodajesz: 3:20 zostaje 3:20. Gdy jest po południu, do godziny dodaj 12. 3:20 po południu to 15:20, bo 3 + 12 = 15. Do 12 nie dodajesz: 20 minut po dwunastej w dzień to 12:20.', fig(clock(at(3, 20), { size: 190, minutes: true })), fig(display(at(15, 20)), 'po południu')),
     ],
     careful: 'Zacznij od krótkiej wskazówki, bo to ona pokazuje godzinę. O 3:20 krótka minęła [3|tarcza], a długa stoi na [4|tarcza]. Gdy je pomylisz, przeczytasz 4:15 zamiast 3:20.',
   },

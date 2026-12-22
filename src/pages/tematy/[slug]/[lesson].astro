@@ -29,6 +29,7 @@ import Pierwiastki from '../../../components/lessons/Pierwiastki.astro';
 import DzialaniaNaPierwiastkach from '../../../components/lessons/DzialaniaNaPierwiastkach.astro';
 import PotegiPierwiastki from '../../../components/lessons/PotegiPierwiastki.astro';
 import PotegiPowtorzenie from '../../../components/lessons/PotegiPowtorzenie.astro';
+import Definicja from '../../../components/lessons/Definicja.astro';
 import DataLesson from '../../../components/lessons/DataLesson.astro';
 import { percentContent } from '../../../data/procenty-tresc';
 import { algebraContent } from '../../../data/wyrazenia-tresc';
@@ -95,7 +96,10 @@ const link = (item: Lesson) => `${base}tematy/${topic.slug}/${item.slug}/`;
     {data && <DataLesson lesson={data.content[lesson.slug]!} check={data.checks[lesson.number - 1]!} />}
     {lesson.slug === 'dzialania-laczne' && <>
       <nav class="anchors" aria-label="Sekcje lekcji"><a href="#wyjasnienie">Wyjaśnienie</a><a href="#cwiczenia">Ćwiczenia</a></nav>
-      <section id="wyjasnienie"><h2>Wyjaśnienie</h2><TopicPath slug="ulamki" /></section>
+      <section id="wyjasnienie"><h2>Wyjaśnienie</h2>
+        <Definicja label="Zasada" formal={['**Działania łączne na ułamkach** wykonujesz w takiej samej kolejności jak na liczbach naturalnych: nawiasy, potęgi, mnożenie i dzielenie od lewej do prawej, dodawanie i odejmowanie od lewej do prawej.']}
+          simple="Kolejność jest ta sama co zawsze. Zmieniają się tylko liczby: zamiast całych masz ułamki. Dzielenie najpierw zamieniasz na mnożenie przez odwrotność, dlatego na ścieżce stoi przed mnożeniem." />
+        <TopicPath slug="ulamki" /></section>
     </>}
     <section id="cwiczenia">
       <h2>Ćwiczenia</h2>
