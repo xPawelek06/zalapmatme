@@ -20,7 +20,7 @@ const readyTopic = (slug?: string) => topics.find((topic) => topic.slug === slug
       <p>Wyjaśnienia i zadania z matematyki, z rozwiązaniem krok po kroku. Wybierz temat i ćwicz, ile chcesz.</p>
     </section>
     <section class="toc" aria-label="Spis tematów">
-      {curriculum.map(({ id, title, units }) => <details class="grade" id={id} open={units.some((unit) => readyTopic(unit.topic))}>
+      {curriculum.map(({ id, title, units }) => <details class="grade" id={id}>
         <summary><h2>{title}</h2><span class="chev" aria-hidden="true">⌄</span></summary>
         <ol>
           {units.map((unit) => {
@@ -44,9 +44,45 @@ const readyTopic = (slug?: string) => topics.find((topic) => topic.slug === slug
 </BaseLayout>
 
 <script>
-  // #ulamki albo #klasy-4-6 w adresie: od razu rozwinięta lista, razem z blokiem klas, w której leży.
-  let target = location.hash ? document.getElementById(location.hash.slice(1)) : null;
-  for (; target; target = target.parentElement) if (target instanceof HTMLDetailsElement) target.open = true;
+  import { LAST_LESSON_KEY } from '../lib/last-lesson';
+
+  const toc = document.querySelector('.toc')!;
+
+  /** Adres lekcji albo tematu, z którego uczeń wrócił. Kasowany po odczycie, więc po odświeżeniu lista jest zwinięta. */
+  const takeLastLesson = () => {
+    try {
+      const path = sessionStorage.getItem(LAST_LESSON_KEY);
+      sessionStorage.removeItem(LAST_LESSON_KEY);
+      return path;
+    } catch { return null; /* brak dostępu do pamięci przeglądarki */ }
+  };
+
+  const findPlace = (path: string) =>
+    [...toc.querySelectorAll('a')].find((link) => link.pathname === path)
+    ?? document.getElementById(path.split('/').at(-2) ?? '');
+
+  const openAround = (place: Element) => {
+    for (let element: Element | null = place; element; element = element.parentElement) if (element instanceof HTMLDetailsElement) element.open = true;
+  };
+
+  /** Po powrocie otwarte są tylko klasa i dział tej lekcji, a ekran staje na jej wysokości. */
+  const returnToLesson = () => {
+    const path = takeLastLesson(), place = path && findPlace(path);
+    if (!place) return false;
+    history.scrollRestoration = 'manual';
+    toc.querySelectorAll('details').forEach((details) => { details.open = false; });
+    openAround(place);
+    (place.closest('li') ?? place).scrollIntoView({ block: place.matches('details') ? 'start' : 'center', behavior: 'instant' });
+    return true;
+  };
+
+  if (!returnToLesson() && location.hash) {
+    // #ulamki albo #klasy-4-6 w adresie: od razu rozwinięta lista, razem z blokiem klas, w której leży.
+    const target = document.getElementById(location.hash.slice(1));
+    if (target) openAround(target);
+  }
+  // „Wstecz” potrafi oddać stronę z pamięci bez ponownego uruchomienia skryptu.
+  window.addEventListener('pageshow', (event) => { if (event.persisted) returnToLesson(); });
 </script>
 
 <style>

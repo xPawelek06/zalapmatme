@@ -34,7 +34,7 @@
 - `AGENTS.md` (zasady dla agenta), `README.md`, `docs/` (plan, architektura, treści, UI, rozwój, `raporty/etap-N.md`).
 
 ## src/pages, layouts
-- `pages/index.astro` (lista działów), `pages/tematy/[slug]/[lesson].astro` (strona lekcji: wyjaśnienie + ćwiczenia, wybiera komponent ćwiczeń), `pages/tematy/` (strony tematów), `pages/podglad/index.astro` (podgląd typów zadań), `pages/404.astro`.
+- `pages/index.astro` (lista działów, zwinięta przy wejściu; po powrocie z lekcji otwiera jej klasę i dział, klucz w `lib/last-lesson.ts`, zapis w `BaseLayout.astro`, testy `e2e/powrot.e2e.ts`), `pages/tematy/[slug]/[lesson].astro` (strona lekcji: wyjaśnienie + ćwiczenia, wybiera komponent ćwiczeń), `pages/tematy/` (strony tematów), `pages/podglad/index.astro` (podgląd typów zadań), `pages/404.astro`.
 - `layouts/BaseLayout.astro`: wspólny układ strony.
 
 ## src/data

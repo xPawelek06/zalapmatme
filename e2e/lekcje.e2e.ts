@@ -105,6 +105,8 @@ async function act(page: Page, task: InputTask, action: typeof ACTIONS[number]):
 test('strona główna: działy z lekcjami rozwijają się i prowadzą do każdej lekcji', async ({ page, request }) => {
   const errors = collectErrors(page);
   await page.goto('');
+  // Przy wejściu klasy są zwinięte.
+  for (const grade of await page.locator('details.grade > summary').all()) await grade.click();
   for (const topic of topics.filter(({ lessons }) => lessons)) {
     const unit = page.locator(`details.dzial#${topic.slug}`);
     await unit.locator('summary').click();
