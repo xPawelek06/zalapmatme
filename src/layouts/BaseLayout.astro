@@ -1,6 +1,7 @@
 ---
 import '../styles/tokens.css';
 import { PASSWORD_HASH, UNLOCK_KEY } from '../data/sprawdzone';
+import { LAST_LESSON_KEY } from '../lib/last-lesson';
 
 interface Props {
   title: string;
@@ -24,6 +25,12 @@ const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL :
       // Przed pierwszym rysowaniem strony, żeby otwarta lekcja nie mignęła zasłoną.
       try { if (localStorage.getItem(key) === hash) document.documentElement.classList.add('otwarte'); } catch { /* brak dostępu do pamięci przeglądarki */ }
     </script>
+    <script is:inline define:vars={{ lastLesson: LAST_LESSON_KEY }}>
+      // Strona główna otworzy po powrocie dział tej lekcji. Zapis od razu, bo uczeń może wrócić, zanim lekcja się cała załaduje.
+      // „pageshow” powtarza zapis, gdy przeglądarka oddaje lekcję z pamięci. Pamięć znika razem z kartą przeglądarki.
+      const remember = () => { try { sessionStorage.setItem(lastLesson, location.pathname.replace(/\/?$/, '/')); } catch { /* brak dostępu do pamięci przeglądarki */ } };
+      if (location.pathname.includes('/tematy/')) { remember(); window.addEventListener('pageshow', remember); }
+    </script>
   </head>
   <body>
     <a class="skip-link" href="#tresc">Przejdź do treści</a>
@@ -37,13 +44,6 @@ const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL :
     </header>
     <slot />
     <footer id="o-stronie"><div class="wrap footer-inner"><img src={`${base}logo/lapka.svg`} alt="" /><strong>Załap Matmę</strong><span>© {new Date().getFullYear()} Załap Matmę. Wszelkie prawa zastrzeżone.</span></div></footer>
-    <script>
-      import { LAST_LESSON_KEY } from '../lib/last-lesson';
-      // Strona główna otworzy po powrocie dział tej lekcji. Pamięć znika razem z kartą przeglądarki.
-      if (location.pathname.includes('/tematy/')) window.addEventListener('pageshow', () => {
-        try { sessionStorage.setItem(LAST_LESSON_KEY, location.pathname.replace(/\/?$/, '/')); } catch { /* brak dostępu do pamięci przeglądarki */ }
-      });
-    </script>
   </body>
 </html>
 
