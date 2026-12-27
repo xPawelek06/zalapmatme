@@ -264,8 +264,8 @@ Paweł zlecił resztę działu naraz, bez makiet po kolei („Wiesz już, jaki s
 | Lekcja | Poziom 1 | Poziom 2 | Poziom 3 |
 |---|---|---|---|
 | 3 `rozszerzanie` | rozszerz przez podaną liczbę | rozszerz do podanego mianownika albo licznika | dwa ułamki do najmniejszego wspólnego mianownika; z treścią (czekolada, pizza, parking) |
-| 4 `skracanie` | skróć przez podaną liczbę (2–10) | podaj NWD licznika i mianownika, potem ułamek nieskracalny | z treścią „jaka to część” (klasa, książka, jabłka): najpierw ułamek z liczb z zadania, potem nieskracalny; niewłaściwy: skróć i zamień na liczbę mieszaną |
-| 5 `porownywanie` | ten sam mianownik albo ten sam licznik | różne mianowniki (też równe ułamki) | ustaw trzy ułamki; liczba mieszana i ułamek niewłaściwy; z treścią „kto więcej” |
+| 4 `skracanie` | skróć przez podaną liczbę (2–10) | dwie formy po równo: podaj NWD licznika i mianownika, potem ułamek nieskracalny; podaj NWW mianowników dwóch ułamków, potem rozszerz oba | z treścią „jaka to część” (klasa, książka, jabłka): najpierw ułamek z liczb z zadania, potem nieskracalny; niewłaściwy: skróć i zamień na liczbę mieszaną |
+| 5 `porownywanie` | same ułamki właściwe: ten sam mianownik, ten sam licznik, różne mianowniki 2–6 (też równe ułamki) | liczby mieszane i ułamki niewłaściwe: dwie mieszane, dwa niewłaściwe, mieszana i niewłaściwy (też równe) | ustaw trzy ułamki; z treścią „kto więcej” |
 | 6 `ulamki-dziesietne` | zapis z kreską ↔ z przecinkiem przy mianowniku 10, 100, 1000 | zamiany z rozszerzaniem i skracaniem | liczby mieszane; ustaw trzy liczby; z treścią zwykły kontra dziesiętny |
 | 7 `dodawanie-odejmowanie` | ten sam mianownik | różne mianowniki | liczby mieszane, rozmienianie całości, z treścią |
 | 8 `mnozenie` | ułamek razy ułamek bez skracania, liczba razy ułamek | skracanie na krzyż | liczby mieszane; ułamek z liczby, też z treścią |

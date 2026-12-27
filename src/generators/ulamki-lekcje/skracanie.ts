@@ -1,9 +1,9 @@
 // Lekcja 4 działu Ułamki: „Skracanie ułamków”. Specyfikacja: docs/content.md („Lekcja 4”).
-import { gcd } from '../../lib/fraction';
+import { gcd, lcm } from '../../lib/fraction';
 import { plural } from '../../lib/fraction-words';
-import { createRandom } from '../../lib/random';
+import { createRandom, type RandomSource } from '../../lib/random';
 import { play, type InputStep, type InputTask } from '../input-task';
-import { cf, cfBy, drawUntil, fr, mx, pick, pickPerson, properFraction, reduce, reduceStep, simplifySteps, wholeAndRest } from './shared';
+import { cf, cfBy, commonDenominatorSteps, drawUntil, expandStep, fr, MAX_DENOMINATOR, mx, type Pair, pick, pickPerson, properFraction, reduce, reduceStep, simplifySteps, wholeAndRest } from './shared';
 
 const PRIMES = [2, 3, 5, 7, 11];
 
@@ -43,9 +43,8 @@ export function gcdSteps(n: number, d: number): InputStep[] {
   ];
 }
 
-/** Poziom 2: NWD licznika i mianownika, potem ułamek nieskracalny. */
-export function generateLesson4Level2(seed: number): InputTask {
-  const random = createRandom(seed);
+/** NWD licznika i mianownika, potem ułamek nieskracalny. */
+function reduceByGcd(seed: number, random: RandomSource): InputTask {
   const { a, b, g } = drawUntil(() => {
     const [x, y] = properFraction(random, 2, 12);
     return { a: x, b: y, g: random.int(2, 12) };
@@ -64,6 +63,37 @@ export function generateLesson4Level2(seed: number): InputTask {
       ? `Przez ${g} dzielisz i licznik, i mianownik, więc wychodzi ${fr(a, b)}. Gdy podzielisz sam licznik, wyjdzie ${fr(a, d)}, a to błędny wynik.`
       : `${first} to wspólny dzielnik, ale nie największy. Po skróceniu przez ${first} wychodzi ${fr(n / first, d / first)}, a ${n / first} i ${d / first} dalej mają wspólny dzielnik.`,
   };
+}
+
+/** NWW mianowników, potem oba ułamki rozszerzone. Żaden mianownik nie jest wspólny od razu, więc rozszerzasz oba. */
+function expandByLcm(seed: number, random: RandomSource): InputTask {
+  const [[p, d1], [q, d2]] = drawUntil<[Pair, Pair]>(
+    () => [properFraction(random, 2, 12), properFraction(random, 2, 12)],
+    ([[, a], [, b]]) => lcm(a, b) > Math.max(a, b) && lcm(a, b) <= MAX_DENOMINATOR, [[3, 4], [5, 6]]);
+  const common = lcm(d1, d2);
+  return {
+    type: 'ulamki-l4-2', seed,
+    prompt: `Znajdź NWW mianowników ułamków ${fr(p, d1)} i ${fr(q, d2)}. Potem rozszerz oba ułamki do tego mianownika.`,
+    fields: [
+      { kind: 'num', label: 'NWW', answer: common, step: 1 },
+      { kind: 'frac', label: 'Pierwszy ułamek', answer: [p * common / d1, common], step: 2 },
+      { kind: 'frac', label: 'Drugi ułamek', answer: [q * common / d2, common], step: 3 },
+    ],
+    steps: [
+      ...commonDenominatorSteps([d1, d2]),
+      expandStep('Rozszerz pierwszy ułamek', p, d1, common),
+      expandStep('Rozszerz drugi ułamek', q, d2, common),
+    ],
+    hint: common === d1 * d2
+      ? `Każdy ułamek rozszerzasz osobno: ${fr(p, d1)} przez ${common / d1}, a ${fr(q, d2)} przez ${common / d2}.`
+      : `${d1} · ${d2} = ${d1 * d2} to też wspólna wielokrotność, ale nie najmniejsza. Najmniejsza to ${common}.`,
+  };
+}
+
+/** Poziom 2: raz NWD i skracanie, raz NWW i rozszerzanie (Paweł 2026-12-27). */
+export function generateLesson4Level2(seed: number): InputTask {
+  const random = createRandom(seed);
+  return random.int(0, 1) === 0 ? reduceByGcd(seed, random) : expandByLcm(seed, random);
 }
 
 /** Liczby, przy których „przyjechało 18 z nich” i „zielonych jest 8” brzmią poprawnie (nie 2, 3, 4, 22…). */

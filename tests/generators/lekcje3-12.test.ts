@@ -256,6 +256,7 @@ describe('lekcje 3–12: każde zadanie', () => {
 describe('lekcje 3–10: zadania liczone z treści polecenia', () => {
   it('lekcje 3 i 4: rozszerzanie i skracanie', () => {
     for (const type of ['ulamki-l3-1', 'ulamki-l3-2', 'ulamki-l4-1', 'ulamki-l4-2']) for (const task of tasks(type)) {
+      if (task.prompt.includes('NWW')) continue; // osobny test niżej
       const [source, target] = numbers(task.prompt), field = last(task) as Extract<InputField, { kind: 'frac' }>;
       const [n, d] = parseNumber(source!), [a, b] = field.answer.map(BigInt) as [bigint, bigint];
       same([a, b], [n, d], task.prompt);
@@ -285,6 +286,34 @@ describe('lekcje 3–10: zadania liczone z treści polecenia', () => {
         same(fieldValue(task.fields[0]!), [total * part[0], part[1]], task.prompt);
       }
     }
+  });
+
+  it('lekcja 4, poziom 2: raz NWD i skracanie, raz NWW i rozszerzanie obu ułamków', () => {
+    const withLcm = tasks('ulamki-l4-2').filter((task) => task.prompt.includes('NWW'));
+    expect(withLcm.length).toBeGreaterThan(400);
+    expect(withLcm.length).toBeLessThan(600);
+    for (const task of withLcm) {
+      const [x, y] = numbers(task.prompt).map(parseNumber) as [Q, Q], [common, f, g] = task.fields.map(fieldValue) as [Q, Q, Q];
+      let expected = 1n; while (expected % x[1] !== 0n || expected % y[1] !== 0n) expected++;
+      expect([common[0], f[1], g[1]], task.prompt).toEqual([expected, expected, expected]);
+      expect(expected > x[1] && expected > y[1], task.prompt).toBe(true);
+      same(f, x, task.prompt); same(g, y, task.prompt);
+    }
+  });
+
+  it('lekcja 5: poziom 1 to same ułamki właściwe, poziom 2 to liczby większe od 1 w trzech formach', () => {
+    const forms: Record<string, number> = {}, signs = new Set<string>();
+    for (const task of tasks('ulamki-l5-1')) for (const value of numbers(task.prompt).map(parseNumber)) expect(value[0] < value[1], task.prompt).toBe(true);
+    for (const task of tasks('ulamki-l5-2')) {
+      const given = numbers(task.prompt);
+      expect(given, task.prompt).toHaveLength(2);
+      for (const value of given.map(parseNumber)) expect(value[0] > value[1], task.prompt).toBe(true);
+      const mixed = given.filter((text) => text.includes(' ')).length;
+      forms[mixed] = (forms[mixed] ?? 0) + 1;
+      signs.add(String(last(task).answer));
+    }
+    for (const count of [0, 1, 2]) expect(forms[count], `liczb mieszanych: ${count}`).toBeGreaterThan(150);
+    expect(signs.size).toBe(3);
   });
 
   it('lekcja 4, poziom 3: część całości i liczba mieszana', () => {
