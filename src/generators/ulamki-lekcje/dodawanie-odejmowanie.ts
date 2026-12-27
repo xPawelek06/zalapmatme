@@ -2,7 +2,7 @@
 import { lcm } from '../../lib/fraction';
 import { createRandom, type RandomSource } from '../../lib/random';
 import { play, type InputStep, type InputTask } from '../input-task';
-import { cf, cm, commonDenominatorSteps, coprimeBelow, drawUntil, expandStep, fr, MAX_DENOMINATOR, mx, type Pair, pick, pickPerson, properFraction, reduce, reduceStep, resultField, simplifySteps, SIMPLEST } from './shared';
+import { cf, cm, commonDenominatorSteps, coprimeBelow, drawUntil, expandStep, fr, MAX_DENOMINATOR, MEASURE_DENOMINATORS, mx, type Pair, pick, pickPerson, properFraction, reduce, reduceStep, resultField, simplifySteps, SIMPLEST } from './shared';
 
 /** Działanie na licznikach przy tym samym mianowniku. */
 function sameDenominatorStep(p: number, op: '+' | '−', q: number, d: number): InputStep {
@@ -41,9 +41,8 @@ export function generateLesson7Level1(seed: number): InputTask {
   };
 }
 
-/** Poziom 2: różne mianowniki. */
-export function generateLesson7Level2(seed: number): InputTask {
-  const random = createRandom(seed);
+/** Dwa ułamki właściwe o różnych mianownikach. */
+function properTask(seed: number, random: RandomSource): InputTask {
   const plus = random.int(0, 1) === 0;
   const value = ([p, a]: Pair, [q, b]: Pair) => {
     const common = lcm(a, b);
@@ -109,9 +108,6 @@ function mixedSum(x: Mixed, y: Mixed, plus: boolean): { steps: InputStep[]; n: n
   return { steps, n: rest * common + r, common };
 }
 
-/** Mianowniki, które zdarzają się przy metrach, kilogramach i litrach (bez siódmych czy jedenastych części). */
-const MEASURE_DENOMINATORS = [2, 4, 5, 8, 10];
-
 function drawMixed(random: RandomSource, plus: boolean, story: boolean): [Mixed, Mixed] {
   const one = (): Mixed => {
     const d = story ? pick(random, MEASURE_DENOMINATORS) : random.int(2, 12);
@@ -124,16 +120,36 @@ function drawMixed(random: RandomSource, plus: boolean, story: boolean): [Mixed,
   }, plus ? [{ w: 2, r: 1, d: 2 }, { w: 1, r: 3, d: 4 }] : [{ w: 3, r: 1, d: 4 }, { w: 1, r: 1, d: 2 }]);
 }
 
-/** Poziom 3: liczby mieszane, samo działanie albo zadanie z treścią. */
-export function generateLesson7Level3(seed: number): InputTask {
-  const random = createRandom(seed);
-  const plus = random.int(0, 1) === 0, story = random.int(0, 1) === 0;
-  const [x, y] = drawMixed(random, plus, story);
+const mixedHint = (x: Mixed, y: Mixed, plus: boolean) => plus
+  ? `Całości dodajesz do całości: ${x.w} + ${y.w} = ${x.w + y.w}, a ułamki do ułamków. Gdy ułamek wyjdzie większy od 1, zamieniasz go na liczbę mieszaną i dodajesz do całości.`
+  : `Od ${mixedText(x)} odejmujesz i całości, i ułamek, czyli ${y.w} oraz ${fr(y.r, y.d)}. Gdy ułamka jest za mało, rozmieniasz jedną całość.`;
+const mixedText = ({ w, r, d }: Mixed) => mx(w, r, d);
+
+/** Dwie liczby mieszane, samo działanie. */
+function mixedTask(seed: number, random: RandomSource): InputTask {
+  const plus = random.int(0, 1) === 0, [x, y] = drawMixed(random, plus, false);
   const { steps, n, common } = mixedSum(x, y, plus);
-  const A = mx(x.w, x.r, x.d), B = mx(y.w, y.r, y.d);
-  const { name, she } = pickPerson(random);
-  const walked = she ? 'przeszła' : 'przeszedł';
-  const prompt = !story ? `Oblicz: ${A} ${plus ? '+' : '−'} ${B}.` : pick(random, plus ? [
+  return {
+    type: 'ulamki-l7-2', seed,
+    prompt: `Oblicz: ${mixedText(x)} ${plus ? '+' : '−'} ${mixedText(y)}. ${SIMPLEST}`,
+    fields: [resultField('Wynik', n, common, steps.length - 1)],
+    steps,
+    hint: mixedHint(x, y, plus),
+  };
+}
+
+/** Poziom 2: raz ułamki o różnych mianownikach, raz liczby mieszane. */
+export function generateLesson7Level2(seed: number): InputTask {
+  const random = createRandom(seed);
+  return pick(random, [properTask, mixedTask])(seed, random);
+}
+
+/** Z treścią, jedno działanie: uczeń sam wybiera, czy dodać, czy odjąć. */
+function storyTask(seed: number, random: RandomSource): InputTask {
+  const plus = random.int(0, 1) === 0, [x, y] = drawMixed(random, plus, true);
+  const { steps, n, common } = mixedSum(x, y, plus);
+  const A = mixedText(x), B = mixedText(y), { name, she } = pickPerson(random), walked = she ? 'przeszła' : 'przeszedł';
+  const prompt = pick(random, plus ? [
     `Mama kupiła ${A} kg jabłek i ${B} kg gruszek. Ile to razem kilogramów owoców?`,
     `${name} ${walked} rano ${A} km, a po południu ${B} km. Ile to razem kilometrów?`,
     `W jednym dzbanku jest ${A} litra soku, a w drugim ${B} litra. Ile to razem litrów?`,
@@ -147,10 +163,50 @@ export function generateLesson7Level3(seed: number): InputTask {
     prompt: `${prompt} ${SIMPLEST}`,
     fields: [resultField('Wynik', n, common, steps.length - 1)],
     steps,
-    hint: plus
-      ? `Całości dodajesz do całości: ${x.w} + ${y.w} = ${x.w + y.w}, a ułamki do ułamków. Gdy ułamek wyjdzie większy od 1, zamieniasz go na liczbę mieszaną i dodajesz do całości.`
-      : `Od ${A} odejmujesz i całości, i ułamek, czyli ${y.w} oraz ${fr(y.r, y.d)}. Gdy ułamka jest za mało, rozmieniasz jedną całość.`,
+    hint: mixedHint(x, y, plus),
   };
+}
+
+/** Wynik działania jako liczba mieszana w najprostszej postaci. */
+function toMixed(n: number, common: number): Mixed {
+  const [a, d] = reduce(n, common);
+  return { w: Math.floor(a / d), r: a % d, d };
+}
+
+/** Z treścią, dwa działania: ile ubyło razem, potem ile zostało. */
+function twoStepStory(seed: number, random: RandomSource): InputTask {
+  // Mianowniki z jednej rodziny, żeby wspólny był mały i zostało miejsce na dwa działania.
+  const family = pick(random, [[2, 4], [2, 4, 8], [2, 5, 10]]);
+  const one = (min: number, max: number): Mixed => { const d = pick(random, family); return { w: random.int(min, max), r: coprimeBelow(random, d), d }; };
+  const [all, first, second] = drawUntil<[Mixed, Mixed, Mixed]>(() => [one(4, 9), one(1, 3), one(1, 3)], ([x, y, z]) => {
+    const [a, b, c] = [x, y, z].map(({ w, r, d }) => (w * d + r) * 40 / d) as [number, number, number];
+    return (b + c) % 40 !== 0 && a > b + c && (a - b - c) % 40 !== 0;
+  }, [{ w: 6, r: 1, d: 2 }, { w: 1, r: 1, d: 4 }, { w: 2, r: 1, d: 2 }]);
+  const together = mixedSum(first, second, true), sum = toMixed(together.n, together.common), left = mixedSum(all, sum, false);
+  const [A, B, C, S] = [all, first, second, sum].map(mixedText) as [string, string, string, string];
+  const { name, she } = pickPerson(random), walked = she ? 'przeszła' : 'przeszedł';
+  const [story, gone] = pick<[string, string]>(random, [
+    [`Deska ma ${A} m długości. Najpierw odcięto z niej ${B} m, a potem jeszcze ${C} m. Ile metrów zostało?`, 'odcięto'],
+    [`Trasa ma ${A} km. ${name} ${walked} rano ${B} km, a po południu ${C} km. Ile kilometrów zostało?`, `${walked} ${name}`],
+    [`W dzbanku było ${A} litra soku. Rano wypito ${B} litra, a wieczorem ${C} litra. Ile litrów zostało?`, 'wypito'],
+  ]);
+  const steps = [
+    ...play([`Zapisz, ile ${gone} razem`, `Dodajesz obie części: ${B} + ${C}.`, `${B} + ${C}`]), ...together.steps,
+    ...play(['Zapisz, ile zostało', `Od całości odejmujesz to, co razem ubyło: ${A} − ${S}.`, `${A} − ${S}`]), ...left.steps,
+  ];
+  return {
+    type: 'ulamki-l7-3', seed,
+    prompt: `${story} ${SIMPLEST}`,
+    fields: [resultField('Wynik', left.n, left.common, steps.length - 1)],
+    steps,
+    hint: `Są tu dwa działania. ${S} to dopiero to, co ubyło razem. Pytanie jest o to, co zostało, więc odejmujesz jeszcze od ${A}.`,
+  };
+}
+
+/** Poziom 3: same zadania z treścią, z jednym albo z dwoma działaniami. */
+export function generateLesson7Level3(seed: number): InputTask {
+  const random = createRandom(seed);
+  return pick(random, [storyTask, twoStepStory])(seed, random);
 }
 
 /** „Sprawdź się” na końcu lekcji 7: dwa osobne zadania. */

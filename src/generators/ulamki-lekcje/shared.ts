@@ -16,6 +16,9 @@ export const SIMPLEST = 'Wynik zapisz w najprostszej postaci.';
 /** Limit mianowników, ten sam co w temacie „Działania łączne” (decyzja Pawła 2026-12-10). */
 export const MAX_DENOMINATOR = 36;
 
+/** Mianowniki, które zdarzają się przy metrach, kilogramach i litrach (bez siódmych czy jedenastych części). */
+export const MEASURE_DENOMINATORS = [2, 4, 5, 8, 10];
+
 export const PEOPLE: [string, 'm' | 'f'][] = [['Tomek', 'm'], ['Ola', 'f'], ['Kuba', 'm'], ['Zosia', 'f'], ['Bartek', 'm'], ['Kasia', 'f']];
 
 export function pick<T>(random: RandomSource, items: readonly T[]): T {

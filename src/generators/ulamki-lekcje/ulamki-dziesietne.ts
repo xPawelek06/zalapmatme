@@ -87,9 +87,8 @@ function toCommonSteps(value: Decimal, d: number): InputStep[] {
   ];
 }
 
-/** Poziom 2: ułamek zwykły na dziesiętny (rozszerzanie) i dziesiętny na nieskracalny (skracanie). */
-export function generateLesson6Level2(seed: number): InputTask {
-  const random = createRandom(seed);
+/** Ułamek mniejszy od 1: zwykły na dziesiętny (rozszerzanie) i dziesiętny na nieskracalny (skracanie). */
+function properAndDecimal(seed: number, random: RandomSource): InputTask {
   const toComma = random.int(0, 1) === 0;
   const [n, d] = randomDecimalFraction(random);
   const value = toDecimal(n, d), text = decimalText(value);
@@ -141,7 +140,7 @@ function mixedAndDecimal(seed: number, random: RandomSource): InputTask {
   const part = toDecimal(n, d), text = decimalText({ units: w * 10 ** part.places + part.units, places: part.places });
   if (random.int(0, 1) === 0) {
     return {
-      type: 'ulamki-l6-3', seed,
+      type: 'ulamki-l6-2', seed,
       prompt: `Zamień na ułamek dziesiętny: ${mx(w, n, d)}`,
       fields: [{ kind: 'dec', label: 'Ułamek dziesiętny', answer: text, step: 3 }],
       steps: [...toDecimalSteps(n, d), { label: 'Dopisz całości', text: `Część całkowita ${w} stoi przed przecinkiem: ${w} + ${decimalText(part)} = ${text}.`, line: `${cm(w, n, d)} = [k4|${w}],[k1|${text.split(',')[1]}]` }],
@@ -149,7 +148,7 @@ function mixedAndDecimal(seed: number, random: RandomSource): InputTask {
     };
   }
   return {
-    type: 'ulamki-l6-3', seed,
+    type: 'ulamki-l6-2', seed,
     prompt: `Zamień na liczbę mieszaną i skróć część ułamkową: ${text}`,
     fields: [{ kind: 'mixed', label: 'Liczba mieszana', answer: [w, n, d], step: 5 }],
     steps: [
@@ -192,10 +191,16 @@ function whoHasMore(seed: number, random: RandomSource): InputTask {
   };
 }
 
-/** Poziom 3: kolejność ułamków dziesiętnych, liczby mieszane w obie strony, kto więcej (z treścią). */
+/** Poziom 2: zamiany w obie strony, raz ułamek mniejszy od 1, raz liczba mieszana. */
+export function generateLesson6Level2(seed: number): InputTask {
+  const random = createRandom(seed);
+  return pick(random, [properAndDecimal, mixedAndDecimal])(seed, random);
+}
+
+/** Poziom 3: porównywanie, czyli kolejność ułamków dziesiętnych albo kto więcej (z treścią). */
 export function generateLesson6Level3(seed: number): InputTask {
   const random = createRandom(seed);
-  return pick(random, [orderDecimals, mixedAndDecimal, whoHasMore])(seed, random);
+  return pick(random, [orderDecimals, whoHasMore])(seed, random);
 }
 
 /** „Sprawdź się” na końcu lekcji 6: dwa osobne zadania. */

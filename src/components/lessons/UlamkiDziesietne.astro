@@ -3,17 +3,14 @@
 import SprawdzSie from './SprawdzSie.astro';
 import Kroki from './Kroki.astro';
 import { play } from '../../generators/input-task';
+import ReadDecimal from '../exercise/ReadDecimal';
 import Uwaga from '../Uwaga.astro';
 import Definicja from './Definicja.astro';
 import { lesson6Checks } from '../../generators/ulamki-lekcje/ulamki-dziesietne';
-import { fractionHtml as fr, gridSvg } from '../../lib/fraction-pictures';
+import { gridSvg } from '../../lib/fraction-pictures';
 import { lessonText as t } from '../../lib/lesson-text';
 
 const grid = gridSvg(10, 10, (row, col) => (col * 10 + row < 37 ? 0.85 : 0), 'kwadrat podzielony na 100 równych pól, zamalowanych 37', 16);
-const reading: [string, string, string][] = [
-  ['0,7', fr(7, 10), 'siedem dziesiątych'], ['0,25', fr(25, 100), 'dwadzieścia pięć setnych'], ['0,03', fr(3, 100), 'trzy setne'],
-  ['0,125', fr(125, 1000), 'sto dwadzieścia pięć tysięcznych'], ['2,4', t('{{2 4/10}}'), 'dwa i cztery dziesiąte'],
-];
 const common: [string, string][] = [['{{1/2}}', '0,5'], ['{{1/4}}', '0,25'], ['{{3/4}}', '0,75'], ['{{1/5}}', '0,2'], ['{{1/10}}', '0,1'], ['{{1/8}}', '0,125']];
 ---
 <nav class="anchors" aria-label="Sekcje lekcji">
@@ -38,10 +35,8 @@ const common: [string, string][] = [['{{1/2}}', '0,5'], ['{{1/4}}', '0,25'], ['{
 </div>
 
 <h2 id="czytanie">Jak czytać</h2>
-<table class="read">
-  <thead><tr><th>Z przecinkiem</th><th>Z kreską</th><th>Czytasz</th></tr></thead>
-  <tbody>{reading.map(([dec, frac, text]) => <tr><td>{dec}</td><td><Fragment set:html={frac} /></td><td>{text}</td></tr>)}</tbody>
-</table>
+<p>Kliknij przykład albo wpisz swoją liczbę. Spróbuj ją przeczytać, a potem sprawdź się krok po kroku.</p>
+<ReadDecimal client:visible />
 <p set:html={t('Zera dopisane **na końcu** po przecinku nic nie zmieniają: 0,5 = 0,50, bo {{5/10}} = {{50/100}}. To zwykłe rozszerzanie. Zero **zaraz po przecinku** zmienia liczbę: 0,05 to {{5/100}}, a 0,5 to {{5/10}}.')} />
 
 <h2 id="na-zwykly">Dziesiętny na zwykły</h2>

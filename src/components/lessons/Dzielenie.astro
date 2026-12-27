@@ -3,16 +3,12 @@
 import SprawdzSie from './SprawdzSie.astro';
 import Kroki from './Kroki.astro';
 import { play } from '../../generators/input-task';
+import PickExample from '../exercise/PickExample';
 import Definicja from './Definicja.astro';
-import { lesson9Checks } from '../../generators/ulamki-lekcje/dzielenie';
+import { inverseExamples, lesson9Checks } from '../../generators/ulamki-lekcje/dzielenie';
 import { piesSvg } from '../../lib/fraction-pictures';
 import { lessonText as t } from '../../lib/lesson-text';
 
-const inverses: [string, string, string][] = [
-  ['{{2/3}}', '{{3/2}}', '{{2/3}} · {{3/2}} = {{6/6}} = 1'],
-  ['5', '{{1/5}}', '5 = {{5/1}}, a {{5/1}} · {{1/5}} = {{5/5}} = 1'],
-  ['{{2 1/2}}', '{{2/5}}', '{{2 1/2}} = {{5/2}}, a {{5/2}} · {{2/5}} = {{10/10}} = 1'],
-];
 ---
 <nav class="anchors" aria-label="Sekcje lekcji">
   <a href="#odwrotnosc">Odwrotność</a><a href="#dzielenie">Dzielenie ułamków</a><a href="#dlaczego">Dlaczego tak</a><a href="#calkowite">Liczby naturalne i mieszane</a><a href="#sprawdz">Sprawdź się</a><a href="#cwiczenia">Ćwiczenia</a>
@@ -23,10 +19,7 @@ const inverses: [string, string, string][] = [
   formal={['**Odwrotność** liczby różnej od zera to liczba, która pomnożona przez nią daje 1. Odwrotność ułamka {{a|b}} to {{b|a}}.']}
   simple="Odwrotność to ten sam ułamek odwrócony do góry nogami: licznik i mianownik zamieniają się miejscami."
 />
-<table class="read">
-  <thead><tr><th>Liczba</th><th>Odwrotność</th><th>Sprawdzenie</th></tr></thead>
-  <tbody>{inverses.map((row) => <tr>{row.map((cell) => <td><Fragment set:html={t(cell)} /></td>)}</tr>)}</tbody>
-</table>
+<PickExample client:visible label="Wybierz liczbę i znajdź jej odwrotność" examples={inverseExamples} />
 <p set:html={t('Zero nie ma odwrotności, bo zero razy każda liczba daje 0, a nie 1.')} />
 
 <h2 id="dzielenie">Dzielenie ułamków</h2>

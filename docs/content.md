@@ -266,12 +266,16 @@ Paweł zlecił resztę działu naraz, bez makiet po kolei („Wiesz już, jaki s
 | 3 `rozszerzanie` | rozszerz przez podaną liczbę | rozszerz do podanego mianownika albo licznika | dwa ułamki do najmniejszego wspólnego mianownika; z treścią (czekolada, pizza, parking) |
 | 4 `skracanie` | skróć przez podaną liczbę (2–10) | dwie formy po równo: podaj NWD licznika i mianownika, potem ułamek nieskracalny; podaj NWW mianowników dwóch ułamków, potem rozszerz oba | z treścią „jaka to część” (klasa, książka, jabłka): najpierw ułamek z liczb z zadania, potem nieskracalny; niewłaściwy: skróć i zamień na liczbę mieszaną |
 | 5 `porownywanie` | same ułamki właściwe: ten sam mianownik, ten sam licznik, różne mianowniki 2–6 (też równe ułamki) | liczby mieszane i ułamki niewłaściwe: dwie mieszane, dwa niewłaściwe, mieszana i niewłaściwy (też równe) | ustaw trzy ułamki; z treścią „kto więcej” |
-| 6 `ulamki-dziesietne` | zapis z kreską ↔ z przecinkiem przy mianowniku 10, 100, 1000 | zamiany z rozszerzaniem i skracaniem | liczby mieszane; ustaw trzy liczby; z treścią zwykły kontra dziesiętny |
-| 7 `dodawanie-odejmowanie` | ten sam mianownik | różne mianowniki | liczby mieszane, rozmienianie całości, z treścią |
-| 8 `mnozenie` | ułamek razy ułamek bez skracania, liczba razy ułamek | skracanie na krzyż | liczby mieszane; ułamek z liczby, też z treścią |
-| 9 `dzielenie` | odwrotność | ułamek : ułamek, ułamek : liczba, liczba : ułamek | liczby mieszane; z treścią „ile razy się mieści” |
+| 6 `ulamki-dziesietne` | zapis z kreską ↔ z przecinkiem przy mianowniku 10, 100, 1000 | zamiany w obie strony: raz ułamek mniejszy od 1, raz liczba mieszana | porównywanie: ustaw trzy liczby; z treścią zwykły kontra dziesiętny |
+| 7 `dodawanie-odejmowanie` | ten sam mianownik | raz ułamki o różnych mianownikach, raz liczby mieszane (też rozmienianie całości) | same zadania z treścią: jedno działanie (dodać czy odjąć) albo dwa (ile ubyło razem, ile zostało) |
+| 8 `mnozenie` | liczba razy ułamek, ułamek z liczby, ułamek razy ułamek bez skracania | raz skracanie na krzyż, raz liczby mieszane | same zadania z treścią: ułamek z liczby, ile zostało, część z części |
+| 9 `dzielenie` | odwrotność | ułamek : ułamek, ułamek : liczba, liczba : ułamek, liczby mieszane | same zadania z treścią: ile porcji wyjdzie („ile razy się mieści”) albo jak duża jest jedna (podział po równo) |
 | 10 `dzialania-dziesietne` | dodawanie i odejmowanie | mnożenie, dzielenie, razy i przez 10, 100, 1000 | z treścią: zakupy na wagę, reszta, „ile razy się mieści” |
 | 12 `wszystko-naraz` | poziom 1 z lekcji 1–10 | poziom 2 z lekcji 1–10 | poziom 3 z lekcji 1–10 oraz zwykłe i dziesiętne w jednym zadaniu |
+
+**Poziomy się nie powtarzają (Paweł 2026-12-27, lekcje 4–9):** łatwy to jedna umiejętność na małych liczbach, średni łączy dwa rodzaje na zmianę (tu są liczby mieszane), trudny to treść albo porównywanie, nie ten sam rachunek co w średnim.
+
+**Do klikania w treści:** lekcja 6 „Jak czytać” (`ReadDecimal`), lekcja 9 „Odwrotność” (`PickExample`), lekcja 10 „Razy i przez 10, 100, 1000” (`ShiftComma`). Kroki w `src/lib/decimal-steps.ts` i `inverseExamples`.
 
 Lekcja 12 nie losuje zadań z lekcji 11, bo tamte mają inny wygląd (ścieżka z wyborem działania).
 

@@ -224,8 +224,10 @@ describe('lekcje 3–12: każde zadanie', () => {
       expect(task.fields).toHaveLength(1);
       same(fieldValue(task.fields[0]!), evaluate(match[1]!), task.prompt);
     }
-    for (const type of ['ulamki-l7-1', 'ulamki-l7-2', 'ulamki-l8-1', 'ulamki-l8-2', 'ulamki-l9-2', 'ulamki-l10-1', 'ulamki-l10-2']) expect(seen[type], type).toBe(1000);
-    for (const type of ['ulamki-l7-3', 'ulamki-l8-3', 'ulamki-l9-3', 'ulamki-l12-3']) expect(seen[type], type).toBeGreaterThan(300);
+    for (const type of ['ulamki-l7-1', 'ulamki-l7-2', 'ulamki-l8-2', 'ulamki-l9-2', 'ulamki-l10-1', 'ulamki-l10-2']) expect(seen[type], type).toBe(1000);
+    for (const type of ['ulamki-l8-1', 'ulamki-l12-3']) expect(seen[type], type).toBeGreaterThan(300);
+    // Poziom 3 lekcji 7–10 to same zadania z treścią (Paweł 2026-12-27: poziomy nie mogą się powtarzać).
+    for (const type of ['ulamki-l7-3', 'ulamki-l8-3', 'ulamki-l9-3', 'ulamki-l10-3']) expect(seen[type], type).toBeUndefined();
   });
 
   it('„Wstaw znak”: znak zgodny z porównaniem liczb z polecenia, każdy znak występuje', () => {
@@ -353,30 +355,51 @@ describe('lekcje 3–10: zadania liczone z treści polecenia', () => {
     }
   });
 
-  it('lekcja 7, poziom 3: zadania z treścią', () => {
+  it('lekcja 7, poziom 3: zadania z treścią, z jednym i z dwoma działaniami', () => {
+    const forms: Record<number, number> = {};
     for (const task of tasks('ulamki-l7-3')) {
-      if (task.prompt.startsWith('Oblicz')) continue;
-      const [x, y] = numbers(task.prompt).map(parseNumber) as [Q, Q];
-      for (const [, d] of [x, y]) expect([2n, 4n, 5n, 8n, 10n], task.prompt).toContain(d);
-      same(fieldValue(task.fields[0]!), OPS[/to razem/.test(task.prompt) ? '+' : '−']!(x, y), task.prompt);
+      const given = numbers(task.prompt).map(parseNumber), [x, y, z] = given as [Q, Q, Q?];
+      for (const [, d] of given) expect([2n, 4n, 5n, 8n, 10n], task.prompt).toContain(d);
+      forms[given.length] = (forms[given.length] ?? 0) + 1;
+      const first = OPS[/to razem/.test(task.prompt) ? '+' : '−']!(x, y);
+      same(fieldValue(task.fields[0]!), z ? OPS['−']!(first, z) : first, task.prompt);
     }
+    expect(Math.min(forms[2]!, forms[3]!)).toBeGreaterThan(400);
   });
 
-  it('lekcja 8, poziom 3: ułamek z liczby', () => {
-    for (const task of tasks('ulamki-l8-3')) {
+  it('lekcja 8: ułamek z liczby, ile zostało, część z części', () => {
+    const seen = { bare: 0, part: 0, rest: 0, ofPart: 0 };
+    for (const type of ['ulamki-l8-1', 'ulamki-l8-3']) for (const task of tasks(type)) {
       if (task.prompt.startsWith('Oblicz:')) continue;
-      const values = numbers(task.prompt), part = values.find((v) => v.startsWith('{{'))!, total = values.find((v) => !v.startsWith('{{'))!;
-      same(fieldValue(task.fields[0]!), OPS['·']!(parseNumber(part), parseNumber(total)), task.prompt);
+      const given = numbers(task.prompt), fractions = given.filter((v) => v.startsWith('{{')).map(parseNumber), total = given.find((v) => !v.startsWith('{{'));
+      const answer = fieldValue(task.fields[0]!);
+      if (!total) { seen.ofPart++; same(answer, OPS['·']!(fractions[0]!, fractions[1]!), task.prompt); continue; }
+      const whole = parseNumber(total), part = OPS['·']!(fractions[0]!, whole), rest = /chłopców|brakuje|zostało/.test(task.prompt);
+      seen[type === 'ulamki-l8-1' ? 'bare' : rest ? 'rest' : 'part']++;
+      same(answer, rest ? OPS['−']!(whole, part) : part, task.prompt);
     }
+    expect(Math.min(...Object.values(seen))).toBeGreaterThan(250);
+  });
+
+  it('poziom 2 lekcji 6–9: raz ułamki, raz liczby mieszane, poziom 3 lekcji 6: samo porównywanie', () => {
+    for (const type of ['ulamki-l6-2', 'ulamki-l7-2', 'ulamki-l8-2', 'ulamki-l9-2']) {
+      const mixed = tasks(type).filter((task) => /\{\{\d+ |[1-9]\d*,\d/.test(task.prompt)).length;
+      expect(mixed, type).toBeGreaterThan(280);
+      expect(mixed, type).toBeLessThan(600);
+    }
+    for (const task of tasks('ulamki-l6-3')) expect(task.prompt).toMatch(/^Ustaw|Kto /);
   });
 
   it('lekcja 9: odwrotność razy liczba daje 1, porcje się zgadzają', () => {
     for (const task of tasks('ulamki-l9-1')) same(OPS['·']!(fieldValue(task.fields[0]!), parseNumber(numbers(task.prompt)[0]!)), [1n, 1n], task.prompt);
+    let sharing = 0;
     for (const task of tasks('ulamki-l9-3')) {
-      if (task.prompt.startsWith('Oblicz')) continue;
+      if (task.prompt.includes('równ')) sharing++;
       const [x, y] = numbers(task.prompt).map(parseNumber) as [Q, Q];
       same(fieldValue(task.fields[0]!), OPS[':']!(x, y), task.prompt);
     }
+    expect(sharing).toBeGreaterThan(400);
+    expect(sharing).toBeLessThan(600);
   });
 
   it('lekcja 10, poziom 3: zakupy, cena za kilogram, porcje', () => {

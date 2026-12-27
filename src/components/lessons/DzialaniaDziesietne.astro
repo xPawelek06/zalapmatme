@@ -3,6 +3,7 @@
 import SprawdzSie from './SprawdzSie.astro';
 import Kroki from './Kroki.astro';
 import { play } from '../../generators/input-task';
+import ShiftComma from '../exercise/ShiftComma';
 import Uwaga from '../Uwaga.astro';
 import Definicja from './Definicja.astro';
 import { lesson10Checks } from '../../generators/ulamki-lekcje/dzialania-dziesietne';
@@ -48,13 +49,8 @@ import { lessonText as t } from '../../lib/lesson-text';
     <tr><td>: 10, 100, 1000</td><td>w lewo o tyle miejsc, ile jest zer</td><td>3,5 : 100 = 0,035</td></tr>
   </tbody>
 </table>
-<p set:html={t('Przykład: 3,5 : 100.')} />
-<Kroki steps={play(
-  ['Policz zera', '100 ma 2 zera, więc przecinek przesuwasz o 2 miejsca.', '3,5 : 1[k3|00]'],
-  ['Wybierz kierunek', 'Dzielisz, więc liczba ma być mniejsza. Przecinek idzie w lewo.', '3,5'],
-  ['Dopisz zera z przodu', 'Przed 3 brakuje cyfr, więc dopisujesz zera. Dzięki nim jest się przez co przesunąć.', '[k3|00]3,5'],
-  ['Przesuń przecinek o 2 miejsca w lewo', 'Wychodzi 0,035. Sprawdź: 0,035 · 100 = 3,5.', '3,5 : 100 = 0,035'],
-)} notice={'Przy mnożeniu brakujące zera dopisujesz na końcu: 4,2 · 100 = 420.'} />
+<p>Wybierz działanie i liczbę. Najpierw spróbuj powiedzieć wynik, a potem przejdź kroki.</p>
+<ShiftComma client:visible />
 
 <h2 id="mnozenie">Mnożenie</h2>
 <p set:html={t('Przykład: 1,2 · 0,03.')} />
