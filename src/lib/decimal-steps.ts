@@ -42,7 +42,7 @@ function endingReason(n: number, places: number): string {
   if (n % 100 >= 12 && n % 100 <= 14) return `Licznik kończy się na ${n % 100}, a przy 12, 13 i 14 mówisz „${word}”.`;
   return denominatorForm(n) === 'pl'
     ? `Ostatnia cyfra licznika to ${n % 10}, a przy 2, 3, 4 mówisz „${word}”.`
-    : `Ostatnia cyfra licznika to ${n % 10}, a nie 2, 3 ani 4, więc mówisz „${word}”.`;
+    : `Ostatnia cyfra licznika to ${n % 10}, więc mówisz „${word}”.`;
 }
 
 /** Czytanie ułamka dziesiętnego. Liczba musi mieć coś po przecinku. */

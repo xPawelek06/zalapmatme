@@ -10,7 +10,9 @@ import { lesson6Checks } from '../../generators/ulamki-lekcje/ulamki-dziesietne'
 import { gridSvg } from '../../lib/fraction-pictures';
 import { lessonText as t } from '../../lib/lesson-text';
 
-const grid = gridSvg(10, 10, (row, col) => (col * 10 + row < 37 ? 0.85 : 0), 'kwadrat podzielony na 100 równych pól, zamalowanych 37', 16);
+const square = (filled: number, label: string, cell: number) => gridSvg(10, 10, (row, col) => (col * 10 + row < filled ? 0.85 : 0), label, cell);
+const part = square(37, 'kwadrat podzielony na 100 równych pól, zamalowanych 37', 16);
+const whole = square(100, 'cały zamalowany kwadrat', 11), rest = square(37, 'kwadrat, w którym zamalowanych jest 37 pól ze 100', 11);
 const common: [string, string][] = [['{{1/2}}', '0,5'], ['{{1/4}}', '0,25'], ['{{3/4}}', '0,75'], ['{{1/5}}', '0,2'], ['{{1/10}}', '0,1'], ['{{1/8}}', '0,125']];
 ---
 <nav class="anchors" aria-label="Sekcje lekcji">
@@ -19,20 +21,35 @@ const common: [string, string][] = [['{{1/2}}', '0,5'], ['{{1/4}}', '0,25'], ['{
 
 <h2 id="definicja">Definicja</h2>
 <Definicja
-  formal={['**Ułamek dziesiętny** to ułamek o mianowniku 10, 100, 1000 i tak dalej. Możesz go zapisać z przecinkiem, bez kreski i mianownika: {{37/100}} = 0,37. Cyfry przed przecinkiem to część całkowita, a cyfry po przecinku to część ułamkowa.']}
-  simple="Pierwsza cyfra po przecinku to części dziesiąte, druga to setne, trzecia to tysięczne. Ile cyfr stoi po przecinku, tyle zer ma mianownik."
+  formal={[
+    '**Ułamek dziesiętny** to ułamek, którego mianownik jest jedną z liczb 10, 100, 1000 i tak dalej. Zapisujemy go bez kreski ułamkowej, z przecinkiem, np. {{37/100}} = 0,37.',
+    '**Przecinek** oddziela **część całkowitą** od **części ułamkowej**. W liczbie 2,37 = {{2 37/100}} część całkowita to 2, a część ułamkowa to {{37/100}}. Gdy ułamek jest mniejszy od 1, część całkowita jest równa 0.',
+  ]}
+  simple="Przed przecinkiem piszesz, ile masz całych rzeczy. Po przecinku piszesz kawałek, który nie tworzy już całości."
 />
+
+<h3>Mniej niż jedna całość</h3>
+<div class="row-pics">
+  <Fragment set:html={part} />
+  <p style="flex:1 1 220px" set:html={t('Kwadrat ma 100 równych pól, zamalowanych jest 37. To {{37/100}} kwadratu. Nie ma ani jednego całego zamalowanego kwadratu, więc przed przecinkiem piszesz 0. Po przecinku piszesz 37. Wychodzi {{37/100}} = **0,37**.')} />
+</div>
+
+<h3>Więcej niż jedna całość</h3>
+<div class="row-pics">
+  <Fragment set:html={whole} /><Fragment set:html={whole} /><Fragment set:html={rest} />
+</div>
+<p set:html={t('Teraz zamalowane są 2 całe kwadraty i {{37/100}} trzeciego. To liczba mieszana {{2 37/100}}. Są 2 całości, więc przed przecinkiem piszesz 2. Po przecinku dalej piszesz 37. Wychodzi {{2 37/100}} = **2,37**.')} />
+
+<h3>Co znaczy każda cyfra</h3>
 <div class="card">
   <div class="table-wrap"><table class="places">
-    <thead><tr><th scope="col">jedności</th><th scope="col"><span aria-hidden="true">,</span></th><th scope="col">części<br />dziesiąte</th><th scope="col">części<br />setne</th><th scope="col">części<br />tysięczne</th></tr></thead>
-    <tbody><tr><td>3</td><td>,</td><td class="after">4</td><td class="after">7</td><td class="after">5</td></tr></tbody>
+    <thead><tr><th scope="col">całości<br />(jedności)</th><th scope="col"><span aria-hidden="true">,</span></th><th scope="col">części<br />dziesiąte</th><th scope="col">części<br />setne</th></tr></thead>
+    <tbody><tr><td>2</td><td>,</td><td class="after">3</td><td class="after">7</td></tr></tbody>
   </table></div>
-  <p set:html={t('3,475 = 3 + {{4/10}} + {{7/100}} + {{5/1000}}')} />
+  <p set:html={t('2,37 = 2 + {{3/10}} + {{7/100}}')} />
 </div>
-<div class="row-pics">
-  <Fragment set:html={grid} />
-  <p style="flex:1 1 220px" set:html={t('Kwadrat ma 100 równych pól, zamalowanych jest 37. To {{37/100}} kwadratu, czyli 0,37. Pełne trzy kolumny to 3 części dziesiąte, a 7 pól z czwartej kolumny to 7 części setnych.')} />
-</div>
+<p set:html={t('Widać to na ostatnim kwadracie. Pełne 3 kolumny to 3 części dziesiąte, a 7 pól z czwartej kolumny to 7 części setnych. Trzecia cyfra po przecinku to części tysięczne.')} />
+<p set:html={t('Ile zer ma mianownik, tyle cyfr stoi po przecinku: {{3/10}} = 0,3, {{37/100}} = 0,37, {{375/1000}} = 0,375.')} />
 
 <h2 id="czytanie">Jak czytać</h2>
 <p>Kliknij przykład albo wpisz swoją liczbę. Spróbuj ją przeczytać, a potem sprawdź się krok po kroku.</p>
@@ -49,6 +66,14 @@ const common: [string, string][] = [['{{1/2}}', '0,5'], ['{{1/4}}', '0,25'], ['{
   ['Skróć', '35 : 5 = 7 i 100 : 5 = 20, więc {{35/100}} = {{7/20}}.', '{{*35/100}} = {{*35 : [k3|5]|100 : [k3|5]}} = {{*7/20}}'],
 )} />
 
+<h3>Gdy są całości</h3>
+<p>Przykład: 2,35. Całości zostają, zamieniasz tylko część po przecinku.</p>
+<Kroki steps={play(
+  ['Oddziel całości', 'Przed przecinkiem stoi 2, to część całkowita. Zostaje 0,35.', '[k4|2],[k1|35]'],
+  ['Zamień część po przecinku', 'Robisz to tak jak wyżej: 0,35 = {{35/100}} = {{7/20}}.', '0,[k1|35] = {{*35/100}} = {{*7/20}}'],
+  ['Zapisz razem', 'Do 2 całości dopisujesz {{7/20}}. Wychodzi liczba mieszana {{2 7/20}}.', '2,35 = {{*2 7/20}}'],
+)} />
+
 <h2 id="na-dziesietny">Zwykły na dziesiętny</h2>
 <p set:html={t('Przykład: {{3/4}}. Szukasz ułamka z mianownikiem 10, 100 albo 1000.')} />
 <Kroki steps={play(
@@ -56,6 +81,7 @@ const common: [string, string][] = [['{{1/2}}', '0,5'], ['{{1/4}}', '0,25'], ['{
   ['Rozszerz ułamek przez 25', 'Licznik i mianownik mnożysz przez 25. 3 · 25 = 75 i 4 · 25 = 100.', '{{*3/4}} = {{*3 · [k3|25]|4 · [k3|25]}} = {{*75/100}}'],
   ['Zapisz z przecinkiem', '100 ma 2 zera, więc po przecinku stoją 2 cyfry. Całości nie ma, więc przed przecinkiem piszesz 0.', '{{*75/100}} = 0,[k1|75]'],
 )} />
+<p set:html={t('Gdy są całości, przepisujesz je przed przecinek: {{2 3/4}} = 2,75, bo {{3/4}} = 0,75.')} />
 <p set:html={t('Możesz też podzielić licznik przez mianownik, bo kreska ułamkowa to dzielenie: 3 : 4 = 0,75.')} />
 <p set:html={t('Nie każdy ułamek da się tak zapisać dokładnie. Mianownika 3 nie rozszerzysz do 10, 100 ani 1000, a dzielenie 1 : 3 nigdy się nie kończy: 0,333… Taki ułamek zostaw jako {{1/3}}.')} />
 <h3>Warto pamiętać</h3>

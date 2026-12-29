@@ -346,7 +346,7 @@ describe('lekcje 3–10: zadania liczone z treści polecenia', () => {
   it('lekcja 6: zamiany nie zmieniają wartości', () => {
     for (const type of ['ulamki-l6-1', 'ulamki-l6-2', 'ulamki-l6-3']) for (const task of tasks(type)) {
       if (!task.prompt.startsWith('Za')) continue;
-      const source = task.prompt.split(': ')[1]!, field = task.fields[0]!;
+      const source = task.prompt.split(':\n')[1]!, field = task.fields[0]!;
       same(fieldValue(field), parseNumber(source), task.prompt);
       if (type === 'ulamki-l6-1' && field.kind === 'frac') {
         expect(field.answer[1], task.prompt).toBe(10 ** source.split(',')[1]!.length);
@@ -450,7 +450,7 @@ describe('limity liczb i polszczyzna', () => {
 describe('pola', () => {
   it('ułamek dziesiętny: przecinek, kropka i zera na końcu uznane, zła wartość nie', () => {
     const field = { kind: 'dec' as const, label: 'x', answer: '0,5', step: 0 };
-    for (const good of ['0,5', '0.5', '0,50', ' 0,500 ']) expect(checkField(field, [good]).ok, good).toBe(true);
+    for (const good of ['0,5', '0.5', '0,50', ' 0,500 ', '0. 5', '0 , 5']) expect(checkField(field, [good]).ok, good).toBe(true);
     for (const bad of ['0,05', '5', '', ',5', '0,5a', '1/2']) expect(checkField(field, [bad]).ok, bad).toBe(false);
     expect(checkField({ ...field, answer: '4' }, ['4,0']).ok).toBe(true);
   });

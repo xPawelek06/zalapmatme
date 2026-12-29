@@ -39,6 +39,7 @@ export const play = (...list: [string, string, string?, string?][]): InputStep[]
 export interface InputTask {
   type: string;
   seed: number;
+  /** „\n” przenosi liczbę z polecenia do nowej linii */
   prompt: string;
   /** SVG rysunku (pasek, koło), jeśli zadanie go ma */
   picture?: string;
@@ -208,6 +209,7 @@ export function unreadable(task: InputTask, index: number, text: string): string
   const field = task.fields[index]!;
   if (text.trim() === '') return null;
   if (field.kind === 'int') return parseInteger(text) === null ? 'Nie rozumiem tego zapisu. Wpisz liczbę cyframi.' : null;
+  if (field.kind === 'dec') return /^\s*[,.]\s*\d+\s*$/.test(text) ? 'Przed przecinkiem brakuje cyfry. Gdy nie ma całości, wpisz tam 0.' : null;
   if (field.kind !== 'expr') return null;
   const lettersIn = (source: string) => [...new Set(source.toLowerCase().match(/[a-z]/g) ?? [])];
   const allowed = [...new Set(task.fields.flatMap((one) => one.kind === 'expr' ? lettersIn(one.answer) : []))].sort();

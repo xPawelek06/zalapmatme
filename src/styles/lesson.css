@@ -58,7 +58,7 @@ table.read th { color: var(--color-ink-muted); font-size: 14px; }
 .lesson-exercise .levels button[aria-pressed='true'] { background: var(--color-ink); color: #fff; }
 .lesson-exercise .levels button[aria-pressed='true'] small { color: #C9CCD3; }
 .check-task { position: relative; }
-.check-task .q { max-width: none; margin: 0 0 12px; padding-right: 110px; font-size: 22px; }
+.check-task .q { white-space: pre-line; max-width: none; margin: 0 0 12px; padding-right: 110px; font-size: 22px; }
 .check-task .other { position: absolute; top: 0; right: 0; padding: 0; border: 0; background: none; color: var(--color-ink-muted); font: inherit; font-size: 14px; text-decoration: underline; cursor: pointer; }
 .check-task .picture svg { max-width: 100%; height: auto; }
 .fields { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px 22px; margin: 14px 0 4px; }
