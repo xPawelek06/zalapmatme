@@ -1,0 +1,194 @@
+<!DOCTYPE html><html lang="pl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Szybka powtórka</title>
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/svg+xml" href="../../favicon.svg">
+<style>
+@font-face{font-family:"Atkinson Hyperlegible";font-weight:400;font-display:swap;src:url(../fonts/atkinson-hyperlegible-latin-400-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F,U+2190-2193,U+2212}
+@font-face{font-family:"Atkinson Hyperlegible";font-weight:400;font-display:swap;src:url(../fonts/atkinson-hyperlegible-latin-ext-400-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+1E00-1E9F,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Atkinson Hyperlegible";font-weight:700;font-display:swap;src:url(../fonts/atkinson-hyperlegible-latin-700-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F,U+2190-2193,U+2212}
+@font-face{font-family:"Atkinson Hyperlegible";font-weight:700;font-display:swap;src:url(../fonts/atkinson-hyperlegible-latin-ext-700-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+1E00-1E9F,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Bricolage Grotesque";font-weight:600;font-display:swap;src:url(../fonts/bricolage-grotesque-latin-600-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F,U+2190-2193,U+2212}
+@font-face{font-family:"Bricolage Grotesque";font-weight:600;font-display:swap;src:url(../fonts/bricolage-grotesque-latin-ext-600-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+1E00-1E9F,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Bricolage Grotesque";font-weight:700;font-display:swap;src:url(../fonts/bricolage-grotesque-latin-700-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F,U+2190-2193,U+2212}
+@font-face{font-family:"Bricolage Grotesque";font-weight:700;font-display:swap;src:url(../fonts/bricolage-grotesque-latin-ext-700-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+1E00-1E9F,U+2C60-2C7F,U+A720-A7FF}
+
+@font-face{font-family:Cyfry;src:local("Segoe UI"),local("Roboto"),local("Helvetica Neue"),local("Arial");unicode-range:U+0030-0039}
+:root{color-scheme:light dark;--bg:light-dark(#FAF7F0,#17191E);--card:light-dark(#fff,#22252C);--line:light-dark(#E6E0D2,#373B45);--ink:light-dark(#1F2430,#ECE8DF);--mut:light-dark(#5B6170,#A6AAB4);--acc:light-dark(#C2410C,#F08A5B);--accink:light-dark(#fff,#17191E);--soft:light-dark(#FDEBDD,#3A2619);--b1:light-dark(#1D4ED8,#86A8FF);--b2:light-dark(#15803D,#62D08F)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.6 Cyfry,"Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+main{max-width:760px;margin:0 auto;padding:28px 16px 64px}
+h1{font:700 clamp(32px,6vw,48px)/1.05 "Bricolage Grotesque",system-ui,sans-serif;margin:0 0 10px}
+.lead{color:var(--mut);margin:0 0 20px}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 8px}
+nav button,.act button{font:inherit;font-size:16px;min-height:44px;padding:8px 14px;border-radius:6px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+nav button[aria-pressed=true]{background:var(--acc);color:var(--accink);border-color:var(--acc)}
+.bar{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center;color:var(--mut);font-size:15px;margin:12px 0 18px}
+.bar label{display:flex;gap:8px;align-items:center;cursor:pointer}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--acc)}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+h2{font:600 26px/1.2 "Bricolage Grotesque",system-ui,sans-serif;margin:34px 0 12px}
+article{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:0 0 14px}
+article.done{opacity:.6}
+.top{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+.top label{flex:none;white-space:nowrap}
+.nr{color:var(--acc);font-weight:700;margin-right:6px}
+.pol{color:var(--mut)}
+.zap{font-size:28px;margin:8px 0 12px;overflow-x:auto}
+.act{display:flex;flex-wrap:wrap;gap:8px}
+.act .main{background:var(--acc);color:var(--accink);border-color:var(--acc);font-weight:700}
+.wyn{margin:14px 0 4px;font-size:20px}
+.wyn b{font-size:24px}
+.kroki{margin-top:10px;border-top:1px solid var(--line);padding-top:6px}
+.k{padding:10px 0;border-bottom:1px solid var(--line)}
+.k:last-child{border-bottom:0}
+.kl{font-weight:700}.kl>span:first-child{color:var(--acc);margin-right:6px}
+.dl{margin:4px 0 6px;color:var(--mut);font-size:17px;line-height:1.5}.dl b{color:var(--ink)}
+.w{font-size:22px;margin:6px 0 2px 4px;overflow-x:auto}
+.uw{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center;background:var(--soft);border-left:3px solid var(--acc);border-radius:12px;padding:10px 14px;margin-top:10px}
+.uw .l{font:700 14px/1.05 "Bricolage Grotesque",system-ui,sans-serif;color:var(--acc);text-align:center}
+.b1{color:var(--b1)}.b2{color:var(--b2)}
+[hidden]{display:none!important}
+.r{white-space:nowrap}.r .o{display:inline-block;border-top:1.5px solid currentColor;line-height:1.15;padding:0 2px}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.1;margin:0 2px;font-size:.85em}
+.fr>span:first-child{border-bottom:1px solid currentColor;padding:0 2px}
+.rk{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center;margin:6px 0}
+.sl{border-collapse:collapse;font-size:18px}.sl td{padding:0 10px;text-align:right}.sl td:first-child{border-right:2px solid var(--ink)}
+.od{border-collapse:collapse;font:700 26px/1.25 Consolas,ui-monospace,monospace;margin:10px 0 4px 4px}.od td{width:38px;height:36px;padding:0;text-align:center}.od .nad td{font-size:17px;height:24px;color:var(--acc)}.od .kr td{border-bottom:2px solid var(--ink)}.od .sk{text-decoration:line-through;text-decoration-color:var(--acc);color:var(--mut)}
+h3{font:600 20px/1.2 "Bricolage Grotesque",system-ui,sans-serif;color:var(--acc);margin:26px 0 10px;padding-top:14px;border-top:2px solid var(--line)}
+footer{color:var(--mut);font-size:15px;margin-top:40px}
+@media(max-width:600px){.top{flex-direction:column-reverse;gap:2px;align-items:stretch}.top label{align-self:flex-end}.zap{font-size:24px}.w{font-size:19px}}
+.odp{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.odp input{font:inherit;font-size:22px;width:130px;min-height:48px;padding:6px 12px;border-radius:6px;border:2px solid var(--mut);background:var(--card);color:var(--ink)}
+.odp button{font:inherit;font-size:16px;font-weight:700;min-height:48px;padding:8px 18px;border-radius:6px;border:1px solid var(--acc);background:var(--acc);color:var(--accink);cursor:pointer}
+.oc{margin:12px 0;font-weight:700}.oc:empty{display:none}.oc.ok{color:var(--b2)}.oc.zle{color:var(--acc)}
+</style></head><body><main>
+<h1>Szybka powtórka</h1>
+<p class="lead">10 zadań z ostatniej lekcji. Policz, wpisz wynik i kliknij „Sprawdź”. Jeśli coś nie wyjdzie, zobacz rozwiązanie krok po kroku.</p>
+<nav aria-label="Działy"><button aria-pressed="true" data-f="all">Wszystkie</button><button aria-pressed="false" data-f="pam">Liczenie w pamięci</button><button aria-pressed="false" data-f="kol">Kolejność działań</button><button aria-pressed="false" data-f="pot">Potęgi</button><button aria-pressed="false" data-f="odj">Odejmowanie z pożyczaniem</button></nav>
+<div class="bar"><span id="cnt"></span><label><input type="checkbox" id="hide"> ukryj zrobione</label></div>
+<section data-s="pam"><h2>Liczenie w pamięci</h2><article id="z1" data-s="pam">
+<div class="top"><div><span class="nr">1.</span><span class="pol">Policz w pamięci.</span></div>
+<label title="Zaznacz, gdy zrobisz"><input type="checkbox" data-z="1"> zrobione</label></div>
+<div class="zap">7 · 8</div>
+<form class="odp" data-w="56" data-b="{&quot;48&quot;: &quot;48 to 6 · 8. Brakuje jednej ósemki.&quot;, &quot;54&quot;: &quot;54 to 6 · 9.&quot;, &quot;64&quot;: &quot;64 to 8 · 8. To o jedną ósemkę za dużo.&quot;}"><input name="o" inputmode="numeric" autocomplete="off" placeholder="Wynik" aria-label="Twój wynik, zadanie 1"><button>Sprawdź</button></form>
+<div class="oc" role="status"></div>
+<div class="act"><button data-a="kr" hidden>Pokaż rozwiązanie krok po kroku</button></div>
+<div class="wyn" hidden>Wynik: <b>56</b></div>
+<div class="kroki" hidden><div class="k"><div class="kl"><span>Krok 1.</span>Zacznij od łatwiejszego działania</div><p class="dl"><b>Dlaczego:</b> 8 · 8 łatwo zapamiętać, a różni się od 7 · 8 tylko o jedną ósemkę.</p><div class="w">8 · 8 = 64</div></div><div class="k"><div class="kl"><span>Krok 2.</span>Odejmij jedną ósemkę</div><p class="dl"><b>Dlaczego:</b> Masz osiem ósemek, a potrzebujesz siedmiu.</p><div class="w">64 − 8 = 56</div></div><div class="uw"><div class="l">Na co<br>uważać</div><div>48 to 6 · 8. W 7 · 8 jest o jedną ósemkę więcej.</div></div></div>
+</article><article id="z2" data-s="pam">
+<div class="top"><div><span class="nr">2.</span><span class="pol">Policz w pamięci.</span></div>
+<label title="Zaznacz, gdy zrobisz"><input type="checkbox" data-z="2"> zrobione</label></div>
+<div class="zap">6 · 7</div>
+<form class="odp" data-w="42" data-b="{&quot;36&quot;: &quot;36 to 6 · 6. Brakuje jednej szóstki.&quot;, &quot;48&quot;: &quot;48 to 6 · 8. To o jedną szóstkę za dużo.&quot;, &quot;43&quot;: &quot;Do 36 dodaj 6, a nie 7.&quot;}"><input name="o" inputmode="numeric" autocomplete="off" placeholder="Wynik" aria-label="Twój wynik, zadanie 2"><button>Sprawdź</button></form>
+<div class="oc" role="status"></div>
+<div class="act"><button data-a="kr" hidden>Pokaż rozwiązanie krok po kroku</button></div>
+<div class="wyn" hidden>Wynik: <b>42</b></div>
+<div class="kroki" hidden><div class="k"><div class="kl"><span>Krok 1.</span>Zacznij od 6 · 6</div><p class="dl"><b>Dlaczego:</b> To działanie już dobrze znasz.</p><div class="w">6 · 6 = 36</div></div><div class="k"><div class="kl"><span>Krok 2.</span>Dodaj jedną szóstkę</div><p class="dl"><b>Dlaczego:</b> Masz sześć szóstek, a potrzebujesz siedmiu.</p><div class="w">36 + 6 = 42</div></div><div class="uw"><div class="l">Na co<br>uważać</div><div>Dodajesz 6, a nie 7. Liczysz szóstki, więc dokładasz jeszcze jedną szóstkę.</div></div></div>
+</article><article id="z3" data-s="pam">
+<div class="top"><div><span class="nr">3.</span><span class="pol">Policz w pamięci.</span></div>
+<label title="Zaznacz, gdy zrobisz"><input type="checkbox" data-z="3"> zrobione</label></div>
+<div class="zap">63 : 9</div>
+<form class="odp" data-w="7" data-b="{&quot;8&quot;: &quot;Sprawdź mnożeniem: 9 · 8 = 72, czyli za dużo.&quot;, &quot;6&quot;: &quot;Sprawdź mnożeniem: 9 · 6 = 54, czyli za mało.&quot;}"><input name="o" inputmode="numeric" autocomplete="off" placeholder="Wynik" aria-label="Twój wynik, zadanie 3"><button>Sprawdź</button></form>
+<div class="oc" role="status"></div>
+<div class="act"><button data-a="kr" hidden>Pokaż rozwiązanie krok po kroku</button></div>
+<div class="wyn" hidden>Wynik: <b>7</b></div>
+<div class="kroki" hidden><div class="k"><div class="kl"><span>Krok 1.</span>Zamień dzielenie na pytanie</div><p class="dl"><b>Dlaczego:</b> Dzielenie odwraca mnożenie.</p>Zapytaj: przez ile pomnożyć 9, żeby wyszło 63?</div><div class="k"><div class="kl"><span>Krok 2.</span>Policz od 9 · 10 w dół</div><p class="dl"><b>Dlaczego:</b> 9 · 10 jest łatwe. Potem odejmujesz po jednej dziewiątce.</p><div class="w">9 · 10 = 90</div><div class="w">9 · 9 = 81</div><div class="w">9 · 8 = 72</div><div class="w">9 · 7 = 63</div></div><div class="k"><div class="kl"><span>Krok 3.</span>Odczytaj wynik</div><p class="dl"><b>Dlaczego:</b> 9 · 7 daje dokładnie 63.</p><div class="w">63 : 9 = 7</div></div><div class="uw"><div class="l">Na co<br>uważać</div><div>Wynik dzielenia zawsze sprawdzisz mnożeniem. Gdyby wyszło 8, to 9 · 8 = 72, czyli za dużo.</div></div></div>
+</article><article id="z4" data-s="pam">
+<div class="top"><div><span class="nr">4.</span><span class="pol">Policz w pamięci.</span></div>
+<label title="Zaznacz, gdy zrobisz"><input type="checkbox" data-z="4"> zrobione</label></div>
+<div class="zap">64 − 8</div>
+<form class="odp" data-w="56" data-b="{&quot;40&quot;: &quot;To za mało. Odejmujesz tylko 8, a z 64 do 40 jest aż 24.&quot;, &quot;54&quot;: &quot;Od 64 do 54 jest 10, a odejmujesz tylko 8.&quot;, &quot;57&quot;: &quot;Od 64 do 57 jest 7, a odejmujesz 8.&quot;}"><input name="o" inputmode="numeric" autocomplete="off" placeholder="Wynik" aria-label="Twój wynik, zadanie 4"><button>Sprawdź</button></form>
+<div class="oc" role="status"></div>
+<div class="act"><button data-a="kr" hidden>Pokaż rozwiązanie krok po kroku</button></div>
+<div class="wyn" hidden>Wynik: <b>56</b></div>
+<div class="kroki" hidden><div class="k"><div class="kl"><span>Krok 1.</span>Rozdziel 8 na dwie części</div><p class="dl"><b>Dlaczego:</b> Najpierw chcesz dojść do pełnej dziesiątki, czyli do 60. Do tego trzeba odjąć 4.</p><div class="w">8 = 4 + 4</div></div><div class="k"><div class="kl"><span>Krok 2.</span>Odejmij pierwszą część</div><p class="dl"><b>Dlaczego:</b> Dochodzisz do pełnej dziesiątki.</p><div class="w">64 − 4 = 60</div></div><div class="k"><div class="kl"><span>Krok 3.</span>Odejmij drugą część</div><p class="dl"><b>Dlaczego:</b> Zostało jeszcze 4 do odjęcia.</p><div class="w">60 − 4 = 56</div></div><div class="uw"><div class="l">Na co<br>uważać</div><div>Odejmujesz mniej niż 10, więc wynik musi być większy niż 54.</div></div></div>
+</article></section><section data-s="kol"><h2>Kolejność działań</h2><article id="z5" data-s="kol">
+<div class="top"><div><span class="nr">5.</span><span class="pol">Policz. Pamiętaj o kolejności działań i zapisuj każdy krok.</span></div>
+<label title="Zaznacz, gdy zrobisz"><input type="checkbox" data-z="5"> zrobione</label></div>
+<div class="zap">20 − 12 : 4</div>
+<form class="odp" data-w="17" data-b="{&quot;2&quot;: &quot;Tak wychodzi, gdy zaczynasz od odejmowania. Które działanie ma pierwszeństwo?&quot;, &quot;3&quot;: &quot;To wynik samego dzielenia. Trzeba jeszcze odjąć go od 20.&quot;}"><input name="o" inputmode="numeric" autocomplete="off" placeholder="Wynik" aria-label="Twój wynik, zadanie 5"><button>Sprawdź</button></form>
+<div class="oc" role="status"></div>
+<div class="act"><button data-a="kr" hidden>Pokaż rozwiązanie krok po kroku</button></div>
+<div class="wyn" hidden>Wynik: <b>17</b></div>
+<div class="kroki" hidden><div class="k"><div class="kl"><span>Krok 1.</span>Podziel: 12 : 4</div><p class="dl"><b>Dlaczego:</b> Mnożenie i dzielenie są przed dodawaniem i odejmowaniem.</p><div class="w">12 : 4 = 3</div>Przepisz całe działanie. W miejsce podkreślonej części wstaw wynik:<div class="w">20 − <u>12 : 4</u><br>= 20 − 3</div></div><div class="k"><div class="kl"><span>Krok 2.</span>Odejmij: 20 − 3</div><p class="dl"><b>Dlaczego:</b> Zostało już tylko jedno działanie.</p><div class="w">20 − 3 = 17</div></div><div class="uw"><div class="l">Na co<br>uważać</div><div>Nie zaczynaj od 20 − 12, chociaż stoi pierwsze. Dzielenie ma pierwszeństwo.</div></div></div>
+</article><article id="z6" data-s="kol">
+<div class="top"><div><span class="nr">6.</span><span class="pol">Policz. Pamiętaj o kolejności działań i zapisuj każdy krok.</span></div>
+<label title="Zaznacz, gdy zrobisz"><input type="checkbox" data-z="6"> zrobione</label></div>
+<div class="zap">4² + 5 · (9 − 6)</div>
+<form class="odp" data-w="31" data-b="{&quot;23&quot;: &quot;4² to nie 4 · 2. Rozpisz potęgę jako mnożenie.&quot;, &quot;63&quot;: &quot;Tak wychodzi, gdy dodajesz przed mnożeniem.&quot;, &quot;15&quot;: &quot;To wynik samego mnożenia. Trzeba jeszcze dodać 4².&quot;, &quot;16&quot;: &quot;To samo 4². Trzeba jeszcze dodać resztę działania.&quot;}"><input name="o" inputmode="numeric" autocomplete="off" placeholder="Wynik" aria-label="Twój wynik, zadanie 6"><button>Sprawdź</button></form>
+<div class="oc" role="status"></div>
+<div class="act"><button data-a="kr" hidden>Pokaż rozwiązanie krok po kroku</button></div>
+<div class="wyn" hidden>Wynik: <b>31</b></div>
+<div class="kroki" hidden><div class="k"><div class="kl"><span>Krok 1.</span>Odejmij: 9 − 6</div><p class="dl"><b>Dlaczego:</b> Zaczynasz od nawiasu.</p><div class="w">9 − 6 = 3</div>Przepisz całe działanie. W miejsce podkreślonej części wstaw wynik:<div class="w">4² + 5 · (<u>9 − 6</u>)<br>= 4² + 5 · 3</div></div><div class="k"><div class="kl"><span>Krok 2.</span>Policz potęgę 4²</div><p class="dl"><b>Dlaczego:</b> Potęgi liczysz przed mnożeniem, dzieleniem, dodawaniem i odejmowaniem.</p><div class="w">4² = 4 · 4 = 16</div>Przepisz całe działanie. W miejsce podkreślonej części wstaw wynik:<div class="w"><u>4²</u> + 5 · 3<br>= 16 + 5 · 3</div></div><div class="k"><div class="kl"><span>Krok 3.</span>Pomnóż: 5 · 3</div><p class="dl"><b>Dlaczego:</b> Mnożenie i dzielenie są przed dodawaniem i odejmowaniem.</p><div class="w">5 · 3 = 15</div>Przepisz całe działanie. W miejsce podkreślonej części wstaw wynik:<div class="w">16 + <u>5 · 3</u><br>= 16 + 15</div></div><div class="k"><div class="kl"><span>Krok 4.</span>Dodaj: 16 + 15</div><p class="dl"><b>Dlaczego:</b> Zostało już tylko jedno działanie.</p><div class="w">16 + 15 = 31</div></div><div class="uw"><div class="l">Na co<br>uważać</div><div>Przepisuj też liczby, których jeszcze nie liczysz. Nie zgub 16 z początku działania.</div></div></div>
+</article></section><section data-s="pot"><h2>Potęgi</h2><article id="z7" data-s="pot">
+<div class="top"><div><span class="nr">7.</span><span class="pol">Zapisz potęgę jako mnożenie i policz.</span></div>
+<label title="Zaznacz, gdy zrobisz"><input type="checkbox" data-z="7"> zrobione</label></div>
+<div class="zap">3³</div>
+<form class="odp" data-w="27" data-b="{&quot;9&quot;: &quot;9 to 3 · 3. Ile trójek trzeba pomnożyć?&quot;, &quot;18&quot;: &quot;Rozpisz potęgę: ile trójek mnożysz? Potem licz po kolei, zaczynając od 3 · 3.&quot;, &quot;6&quot;: &quot;To dodawanie 3 + 3. W potędze mnożysz.&quot;}"><input name="o" inputmode="numeric" autocomplete="off" placeholder="Wynik" aria-label="Twój wynik, zadanie 7"><button>Sprawdź</button></form>
+<div class="oc" role="status"></div>
+<div class="act"><button data-a="kr" hidden>Pokaż rozwiązanie krok po kroku</button></div>
+<div class="wyn" hidden>Wynik: <b>27</b></div>
+<div class="kroki" hidden><div class="k"><div class="kl"><span>Krok 1.</span>Zapisz potęgę jako mnożenie</div><p class="dl"><b>Dlaczego:</b> Liczba na dole to podstawa. Mówi, co mnożysz: <b class="b1">3</b>. Mała liczba u góry to wykładnik. Mówi, ile takich liczb piszesz: <b class="b2">3</b>.</p><div class="w"><b class="b1">3</b><b class="b2">³</b> = 3 · 3 · 3</div></div><div class="k"><div class="kl"><span>Krok 2.</span>Pomnóż po kolei od lewej strony</div><p class="dl"><b>Dlaczego:</b> Mnożysz dwie pierwsze liczby. Potem ich wynik mnożysz przez następną liczbę i tak do końca.</p><div class="w">3 · 3 = 9</div><div class="w">9 · 3 = 27</div></div><div class="uw"><div class="l">Na co<br>uważać</div><div>3³ to nie 3 · 3 = 9. Dobry zapis to 3 · 3 · 3 = 27.</div></div></div>
+</article><article id="z8" data-s="pot">
+<div class="top"><div><span class="nr">8.</span><span class="pol">Zapisz potęgę jako mnożenie i policz.</span></div>
+<label title="Zaznacz, gdy zrobisz"><input type="checkbox" data-z="8"> zrobione</label></div>
+<div class="zap">2⁴</div>
+<form class="odp" data-w="16" data-b="{&quot;8&quot;: &quot;2⁴ to nie 2 · 4. Rozpisz potęgę jako mnożenie samych dwójek.&quot;, &quot;32&quot;: &quot;To o jedną dwójkę za dużo.&quot;}"><input name="o" inputmode="numeric" autocomplete="off" placeholder="Wynik" aria-label="Twój wynik, zadanie 8"><button>Sprawdź</button></form>
+<div class="oc" role="status"></div>
+<div class="act"><button data-a="kr" hidden>Pokaż rozwiązanie krok po kroku</button></div>
+<div class="wyn" hidden>Wynik: <b>16</b></div>
+<div class="kroki" hidden><div class="k"><div class="kl"><span>Krok 1.</span>Zapisz potęgę jako mnożenie</div><p class="dl"><b>Dlaczego:</b> Liczba na dole to podstawa. Mówi, co mnożysz: <b class="b1">2</b>. Mała liczba u góry to wykładnik. Mówi, ile takich liczb piszesz: <b class="b2">4</b>.</p><div class="w"><b class="b1">2</b><b class="b2">⁴</b> = 2 · 2 · 2 · 2</div></div><div class="k"><div class="kl"><span>Krok 2.</span>Pomnóż po kolei od lewej strony</div><p class="dl"><b>Dlaczego:</b> Mnożysz dwie pierwsze liczby. Potem ich wynik mnożysz przez następną liczbę i tak do końca.</p><div class="w">2 · 2 = 4</div><div class="w">4 · 2 = 8</div><div class="w">8 · 2 = 16</div></div><div class="uw"><div class="l">Na co<br>uważać</div><div>2⁴ to nie 2 · 4 = 8. Dobry zapis to 2 · 2 · 2 · 2 = 16.</div></div></div>
+</article></section><section data-s="odj"><h2>Odejmowanie z pożyczaniem</h2><article id="z9" data-s="odj">
+<div class="top"><div><span class="nr">9.</span><span class="pol">Odejmij pod kreską. Wynik sprawdź dodawaniem.</span></div>
+<label title="Zaznacz, gdy zrobisz"><input type="checkbox" data-z="9"> zrobione</label></div>
+<div class="zap">403 − 158</div>
+<form class="odp" data-w="245" data-b="{&quot;355&quot;: &quot;W każdej kolumnie odejmujesz dolną cyfrę od górnej. Od 3 nie odejmiesz 8, więc trzeba pożyczyć.&quot;, &quot;255&quot;: &quot;Sprawdź dziesiątki. Po pożyczeniu z 40 dziesiątek zostaje 39.&quot;, &quot;345&quot;: &quot;Sprawdź setki. Po pożyczeniu z 40 dziesiątek zostaje 39.&quot;}"><input name="o" inputmode="numeric" autocomplete="off" placeholder="Wynik" aria-label="Twój wynik, zadanie 9"><button>Sprawdź</button></form>
+<div class="oc" role="status"></div>
+<div class="act"><button data-a="kr" hidden>Pokaż rozwiązanie krok po kroku</button></div>
+<div class="wyn" hidden>Wynik: <b>245</b></div>
+<div class="kroki" hidden><div class="k"><div class="kl"><span>Krok 1.</span>Sprawdź jedności</div><p class="dl"><b>Dlaczego:</b> Odejmowanie pod kreską zaczynasz od prawej strony.</p>Od 3 nie odejmiesz 8. Trzeba pożyczyć, ale w dziesiątkach jest 0.<table class="od"><tr class="nad"><td class=""></td><td class=""></td><td class=""></td><td class=""></td></tr><tr class=""><td class=""></td><td class="">4</td><td class="">0</td><td class="">3</td></tr><tr class="kr"><td class="">−</td><td class="">1</td><td class="">5</td><td class="">8</td></tr><tr class=""><td class=""></td><td class=""> </td><td class=""> </td><td class=""> </td></tr></table></div><div class="k"><div class="kl"><span>Krok 2.</span>Weź dwie pierwsze cyfry razem</div><p class="dl"><b>Dlaczego:</b> Setka to 10 dziesiątek.</p>Zakryj palcem jedności. Widzisz 40, czyli 40 dziesiątek.<div class="w">4 · 10 = 40</div></div><div class="k"><div class="kl"><span>Krok 3.</span>Pożycz jedną dziesiątkę</div><p class="dl"><b>Dlaczego:</b> Jedna dziesiątka to 10 jedności. Tylko ją rozmieniasz, więc cała liczba się nie zmienia.</p><div class="w">40 − 1 = 39</div><div class="w">3 + 10 = 13</div>Skreśl wszystkie trzy cyfry na górze. Nad nimi napisz po kolei: 3, 9 i 13.<table class="od"><tr class="nad"><td class=""></td><td class="">3</td><td class="">9</td><td class="">13</td></tr><tr class=""><td class=""></td><td class="sk">4</td><td class="sk">0</td><td class="sk">3</td></tr><tr class="kr"><td class="">−</td><td class="">1</td><td class="">5</td><td class="">8</td></tr><tr class=""><td class=""></td><td class=""> </td><td class=""> </td><td class=""> </td></tr></table></div><div class="k"><div class="kl"><span>Krok 4.</span>Odejmij od prawej strony</div><p class="dl"><b>Dlaczego:</b> Teraz w każdej kolumnie górna liczba wystarcza.</p><div class="w">13 − 8 = 5</div><div class="w">9 − 5 = 4</div><div class="w">3 − 1 = 2</div><table class="od"><tr class="nad"><td class=""></td><td class="">3</td><td class="">9</td><td class="">13</td></tr><tr class=""><td class=""></td><td class="sk">4</td><td class="sk">0</td><td class="sk">3</td></tr><tr class="kr"><td class="">−</td><td class="">1</td><td class="">5</td><td class="">8</td></tr><tr class=""><td class=""></td><td class="">2</td><td class="">4</td><td class="">5</td></tr></table></div><div class="k"><div class="kl"><span>Krok 5.</span>Sprawdź dodawaniem</div><p class="dl"><b>Dlaczego:</b> Dodawanie odwraca odejmowanie. Musi wyjść liczba, od której zaczynasz.</p><div class="w">245 + 158 = 403</div></div><div class="uw"><div class="l">Na co<br>uważać</div><div>W dziesiątkach zostaje 9, a nie 0 i nie 10. Masz 40 dziesiątek i zabierasz jedną, więc jest 39.</div></div></div>
+</article><article id="z10" data-s="odj">
+<div class="top"><div><span class="nr">10.</span><span class="pol">Odejmij pod kreską. Wynik sprawdź dodawaniem.</span></div>
+<label title="Zaznacz, gdy zrobisz"><input type="checkbox" data-z="10"> zrobione</label></div>
+<div class="zap">602 − 347</div>
+<form class="odp" data-w="255" data-b="{&quot;345&quot;: &quot;W każdej kolumnie odejmujesz dolną cyfrę od górnej. Od 2 nie odejmiesz 7, więc trzeba pożyczyć.&quot;, &quot;265&quot;: &quot;Sprawdź dziesiątki. Po pożyczeniu z 60 dziesiątek zostaje 59.&quot;, &quot;355&quot;: &quot;Sprawdź setki. Po pożyczeniu z 60 dziesiątek zostaje 59.&quot;}"><input name="o" inputmode="numeric" autocomplete="off" placeholder="Wynik" aria-label="Twój wynik, zadanie 10"><button>Sprawdź</button></form>
+<div class="oc" role="status"></div>
+<div class="act"><button data-a="kr" hidden>Pokaż rozwiązanie krok po kroku</button></div>
+<div class="wyn" hidden>Wynik: <b>255</b></div>
+<div class="kroki" hidden><div class="k"><div class="kl"><span>Krok 1.</span>Sprawdź jedności</div><p class="dl"><b>Dlaczego:</b> Odejmowanie pod kreską zaczynasz od prawej strony.</p>Od 2 nie odejmiesz 7. Trzeba pożyczyć, ale w dziesiątkach jest 0.<table class="od"><tr class="nad"><td class=""></td><td class=""></td><td class=""></td><td class=""></td></tr><tr class=""><td class=""></td><td class="">6</td><td class="">0</td><td class="">2</td></tr><tr class="kr"><td class="">−</td><td class="">3</td><td class="">4</td><td class="">7</td></tr><tr class=""><td class=""></td><td class=""> </td><td class=""> </td><td class=""> </td></tr></table></div><div class="k"><div class="kl"><span>Krok 2.</span>Weź dwie pierwsze cyfry razem</div><p class="dl"><b>Dlaczego:</b> Setka to 10 dziesiątek.</p>Zakryj palcem jedności. Widzisz 60, czyli 60 dziesiątek.<div class="w">6 · 10 = 60</div></div><div class="k"><div class="kl"><span>Krok 3.</span>Pożycz jedną dziesiątkę</div><p class="dl"><b>Dlaczego:</b> Jedna dziesiątka to 10 jedności. Tylko ją rozmieniasz, więc cała liczba się nie zmienia.</p><div class="w">60 − 1 = 59</div><div class="w">2 + 10 = 12</div>Skreśl wszystkie trzy cyfry na górze. Nad nimi napisz po kolei: 5, 9 i 12.<table class="od"><tr class="nad"><td class=""></td><td class="">5</td><td class="">9</td><td class="">12</td></tr><tr class=""><td class=""></td><td class="sk">6</td><td class="sk">0</td><td class="sk">2</td></tr><tr class="kr"><td class="">−</td><td class="">3</td><td class="">4</td><td class="">7</td></tr><tr class=""><td class=""></td><td class=""> </td><td class=""> </td><td class=""> </td></tr></table></div><div class="k"><div class="kl"><span>Krok 4.</span>Odejmij od prawej strony</div><p class="dl"><b>Dlaczego:</b> Teraz w każdej kolumnie górna liczba wystarcza.</p><div class="w">12 − 7 = 5</div><div class="w">9 − 4 = 5</div><div class="w">5 − 3 = 2</div><table class="od"><tr class="nad"><td class=""></td><td class="">5</td><td class="">9</td><td class="">12</td></tr><tr class=""><td class=""></td><td class="sk">6</td><td class="sk">0</td><td class="sk">2</td></tr><tr class="kr"><td class="">−</td><td class="">3</td><td class="">4</td><td class="">7</td></tr><tr class=""><td class=""></td><td class="">2</td><td class="">5</td><td class="">5</td></tr></table></div><div class="k"><div class="kl"><span>Krok 5.</span>Sprawdź dodawaniem</div><p class="dl"><b>Dlaczego:</b> Dodawanie odwraca odejmowanie. Musi wyjść liczba, od której zaczynasz.</p><div class="w">255 + 347 = 602</div></div><div class="uw"><div class="l">Na co<br>uważać</div><div>W dziesiątkach zostaje 9, a nie 0 i nie 10. Masz 60 dziesiątek i zabierasz jedną, więc jest 59.</div></div></div>
+</article></section>
+<footer>Wszystkie zadania policzysz bez kalkulatora.</footer>
+</main>
+<script>{
+const K='klasa-4-przypomnienie-zrobione';let done={};
+try{done=JSON.parse(localStorage.getItem(K)||'{}')}catch(e){}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(done))}catch(e){}};
+let filt='all';
+const arts=[...document.querySelectorAll('article')];
+function draw(){
+  const hide=document.getElementById('hide').checked;let c=0;
+  arts.forEach(a=>{const i=a.id.slice(1),d=!!done[i];if(d)c++;a.classList.toggle('done',d);a.querySelector('[data-z]').checked=d;
+    a.hidden=(filt!=='all'&&a.dataset.s!==filt)||(hide&&d)});
+  document.querySelectorAll('section').forEach(s=>s.hidden=![...s.querySelectorAll('article')].some(a=>!a.hidden));
+  document.getElementById('cnt').textContent='Zrobione: '+c+' z '+arts.length;
+}
+document.querySelector('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;filt=b.dataset.f;
+  document.querySelectorAll('nav button').forEach(x=>x.setAttribute('aria-pressed',x===b));draw()});
+document.getElementById('hide').addEventListener('change',draw);
+document.addEventListener('change',e=>{const z=e.target.dataset&&e.target.dataset.z;if(!z)return;if(e.target.checked)done[z]=1;else delete done[z];save();draw()});
+document.addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(!b)return;const a=b.closest('article');
+  if(b.dataset.a==='wyn'){a.querySelector('.wyn').hidden=false;b.hidden=true;const k=a.querySelector('[data-a=kr]');k.hidden=false;k.classList.add('main')}
+  else{a.querySelector('.kroki').hidden=false;b.hidden=true}});
+draw();
+document.addEventListener('submit',e=>{const f=e.target.closest('.odp');if(!f)return;e.preventDefault();
+  const a=f.closest('article'),o=a.querySelector('.oc'),v=f.elements.o.value.replace(/\s/g,'');
+  if(!/^\d+$/.test(v)){o.className='oc zle';o.textContent='Wpisz wynik samymi cyframi.';return}
+  const n=String(Number(v)),ok=n===f.dataset.w,i=a.id.slice(1);
+  o.className='oc '+(ok?'ok':'zle');
+  o.textContent=ok?'Dobrze! '+n+' to poprawny wynik.':'Jeszcze nie. '+(JSON.parse(f.dataset.b)[n]||'Policz na kartce jeszcze raz.')+' Popraw wynik albo zobacz rozwiązanie.';
+  if(a.querySelector('.kroki').hidden)a.querySelector('[data-a=kr]').hidden=false;
+  if(ok){done[i]=1;save();a.querySelector('[data-z]').checked=true;document.getElementById('cnt').textContent='Zrobione: '+Object.keys(done).length+' z '+arts.length}});
+
+}</script></body></html>
